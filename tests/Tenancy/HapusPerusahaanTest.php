@@ -7,10 +7,18 @@ use App\Models\Organization;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\CompanyLifecycleService;
 use App\Services\DatabaseDumper;
+use App\Services\TenantMigrator;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
+use Stancl\Tenancy\DatabaseConfig;
+use Stancl\Tenancy\Events\TenancyInitialized;
 use Tests\TenancyTestCase;
 
 /**
@@ -122,17 +130,139 @@ class HapusPerusahaanTest extends TenancyTestCase
         $this->assertSame([], glob(base_path("storage/app/backups/hapus-{$slug}-*")) ?: [], 'Folder cadangan parsial harus dibuang.');
     }
 
-    public function test_berkas_cadangan_kosong_dianggap_gagal(): void
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function cadanganRusak(): array
     {
-        $this->pakaiPengumpul(kosong: true);
-        $slug = $this->buatPerusahaan('hps-kosong', 'failed');
+        return [
+            'berkas 0 byte' => ['nol'],
+            'gzip sah tetapi kosong' => ['gzip-kosong'],
+            'gzip terpotong' => ['terpotong'],
+            'gzip tanpa penanda selesai' => ['tanpa-penanda'],
+        ];
+    }
+
+    #[DataProvider('cadanganRusak')]
+    public function test_cadangan_rusak_membatalkan_hapus_dan_tidak_mengubah_apa_pun(string $rusak): void
+    {
+        $this->pakaiPengumpul(rusak: $rusak);
+        $slug = $this->buatPerusahaan('hps-rusak', 'failed');
+        $anggota = $this->member($slug);
+        $this->penggunaDibuat[] = $anggota->id;
 
         $this->actingAs($this->adminOrganisasi())
-            ->delete("/c/{$this->slug(0)}/admin/companies/{$slug}", ['confirm_name' => 'PT Hps-kosong'])
+            ->delete("/c/{$this->slug(0)}/admin/companies/{$slug}", ['confirm_name' => 'PT Hps-rusak'])
             ->assertSessionHasErrors('company');
 
         $this->assertTrue(DB::connection('mysql')->table('companies')->where('id', $slug)->exists());
+        $this->assertTrue(DB::connection('mysql')->table('company_user')->where('company_id', $slug)->exists());
         $this->assertNotNull(DB::connection('mysql')->selectOne('SELECT 1 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', ['tenant_'.$slug]));
+        $this->assertSame([], glob(base_path("storage/app/backups/hapus-{$slug}-*")) ?: [], 'Folder cadangan parsial harus dibuang.');
+    }
+
+    public function test_transaksi_pusat_gagal_tidak_mengubah_apa_pun(): void
+    {
+        $this->pakaiPengumpul();
+        $this->pakaiLayanan(gagalPusat: true);
+        $slug = $this->buatPerusahaan('hps-trx', 'inactive');
+        $anggota = $this->member($slug);
+        $this->penggunaDibuat[] = $anggota->id;
+        $this->giveRole($anggota, $slug, 'staff');
+
+        $this->actingAs($this->adminOrganisasi())
+            ->delete("/c/{$this->slug(0)}/admin/companies/{$slug}", ['confirm_name' => 'PT Hps-trx'])
+            ->assertSessionHasErrors(['company' => __('Penghapusan dibatalkan: data pusat perusahaan gagal dibersihkan. Tidak ada yang berubah; database perusahaan masih utuh. Cadangan ada di :folder.', ['folder' => 'storage/app/backups/'.basename(glob(base_path("storage/app/backups/hapus-{$slug}-*"))[0])])]);
+
+        $this->assertTrue(DB::connection('mysql')->table('companies')->where('id', $slug)->exists());
+        $this->assertTrue(DB::connection('mysql')->table('company_user')->where('company_id', $slug)->exists());
+        $this->assertTrue(DB::connection('mysql')->table('model_has_roles')->where('company_id', $slug)->exists(), 'Penugasan peran harus ikut dibatalkan (rollback).');
+        $this->assertNotNull(DB::connection('mysql')->selectOne('SELECT 1 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', ['tenant_'.$slug]));
+    }
+
+    public function test_drop_database_gagal_setelah_commit_meninggalkan_database_yatim(): void
+    {
+        $this->pakaiPengumpul();
+        $this->pakaiLayanan(gagalDrop: true);
+        $slug = $this->buatPerusahaan('hps-drop', 'inactive');
+        $anggota = $this->member($slug);
+        $this->penggunaDibuat[] = $anggota->id;
+
+        $respons = $this->actingAs($this->adminOrganisasi())
+            ->delete("/c/{$this->slug(0)}/admin/companies/{$slug}", ['confirm_name' => 'PT Hps-drop'])
+            ->assertSessionHasErrors('company');
+
+        $pesan = session('errors')->first('company');
+        $this->assertStringContainsString('tenant_'.$slug, $pesan);
+        $this->assertStringContainsString('storage/app/backups/hapus-'.$slug, $pesan);
+
+        $this->assertFalse(DB::connection('mysql')->table('companies')->where('id', $slug)->exists());
+        $this->assertFalse(DB::connection('mysql')->table('company_user')->where('company_id', $slug)->exists());
+        $this->assertNotNull(DB::connection('mysql')->selectOne('SELECT 1 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', ['tenant_'.$slug]), 'Database harus tetap utuh (yatim).');
+    }
+
+    public function test_migrasi_aktifkan_kembali_memulihkan_konteks_perusahaan_yang_sedang_dibuka(): void
+    {
+        $slug = $this->buatPerusahaan('hps-ctx', 'inactive');
+        $this->useTenant(0);
+
+        $this->assertNull((new TenantMigrator)->migrate(Company::findOrFail($slug)));
+
+        $this->assertTrue(tenancy()->initialized);
+        $this->assertSame($this->slug(0), tenant()->getTenantKey());
+    }
+
+    public function test_migrasi_gagal_tetap_memulihkan_konteks(): void
+    {
+        $slug = $this->buatPerusahaan('hps-ctx2', 'inactive');
+        DB::connection('mysql')->statement("DROP DATABASE `tenant_{$slug}`");
+        $this->useTenant(0);
+
+        $this->assertNotNull((new TenantMigrator)->migrate(Company::findOrFail($slug)));
+        $this->assertSame($this->slug(0), tenant()?->getTenantKey());
+
+        $meledak = new class extends Company
+        {
+            public function database(): DatabaseConfig
+            {
+                throw new RuntimeException('simulasi');
+            }
+        };
+        $this->assertNotNull((new TenantMigrator)->migrate($meledak));
+        $this->assertSame($this->slug(0), tenant()?->getTenantKey());
+    }
+
+    public function test_migrasi_tanpa_konteks_awal_tidak_meninggalkan_konteks(): void
+    {
+        $slug = $this->buatPerusahaan('hps-ctx3', 'inactive');
+        DB::connection('mysql')->statement("DROP DATABASE `tenant_{$slug}`");
+        $this->endTenancy();
+
+        (new TenantMigrator)->migrate(Company::findOrFail($slug));
+
+        $this->assertFalse(tenancy()->initialized);
+    }
+
+    public function test_summary_memulihkan_konteks_setelah_sukses_dan_setelah_gagal(): void
+    {
+        $slug = $this->buatPerusahaan('hps-sum', 'inactive', migrasi: true);
+        $layanan = app(CompanyLifecycleService::class);
+        $this->useTenant(0);
+
+        $hasil = $layanan->summary(Company::findOrFail($slug));
+        $this->assertSame(0, $hasil['invoices']);
+        $this->assertSame($this->slug(0), tenant()?->getTenantKey());
+
+        Event::listen(TenancyInitialized::class, function (TenancyInitialized $e) use ($slug): void {
+            if ($e->tenancy->tenant->getTenantKey() === $slug) {
+                throw new RuntimeException('inisialisasi gagal (simulasi)');
+            }
+        });
+
+        $hasil = $layanan->summary(Company::findOrFail($slug));
+        $this->assertNull($hasil['invoices']);
+        $this->assertTrue(tenancy()->initialized);
+        $this->assertSame($this->slug(0), tenant()->getTenantKey());
     }
 
     public function test_hapus_permanen_dengan_mysqldump_asli_bila_tersedia(): void
@@ -196,11 +326,11 @@ class HapusPerusahaanTest extends TenancyTestCase
 
     // ------------------------------------------------------------------
 
-    private function pakaiPengumpul(bool $gagal = false, bool $kosong = false): void
+    private function pakaiPengumpul(bool $gagal = false, string $rusak = ''): void
     {
-        $this->app->instance(DatabaseDumper::class, new class($gagal, $kosong) extends DatabaseDumper
+        $this->app->instance(DatabaseDumper::class, new class($gagal, $rusak) extends DatabaseDumper
         {
-            public function __construct(private bool $gagal, private bool $kosong) {}
+            public function __construct(private bool $gagal, private string $rusak) {}
 
             public function binary(): ?string
             {
@@ -213,9 +343,48 @@ class HapusPerusahaanTest extends TenancyTestCase
                     return 'disk penuh (simulasi)';
                 }
 
-                file_put_contents($path, $this->kosong ? '' : gzencode("-- cadangan palsu {$database}\n"));
+                $sah = gzencode("-- cadangan palsu {$database}\n-- Dump completed on 2026-12-03 10:00:00\n");
+                $panjang = gzencode(bin2hex(random_bytes(4000))."\n-- Dump completed on 2026-12-03 10:00:00\n");
+
+                file_put_contents($path, match ($this->rusak) {
+                    'nol' => '',
+                    'gzip-kosong' => gzencode(''),
+                    'terpotong' => substr($panjang, 0, intdiv(strlen($panjang), 2)),
+                    'tanpa-penanda' => gzencode("-- cadangan palsu {$database}\nCREATE TABLE x (id INT);\n"),
+                    default => $sah,
+                });
 
                 return null;
+            }
+        });
+    }
+
+    /** Layanan siklus hidup dengan titik gagal yang disimulasikan. */
+    private function pakaiLayanan(bool $gagalPusat = false, bool $gagalDrop = false): void
+    {
+        $this->app->instance(CompanyLifecycleService::class, new class(app(DatabaseDumper::class), app(TenantMigrator::class), $gagalPusat, $gagalDrop) extends CompanyLifecycleService
+        {
+            public function __construct(DatabaseDumper $dumper, TenantMigrator $migrator, private bool $gagalPusat, private bool $gagalDrop)
+            {
+                parent::__construct($dumper, $migrator);
+            }
+
+            protected function hapusPerusahaanDiPusat(Connection $pusat, string $slug): void
+            {
+                if ($this->gagalPusat) {
+                    throw new RuntimeException('transaksi pusat gagal (simulasi)');
+                }
+
+                parent::hapusPerusahaanDiPusat($pusat, $slug);
+            }
+
+            protected function buangDatabase(Company $company): void
+            {
+                if ($this->gagalDrop) {
+                    throw new RuntimeException('drop gagal (simulasi)');
+                }
+
+                parent::buangDatabase($company);
             }
         });
     }

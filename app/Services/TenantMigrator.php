@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Company;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
+use Stancl\Tenancy\Contracts\Tenant;
 use Throwable;
 
 /**
@@ -21,6 +22,8 @@ class TenantMigrator
      */
     public function migrate(Company $company): ?string
     {
+        $semula = tenant();
+
         try {
             $database = (string) $company->database()->getName();
 
@@ -30,18 +33,24 @@ class TenantMigrator
 
             $exitCode = Artisan::call('tenants:migrate', ['--tenants' => [(string) $company->getTenantKey()], '--force' => true]);
         } catch (Throwable $e) {
-            $this->endTenancyQuietly();
-
             return Str::limit($e->getMessage(), 150);
+        } finally {
+            $this->pulihkanKonteks($semula);
         }
 
         return $exitCode === 0 ? null : "exit code {$exitCode}";
     }
 
-    private function endTenancyQuietly(): void
+    /**
+     * `tenants:migrate` membuka lalu menutup konteks tiap perusahaan; konteks
+     * perusahaan yang sedang dibuka pemanggil harus dikembalikan.
+     */
+    private function pulihkanKonteks(?Tenant $semula): void
     {
         try {
-            if (tenancy()->initialized) {
+            if ($semula !== null) {
+                tenancy()->initialize($semula);
+            } elseif (tenancy()->initialized) {
                 tenancy()->end();
             }
         } catch (Throwable) {

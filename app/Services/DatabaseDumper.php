@@ -63,18 +63,70 @@ class DatabaseDumper
             return "tidak bisa menulis {$path}";
         }
 
-        $process->run(function (string $type, string $buffer) use ($handle): void {
-            if ($type === Process::OUT) {
-                gzwrite($handle, $buffer);
+        $gagalTulis = false;
+
+        $process->run(function (string $type, string $buffer) use ($handle, &$gagalTulis): void {
+            if ($type === Process::OUT && ! $gagalTulis && gzwrite($handle, $buffer) !== strlen($buffer)) {
+                $gagalTulis = true;
             }
         });
 
-        gzclose($handle);
+        if (gzclose($handle) === false) {
+            $gagalTulis = true;
+        }
+
+        if ($gagalTulis) {
+            File::delete($path);
+
+            return "gagal menulis {$path} (disk penuh?)";
+        }
 
         if (! $process->isSuccessful()) {
             File::delete($path);
 
             return trim($process->getErrorOutput()) ?: 'exit code '.$process->getExitCode();
+        }
+
+        return null;
+    }
+
+    /**
+     * Memastikan berkas gzip hasil {@see dump()} utuh: terbaca sampai habis tanpa
+     * galat dan diakhiri penanda selesai mysqldump (`-- Dump completed`, ditulis
+     * karena opsi --comments aktif secara bawaan). Null bila utuh, atau alasannya.
+     */
+    public function verifikasi(string $path): ?string
+    {
+        $handle = is_file($path) ? @gzopen($path, 'rb') : false;
+
+        if ($handle === false) {
+            return 'berkas cadangan tidak bisa dibuka';
+        }
+
+        $ekor = '';
+        $total = 0;
+
+        while (! gzeof($handle)) {
+            $potongan = @gzread($handle, 1048576);
+
+            if ($potongan === false) {
+                gzclose($handle);
+
+                return 'berkas cadangan rusak atau terpotong';
+            }
+
+            $total += strlen($potongan);
+            $ekor = substr($ekor.$potongan, -1024);
+        }
+
+        gzclose($handle);
+
+        if ($total === 0) {
+            return 'berkas cadangan kosong';
+        }
+
+        if (! str_contains($ekor, '-- Dump completed')) {
+            return 'berkas cadangan tidak diakhiri penanda selesai mysqldump (terpotong)';
         }
 
         return null;

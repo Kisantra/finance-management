@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Spatie\Permission\PermissionRegistrar;
+use Stancl\Tenancy\Jobs\DeleteDatabase;
 use Throwable;
 
 /**
@@ -20,8 +21,9 @@ use Throwable;
  * (bisa dibatalkan, data utuh) dan hapus permanen (cadangan dulu, lalu hapus).
  *
  * Urutan hapus permanen sengaja memilih "sisakan data" bila gagal di tengah:
- * cadangan → bersihkan baris pusat → hapus perusahaan (database ikut di-drop
- * lewat pipeline TenantDeleted) → pindahkan folder unggahan ke folder cadangan.
+ * cadangan (diverifikasi) → SATU transaksi pusat (baris pusat + baris
+ * `companies`) → drop database SETELAH commit (DDL, tidak boleh di dalam
+ * transaksi) → pindahkan folder unggahan ke folder cadangan.
  */
 class CompanyLifecycleService
 {
@@ -119,22 +121,27 @@ class CompanyLifecycleService
         $this->cadangkan($company, $database, $databaseAda, $folder);
 
         try {
-            $this->bersihkanBarisPusat($slug);
+            $this->central()->transaction(function (Connection $pusat) use ($slug): void {
+                $this->bersihkanBarisPusat($pusat, $slug);
+                $this->hapusPerusahaanDiPusat($pusat, $slug);
+            });
         } catch (Throwable $e) {
-            Log::error('Hapus perusahaan dibatalkan: baris pusat gagal dibersihkan', ['perusahaan' => $slug, 'cadangan' => $folder, 'error' => $e->getMessage()]);
+            Log::error('Hapus perusahaan dibatalkan: transaksi pusat gagal', ['perusahaan' => $slug, 'cadangan' => $folder, 'error' => $e->getMessage()]);
 
-            throw new CompanyLifecycleException(__('Penghapusan dibatalkan: data pusat perusahaan gagal dibersihkan. Database perusahaan masih utuh. Cadangan ada di :folder.', ['folder' => $this->relatif($folder)]));
-        }
-
-        try {
-            $databaseAda ? $company->delete() : Company::withoutEvents(fn () => $company->delete());
-        } catch (Throwable $e) {
-            Log::critical('Hapus perusahaan gagal di tengah: database mungkin tersisa', ['perusahaan' => $slug, 'database' => $database, 'cadangan' => $folder, 'error' => $e->getMessage()]);
-
-            throw new CompanyLifecycleException(__('Perusahaan dihapus dari daftar, tetapi database-nya gagal dibuang dan masih utuh di server (:database). Cadangan ada di :folder. Hubungi pengembang.', ['database' => $database, 'folder' => $this->relatif($folder)]));
+            throw new CompanyLifecycleException(__('Penghapusan dibatalkan: data pusat perusahaan gagal dibersihkan. Tidak ada yang berubah; database perusahaan masih utuh. Cadangan ada di :folder.', ['folder' => $this->relatif($folder)]));
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        if ($databaseAda) {
+            try {
+                $this->buangDatabase($company);
+            } catch (Throwable $e) {
+                Log::critical('Hapus perusahaan gagal di tengah: baris perusahaan sudah hilang, database tersisa', ['perusahaan' => $slug, 'database' => $database, 'cadangan' => $folder, 'error' => $e->getMessage()]);
+
+                throw new CompanyLifecycleException(__('Perusahaan dihapus dari daftar, tetapi database-nya gagal dibuang dan masih utuh di server (:database). Cadangan ada di :folder. Hubungi pengembang.', ['database' => $database, 'folder' => $this->relatif($folder)]));
+            }
+        }
 
         $unggahanDipindah = $this->pindahkanUnggahan($slug, $folder);
 
@@ -173,8 +180,10 @@ class CompanyLifecycleService
                     throw new CompanyLifecycleException($error);
                 }
 
-                if (! is_file($dump) || filesize($dump) === 0) {
-                    throw new CompanyLifecycleException('berkas cadangan kosong');
+                $error = $this->dumper->verifikasi($dump);
+
+                if ($error !== null) {
+                    throw new CompanyLifecycleException($error);
                 }
             }
 
@@ -226,25 +235,45 @@ class CompanyLifecycleService
             $hasil[$tabel] = $pusat->table($tabel)->where($kolom, $slug)->get()->all();
         }
 
+        $izin = config('permission.table_names');
+        $hasil[$izin['role_has_permissions']] = $pusat->table($izin['role_has_permissions'])
+            ->whereIn('role_id', $pusat->table($izin['roles'])->where('company_id', $slug)->select('id'))
+            ->get()->all();
+
         return $hasil;
     }
 
-    private function bersihkanBarisPusat(string $slug): void
+    private function bersihkanBarisPusat(Connection $pusat, string $slug): void
     {
         $izin = config('permission.table_names');
+        $peranKhusus = $pusat->table($izin['roles'])->where('company_id', $slug)->pluck('id');
 
-        $this->central()->transaction(function () use ($slug, $izin): void {
-            $peranKhusus = $this->central()->table($izin['roles'])->where('company_id', $slug)->pluck('id');
+        if ($peranKhusus->isNotEmpty()) {
+            $pusat->table($izin['role_has_permissions'])->whereIn('role_id', $peranKhusus)->delete();
+            $pusat->table($izin['model_has_roles'])->whereIn('role_id', $peranKhusus)->delete();
+        }
 
-            if ($peranKhusus->isNotEmpty()) {
-                $this->central()->table($izin['role_has_permissions'])->whereIn('role_id', $peranKhusus)->delete();
-                $this->central()->table($izin['model_has_roles'])->whereIn('role_id', $peranKhusus)->delete();
-            }
+        foreach ($this->tabelPusat() as $tabel => $kolom) {
+            $pusat->table($tabel)->where($kolom, $slug)->delete();
+        }
+    }
 
-            foreach ($this->tabelPusat() as $tabel => $kolom) {
-                $this->central()->table($tabel)->where($kolom, $slug)->delete();
-            }
-        });
+    /**
+     * Menghapus baris `companies` TANPA event (event TenantDeleted men-drop
+     * database, dan DDL tidak boleh terjadi di dalam transaksi pusat).
+     */
+    protected function hapusPerusahaanDiPusat(Connection $pusat, string $slug): void
+    {
+        $pusat->table('companies')->where('id', $slug)->delete();
+    }
+
+    /**
+     * Drop database lewat job stancl yang sama dengan pipeline TenantDeleted;
+     * dipanggil setelah transaksi pusat commit.
+     */
+    protected function buangDatabase(Company $company): void
+    {
+        (new DeleteDatabase($company))->handle();
     }
 
     /**
@@ -333,9 +362,9 @@ class CompanyLifecycleService
     {
         $semula = tenant();
 
-        tenancy()->initialize($company);
-
         try {
+            tenancy()->initialize($company);
+
             return $callback();
         } finally {
             if ($semula !== null) {

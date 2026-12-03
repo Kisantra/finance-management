@@ -90,7 +90,7 @@ cadangan gagal) kembali sebagai error `company` di sesi dan tampil sebagai toast
 | Aksi | Dari status | Efek |
 |---|---|---|
 | **Nonaktifkan** | `active` | Status → `inactive`. Data dan keanggotaan (`company_user`, peran per perusahaan) TIDAK disentuh, jadi akses pulih saat diaktifkan kembali. `EnsureUserBelongsToCompany` menolak (403 "Perusahaan ini sedang tidak aktif."); `ChooseCompanyController`, `GroupOverviewService`, pengalih perusahaan (`HandleInertiaRequests`) dan Koneksi Claude hanya memuat `status = active`. |
-| **Aktifkan kembali** | `inactive` | `TenantMigrator` menjalankan `tenants:migrate` untuk perusahaan itu LEBIH DULU, baru status → `active`. Perlu karena `central:deploy-migrate` melewati perusahaan non-aktif (`SKIPPED status: inactive`), sehingga database yang tertidur selama rilis bisa tertinggal skema. Database hilang atau migrasi gagal → status tetap `inactive` + pesan; database yang hilang TIDAK dibuatkan baru. |
+| **Aktifkan kembali** | `inactive` | `TenantMigrator` menjalankan `tenants:migrate` untuk perusahaan itu LEBIH DULU, baru status → `active`. Perlu karena `central:deploy-migrate` melewati perusahaan non-aktif (`SKIPPED status: inactive`), sehingga database yang tertidur selama rilis bisa tertinggal skema. Database hilang atau migrasi gagal → status tetap `inactive` + pesan; database yang hilang TIDAK dibuatkan baru. Migrasi berjalan SINKRON di request web (perusahaan berskema jauh tertinggal bisa memakan waktu), dan konteks perusahaan yang sedang dibuka dipulihkan setelahnya. |
 | **Hapus permanen** | `inactive`, `failed` | Lihat urutan di bawah. |
 
 `central:backup` tetap mencadangkan perusahaan non-aktif: `collectDatabases()` membaca SEMUA baris
@@ -104,18 +104,24 @@ klien, anggota; `database: false` untuk perusahaan `failed` tanpa database). Uru
 
 1. **Cadangan** ke `storage/app/backups/hapus-{slug}-{Y-m-d_His}/`: `{nama-database}.sql.gz`
    (`DatabaseDumper`, mysqldump yang sama dengan `central:backup`; dilewati bila database memang tidak ada)
-   + `pusat-{slug}.json` (baris pusat yang akan dibersihkan). Berkas wajib ada dan tidak kosong; gagal →
-   folder parsial dibuang, BATAL, tidak ada yang dihapus. Folder `hapus-…` tidak cocok pola prune
-   `central:backup` (`Y-m-d_His`), jadi tidak pernah dihapus otomatis.
-2. **Bersihkan baris pusat** dalam satu transaksi (gagal → batal, database masih utuh): `company_user`,
-   `model_has_roles` & `model_has_permissions` (kolom `company_id` = slug), `roles` milik perusahaan itu
-   (+ `role_has_permissions`), `app_notifications` dan `feedbacks` ber-`company_id` perusahaan itu.
+   + `pusat-{slug}.json` (baris pusat yang akan dibersihkan, termasuk `role_has_permissions` peran khusus).
+   Dump DIVERIFIKASI (`DatabaseDumper::verifikasi`): gzip dibaca ulang sampai habis tanpa galat dan harus
+   diakhiri penanda `-- Dump completed` mysqldump; gzip kosong/terpotong/tanpa penanda = gagal. Kegagalan
+   `gzwrite`/`gzclose` (disk penuh) juga menggagalkan dump (berlaku pula untuk `central:backup`). Gagal →
+   folder parsial dibuang, BATAL, tidak ada yang dihapus. Folder `hapus-…` (berisi dump dan unggahan)
+   TIDAK ikut dibuang otomatis oleh `central:backup` (pola prune-nya `Y-m-d_His`) — sengaja; admin
+   menghapusnya sendiri bila sudah tidak diperlukan.
+2. **Satu transaksi pusat**: bersihkan baris pusat (`company_user`, `model_has_roles` &
+   `model_has_permissions` (kolom `company_id` = slug), `roles` milik perusahaan itu (+ `role_has_permissions`),
+   `app_notifications`, `feedbacks`) DAN hapus baris `companies` (tanpa event). Gagal → rollback, TIDAK ada
+   yang berubah (perusahaan, anggota, peran, database utuh), pesan menyatakan itu + lokasi cadangan.
    Notifikasi/umpan balik ikut dibersihkan (isinya ada di JSON) supaya slug yang dipakai ulang kelak
    tidak mewarisinya.
-3. **Hapus perusahaan** (`$company->delete()`): event `TenantDeleted` → `Jobs\DeleteDatabase` membuang
-   database. Nama database SELALU `$company->database()->getName()`. Perusahaan `failed` tanpa database
-   dihapus `withoutEvents`. Bila drop gagal, baris perusahaan sudah hilang tetapi database tetap utuh
-   (yatim, terdeteksi `central:backup`) dan pesan menyebut namanya + lokasi cadangan.
+3. **Drop database SETELAH commit** (`Jobs\DeleteDatabase` dipanggil eksplisit; DROP DATABASE adalah DDL
+   dengan commit implisit, jadi tidak boleh di dalam transaksi). Nama database SELALU
+   `$company->database()->getName()`, diambil sebelum baris dihapus. Perusahaan `failed` tanpa database
+   melewati langkah ini. Bila drop gagal, baris perusahaan sudah hilang tetapi database tetap utuh
+   (yatim, terdeteksi `central:backup`), pesan menyebut namanya + lokasi cadangan, dan `Log::critical` dicatat.
 4. **Folder unggahan** `storage/tenant{slug}` DIPINDAHKAN ke `…/hapus-{slug}-…/unggahan/` (bukan dihapus;
    rename, cadangannya salin+hapus). Gagal hanya dicatat. `storageRoot()` membuang sufiks perusahaan yang
    sedang dibuka karena `storage_path()` di request `/c/{company}` menunjuk `storage/tenant{slug}`.

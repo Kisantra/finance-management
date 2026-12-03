@@ -465,4 +465,25 @@ class CompanyControllerTest extends TestCase
         $this->assertSame($barisSebelum, DB::table('model_has_roles')->where('company_id', self::TEST_COMPANY)->count());
         $this->assertTrue($this->admin->companies()->whereKey(self::TEST_COMPANY)->exists());
     }
+
+    public function test_destroy_json_backup_includes_custom_role_permissions(): void
+    {
+        Event::fake([TenantDeleted::class]);
+        $this->perusahaan('pt-gagal', 'failed');
+
+        $peran = DB::table('roles')->insertGetId(['name' => 'kasir-khusus', 'guard_name' => 'web', 'company_id' => 'pt-gagal', 'created_at' => now(), 'updated_at' => now()]);
+        $izin = Permission::firstOrCreate(['name' => 'manage companies']);
+        DB::table('role_has_permissions')->insert(['permission_id' => $izin->id, 'role_id' => $peran]);
+
+        $this->actingAs($this->admin)
+            ->delete('/admin/companies/pt-gagal', ['confirm_name' => 'PT Pt-gagal'])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('role_has_permissions', ['role_id' => $peran]);
+
+        $folder = glob(storage_path('app/backups/hapus-pt-gagal-*'))[0];
+        $json = json_decode((string) file_get_contents($folder.'/pusat-pt-gagal.json'), true);
+        $this->assertCount(1, $json['role_has_permissions']);
+        $this->assertSame($peran, $json['role_has_permissions'][0]['role_id']);
+    }
 }

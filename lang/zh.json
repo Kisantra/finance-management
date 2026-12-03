@@ -485,7 +485,7 @@
     "Hanya perusahaan yang nonaktif yang bisa diaktifkan kembali.": "只有已停用的公司才能重新启用。",
     "Perusahaan belum bisa diaktifkan kembali karena database-nya gagal diperbarui (:sebab). Statusnya tetap Nonaktif; periksa log server.": "公司暂时无法重新启用，因为其数据库更新失败（:sebab）。状态仍为“已停用”；请查看服务器日志。",
     "Hanya perusahaan yang nonaktif atau gagal dibuat yang bisa dihapus permanen.": "只有已停用或创建失败的公司才能永久删除。",
-    "Penghapusan dibatalkan: data pusat perusahaan gagal dibersihkan. Database perusahaan masih utuh. Cadangan ada di :folder.": "删除已取消：无法清理公司的中央数据。公司数据库仍完好无损。备份位于 :folder。",
+    "Penghapusan dibatalkan: data pusat perusahaan gagal dibersihkan. Tidak ada yang berubah; database perusahaan masih utuh. Cadangan ada di :folder.": "删除已取消：无法清理公司的中央数据。未做任何更改；公司数据库仍完好无损。备份位于 :folder。",
     "Perusahaan dihapus dari daftar, tetapi database-nya gagal dibuang dan masih utuh di server (:database). Cadangan ada di :folder. Hubungi pengembang.": "公司已从列表中移除，但其数据库未能删除，仍完好保留在服务器上（:database）。备份位于 :folder。请联系开发人员。",
     "Penghapusan dibatalkan: cadangan database gagal dibuat (:sebab). Tidak ada yang dihapus.": "删除已取消：无法创建数据库备份（:sebab）。未删除任何内容。",
     "Nama database perusahaan tidak valid.": "公司数据库名称无效。",
