@@ -91,8 +91,9 @@ export function GroupShell({ companyCount, children }: { companyCount: number; c
                 {t('Lewati ke isi')}
             </a>
 
-            <header className="px-4 md:px-8">
-                <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center gap-2 sm:gap-3 md:h-[84px]">
+            {/* Lebar & padding sama dengan konten AppLayout (1600 px), dan sama persis dengan <main> di bawah agar logo sejajar judul. */}
+            <header>
+                <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center gap-2 px-4 sm:gap-3 md:h-[84px] md:px-8">
                     <a href="/grup" className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill">
                         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ob-line bg-ob-inner">
                             <img src="/images/kisantra.png" alt="" className="h-6 w-6 object-contain" />
@@ -112,7 +113,7 @@ export function GroupShell({ companyCount, children }: { companyCount: number; c
                 </div>
             </header>
 
-            <main id="isi" className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-4 px-4 pb-10 md:px-8">
+            <main id="isi" className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 pb-10 md:px-8">
                 {children}
             </main>
         </div>

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Check, FileText, Inbox, Lock, ReceiptText, Settings2, Wallet } from 'lucide-react';
+import { ArrowRight, Check, FileText, Inbox, Lock, ReceiptText, Settings2, Wallet } from 'lucide-react';
 import * as React from 'react';
 import { StatusPill, WidgetError } from '@/components/dashboard/widget';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +22,8 @@ export const rp = (n: number) => formatCurrency(n).replace(' ', ' ');
 const BULAN = tk('Bulan');
 
 function CompanyHead({ m }: { m: Membership }) {
+    const href = `/c/${m.slug}/dashboard`;
+
     return (
         <div className="flex items-center gap-3">
             <span
@@ -31,18 +33,25 @@ function CompanyHead({ m }: { m: Membership }) {
                 {(m.abbreviation || m.name.slice(0, 3)).toUpperCase()}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h3 className="line-clamp-2 text-base font-semibold leading-snug text-ob-ink">{m.name}</h3>
+                {/* Nama ikut menaut ke Ringkasan (pintasan tetikus); urutan Tab cukup lewat tombol Buka. */}
+                <h3 className="line-clamp-2 text-base font-semibold leading-snug text-ob-ink">
+                    <a href={href} tabIndex={-1} className="transition-colors duration-150 ease-out hover:text-ob-act">
+                        {m.name}
+                    </a>
+                </h3>
                 {m.role && (
-                    <p className="flex items-center gap-2 text-xs text-ob-ink-3">
-                        {t('Peran Anda')}
-                        <Badge variant="zinc" size="sm">{roleLabel(m.role)}</Badge>
+                    <p className="flex min-w-0 items-center gap-2 text-xs text-ob-ink-3">
+                        {/* Di layar sempit tombol Buka memakan tempat: label cukup untuk pembaca layar, badge tidak patah. */}
+                        <span className="sr-only sm:not-sr-only">{t('Peran Anda')}</span>
+                        <Badge variant="zinc" size="sm" className="truncate whitespace-nowrap">{roleLabel(m.role)}</Badge>
                     </p>
                 )}
             </div>
-            <Button asChild variant="outline" size="sm" className="shrink-0">
-                <a href={`/c/${m.slug}/dashboard`} aria-label={t('Buka {{name}}', { name: m.name })}>
+            {/* Aksi utama kartu (halaman ini menggantikan "Pilih Perusahaan"), jadi tombol primer. */}
+            <Button asChild variant="primary" size="md" className="group/buka shrink-0 pr-3.5">
+                <a href={href} aria-label={t('Buka {{name}}', { name: m.name })}>
                     {t('Buka')}
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-150 ease-out group-hover/buka:translate-x-0.5" />
                 </a>
             </Button>
         </div>
