@@ -337,6 +337,9 @@ Kolom **Catatan/alasan**: "dipakai ulang" = pilihan dari berkas `lang/zh` lama y
 | Debitur | Borrower | 借款人 | |
 | Pemberi pinjaman | Lender | 出借方 | Netral untuk bank maupun perorangan. |
 | Anggota (perusahaan) | Member | 成员 | |
+| Nonaktif / Nonaktifkan (perusahaan) | Inactive / Deactivate | 已停用 / 停用 | Status perusahaan yang bisa dibatalkan; data utuh. |
+| Aktifkan kembali (perusahaan) | Reactivate | 重新启用 | |
+| Hapus permanen (perusahaan) | Delete permanently / Permanently delete | 永久删除 | Beda dari "Hapus" biasa: database dibuang, hanya cadangan yang tersisa. |
 | Account Representative (AR, pegawai KPP) | Account Representative (AR) | 税务客户经理（AR） | **[zh v1.3]** pemeriksaan silang T3: lama 税务专管员 adalah jabatan administrasi pajak RRT yang sudah dihapus. "Nama AR" → 客户经理姓名; "No. HP AR" → 客户经理手机号. |
 | Penanggung jawab keuangan | Finance officer | 财务负责人 | Bagian Profil perusahaan. |
 | Tim IT | IT team | IT 团队 | |

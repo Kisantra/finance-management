@@ -47,7 +47,15 @@ class DatabaseDumper
         $command[] = '--user='.($config['username'] ?? 'root');
         $command[] = $database;
 
-        $process = new Process($command, null, ['MYSQL_PWD' => $config['password'] ?? ''], null, 3600.0);
+        $env = ['MYSQL_PWD' => $config['password'] ?? ''];
+
+        // `artisan serve` di Windows membuang hampir semua variabel lingkungan, termasuk
+        // SystemRoot; tanpanya mysqldump gagal membuka soket (error 2004 / 10106).
+        if (PHP_OS_FAMILY === 'Windows') {
+            $env['SystemRoot'] = getenv('SystemRoot') ?: 'C:\Windows';
+        }
+
+        $process = new Process($command, null, $env, null, 3600.0);
 
         $handle = gzopen($path, 'wb9');
 

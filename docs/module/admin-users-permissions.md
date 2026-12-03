@@ -35,6 +35,9 @@ perusahaan mana" (redesign Obsidian 5 Nov 2026):
   **peran di perusahaan itu** (tombol *Lihat siapa saja*). Peran dibaca `peranAnggota()` dalam
   satu query ke pivot `model_has_roles` lintas team — relasi `roles` Spatie terikat team AKTIF,
   jadi tidak bisa dipakai untuk perusahaan lain. Anggota tanpa baris peran tampil *Tanpa peran*.
+- **Menu aksi (•••) per kartu** untuk perusahaan yang bukan sedang dibuka: *Nonaktifkan* (hanya dari
+  `active`), *Aktifkan kembali* (hanya dari `inactive`), *Hapus permanen* (hanya `inactive`/`failed`).
+  Lihat bagian "Nonaktifkan, aktifkan kembali, hapus permanen" di bawah.
 - Tombol **Buka perusahaan** hanya untuk perusahaan aktif yang penggunanya anggota (`is_member`);
   bukan anggota → `EnsureUserBelongsToCompany` menjawab 403, jadi tombolnya tidak ditawarkan.
 - Pemberian akses tetap lewat **Pengguna** (edit user → centang perusahaan, lihat bagian
@@ -66,9 +69,67 @@ perusahaan mana" (redesign Obsidian 5 Nov 2026):
    tanpa itu provisioning gagal dan perusahaan berstatus `failed`.
 3. File: `app/Http/Controllers/Admin/CompanyController.php`,
    `app/Http/Requests/Admin/StoreCompanyRequest.php`,
+   `app/Services/CompanyLifecycleService.php`, `app/Services/DatabaseDumper.php`,
+   `app/Services/TenantMigrator.php`, `app/Http/Requests/Admin/DestroyCompanyRequest.php`,
    `resources/js/pages/admin/companies/index.tsx`;
    test `tests/Feature/Admin/CompanyControllerTest.php` (termasuk
    `test_index_reads_each_members_role_per_company`: peran per perusahaan + `is_member`).
+
+#### Nonaktifkan, aktifkan kembali, hapus permanen
+
+Logika ada di `App\Services\CompanyLifecycleService`; controller `CompanyController`
+(`deactivate`, `activate`, `summary`, `destroy`), rute di grup `can:manage companies`
+(`POST …/{targetCompany}/deactivate|activate`, `GET …/summary`, `DELETE …/{targetCompany}`).
+Tanpa permission baru dan tanpa migrasi: memakai `manage companies` + kolom `companies.status`.
+
+Penjaga untuk ketiga aksi: izin `manage companies`; perusahaan sasaran satu `organization_id`
+dengan pengguna (lain → 403, seperti `retry`); sasaran bukan perusahaan yang sedang dibuka
+(`{company}` di URL → 403). Kegagalan aturan bisnis (status tidak memenuhi syarat, migrasi gagal,
+cadangan gagal) kembali sebagai error `company` di sesi dan tampil sebagai toast.
+
+| Aksi | Dari status | Efek |
+|---|---|---|
+| **Nonaktifkan** | `active` | Status → `inactive`. Data dan keanggotaan (`company_user`, peran per perusahaan) TIDAK disentuh, jadi akses pulih saat diaktifkan kembali. `EnsureUserBelongsToCompany` menolak (403 "Perusahaan ini sedang tidak aktif."); `ChooseCompanyController`, `GroupOverviewService`, pengalih perusahaan (`HandleInertiaRequests`) dan Koneksi Claude hanya memuat `status = active`. |
+| **Aktifkan kembali** | `inactive` | `TenantMigrator` menjalankan `tenants:migrate` untuk perusahaan itu LEBIH DULU, baru status → `active`. Perlu karena `central:deploy-migrate` melewati perusahaan non-aktif (`SKIPPED status: inactive`), sehingga database yang tertidur selama rilis bisa tertinggal skema. Database hilang atau migrasi gagal → status tetap `inactive` + pesan; database yang hilang TIDAK dibuatkan baru. |
+| **Hapus permanen** | `inactive`, `failed` | Lihat urutan di bawah. |
+
+`central:backup` tetap mencadangkan perusahaan non-aktif: `collectDatabases()` membaca SEMUA baris
+`companies` tanpa menyaring status (dibuktikan `HapusPerusahaanTest::test_cadangan_rutin_tetap_mencakup_database_perusahaan_nonaktif`).
+
+**Hapus permanen** (dialog `Dialog` + `Input`): admin mengetik nama perusahaan persis; divalidasi di
+server oleh `DestroyCompanyRequest` (`confirm_name` harus `===` `companies.name`; spasi di ujung dibuang
+middleware `TrimStrings`). Dialog memuat ringkasan isi dari `GET …/summary` (jumlah invoice, transaksi bank,
+klien, anggota; `database: false` untuk perusahaan `failed` tanpa database). Urutannya dirancang
+"bila gagal di tengah, data tersisa":
+
+1. **Cadangan** ke `storage/app/backups/hapus-{slug}-{Y-m-d_His}/`: `{nama-database}.sql.gz`
+   (`DatabaseDumper`, mysqldump yang sama dengan `central:backup`; dilewati bila database memang tidak ada)
+   + `pusat-{slug}.json` (baris pusat yang akan dibersihkan). Berkas wajib ada dan tidak kosong; gagal →
+   folder parsial dibuang, BATAL, tidak ada yang dihapus. Folder `hapus-…` tidak cocok pola prune
+   `central:backup` (`Y-m-d_His`), jadi tidak pernah dihapus otomatis.
+2. **Bersihkan baris pusat** dalam satu transaksi (gagal → batal, database masih utuh): `company_user`,
+   `model_has_roles` & `model_has_permissions` (kolom `company_id` = slug), `roles` milik perusahaan itu
+   (+ `role_has_permissions`), `app_notifications` dan `feedbacks` ber-`company_id` perusahaan itu.
+   Notifikasi/umpan balik ikut dibersihkan (isinya ada di JSON) supaya slug yang dipakai ulang kelak
+   tidak mewarisinya.
+3. **Hapus perusahaan** (`$company->delete()`): event `TenantDeleted` → `Jobs\DeleteDatabase` membuang
+   database. Nama database SELALU `$company->database()->getName()`. Perusahaan `failed` tanpa database
+   dihapus `withoutEvents`. Bila drop gagal, baris perusahaan sudah hilang tetapi database tetap utuh
+   (yatim, terdeteksi `central:backup`) dan pesan menyebut namanya + lokasi cadangan.
+4. **Folder unggahan** `storage/tenant{slug}` DIPINDAHKAN ke `…/hapus-{slug}-…/unggahan/` (bukan dihapus;
+   rename, cadangannya salin+hapus). Gagal hanya dicatat. `storageRoot()` membuang sufiks perusahaan yang
+   sedang dibuka karena `storage_path()` di request `/c/{company}` menunjuk `storage/tenant{slug}`.
+5. Catatan log (level notice, `Perusahaan dihapus permanen`): slug, pengguna (id & nama), waktu, folder
+   cadangan, database yang dibuang. Tanpa rahasia.
+
+**Memulihkan** (manual, oleh pengembang): `gunzip < …sql.gz | mysql <database baru>`, isi ulang baris `companies`
++ baris pusat dari JSON, kembalikan folder `unggahan` ke `storage/tenant{slug}`. Tidak ada tombol pulihkan.
+Kuota organization berkurang saat perusahaan dihapus (kuota menghitung baris `companies`, termasuk `inactive`).
+
+Tes: `tests/Feature/Admin/CompanyControllerTest.php` (alur, penjaga, lintas organisasi, nama salah, status,
+perusahaan dibuka) dan `tests/Tenancy/HapusPerusahaanTest.php` (database sungguhan di-drop, folder dipindah,
+cadangan gagal/kosong membatalkan semuanya, aktifkan kembali menyusul migrasi, `central:backup` mencakup
+nonaktif).
 
 **⚠ Invarian validasi lintas-database:** rule `unique:`/`exists:` yang menunjuk tabel
 CENTRAL (users, companies) WAJIB diprefix koneksi central — `unique:mysql.users` — karena
