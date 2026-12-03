@@ -35,7 +35,7 @@ import { AppLayout } from '@/layouts/app-layout';
 import { companyUrl } from '@/lib/company';
 import { cn, toastErrors } from '@/lib/utils';
 import type { SharedProps } from '@/types';
-import { PL_GROUP_CONFIG } from './components/pl-groups';
+import { PL_GROUP_CONFIG } from '@/lib/pl-groups';
 import { TemplateDialog } from './components/template-dialog';
 import { t, tk, Trans } from '@/i18n';
 
@@ -58,6 +58,7 @@ interface ParentOption {
     id: number;
     label: string;
     type: string;
+    pl_group?: string | null;
 }
 
 interface PaginatedCategories {
@@ -188,7 +189,12 @@ function CategoryForm({ form, parentOptions, onCancel, title, submitLabel }: Cat
                         label={t('Kategori induk (opsional)')}
                         options={availableParents.map((p) => ({ value: p.id, label: p.label }))}
                         value={form.data.parent_id ? Number(form.data.parent_id) : null}
-                        onChange={(v) => form.setData('parent_id', v != null ? String(v) : '')}
+                        onChange={(v) => {
+                            form.setData('parent_id', v != null ? String(v) : '');
+                            // Grup L/R kosong ikut induknya (sama dengan server); pilihan pengguna tidak ditimpa.
+                            const induk = availableParents.find((p) => p.id === Number(v));
+                            if (!form.data.pl_group && induk?.pl_group) form.setData('pl_group', induk.pl_group);
+                        }}
                         placeholder={t('Tanpa induk')}
                         error={form.errors.parent_id}
                     />

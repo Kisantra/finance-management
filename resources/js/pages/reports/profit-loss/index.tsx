@@ -1,8 +1,9 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { endOfMonth, endOfYear, format as formatDateFns, startOfMonth, startOfYear, subMonths, subYears } from 'date-fns';
-import { CheckCircle2, Download, FileBarChart, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Download, FileBarChart, Sparkles } from 'lucide-react';
 import * as React from 'react';
 
+import { StatusPill, Widget } from '@/components/dashboard/widget';
 import { PageHeader } from '@/components/shared/page-header';
 import { TutorialButton } from '@/components/tutorial/tutorial-button';
 import { Badge } from '@/components/ui/badge';
@@ -10,11 +11,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
+import { useCan } from '@/hooks/use-can';
 import { formatTanggal, t, tk, Trans } from '@/i18n';
 import { AppLayout } from '@/layouts/app-layout';
 import { companyUrl } from '@/lib/company';
 import { cn, formatCurrency } from '@/lib/utils';
 import type { SharedProps } from '@/types';
+import { SaranGrupLrDialog } from './components/saran-grup-lr-dialog';
 
 /* ──────────────────────────────────────────────────────────────── types ── */
 
@@ -288,40 +291,37 @@ interface UncatRowProps {
 
 function UncatRow({ row, type, onSelect, processing }: UncatRowProps) {
     if (row.category_id === null || type === null) {
-        // Orphan transaction — can't fix here, point user to transaksi page
+        // Transaksi tanpa kategori — tidak bisa diklasifikasi di sini, arahkan ke halaman transaksi.
         return (
-            <div className="rounded-lg border border-zinc-200 dark:border-dark-600 bg-zinc-50 dark:bg-dark-800 p-3 space-y-1">
+            <li className="flex flex-col gap-1 border-t border-ob-line-soft py-3 first:border-t-0 first:pt-0">
                 <div className="flex items-start justify-between gap-3">
-                    <span className="text-sm font-medium text-dark-900 dark:text-dark-50">{row.category_label}</span>
-                    <span className="tabular-nums text-sm text-dark-700 dark:text-dark-300">{formatCurrency(row.amount)}</span>
+                    <span className="min-w-0 truncate text-[13px] font-semibold text-ob-ink">{row.category_label}</span>
+                    <span className="shrink-0 text-[13px] font-semibold tabular-nums text-ob-ink">{formatCurrency(row.amount)}</span>
                 </div>
-                <p className="text-[11px] text-dark-500 dark:text-dark-400">
+                <p className="text-xs text-ob-ink-3">
                     <Trans
                         i18nKey="Transaksi tanpa kategori — beri kategori lewat halaman <tautan>Transaksi</tautan>."
-                        components={{ tautan: <a href={companyUrl('/bank-accounts')} className="underline" /> }}
+                        components={{ tautan: <a href={companyUrl('/bank-accounts')} className="font-medium text-ob-act underline-offset-4 hover:underline" /> }}
                     />
                 </p>
-            </div>
+            </li>
         );
     }
 
     const options = PL_GROUP_OPTIONS[type].map((o) => ({ ...o, label: t(o.label) }));
 
     return (
-        <div className="rounded-lg border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-800 p-3 space-y-2.5 transition-shadow hover:shadow-sm">
+        <li className="flex flex-col gap-2 border-t border-ob-line-soft py-3 first:border-t-0 first:pt-0">
             <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-dark-900 dark:text-dark-50 truncate" title={row.category_label}>
-                        {row.category_label}
-                    </div>
-                    <Badge variant={type === 'income' ? 'green' : 'red'} className="mt-1 text-[10px]">
-                        {type === 'income' ? t('Pemasukan') : t('Pengeluaran')}
-                    </Badge>
-                </div>
-                <span className="tabular-nums text-sm font-medium text-dark-700 dark:text-dark-300 shrink-0">
-                    {formatCurrency(row.amount)}
+                <span className="min-w-0 truncate text-[13px] font-semibold text-ob-ink" title={row.category_label}>
+                    {row.category_label}
                 </span>
+                <span className="shrink-0 text-[13px] font-semibold tabular-nums text-ob-ink">{formatCurrency(row.amount)}</span>
             </div>
+            {/* Satu hue satu makna: pemasukan = ob-pos, pengeluaran = ob-neg (merah = lewat tempo). */}
+            <Badge variant={type === 'income' ? 'green' : 'orange'} size="sm" className="self-start">
+                {type === 'income' ? t('Pemasukan') : t('Pengeluaran')}
+            </Badge>
             <Combobox
                 options={options}
                 value={null}
@@ -329,6 +329,15 @@ function UncatRow({ row, type, onSelect, processing }: UncatRowProps) {
                 placeholder={processing ? t('Menyimpan...') : t('Pilih grup L/R →')}
                 disabled={processing}
             />
+        </li>
+    );
+}
+
+function UncatSection({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <div className="flex flex-col gap-2">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ob-ink-3">{title}</h3>
+            <ul className="m-0 flex list-none flex-col p-0">{children}</ul>
         </div>
     );
 }
@@ -341,6 +350,8 @@ function UncategorizedPanel({
     unclassifiedTypes: Record<string, 'income' | 'expense'>;
 }) {
     const [processingId, setProcessingId] = React.useState<number | null>(null);
+    const [saranOpen, setSaranOpen] = React.useState(false);
+    const { can } = useCan();
 
     const incomeRows = report.unclassified.income.by_category;
     const expenseRows = report.unclassified.expense.by_category;
@@ -356,73 +367,75 @@ function UncategorizedPanel({
         });
     }
 
-    // Success state — everything classified
+    // Semua sudah diklasifikasi
     if (totalCount === 0) {
         return (
-            <Card className="border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/50 dark:bg-emerald-950/20">
-                <CardContent className="p-5 text-center">
-                    <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
-                    <h3 className="mt-3 font-semibold text-emerald-900 dark:text-emerald-200">{t('Semua sudah diklasifikasi')}</h3>
-                    <p className="mt-1 text-xs text-emerald-800/80 dark:text-emerald-300/80">
-                        {t('Tidak ada transaksi yang terlewat dari Laba Rugi pada periode ini.')}
-                    </p>
-                </CardContent>
-            </Card>
+            <section className="flex items-start gap-3 rounded-3xl border border-ob-line bg-ob-card p-[22px]">
+                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ob-chip">
+                    <CheckCircle2 className="h-4 w-4 text-ob-pos" />
+                </span>
+                <div className="min-w-0">
+                    <h2 className="text-base font-semibold text-ob-ink">{t('Semua sudah diklasifikasi')}</h2>
+                    <p className="mt-0.5 text-[13px] text-ob-ink-2">{t('Tidak ada transaksi yang terlewat dari Laba Rugi pada periode ini.')}</p>
+                </div>
+            </section>
         );
     }
 
     return (
-        <Card className="border-orange-200 dark:border-orange-900/50 bg-orange-50/30 dark:bg-orange-950/10">
-            <CardContent className="p-5 space-y-4">
-                <div className="flex items-start gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center shrink-0">
-                        <TriangleAlert className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-orange-900 dark:text-orange-200">
-                            {t('Perlu Diklasifikasi')} <span className="text-orange-600 dark:text-orange-400">({totalCount})</span>
-                        </h3>
-                        <p className="mt-0.5 text-xs text-orange-800/80 dark:text-orange-300/80">
-                            <Trans
-                                i18nKey="Total <b>{{amount}}</b> belum masuk laporan. Pilih grup L/R untuk masing-masing kategori."
-                                values={{ amount: formatCurrency(totalAmount) }}
-                                components={{ b: <span className="font-medium tabular-nums" /> }}
-                            />
-                        </p>
-                    </div>
-                </div>
+        <Widget
+            title={t('Perlu Diklasifikasi')}
+            count={String(totalCount)}
+            action={<StatusPill tone="wait">{t('Belum masuk laporan')}</StatusPill>}
+            bodyClassName="gap-4"
+        >
+            <p className="text-[13px] text-ob-ink-2">
+                <Trans
+                    i18nKey="Total <b>{{amount}}</b> belum masuk laporan. Pilih grup L/R untuk masing-masing kategori."
+                    values={{ amount: formatCurrency(totalAmount) }}
+                    components={{ b: <span className="font-semibold tabular-nums text-ob-ink" /> }}
+                />
+            </p>
 
-                {incomeRows.length > 0 && (
-                    <div className="space-y-2">
-                        <h4 className="text-[10px] font-bold uppercase tracking-widest text-orange-700 dark:text-orange-400/80">{t('Pemasukan')}</h4>
-                        {incomeRows.map((r) => (
-                            <UncatRow
-                                key={`ui-${r.category_id ?? 'orphan'}`}
-                                row={r}
-                                type={r.category_id ? unclassifiedTypes[String(r.category_id)] ?? 'income' : null}
-                                onSelect={handleSelect}
-                                processing={processingId === r.category_id}
-                            />
-                        ))}
-                    </div>
-                )}
+            {/* Saran sekaligus: ikut induk (gratis) lalu AI; menerapkan butuh izin kelola kategori. */}
+            {can('manage categories') && (
+                <>
+                    <Button type="button" onClick={() => setSaranOpen(true)} className="w-full gap-1.5">
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        {t('Sarankan semua')}
+                    </Button>
+                    <SaranGrupLrDialog open={saranOpen} onOpenChange={setSaranOpen} />
+                </>
+            )}
 
-                {expenseRows.length > 0 && (
-                    <div className="space-y-2">
-                        <h4 className="text-[10px] font-bold uppercase tracking-widest text-orange-700 dark:text-orange-400/80">{t('Pengeluaran')}</h4>
-                        {expenseRows.map((r) => (
-                            <UncatRow
-                                key={`ue-${r.category_id ?? 'orphan'}`}
-                                row={r}
-                                type={r.category_id ? unclassifiedTypes[String(r.category_id)] ?? 'expense' : null}
-                                onSelect={handleSelect}
-                                processing={processingId === r.category_id}
-                            />
-                        ))}
-                    </div>
-                )}
-            </CardContent>
-        </Card>
+            {incomeRows.length > 0 && (
+                <UncatSection title={t('Pemasukan')}>
+                    {incomeRows.map((r) => (
+                        <UncatRow
+                            key={`ui-${r.category_id ?? 'orphan'}`}
+                            row={r}
+                            type={r.category_id ? unclassifiedTypes[String(r.category_id)] ?? 'income' : null}
+                            onSelect={handleSelect}
+                            processing={processingId === r.category_id}
+                        />
+                    ))}
+                </UncatSection>
+            )}
+
+            {expenseRows.length > 0 && (
+                <UncatSection title={t('Pengeluaran')}>
+                    {expenseRows.map((r) => (
+                        <UncatRow
+                            key={`ue-${r.category_id ?? 'orphan'}`}
+                            row={r}
+                            type={r.category_id ? unclassifiedTypes[String(r.category_id)] ?? 'expense' : null}
+                            onSelect={handleSelect}
+                            processing={processingId === r.category_id}
+                        />
+                    ))}
+                </UncatSection>
+            )}
+        </Widget>
     );
 }
 
@@ -536,10 +549,10 @@ export default function ProfitLossIndex() {
 
                         {/* Quick reference card */}
                         <Card className="mt-4 hidden xl:block">
-                            <CardContent className="p-4 space-y-2 text-xs text-dark-600 dark:text-dark-400">
-                                <div className="flex items-center gap-2 text-dark-900 dark:text-dark-50">
-                                    <FileBarChart className="w-4 h-4 text-primary-500" />
-                                    <span className="font-medium">{t('Tentang laporan ini')}</span>
+                            <CardContent className="flex flex-col gap-2 p-[22px] text-[13px] text-ob-ink-2">
+                                <div className="flex items-center gap-2 text-ob-ink">
+                                    <FileBarChart className="h-4 w-4 text-ob-ink-2" aria-hidden="true" />
+                                    <span className="font-semibold">{t('Tentang laporan ini')}</span>
                                 </div>
                                 <p>
                                     <Trans i18nKey="Basis <b>kas</b>: pendapatan dihitung saat uang masuk." components={{ b: <strong /> }} />

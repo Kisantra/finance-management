@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { companyUrl } from '@/lib/company';
 import { cn, toastErrors } from '@/lib/utils';
 import type { SharedProps } from '@/types';
-import { plGroupLabel } from './pl-groups';
+import { plGroupLabel } from '@/lib/pl-groups';
 import { t, tk, Trans } from '@/i18n';
 
 /* ─────────────────────────────────── types (CategoryTemplateService::plan) ─── */

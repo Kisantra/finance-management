@@ -136,8 +136,8 @@ return [
 ];
 ```
 
-4. `TransactionCategory::create($request->validated())`.
-5. Respons ganda: request biasa → redirect back + flash "Kategori berhasil ditambahkan."; request `wantsJson()` → JSON 201 `{id, label, type, parent_id}` — dipakai fitur "buat kategori inline" dari modul lain tanpa meninggalkan form.
+4. **Subkategori ikut grup induk** (sejak 2026-12-03): bila `pl_group` kosong, `TransactionCategory::grupWarisan()` mengisinya dengan grup induk yang sejenis (pemasukan/pengeluaran saja) — sebelumnya setiap **+ Tambah** di dialog Catat menghasilkan subkategori tanpa grup yang transaksinya tidak masuk Laba Rugi. Grup yang dipilih pengguna tetap dipakai; form halaman ini juga mengisi Grup L/R dari induk yang dipilih (`parentOptions[].pl_group`). Lalu `TransactionCategory::create($data)`. Dikunci `tests/Feature/KategoriWarisanGrupTest.php`.
+5. Respons ganda: request biasa → redirect back + flash "Kategori berhasil ditambahkan."; request `wantsJson()` → JSON 201 `{id, label, type, parent_id, pl_group}` — dipakai fitur "buat kategori inline" dari modul lain tanpa meninggalkan form.
 
 ### Update Kategori — `PUT /transaction-categories/{transactionCategory}`
 

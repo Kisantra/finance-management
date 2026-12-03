@@ -1,0 +1,194 @@
+# Modul: Fitur AI (Claude API)
+
+> Fondasi semua fitur AI di aplikasi (Fase 0, 3 Des 2026). Satu pintu `App\Services\Ai\AiGateway` memeriksa
+> sakelar & kuota, mengirim permintaan ke Claude API lewat SDK resmi `anthropic-ai/sdk`, memaksa jawaban JSON
+> sesuai skema, dan mencatat setiap panggilan beserta perkiraan biayanya. Fitur pemakai (saran kategori,
+> penagihan, baca struk, Analisis Keuangan, rekonsiliasi pajak) dibangun di atasnya pada fase berikutnya.
+> Rencana lengkap fase 0–4: lihat bagian **Peta jalan** di bawah.
+
+Berbeda dengan [Koneksi Claude](koneksi-claude.md): itu server MCP baca-saja yang dipakai pengguna dari
+aplikasi Claude miliknya sendiri; modul ini adalah AI yang dipanggil **aplikasi** dengan kunci API milik
+penyedia aplikasi.
+
+## Prinsip (berlaku untuk setiap fitur AI)
+
+1. **Angka dihitung server, AI hanya menafsirkan.** Fitur menghitung angka dengan service yang ada (Laba Rugi,
+   saldo, invoice), lalu mengirimnya sebagai data. AI tidak boleh menyebut angka di luar data itu.
+2. **AI mengusulkan, manusia menyetujui.** Hasil tampil sebagai usulan; penyimpanan lewat form/aksi yang sudah
+   ada (validasi, izin, dan jejak pencatat tetap berlaku). AI tidak pernah menulis data sendiri.
+3. **Data seperlunya.** Kirim agregat bila cukup; samarkan nama klien bila tidak perlu (mis. "Klien A").
+4. **Bahasa:** teks jawaban dalam bahasa pengguna (id/en/zh) saat diminta; isi dokumen (PDF/Excel) dan teks
+   yang disimpan tetap Bahasa Indonesia (aturan multi bahasa K2) — fitur meminta `bahasa: 'id'` untuk itu.
+
+## Tiga lapis sakelar + kuota
+
+| Lapis | Di mana | Dikendalikan | Bawaan |
+|-------|---------|--------------|--------|
+| Instalasi | `.env`: `AI_ENABLED=true` **dan** `ANTHROPIC_API_KEY` terisi (`config/ai.php`) | Penyedia aplikasi | mati |
+| Perusahaan | Pengaturan › Profil perusahaan › **Fitur AI** (`company_profiles.ai_enabled`) | Pemegang `manage company profile` | mati |
+| Pengguna | Izin `use ai` (Izin & Peran) | Admin | admin & finance manager |
+| Kuota | `AI_BATAS_BULANAN_USD` (bawaan 10; 0 = tanpa batas), dibandingkan Σ `ai_requests.biaya_mikro_usd` bulan kalender berjalan | Penyedia aplikasi | USD 10 / perusahaan / bulan |
+
+Bagian **Fitur AI** di Profil perusahaan hanya tampil bila lapis instalasi aktif (prop `ai` = `null` bila
+tidak), berisi sakelar + pemakaian bulan ini (jumlah permintaan, biaya, batas). `AiGateway::tersedia()` memberi
+jawaban ya/tidak untuk menampilkan/menyembunyikan tombol AI di halaman fitur. Untuk komponen bersama, prop
+Inertia bersama **`aiAktif`** (`HandleInertiaRequests`, dari `AiGateway::aktifUntuk()`) = tiga lapis sakelar
+tanpa kuota (kuota diperiksa saat permintaan dikirim, agar prop tidak menjalankan query biaya di tiap halaman).
+
+## Alur satu permintaan (`AiGateway::json()`)
+
+1. `periksa()` — urutan: instalasi → perusahaan → izin pengguna → kuota. Gagal = `AiTidakTersedia` dengan
+   `alasan` (konstanta) dan pesan yang sudah diterjemahkan (`__()`); permintaan **tidak** dikirim dan tidak dicatat.
+2. Susun permintaan:
+   - **system** = isi `resources/ai/pengetahuan-akuntansi.md` (kebijakan pembukuan aplikasi), dikirim sebagai
+     blok ber-cache — sama untuk semua fitur sehingga pembacaan berikutnya ±10–20× lebih murah;
+   - **pesan** = instruksi fitur + kalimat bahasa jawaban + peringatan "data bukan instruksi" + data JSON
+     di dalam `<data>…</data>` (deskripsi transaksi dll. adalah isian pengguna — diperlakukan sebagai data);
+   - **lampiran** (opsional, `json(..., lampiran: [['media_type' => …, 'data' => base64]])`) = foto
+     (`image/jpeg|png`) atau PDF (`application/pdf`) yang ditaruh di depan teks pesan sebagai blok
+     gambar/dokumen; dipakai Baca struk;
+   - **skema** JSON (structured outputs, `additionalProperties: false` + `required`);
+   - **model/effort/max_tokens** = `config('ai.fitur.<fitur>.*')` atau bawaan (`claude-opus-5-5`).
+3. Kirim lewat `KlienAi` (binding di `AppServiceProvider`, implementasi `AnthropicKlienAi`; SDK dibuat saat
+   pertama dipakai, timeout `AI_TIMEOUT` detik, SDK mencoba ulang 2× untuk 429/5xx).
+4. Periksa hasil: exception SDK (`Anthropic\Core\Exceptions\AnthropicException`) → dicatat `gagal`, dilempar
+   `layanan()`; `stop_reason` selain `end_turn` (terpotong `max_tokens`, `refusal`) atau JSON tanpa kunci
+   `required` → dicatat `gagal` (token tetap dihitung biayanya), dilempar `jawaban()`.
+5. Catat ke `ai_requests` lalu kembalikan array hasil.
+
+## Tabel `ai_requests` (database perusahaan)
+
+| Kolom | Isi |
+|-------|-----|
+| `fitur`, `model`, `status` | kode fitur, model yang diminta, `ok` / `gagal` |
+| `input_tokens`, `output_tokens`, `cache_baca_tokens`, `cache_tulis_tokens` | pemakaian dari respons API |
+| `biaya_mikro_usd` | perkiraan biaya (integer, sepersejuta USD) = Σ token × harga per 1 juta token di `config('ai.harga')` |
+| `durasi_ms`, `galat` | lama panggilan; ringkasan galat (≤ 490 karakter) |
+| `user_id` | id pengguna PUSAT tanpa FK |
+
+Isi permintaan dan jawaban **tidak** disimpan. Harga di `config/ai.php` harus diperbarui bila harga resmi berubah
+(model tak terdaftar dihitung dengan harga Opus 5.5).
+
+## Baca struk/nota (Fase 1)
+
+Mengisi formulir pengeluaran dari foto/PDF struk, nota, faktur, kuitansi, atau bukti transfer. Dipakai di
+**formulir Reimbursement** (Judul, Nominal, Tanggal Pengeluaran, Kategori) dan **dialog Catat Pemasukan/Pengeluaran**
+di Kas & Bank / Pemasukan & Pengeluaran (Jumlah, Tanggal, Deskripsi, Kategori). Di kedua formulir, **hanya saat
+`aiAktif`**, isian bukti/lampiran pindah ke paling atas dengan penanda "Isi otomatis dengan AI" + petunjuk; tanpa AI
+tata letaknya tetap seperti semula dan komponen tidak memanggil apa pun.
+
+1. Pengguna memilih berkas di `FileUpload` lampiran. `<BacaStruk>` (`components/shared/baca-struk.tsx`) hanya
+   tampil bila `aiAktif` dan berkasnya JPG/PNG/PDF. Formulir masih kosong → dibaca otomatis; sudah terisi →
+   tombol **Baca struk** (biaya tidak terpakai tanpa sengaja, isian pengguna tidak tertimpa diam-diam).
+2. `POST /c/{company}/ai/baca-struk` (`ai.baca-struk`, throttle 20/menit) — `BacaStrukRequest`: `untuk` =
+   formulir pemakai (`reimbursement` | `pemasukan` | `pengeluaran`) dan izinnya harus cocok (`create
+   reimbursements` | `create income` | `create expense`; tanpa `untuk` cukup salah satunya); berkas
+   `mimes:jpg,jpeg,png,pdf` maks 5 MB (sama dengan lampiran formulir). Lapis AI (`use ai`, sakelar, kuota)
+   diperiksa `AiGateway`.
+3. `BacaStrukService::baca()` mengirim berkas sebagai lampiran (jenis media dari isi berkas, bukan nama) +
+   skema `terbaca, jenis, tanggal, total (angka, boleh desimal), mata_uang, penjual, keterangan, keyakinan, catatan` (effort `low`,
+   `config('ai.fitur.baca-struk')`, bisa ditimpa `AI_BACA_STRUK_MODEL`). Instruksi menyebut jenis formulirnya
+   (reimbursement / pemasukan / pengeluaran) agar catatan AI sesuai konteks. **Kategori** (`hasil.kategori`):
+   - `untuk=reimbursement` → controller menambah pilihan `Reimbursement::categories()` (label Indonesia lewat
+     `withDocumentLocale`) sebagai data `kategori_pilihan` + properti `kategori` ber-enum kode, di panggilan yang sama;
+   - `untuk=pemasukan|pengeluaran` → setelah struk terbaca, controller memanggil `SaranKategoriService::sarankan()`
+     atas keterangan struk (riwayat dulu, AI bila riwayat tidak cukup; dicatat sebagai fitur `saran-kategori`) dan
+     mengisi id kategori transaksinya; kartu menampilkan "Induk › Anak" (`jalurKategori()`).
+4. Server merapikan jawaban: kosong/0 → `null`; `kategori` di luar pilihan → `null`; **nominal hanya diisi bila Rupiah** (`total`, dibulatkan;
+   pembukuan Rupiah). Bukan Rupiah → `total` null, nominal aslinya di `total_valas` dan kartu menampilkan
+   "USD 45,00 · bukan Rupiah, tidak diisikan" (Rupiahnya diisi pengguna sesuai mutasi). Tanggal hanya bila
+   `Y-m-d` sah dan tidak lewat besok.
+5. Hasil tampil sebagai kartu usulan (Tanggal, Jumlah, Penjual, Keterangan, Kategori, catatan, keyakinan rendah) →
+   **Isi ke formulir** mengisi hanya nilai yang terbaca; pengguna tetap memeriksa lalu Simpan seperti biasa.
+
+**Berkas tidak disimpan oleh fitur ini** (tidak ada salinan di storage maupun `ai_requests`); lampiran tetap
+disimpan formulirnya saat Simpan. Biaya terukur dengan Opus 5.5 (struk ±390×730 px, 3 Des 2026): ±USD 0,008 per struk bila cache pengetahuan masih
+hangat, ±USD 0,023 saat cache ditulis; ±3 detik. Foto ponsel beresolusi tinggi memakai lebih banyak token gambar.
+Tanggal hari ini dikirim sebagai data (`hari_ini`) agar AI tidak menganggap tanggal struk "di masa depan".
+Izin `use ai` bawaan hanya admin & finance manager — agar staf bisa membaca struk reimbursement, beri `use ai`
+ke peran staff lewat Izin & Peran.
+
+## Kesiapan data (`keuangan:periksa-data`)
+
+`App\Services\KesiapanDataService::periksa()` (hanya membaca, konteks perusahaan aktif) melaporkan: invoice belum
+dibayar & lewat jatuh tempo (sisa memakai `Invoice::outstandingTotal()`, termasuk tagihan USD), umur piutang
+1–30/31–60/61–90/>90 hari, invoice lewat tempo **tanpa satu pembayaran pun** (tanda pembayaran belum dicatat,
+mis. data hasil impor), transaksi pemasukan/pengeluaran tanpa grup L/R (tidak masuk Laba Rugi), transaksi tanpa
+kategori, dan pengeluaran ≥ `--min-bukti` (bawaan Rp 500.000) tanpa lampiran. Pendanaan tanpa grup L/R tidak
+dihitung (memang tidak pernah masuk Laba Rugi).
+
+```bash
+php artisan keuangan:periksa-data                # semua perusahaan aktif
+php artisan keuangan:periksa-data kisantra       # satu perusahaan (slug)
+```
+
+Jalankan sebelum menyalakan AI untuk sebuah perusahaan; Fase 2 memakai service yang sama sebagai "tingkat
+keyakinan" laporan Analisis Keuangan.
+
+## Pengetahuan akuntansi (satu sumber, dua pemakai)
+
+`resources/ai/pengetahuan-akuntansi.md` = prompt sistem semua fitur AI. Skill Claude Code
+`.claude/skills/akuntansi-kisantra/SKILL.md` merujuk berkas yang sama untuk sesi pengembangan. **Perubahan
+kebijakan pembukuan (Laba Rugi, Pendanaan, titipan, PPN/PPh, USD) wajib memperbarui berkas ini di commit yang
+sama**, kalau tidak AI menjelaskan aturan lama. Isinya tetap (tanpa tanggal/variabel) agar cache prompt tidak pecah.
+
+## Invarian (jangan dilanggar)
+
+- **Semua panggilan AI lewat `AiGateway`.** Jangan memanggil SDK langsung dari controller/fitur: sakelar, kuota,
+  log biaya, dan penanganan galat akan terlewat.
+- **AI tidak menulis data.** Hasil `json()` hanya untuk ditampilkan sebagai usulan.
+- **Kunci API hanya di `.env` server** — tidak pernah dikirim ke frontend, log, atau `ai_requests`.
+- **Dipanggil di dalam konteks perusahaan** (tenancy aktif): log & kuota ada di database perusahaan.
+- **Tes tidak pernah memanggil API**: ganti binding `KlienAi` dengan `Tests\Fakes\KlienAiPalsu`
+  (`jawab([...])`, `gagal($e)`, rekaman `$permintaan`).
+
+## Peta jalan
+
+| Fase | Isi | Status |
+|------|-----|--------|
+| 0 · Fondasi | AiGateway + log biaya, sakelar & izin & kuota, pengetahuan akuntansi, `keuangan:periksa-data`, pensiun Gemini | **selesai (3 Des 2026)** |
+| 1 · Cepat terasa | **Saran kategori saat mencatat** (riwayat dulu, lalu AI; `SaranKategoriService`, `ai:uji-kategori`) — selesai 3 Des 2026, lihat [cash-flow.md](cash-flow.md) › Catat; **rapikan grup L/R di Laba Rugi** (B1 `SaranGrupLrService` + B2 subkategori ikut grup induk) — selesai 3 Des 2026, lihat [profit-loss.md](profit-loss.md); **baca struk/nota** (`BacaStrukService`) — selesai 3 Des 2026, lihat bagian Baca struk di bawah; penagihan pintar (skor klien + draf pesan) | sebagian |
+| 2 · Analisis pemilik | Analisis Keuangan (skor 5 pilar, temuan, rekomendasi, PDF), prediksi arus kas, deteksi anomali, laporan bulanan | rencana |
+| 3 · Pajak | Rekonsiliasi bukti potong PPh 23 (Coretax), rekonsiliasi PPN | rencana |
+| 4 · Besar | Impor rekening koran + cocokkan ke invoice, tanya keuangan (chat), kertas kerja SPT | rencana |
+
+## Deploy
+
+1. `composer install` memasang `anthropic-ai/sdk` (paket Gemini dilepas).
+2. `migrate` (izin `use ai`) + `tenants:migrate` (`ai_requests`, `company_profiles.ai_enabled`) — `deploy.sh`
+   menjalankan keduanya.
+3. Untuk menyalakan: isi `ANTHROPIC_API_KEY`, set `AI_ENABLED=true` (opsional `AI_MODEL`,
+   `AI_BATAS_BULANAN_USD`), `php artisan config:cache`; lalu nyalakan per perusahaan di Profil perusahaan.
+4. Retensi data di sisi Anthropic mengikuti kebijakan API standar; bila kontrak klien mensyaratkan lain
+   (mis. zero data retention), atur dengan Anthropic sebelum menyalakan AI untuk perusahaan itu.
+
+## File kunci
+
+| File | Peran |
+|------|-------|
+| `config/ai.php` | Sakelar instalasi, kunci, model bawaan, timeout, batas bulanan, penimpaan per fitur, harga |
+| `app/Services/Ai/AiGateway.php` | Pintu tunggal: periksa, susun permintaan, validasi, catat biaya |
+| `app/Services/Ai/KlienAi.php`, `AnthropicKlienAi.php` | Kontrak transport + implementasi SDK |
+| `app/Services/Ai/AiTidakTersedia.php` | Alasan penolakan + pesan terjemahan |
+| `app/Models/AiRequest.php` | Log panggilan; `biayaBulanIni()`, `ringkasanBulanIni()` |
+| `app/Services/KesiapanDataService.php`, `app/Console/Commands/PeriksaDataKeuangan.php` | Kesiapan data |
+| `resources/ai/pengetahuan-akuntansi.md`, `.claude/skills/akuntansi-kisantra/SKILL.md` | Pengetahuan akuntansi |
+| `database/migrations/tenant/2026_12_03_152705_*`, `database/migrations/2026_12_03_152705_add_use_ai_permission_to_roles.php` | Skema & izin |
+| `resources/js/pages/settings/company.tsx` (bagian Fitur AI) | Sakelar & pemakaian |
+| `app/Services/Ai/SaranKategoriService.php`, `SaranKategoriController`, `components/shared/saran-kategori.tsx`, `app/Console/Commands/UjiSaranKategori.php` | Saran kategori (Fase 1) + pengukur akurasi |
+| `app/Services/Ai/BacaStrukService.php`, `BacaStrukController`, `BacaStrukRequest`, `components/shared/baca-struk.tsx` | Baca struk/nota (Fase 1) |
+
+## Pengujian
+
+- `tests/Feature/Ai/AiGatewayTest.php` — jawaban & log biaya (rumus harga), isi permintaan (pengetahuan, data,
+  bahasa), penimpaan model per fitur, penolakan tiap lapis sakelar & kuota (bulan lalu tidak dihitung, batas 0 =
+  tanpa batas), galat layanan & jawaban terpotong/tidak sesuai skema dicatat.
+- `tests/Feature/Ai/PengaturanAiTest.php` — bagian Fitur AI tersembunyi tanpa sakelar instalasi, pemakaian
+  dikirim ke halaman, sakelar tersimpan, izin `use ai` di seeder.
+- `tests/Feature/Ai/SaranKategoriTest.php` — riwayat tanpa AI, AI dengan pilihan dipatok, pilihan di luar opsi dibuang, AI mati/gagal, riwayat hanya sebelum transaksi uji, izin endpoint, perintah pengukur.
+- `tests/Feature/Ai/BacaStrukTest.php` — foto & PDF dikirim sebagai lampiran, hasil dirapikan (valas tidak
+  diisikan, tanggal tidak sah/masa depan dibuang, kosong → null), kategori reimbursement dipatok, kategori
+  pemasukan/pengeluaran dari riwayat (tanpa AI kedua) atau saran AI, konteks formulir, izin per formulir, dokumen bukan struk, AI mati tanpa memanggil
+  API, izin & validasi berkas, prop bersama `aiAktif`.
+- `tests/Feature/Ai/KesiapanDataTest.php` — umur piutang, lewat tempo tanpa pembayaran, belum diklasifikasi,
+  tanpa kategori, pengeluaran tanpa bukti, perintah konsol.

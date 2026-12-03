@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\BacaStrukController;
 use App\Http\Controllers\BankAccountController;
 use App\Http\Controllers\BankTransactionController;
 use App\Http\Controllers\CashFlowController;
@@ -22,6 +23,8 @@ use App\Http\Controllers\ProfitLossReportController;
 use App\Http\Controllers\ReceivableController;
 use App\Http\Controllers\RecurringInvoiceController;
 use App\Http\Controllers\ReimbursementController;
+use App\Http\Controllers\SaranGrupLrController;
+use App\Http\Controllers\SaranKategoriController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\Settings\CompanyController;
 use App\Http\Controllers\Settings\CustomFontController;
@@ -48,7 +51,6 @@ use App\Services\CompanyInvoiceTemplate;
 use App\Services\FundRequestExportService;
 use App\Services\InvoiceNumberService;
 use App\Services\InvoicePrintService;
-use App\Services\JournalService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -101,45 +103,10 @@ $companyMiddleware = [
 
 Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () {
 
-    Route::get('/api/transaction-categories', function (Request $request) {
-        $type = $request->input('type');
-
-        $categoryTypes = match ($type) {
-            'credit' => ['income', 'adjustment', 'transfer'],
-            'debit' => ['expense', 'adjustment', 'transfer'],
-            'income' => ['income'],
-            'expense' => ['expense'],
-            'adjustment' => ['adjustment'],
-            'transfer' => ['transfer'],
-            default => ['income', 'expense', 'adjustment', 'transfer'],
-        };
-
-        $options = TransactionCategory::whereNull('parent_id')
-            ->whereIn('type', $categoryTypes)
-            ->with('children')
-            ->orderBy('type')
-            ->orderBy('label')
-            ->get()
-            ->flatMap(function ($parent) {
-                $items = [];
-                $items[] = ['label' => $parent->label, 'value' => $parent->id, 'disabled' => true];
-                foreach ($parent->children as $child) {
-                    // journal_account: akun lawan di pratinjau jurnal dialog Catat (JournalService).
-                    $items[] = ['label' => '↳ '.$child->label, 'value' => $child->id, 'journal_account' => JournalService::counterAccountFor($child)];
-                }
-
-                return $items;
-            })
-            ->values();
-
-        // Grup Pendanaan selalu TERAKHIR: dialog Catat Pemasukan/Pengeluaran (credit/debit) hanya
-        // sub non-sistem; tanpa `type` (filter tab transaksi Kas & Bank) juga pokok utang/piutang.
-        return match ($type) {
-            'credit', 'debit' => $options->concat(TransactionCategory::financingOptions())->values(),
-            null, '' => $options->concat(TransactionCategory::financingOptions(true))->values(),
-            default => $options,
-        };
-    })->middleware('can:view categories')->name('api.transaction-categories');
+    // Opsi pemilih kategori (dialog Catat, filter) — satu sumber dengan saran kategori AI.
+    Route::get('/api/transaction-categories', fn (Request $request) => TransactionCategory::opsiPemilih($request->input('type')))
+        ->middleware('can:view categories')
+        ->name('api.transaction-categories');
 
     Route::get('/api/bank-accounts', function () {
         return BankAccount::orderBy('bank_name')
@@ -405,6 +372,17 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
         ->name('bank-transactions.bulk-destroy');
     Route::post('/bank-transactions/transfer', [BankTransactionController::class, 'transfer'])
         ->name('bank-transactions.transfer');
+    // Saran kategori dialog Catat (riwayat dulu, lalu AI). Izin di SaranKategoriRequest; dibatasi
+    // 30/menit per pengguna karena langkah AI-nya berbiaya.
+    // Baca foto/PDF struk untuk mengisi formulir (Reimbursement, Catat). Izin di BacaStrukRequest;
+    // dibatasi karena tiap baca memanggil AI.
+    Route::post('/ai/baca-struk', BacaStrukController::class)
+        ->middleware('throttle:20,1')
+        ->name('ai.baca-struk');
+
+    Route::post('/bank-transactions/saran-kategori', SaranKategoriController::class)
+        ->middleware('throttle:30,1')
+        ->name('bank-transactions.saran-kategori');
 
     Route::get('/bank-account/export/pdf', [CashFlowExportController::class, 'exportPdf'])
         ->middleware(['can:view bank-accounts', 'locale.dokumen'])
@@ -458,6 +436,9 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
         Route::post('/transaction-categories/template', [TransactionCategoryController::class, 'applyTemplate'])->middleware('can:manage categories')->name('transaction-categories.template');
         Route::put('/transaction-categories/{transactionCategory}', [TransactionCategoryController::class, 'update'])->middleware('can:manage categories')->name('transaction-categories.update');
         Route::patch('/transaction-categories/{transactionCategory}/pl-group', [TransactionCategoryController::class, 'updatePlGroup'])->middleware('can:manage categories')->name('transaction-categories.pl-group');
+        // Rapikan grup L/R sekaligus (dialog Laba Rugi): saran (riwayat induk lalu AI, berbiaya → dibatasi) & terapkan.
+        Route::post('/transaction-categories/saran-grup-lr', SaranGrupLrController::class)->middleware(['can:manage categories', 'throttle:10,1'])->name('transaction-categories.saran-grup-lr');
+        Route::post('/transaction-categories/terapkan-grup-lr', [TransactionCategoryController::class, 'terapkanGrupLr'])->middleware('can:manage categories')->name('transaction-categories.terapkan-grup-lr');
         Route::delete('/transaction-categories/{transactionCategory}', [TransactionCategoryController::class, 'destroy'])->middleware('can:manage categories')->name('transaction-categories.destroy');
     });
 

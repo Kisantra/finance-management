@@ -73,8 +73,8 @@ class ProvisioningPipelineTest extends TenancyTestCase
         $this->assertSame('active', $company->status, 'MarkCompanyActive tidak dijalankan - status perusahaan tidak active.');
 
         $this->assertTrue(
-            $company->database()->manager()->databaseExists('tenant_'.$company->getTenantKey()),
-            'CreateDatabase tidak membuat database tenant_'.$company->getTenantKey().'.'
+            $company->database()->manager()->databaseExists(self::databaseName($company->getTenantKey())),
+            'CreateDatabase tidak membuat database '.self::databaseName($company->getTenantKey()).'.'
         );
 
         $koneksi = self::connectionFor($company->getTenantKey());
@@ -165,8 +165,9 @@ class ProvisioningPipelineTest extends TenancyTestCase
     {
         $slug = 'prov-ada-'.bin2hex(random_bytes(2));
         $this->dibuat[] = $slug;
-        DB::connection('mysql')->statement("CREATE DATABASE `tenant_{$slug}`");
-        DB::connection('mysql')->statement("CREATE TABLE `tenant_{$slug}`.`milik_instalasi_lain` (id INT)");
+        $database = self::databaseName($slug);
+        DB::connection('mysql')->statement("CREATE DATABASE `{$database}`");
+        DB::connection('mysql')->statement("CREATE TABLE `{$database}`.`milik_instalasi_lain` (id INT)");
 
         $this->actingAs($this->adminOrganisasi())
             ->post('/c/'.$this->slug(0).'/admin/companies', [
@@ -178,7 +179,7 @@ class ProvisioningPipelineTest extends TenancyTestCase
 
         $this->assertNull(DB::connection('mysql')->table('companies')->where('id', $slug)->first());
         $this->assertNotNull(
-            DB::connection('mysql')->selectOne("SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'tenant_{$slug}' AND TABLE_NAME = 'milik_instalasi_lain'"),
+            DB::connection('mysql')->selectOne("SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = '".self::databaseName($slug)."' AND TABLE_NAME = 'milik_instalasi_lain'"),
             'Database yang sudah ada tidak boleh dihapus atau diubah.'
         );
     }
@@ -319,7 +320,7 @@ class ProvisioningPipelineTest extends TenancyTestCase
 
     private function buangTenant(string $slug): void
     {
-        DB::connection('mysql')->statement("DROP DATABASE IF EXISTS `tenant_{$slug}`");
+        DB::connection('mysql')->statement('DROP DATABASE IF EXISTS `'.self::databaseName($slug).'`');
         DB::connection('mysql')->table('company_user')->where('company_id', $slug)->delete();
         DB::connection('mysql')->table('companies')->where('id', $slug)->delete();
 

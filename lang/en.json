@@ -460,5 +460,14 @@
     "Total tagihan USD": "USD amount due",
     "USD yang diterima harus berupa angka.": "The USD received must be a number.",
     "USD yang diterima harus lebih dari 0.": "The USD received must be greater than 0.",
-    "USD yang diterima wajib diisi.": "Enter the USD received."
+    "USD yang diterima wajib diisi.": "Enter the USD received.",
+    "Fitur AI belum diaktifkan di aplikasi ini.": "AI features are not enabled in this application.",
+    "Fitur AI belum dinyalakan untuk perusahaan ini. Admin bisa menyalakannya di Profil perusahaan.": "AI features are not turned on for this company. An admin can turn them on in Company profile.",
+    "Peran Anda tidak punya izin memakai fitur AI.": "Your role doesn't have permission to use AI features.",
+    "Kuota AI perusahaan ini untuk bulan ini sudah habis. Coba lagi bulan depan atau hubungi admin.": "This company's AI quota for this month is used up. Try again next month or contact an admin.",
+    "Layanan AI sedang tidak dapat dihubungi. Coba lagi beberapa saat lagi.": "The AI service can't be reached right now. Please try again in a moment.",
+    "Jawaban AI tidak dapat dipakai. Coba lagi.": "The AI response couldn't be used. Please try again.",
+    "Kategori sistem \":nama\" tidak dapat diubah.": "System category \":nama\" can't be changed.",
+    "Grup Laba Rugi untuk \":nama\" tidak cocok dengan jenis kategorinya.": "The profit & loss group for \":nama\" doesn't match its category type.",
+    "Grup Laba Rugi diterapkan ke :count kategori.": "Profit & loss group applied to categories: :count."
 }
