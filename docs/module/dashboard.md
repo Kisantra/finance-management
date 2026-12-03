@@ -166,6 +166,20 @@ if ($user->can('disburse fund requests')) {
 }
 ```
 
+### Semua perusahaan (`GET /grup`, anggota ≥ 2 perusahaan)
+
+Halaman central (di luar `/c/{company}`) berisi ringkasan singkat setiap perusahaan tempat pengguna menjadi anggota. Menggantikan halaman "Pilih Perusahaan" lama (berkasnya dihapus 3 Des 2026).
+
+**Alur step-by-step:**
+1. Semua jalur masuk (login, verifikasi email, konfirmasi sandi, tamu yang sudah login, `/`) berakhir di `/choose-company` (`ChooseCompanyController`), yang kini **hanya pengarah**: 0 perusahaan aktif → 403; 1 → Ringkasan perusahaan itu; ≥ 2 → `/grup`. Rute `/choose-company` dipertahankan karena dirujuk login, halaman error, halaman "perusahaan belum disiapkan", dan tes.
+2. `GroupOverviewController` merender `group/index` dengan `memberships` (nama, singkatan, peran, izin per perusahaan; dari database pusat + tim Spatie perusahaan itu), `greeting`, `generatedAt`, `period`. Anggota < 2 perusahaan dikembalikan ke pengarah.
+3. Angka tiap perusahaan = prop deferred `snapshot_{slug}`, **satu grup per perusahaan** sehingga dimuat paralel lewat permintaan terpisah. `GroupOverviewService::snapshot()` memasang database & tim perusahaan itu lalu memulihkannya di `finally`. Status: `ok` (angka sesuai izin), `not_ready` (gerbang profil/peninjauan nomor invoice lama belum lulus), `error` (exception dilaporkan, hanya kartu itu yang menampilkan "Coba lagi" = `router.reload({ only: ['snapshot_{slug}'] })`).
+4. Angka memakai `DashboardStatsService` yang sama dengan Ringkasan per perusahaan (bulan berjalan, transfer antar akun sendiri dinetralkan), jadi selalu cocok dengan Ringkasan masing-masing. Tanpa `view dashboard` di suatu perusahaan, `finance`/`invoices` = `null`; kartunya menampilkan pengajuan milik sendiri saja.
+5. Kartu **Gabungan** hanya menjumlah kartu `ok` berangka keuangan (tanpa query sendiri) dan menyebut perusahaan yang tidak dihitung beserta alasannya. Kartu ini disembunyikan bila tidak ada satu pun perusahaan yang bisa dijumlah.
+6. Dari dalam perusahaan, menu akun di header (`layouts/header.tsx`) menampilkan **Semua perusahaan** di atas daftar perusahaan bila pengguna anggota > 1 perusahaan. Semua tautan lintas perusahaan memakai `<a href>` biasa (muat ulang penuh: pindah perusahaan = pindah database).
+
+**Insiden 3 Des 2026:** PR #52 di-merge tanpa `resources/js/pages/group/index.tsx` (sesi pembuatnya terputus tepat saat menulis berkas itu), tanpa kamus en/zh, dan dengan CI `tests` merah. Produksi menampilkan layar kosong (`Page not found: ./pages/group/index.tsx`) untuk setiap anggota ≥ 2 perusahaan tepat setelah login. `GroupOverviewTest` kini memeriksa `component('group/index')`; dengan `inertia.testing.ensure_pages_exist` aktif tes itu gagal bila berkas halamannya hilang.
+
 ### Panduan & video tutorial
 
 - Tombol **Tutorial** di header Ringkasan (`<TutorialButton slug="dashboard" />`, di samping **Buat Invoice**) dan halaman `/panduan/dashboard` membaca `video/dashboard/guide.ts` (peran, cara membaca tiap kartu, asal setiap angka, dampak, peringatan, matriks hak akses) dan `video/dashboard/tutorial.tsx` (komposisi Remotion `DashboardStaff`, `DashboardFinanceManager`, `DashboardAdmin`).
@@ -196,7 +210,8 @@ if ($user->can('disburse fund requests')) {
 - **Semua nominal integer rupiah penuh** — format tampilan di React dengan helper `formatCurrency` / `Intl.NumberFormat('id-ID')`, jangan bagi 100.
 - **`total_pp` adalah estimasi 0,5% dibulatkan** (`round`) atas basis item non titipan pajak dari invoice `partially_paid|paid` — bukan angka pajak resmi tercatat.
 - **Feed transaksi menggabungkan dua sumber** (`bank_transactions` + `payments`) — pembayaran invoice muncul sebagai income di feed meskipun bukan `BankTransaction`; jangan menjumlahkan feed ini untuk rekonsiliasi.
-- Route `/` bukan dashboard — `Route::redirect('/', '/login')`; landing pasca-login diarahkan ke `/dashboard` yang kemudian bisa melempar ke Pengeluaran.
+- Route `/` bukan dashboard — `Route::redirect('/', '/choose-company')`; pengarah itu membawa anggota satu perusahaan ke `/c/{slug}/dashboard` (yang kemudian bisa melempar ke Pengeluaran) dan anggota ≥ 2 perusahaan ke `/grup`.
+- **Setiap halaman Inertia baru wajib punya tes `assertInertia(fn ($p) => $p->component('…'))`.** `ensure_pages_exist` hanya bekerja lewat tes; tanpa tes, berkas halaman yang lupa di-commit baru ketahuan di produksi sebagai layar kosong (lihat insiden `/grup` di atas).
 
 ## File Kunci
 
@@ -209,3 +224,4 @@ if ($user->can('disburse fund requests')) {
 - `app/Models/BankAccount.php` — accessor `balance` computed yang menjadi dasar semua angka saldo
 - `app/Models/BankTransaction.php` — `internalTransferGroups()` / `internalTransferTotal()`: definisi transfer antar akun sendiri untuk angka tingkat perusahaan
 - `tests/Feature/DashboardAccessTest.php`, `DashboardTest.php`, `DashboardChartTest.php`, `KasBankTest.php` (rincian Total Bank / Total Kas), `TransferAntarAkunTest.php` (aturan transfer + invarian saldo)
+- Semua perusahaan: `app/Http/Controllers/ChooseCompanyController.php` (pengarah pasca-login), `GroupOverviewController.php`, `app/Services/GroupOverviewService.php` (keanggotaan + snapshot per perusahaan), `DashboardStatsService.php` & `ActionCountService.php` (dipakai bersama Ringkasan & badge rel), `resources/js/pages/group/` (`index.tsx` + `components/{shell,aggregate-card,company-card}.tsx`), `tests/Feature/GroupOverviewTest.php`

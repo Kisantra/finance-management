@@ -35,8 +35,8 @@ async (page) => {
     await p.locator('input[type=email]').fill(email);
     await p.locator('input[type=password]').fill('password');
     await p.getByRole('button', { name: 'Masuk', exact: true }).click();
-    // Anggota beberapa perusahaan diarahkan ke pemilih perusahaan; buka perusahaan contoh langsung.
-    await p.waitForURL(/dashboard|choose-company/);
+    // Anggota beberapa perusahaan diarahkan ke Semua perusahaan (/grup); buka perusahaan contoh langsung.
+    await p.waitForURL(/dashboard|grup/);
     await p.waitForLoadState('networkidle');
     return p;
   };

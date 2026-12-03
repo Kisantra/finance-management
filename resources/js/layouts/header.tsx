@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Building2, Check, ChevronDown, ChevronRight, LogOut, Menu, Settings } from 'lucide-react';
+import { Building2, Check, ChevronDown, ChevronRight, LayoutGrid, LogOut, Menu, Settings } from 'lucide-react';
 import * as React from 'react';
 import { AppLink } from '@/components/app-link';
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -148,6 +148,12 @@ function UserChip() {
                      */}
                     {companies.length > 1 && (
                         <>
+                            {/* Kembali ke Semua perusahaan (/grup, central): <a> biasa, alasannya sama dengan daftar di bawah. */}
+                            <a href="/grup" role="menuitem" className={item}>
+                                <LayoutGrid className="h-4 w-4 shrink-0 opacity-70" />
+                                <span className="min-w-0 flex-1 truncate">{menu('Semua perusahaan')}</span>
+                            </a>
+                            <span className="my-1 h-px bg-ob-line" />
                             <span className="px-2.5 pt-1 pb-1.5 text-xs font-semibold text-ob-ink-3">{menu('Perusahaan')}</span>
                             {companies.map((c) => {
                                 const aktif = c.slug === company?.slug;

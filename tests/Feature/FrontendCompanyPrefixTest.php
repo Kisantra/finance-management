@@ -26,7 +26,7 @@ class FrontendCompanyPrefixTest extends TestCase
      */
     private const ALLOW = [
         '/', '/login', '/logout', '/register', '/forgot-password', '/reset-password',
-        '/confirm-password', '/verify-email', '/email', '/choose-company', '/panduan',
+        '/confirm-password', '/verify-email', '/email', '/choose-company', '/grup', '/panduan',
         '/language', '/tenancy', '/up', '/setup', '/_inertia', '/_boost',
         '/images', '/videos', '/build', '/fonts', '/favicon.ico',
     ];
@@ -39,7 +39,7 @@ class FrontendCompanyPrefixTest extends TestCase
      */
     private const SKIP = [
         '/lib/company.ts', '/components/app-link.tsx',
-        '/pages/auth/', '/pages/guide/', '/pages/choose-company.tsx',
+        '/pages/auth/', '/pages/guide/',
         '/actions/', '/routes/', '/wayfinder/',
     ];
 
