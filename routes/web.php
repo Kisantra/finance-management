@@ -12,6 +12,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\FundRequestController;
+use App\Http\Controllers\GroupOverviewController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LoanController;
@@ -72,6 +73,8 @@ Route::get('/panduan/{slug?}', fn (?string $slug = null) => Inertia::render('gui
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/choose-company', ChooseCompanyController::class)->name('choose-company');
+    // Semua perusahaan (lensa grup): ringkasan lintas perusahaan untuk anggota ≥ 2 perusahaan.
+    Route::get('/grup', GroupOverviewController::class)->name('group');
 });
 
 // Walkthrough pemasangan baru: aktif hanya selama berkas token dari `deploy.sh` (mode
