@@ -259,17 +259,23 @@ class CompanyLifecycleService
             return false;
         }
 
+        $tujuan = "{$folder}/unggahan";
+
         try {
-            if (File::moveDirectory($sumber, "{$folder}/unggahan")) {
+            if (File::moveDirectory($sumber, $tujuan)) {
+                return true;
+            }
+
+            $sebab = error_get_last()['message'] ?? 'rename gagal';
+
+            if (File::copyDirectory($sumber, $tujuan) && File::deleteDirectory($sumber)) {
                 return true;
             }
         } catch (Throwable $e) {
-            Log::warning('Folder unggahan perusahaan gagal dipindahkan', ['perusahaan' => $slug, 'error' => $e->getMessage()]);
-
-            return false;
+            $sebab = $e->getMessage();
         }
 
-        Log::warning('Folder unggahan perusahaan gagal dipindahkan', ['perusahaan' => $slug, 'sumber' => $sumber]);
+        Log::warning('Folder unggahan perusahaan gagal dipindahkan', ['perusahaan' => $slug, 'sumber' => $sumber, 'sebab' => $sebab]);
 
         return false;
     }
