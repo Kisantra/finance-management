@@ -51,5 +51,7 @@ export type SharedProps = {
     companies: CompanyOption[];
     notifications: SharedNotifications | null;
     actionCounts: { reimbursements: number; fund_requests: number } | null;
+    /** AI aktif untuk pengguna ini di perusahaan aktif (instalasi + Profil perusahaan + izin `use ai`). */
+    aiAktif: boolean;
     [key: string]: unknown;
 };

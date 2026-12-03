@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\AppNotification;
 use App\Services\ActionCountService;
+use App\Services\Ai\AiGateway;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -65,6 +66,9 @@ class HandleInertiaRequests extends Middleware
                         'abbreviation' => $company->abbreviation,
                     ])->values()->toArray()
                 : [],
+            // Tombol AI di halaman (mis. Baca struk) hanya tampil bila AI aktif untuk pengguna ini di
+            // perusahaan aktif. Pemeriksaan ringan tanpa kuota; kuota diperiksa saat AI dipanggil.
+            'aiAktif' => fn () => tenant() !== null && AiGateway::aktifUntuk($user),
             'locale' => app()->getLocale(),
             'timezone' => config('app.timezone'),
             'flash' => [

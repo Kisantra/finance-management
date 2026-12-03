@@ -474,5 +474,14 @@
     "Perusahaan :nama dihapus permanen. Cadangan database tersimpan di :folder.": "Company :nama deleted permanently. The database backup is saved in :folder.",
     "Perusahaan yang sedang dibuka tidak bisa diubah dari sini. Buka perusahaan lain dulu.": "The company that is currently open can't be changed from here. Open another company first.",
     "Nama yang diketik tidak sama dengan nama perusahaan.": "The name you typed doesn't match the company name.",
-    "Ketik nama perusahaan untuk mengonfirmasi penghapusan.": "Type the company name to confirm the deletion."
+    "Ketik nama perusahaan untuk mengonfirmasi penghapusan.": "Type the company name to confirm the deletion.",
+    "Fitur AI belum diaktifkan di aplikasi ini.": "AI features are not enabled in this application.",
+    "Fitur AI belum dinyalakan untuk perusahaan ini. Admin bisa menyalakannya di Profil perusahaan.": "AI features are not turned on for this company. An admin can turn them on in Company profile.",
+    "Peran Anda tidak punya izin memakai fitur AI.": "Your role doesn't have permission to use AI features.",
+    "Kuota AI perusahaan ini untuk bulan ini sudah habis. Coba lagi bulan depan atau hubungi admin.": "This company's AI quota for this month is used up. Try again next month or contact an admin.",
+    "Layanan AI sedang tidak dapat dihubungi. Coba lagi beberapa saat lagi.": "The AI service can't be reached right now. Please try again in a moment.",
+    "Jawaban AI tidak dapat dipakai. Coba lagi.": "The AI response couldn't be used. Please try again.",
+    "Kategori sistem \":nama\" tidak dapat diubah.": "System category \":nama\" can't be changed.",
+    "Grup Laba Rugi untuk \":nama\" tidak cocok dengan jenis kategorinya.": "The profit & loss group for \":nama\" doesn't match its category type.",
+    "Grup Laba Rugi diterapkan ke :count kategori.": "Profit & loss group applied to categories: :count."
 }

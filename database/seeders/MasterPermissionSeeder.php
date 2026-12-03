@@ -205,6 +205,9 @@ class MasterPermissionSeeder extends Seeder
 
             // Koneksi Claude (MCP, hanya baca) — admin & finance manager
             'use claude',
+
+            // Fitur AI (Claude API) — admin & finance manager; tiap panggilan berbiaya
+            'use ai',
         ];
 
         $newCount = 0;
@@ -266,6 +269,9 @@ class MasterPermissionSeeder extends Seeder
 
             // Koneksi Claude (MCP, hanya baca)
             'use claude',
+
+            // Fitur AI (Claude API)
+            'use ai',
 
             // Clients
             'view clients',

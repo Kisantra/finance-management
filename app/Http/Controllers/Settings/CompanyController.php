@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\UpdateCompanyRequest;
+use App\Models\AiRequest;
 use App\Models\CompanyProfile;
 use App\Models\Invoice;
+use App\Services\Ai\AiGateway;
 use App\Services\CompanyInvoiceTemplate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +29,11 @@ class CompanyController extends Controller
             'lastInvoiceNumber' => Invoice::query()->whereNotNull('invoice_number')->latest('id')->value('invoice_number'),
             // Sakelar Debit Note hanya untuk perusahaan yang punya template Debit Note.
             'debitNoteTemplate' => CompanyInvoiceTemplate::supportsDebitNote(),
+            // Bagian Fitur AI hanya tampil bila penyedia aplikasi menyalakan AI di instalasi ini.
+            'ai' => AiGateway::aktifDiInstalasi() ? [
+                ...AiRequest::ringkasanBulanIni(),
+                'batas_usd' => (float) config('ai.batas_bulanan_usd'),
+            ] : null,
             // Dinamai companyProfile, BUKAN company. Prop bersama bernama
             // `company` dikirim HandleInertiaRequests dan berisi identitas
             // tenant ({slug, name, abbreviation}); prop halaman dengan nama
@@ -48,6 +55,7 @@ class CompanyController extends Controller
                 'pph_rate' => (float) ($company->pph_rate ?? Invoice::DEFAULT_PPH_RATE),
                 'foreign_currency_enabled' => (bool) $company->foreign_currency_enabled,
                 'debit_note_enabled' => (bool) $company->debit_note_enabled,
+                'ai_enabled' => (bool) $company->ai_enabled,
                 'finance_manager_name' => $isian($company->finance_manager_name),
                 'finance_manager_position' => $isian($company->finance_manager_position),
                 'signature_city' => (string) $company->signature_city,
@@ -87,6 +95,9 @@ class CompanyController extends Controller
             // Mematikan Debit Note hanya menyembunyikan pilihan jenis dokumen untuk dokumen baru; Debit Note
             // yang sudah ada tetap bisa dibuka & diubah.
             'debit_note_enabled' => (bool) ($validated['debit_note_enabled'] ?? false),
+            // Hanya berlaku bila AI juga aktif di instalasi; selama tidak, bagian ini disembunyikan
+            // dan nilai lama ikut terkirim apa adanya dari form.
+            'ai_enabled' => (bool) ($validated['ai_enabled'] ?? false),
             'finance_manager_name' => $validated['finance_manager_name'],
             'finance_manager_position' => $validated['finance_manager_position'],
             'signature_city' => $validated['signature_city'] ?? null,

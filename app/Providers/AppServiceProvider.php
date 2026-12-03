@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Mcp\PersetujuanClaude;
+use App\Services\Ai\AnthropicKlienAi;
+use App\Services\Ai\KlienAi;
 use App\Services\ErrorReportService;
 use Carbon\CarbonInterval;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
@@ -18,6 +20,12 @@ use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // Transport AI; tes menggantinya dengan Tests\Fakes\KlienAiPalsu (tanpa panggilan API).
+        $this->app->singleton(KlienAi::class, AnthropicKlienAi::class);
+    }
+
     public function boot(): void
     {
         // Prevent lazy loading in non-production to catch N+1 queries

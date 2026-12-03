@@ -30,6 +30,7 @@
 | [admin-users-permissions.md](admin-users-permissions.md) | User, role, permission (Spatie) | `/admin/*` |
 | [settings.md](settings.md) | Profil, password, company, PDF template builder | `/settings/*` |
 | [koneksi-claude.md](koneksi-claude.md) | Koneksi Claude (MCP, hanya baca) + OAuth Passport | `/mcp/keuangan`, `/oauth/*`, `/settings/claude` |
+| [ai.md](ai.md) | Fitur AI (Claude API): AiGateway, sakelar instalasi/perusahaan/izin, kuota & log biaya, pengetahuan akuntansi, `keuangan:periksa-data`; peta jalan fase 0–4 | Profil perusahaan › Fitur AI |
 
 ## Peta Alur Data Lintas Modul
 

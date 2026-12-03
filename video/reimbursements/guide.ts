@@ -47,6 +47,7 @@ export const guide: ModuleGuide = {
                 'Buka **Operasional › Reimbursement**, lalu klik **Buat pengajuan**.',
                 'Isi **Judul** (untuk apa biayanya), **Nominal** sesuai struk, **Tanggal pengeluaran**, dan **Kategori** biaya.',
                 'Tambahkan keterangan bila perlu dan unggah foto struk (JPG, PNG, atau PDF, maksimal 5 MB).',
+                'Bila fitur AI dinyalakan untuk perusahaan dan peran Anda, kotak **Bukti / kuitansi** ada di paling atas dengan penanda **Isi otomatis dengan AI**. Unggah struk lebih dulu: struk langsung dibaca dan kartu **Terbaca dari struk** muncul di bawahnya (formulir sudah terisi? klik **Baca struk**). Klik **Isi ke formulir** untuk mengisi **Judul**, **Nominal**, **Tanggal pengeluaran**, dan **Kategori**, lalu periksa hasilnya. Nominal dalam mata uang asing tidak diisikan.',
                 'Klik **Simpan draft** bila belum lengkap, atau **Ajukan** untuk mengirim ke peninjau. Status menjadi **Menunggu persetujuan**.',
             ],
         },
@@ -128,6 +129,7 @@ export const guide: ModuleGuide = {
     warnings: [
         { title: 'Pilih kategori akuntansi dengan teliti', body: 'Kategori ini menentukan baris di Arus Kas dan Laba Rugi. Salah kategori berarti laporannya ikut salah.' },
         { title: 'Jangan hapus atau ubah transaksi pembayarannya', body: 'Bila transaksi itu dihapus atau diubah di Arus Kas / Rekening, status dan sisa reimbursement tidak ikut kembali. Pengajuan tetap tercatat lunas.' },
+        { title: 'Hasil baca struk tetap diperiksa', body: '**Isi ke formulir** hanya mengisi nilai yang terbaca dari foto. Cocokkan nominal, tanggal, dan kategori dengan struknya sebelum mengajukan, terutama bila muncul **Keyakinan rendah** atau catatan seperti angka tulisan tangan. Staf baru bisa memakai baca struk bila perannya diberi izin **Pakai fitur AI**.' },
         { title: 'Yang sudah dibayar tidak bisa dihapus', body: 'Termasuk oleh Admin. Hapus pengajuan hanya sebelum ada pembayaran.' },
         { title: 'Menghapus rekening bank menghapus semua transaksinya', body: 'Termasuk catatan pembayaran reimbursement dari rekening itu. Status reimbursement tidak ikut berubah.' },
     ],

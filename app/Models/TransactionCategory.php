@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class TransactionCategory extends Model
 {
@@ -20,6 +21,16 @@ class TransactionCategory extends Model
      * @var list<string>
      */
     public const PL_GROUPS = ['revenue', 'cogs', 'opex', 'other_income', 'other_expense', 'tax'];
+
+    /** Jenis kategori yang sah untuk tiap grup L/R (cermin PL_GROUP_CONFIG di resources/js/lib/pl-groups.ts). */
+    public const PL_GROUP_JENIS = [
+        'revenue' => 'income',
+        'other_income' => 'income',
+        'cogs' => 'expense',
+        'opex' => 'expense',
+        'other_expense' => 'expense',
+        'tax' => 'expense',
+    ];
 
     /**
      * Kategori sistem POKOK utang/piutang → modul yang mencatatnya dan arah transaksinya.
@@ -134,6 +145,69 @@ class TransactionCategory extends Model
         }
 
         return $options;
+    }
+
+    /**
+     * Opsi pemilih kategori untuk Combobox (`/api/transaction-categories`): induk sebagai judul grup
+     * (disabled), anak bisa dipilih. `credit`/`debit` = dialog Catat Pemasukan/Pengeluaran (ditambah
+     * grup Pendanaan, selalu terakhir); tanpa `type` = filter tab transaksi Kas & Bank (juga pokok
+     * utang/piutang). Saran kategori AI memilih dari opsi yang sama (SaranKategoriService).
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public static function opsiPemilih(?string $type): Collection
+    {
+        $categoryTypes = match ($type) {
+            'credit' => ['income', 'adjustment', 'transfer'],
+            'debit' => ['expense', 'adjustment', 'transfer'],
+            'income' => ['income'],
+            'expense' => ['expense'],
+            'adjustment' => ['adjustment'],
+            'transfer' => ['transfer'],
+            default => ['income', 'expense', 'adjustment', 'transfer'],
+        };
+
+        $options = self::whereNull('parent_id')
+            ->whereIn('type', $categoryTypes)
+            ->with('children')
+            ->orderBy('type')
+            ->orderBy('label')
+            ->get()
+            ->flatMap(function (self $parent): array {
+                $items = [];
+                $items[] = ['label' => $parent->label, 'value' => $parent->id, 'disabled' => true];
+                foreach ($parent->children as $child) {
+                    // journal_account: akun lawan di pratinjau jurnal dialog Catat (JournalService).
+                    $items[] = ['label' => '↳ '.$child->label, 'value' => $child->id, 'journal_account' => JournalService::counterAccountFor($child)];
+                }
+
+                return $items;
+            })
+            ->values();
+
+        // Grup Pendanaan selalu TERAKHIR: dialog Catat Pemasukan/Pengeluaran (credit/debit) hanya
+        // sub non-sistem; tanpa `type` (filter tab transaksi Kas & Bank) juga pokok utang/piutang.
+        return match ($type) {
+            'credit', 'debit' => $options->concat(self::financingOptions())->values(),
+            null, '' => $options->concat(self::financingOptions(true))->values(),
+            default => $options,
+        };
+    }
+
+    /**
+     * Grup L/R yang diwarisi subkategori baru dari induknya: hanya untuk pemasukan/pengeluaran, dan
+     * hanya bila induknya sejenis dan sudah punya grup. Subkategori tanpa grup tidak masuk total Laba
+     * Rugi; dulu setiap "+ Tambah" di dialog Catat menghasilkan kategori seperti itu.
+     */
+    public static function grupWarisan(?int $parentId, string $type): ?string
+    {
+        if ($parentId === null || ! in_array($type, ['income', 'expense'], true)) {
+            return null;
+        }
+
+        $induk = self::query()->find($parentId, ['id', 'type', 'pl_group']);
+
+        return $induk?->type === $type ? $induk->pl_group : null;
     }
 
     /**

@@ -1,8 +1,9 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { ArrowDownLeft, ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Plus, Sparkles } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -16,15 +17,18 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { BacaStruk } from '@/components/shared/baca-struk';
 import { CurrencyInput } from '@/components/shared/currency-input';
 import { FileUpload } from '@/components/shared/file-upload';
 import { FinancingHint, isFinancingCategory, quickAddParents, withFinancingGroup } from '@/components/shared/financing';
 import { JournalBox } from '@/components/shared/journal-box';
 import { QuickAddCategoryDialog, type QuickAddCategoryResult } from '@/components/shared/quick-add-category-dialog';
+import { jalurKategori, SaranKategori } from '@/components/shared/saran-kategori';
 import { companyUrl } from '@/lib/company';
 import { cashJournal } from '@/lib/journal';
 import { toLocalIso } from '@/lib/utils';
 import * as bankTransactionsRoutes from '@/routes/bank-transactions';
+import type { SharedProps } from '@/types';
 import { bankNameLabel, type AccountPickerItem, type CategoryOption } from '../types';
 import { t } from '@/i18n';
 
@@ -63,8 +67,11 @@ function emptyForm(accountId: number, type: 'credit' | 'debit'): FormShape {
 
 export function TransactionFormDialog({ open, onOpenChange, accountId, accounts, type }: Props) {
     const isIncome = type === 'credit';
+    const { aiAktif } = usePage<SharedProps>().props;
     const [categories, setCategories] = React.useState<CategoryOption[]>([]);
     const [quickAddOpen, setQuickAddOpen] = React.useState(false);
+    /** Bertambah tiap kolom Deskripsi ditinggalkan → SaranKategori meminta saran. */
+    const [pemicuSaran, setPemicuSaran] = React.useState(0);
 
     const handleCategoryAdded = ({ id, label, formattedLabel, parentId, isGroup }: QuickAddCategoryResult) => {
         // Kategori cepat bertipe pemasukan/pengeluaran: akun lawan jurnalnya = labelnya sendiri
@@ -100,6 +107,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
         if (open) {
             setData(emptyForm(accountId, type));
             clearErrors();
+            setPemicuSaran(0);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open, accountId, type]);
@@ -135,15 +143,31 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
             preserveScroll: true,
             onSuccess: () => {
                 toast.success(isIncome ? t('Pemasukan berhasil dicatat') : t('Pengeluaran berhasil dicatat'));
-                // Jangan tutup modal — reset field saja agar bisa input berikutnya
-                setData(emptyForm(accountId, type));
-                clearErrors();
+                // Tutup setelah tersimpan; halaman pemakai memuat ulang daftarnya saat dialog ditutup,
+                // dan form dikosongkan lagi saat dibuka berikutnya.
+                onOpenChange(false);
             },
             onError: () => {
                 toast.error(t('Periksa kembali isian form'));
             },
         });
     };
+
+    const lampiran = (
+        <FileUpload
+            label={aiAktif ? undefined : t('Lampiran Bukti')}
+            value={data.attachment}
+            onChange={(f) => setData('attachment', f)}
+            accept={['.pdf', '.jpg', '.jpeg', '.png']}
+            maxSizeMb={5}
+            error={errors.attachment}
+            hint={
+                aiAktif
+                    ? t('Opsional. Unggah foto atau PDF struk: AI mengisi jumlah, tanggal, deskripsi, dan kategori untuk Anda periksa.')
+                    : t('Opsional — bukti pembayaran/struk')
+            }
+        />
+    );
 
     const intentClasses = isIncome
         ? {
@@ -183,11 +207,55 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                 {/* Satu kolom seperti dialog Catat pembayaran invoice: Jumlah dulu, pasangan pendek berdampingan,
                     Jurnal selebar dialog — tanpa ruang kosong di samping isian pendek. */}
                 <form id="transaction-form" onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+                    {/* AI aktif: bukti diunggah lebih dulu (paling atas) supaya struknya mengisi formulir di bawahnya. */}
+                    {aiAktif && (
+                        <div>
+                            <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                                <Label>{t('Lampiran Bukti')}</Label>
+                                <Badge variant="outline" size="sm" className="gap-1">
+                                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                                    {t('Isi otomatis dengan AI')}
+                                </Badge>
+                            </div>
+                            {lampiran}
+                            {/* Usulan isian dari foto/PDF struk; kategori dari saran kategori atas keterangan struk. */}
+                            <BacaStruk
+                                berkas={data.attachment}
+                                kosong={data.amount === 0 && data.description.trim() === ''}
+                                untuk={isIncome ? 'pemasukan' : 'pengeluaran'}
+                                labelKategori={(k) => jalurKategori(categories, Number(k))}
+                                onIsi={(h) => {
+                                    setData((lama) => ({
+                                        ...lama,
+                                        amount: h.total ?? lama.amount,
+                                        transaction_date: h.tanggal ?? lama.transaction_date,
+                                        description: h.keterangan ? h.keterangan.slice(0, 255) : lama.description,
+                                        category_id: h.kategori !== null ? Number(h.kategori) : lama.category_id,
+                                    }));
+                                    // Kategori belum terisi dari struk → saran kategori dari deskripsi baru.
+                                    if (h.keterangan && h.kategori === null) setPemicuSaran((n) => n + 1);
+                                }}
+                            />
+                        </div>
+                    )}
+
                     <CurrencyInput
                         label={t('Jumlah *')}
                         value={data.amount}
                         onChange={(v) => setData('amount', v)}
                         error={errors.amount}
+                    />
+
+                    {/* Deskripsi sebelum Kategori: saran kategori dibaca dari deskripsi. */}
+                    <Textarea
+                        label={t('Deskripsi *')}
+                        value={data.description}
+                        onChange={(e) => setData('description', e.target.value)}
+                        onBlur={() => setPemicuSaran((n) => n + 1)}
+                        placeholder={t('Deskripsi singkat transaksi')}
+                        rows={2}
+                        className="min-h-0" // dua baris persis (bawaan Textarea minimal 80 px)
+                        error={errors.description}
                     />
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -225,22 +293,21 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                             placeholder={t('Pilih kategori')}
                             error={errors.category_id}
                         />
+                        <SaranKategori
+                            tipe={type}
+                            deskripsi={data.description}
+                            jumlah={data.amount}
+                            kategoriId={data.category_id}
+                            opsi={categories}
+                            pemicu={pemicuSaran}
+                            onPakai={(id) => setData('category_id', id)}
+                        />
                         {isFinancing && (
                             <FinancingHint direction={type} accountName={selectedAccountName} amount={data.amount} />
                         )}
                     </div>
 
                     <JournalBox mode="preview" lines={journal} placeholder={t('Pilih kategori untuk melihat jurnalnya.')} />
-
-                    <Textarea
-                        label={t('Deskripsi *')}
-                        value={data.description}
-                        onChange={(e) => setData('description', e.target.value)}
-                        placeholder={t('Deskripsi singkat transaksi')}
-                        rows={2}
-                        className="min-h-0" // dua baris persis (bawaan Textarea minimal 80 px)
-                        error={errors.description}
-                    />
 
                     <Input
                         label={t('Nomor Referensi')}
@@ -250,15 +317,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                         error={errors.reference_number}
                     />
 
-                    <FileUpload
-                        label={t('Lampiran Bukti')}
-                        value={data.attachment}
-                        onChange={(f) => setData('attachment', f)}
-                        accept={['.pdf', '.jpg', '.jpeg', '.png']}
-                        maxSizeMb={5}
-                        error={errors.attachment}
-                        hint={t('Opsional — bukti pembayaran/struk')}
-                    />
+                    {!aiAktif && lampiran}
                 </form>
 
                 <QuickAddCategoryDialog

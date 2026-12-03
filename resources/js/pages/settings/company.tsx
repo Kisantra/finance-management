@@ -73,6 +73,8 @@ interface Company {
     foreign_currency_enabled: boolean;
     /** Menerbitkan Debit Note: editor invoice menampilkan jenis dokumen Invoice / Debit Note. */
     debit_note_enabled: boolean;
+    /** Fitur AI dinyalakan untuk perusahaan ini (berlaku bila AI aktif di instalasi). */
+    ai_enabled: boolean;
     finance_manager_name: string;
     finance_manager_position: string;
     signature_city: string;
@@ -93,6 +95,8 @@ interface Props extends SharedProps {
     lastInvoiceNumber: string | null;
     /** Perusahaan punya template Debit Note: sakelar Debit Note ditampilkan. */
     debitNoteTemplate: boolean;
+    /** AI aktif di instalasi ini (null = bagian Fitur AI disembunyikan) + pemakaian bulan berjalan. */
+    ai: { permintaan: number; biaya_usd: number; batas_usd: number } | null;
 }
 
 interface CompanyFormData {
@@ -108,6 +112,7 @@ interface CompanyFormData {
     pph_rate: string;
     foreign_currency_enabled: boolean;
     debit_note_enabled: boolean;
+    ai_enabled: boolean;
     finance_manager_name: string;
     finance_manager_position: string;
     signature_city: string;
@@ -137,6 +142,9 @@ const FIELD_LABEL: Record<string, string> = {
     finance_manager_position: tk('jabatan'),
 };
 
+/** Biaya AI dalam USD, angka format Indonesia seperti nominal lain: "USD 0,08". */
+const formatUsd = (nilai: number) => 'USD ' + nilai.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 /** Maksimal rekening di profil; sama dengan validasi server (UpdateCompanyRequest). */
 const MAX_BANK_ACCOUNTS = 5;
 
@@ -157,7 +165,7 @@ const COLOR_MAP: Record<string, { bg: string; text: string }> = {
 };
 
 export default function CompanySettings() {
-    const { companyProfile: company, missingFields, lastInvoiceNumber, debitNoteTemplate } = usePage<Props>().props;
+    const { companyProfile: company, missingFields, lastInvoiceNumber, debitNoteTemplate, ai } = usePage<Props>().props;
 
     const { data, setData, post, processing, errors, recentlySuccessful } = useForm<CompanyFormData>({
         name: company?.name ?? '',
@@ -172,6 +180,7 @@ export default function CompanySettings() {
         pph_rate: String(company?.pph_rate ?? 2),
         foreign_currency_enabled: company?.foreign_currency_enabled ?? false,
         debit_note_enabled: company?.debit_note_enabled ?? false,
+        ai_enabled: company?.ai_enabled ?? false,
         finance_manager_name: company?.finance_manager_name ?? '',
         finance_manager_position: company?.finance_manager_position ?? '',
         signature_city: company?.signature_city ?? '',
@@ -391,6 +400,35 @@ export default function CompanySettings() {
                                 </label>
                                 <p className="pl-7 text-[13px] text-ob-ink-2">
                                     {t('Editor invoice menampilkan pilihan jenis dokumen Invoice / Debit Note. Selama mati, dokumen baru selalu invoice; Debit Note yang sudah ada tetap bisa dibuka dan diubah.')}
+                                </p>
+                            </div>
+                        </FormSection>
+                    )}
+
+                    {/* Section: Fitur AI (hanya bila penyedia aplikasi menyalakan AI di instalasi ini) */}
+                    {ai && (
+                        <FormSection
+                            title={t('Fitur AI')}
+                            description={t('Saran dan analisis dari AI untuk perusahaan ini. AI hanya mengusulkan; semua perubahan data tetap disetujui pengguna.')}
+                        >
+                            <div className="flex flex-col gap-1.5">
+                                <label className="flex items-center gap-3 cursor-pointer">
+                                    <Checkbox checked={data.ai_enabled} onCheckedChange={(c) => setData('ai_enabled', Boolean(c))} />
+                                    <span className="text-sm text-dark-900 dark:text-dark-50">
+                                        <Trans i18nKey="Nyalakan <b>fitur AI</b> untuk perusahaan ini" components={{ b: <strong /> }} />
+                                    </span>
+                                </label>
+                                <p className="pl-7 text-[13px] text-ob-ink-2">
+                                    {t('Data yang diperlukan dikirim ke penyedia AI (Anthropic) saat fitur dipakai, sebisa mungkin dalam bentuk ringkasan. Hanya peran berizin "Pakai fitur AI" yang bisa memakainya.')}
+                                </p>
+                                <p className="pl-7 text-[13px] text-ob-ink-3">
+                                    {ai.batas_usd > 0
+                                        ? t('Pemakaian bulan ini: {{count}} permintaan · {{cost}} dari batas {{limit}}.', {
+                                              count: ai.permintaan,
+                                              cost: formatUsd(ai.biaya_usd),
+                                              limit: formatUsd(ai.batas_usd),
+                                          })
+                                        : t('Pemakaian bulan ini: {{count}} permintaan · {{cost}}.', { count: ai.permintaan, cost: formatUsd(ai.biaya_usd) })}
                                 </p>
                             </div>
                         </FormSection>

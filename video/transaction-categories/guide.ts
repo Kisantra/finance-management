@@ -57,7 +57,7 @@ export const guide: ModuleGuide = {
                 'Buka **Operasional › Kategori Transaksi**, lalu klik **Tambah Kategori**.',
                 'Pilih **Tipe**: Pemasukan, Pengeluaran, Pendanaan, Transfer, atau Penyesuaian.',
                 'Isi **Nama Kategori**. Untuk Pemasukan/Pengeluaran, pilih **Grup Laba Rugi (opsional)**, mis. Beban Operasional.',
-                'Pilih **Kategori induk (opsional)** untuk membuat subkategori. Dikosongkan = kategori induk.',
+                'Pilih **Kategori induk (opsional)** untuk membuat subkategori. Dikosongkan = kategori induk. Bila Grup Laba Rugi masih kosong, isinya mengikuti grup induk.',
                 'Klik **Simpan Kategori**.',
             ],
         },

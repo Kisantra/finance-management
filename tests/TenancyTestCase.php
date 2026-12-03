@@ -88,6 +88,15 @@ abstract class TenancyTestCase extends TestCase
     /** @var list<string> slug tenant pool (urut: a, b, c) */
     private static array $pool = [];
 
+    /**
+     * Awalan & akhiran nama database tenant (config tenancy.database.*), dicatat saat pool dibuat:
+     * pembersihan berjalan setelah container dibongkar. Jangan mematok `tenant_`: tiap instalasi
+     * (dan worktree) bisa memakai TENANCY_DB_PREFIX sendiri.
+     */
+    private static string $databasePrefix = 'tenant_';
+
+    private static string $databaseSuffix = '';
+
     /** @var list<string> slug tambahan (mis. hasil provisioning test) yang ikut dibuang di akhir proses */
     private static array $extraSlugs = [];
 
@@ -184,6 +193,8 @@ abstract class TenancyTestCase extends TestCase
         }
 
         self::$centralConfig = config('database.connections.'.config('tenancy.database.central_connection'));
+        self::$databasePrefix = (string) config('tenancy.database.prefix');
+        self::$databaseSuffix = (string) config('tenancy.database.suffix');
 
         $organization = Organization::firstOrCreate(
             ['slug' => 'tenancy-real-org'],
@@ -271,11 +282,17 @@ abstract class TenancyTestCase extends TestCase
 
         if (! config("database.connections.{$name}")) {
             $config = self::$centralConfig ?? config('database.connections.mysql');
-            $config['database'] = 'tenant_'.$slug;
+            $config['database'] = self::databaseName($slug);
             config(["database.connections.{$name}" => $config]);
         }
 
         return DB::connection($name);
+    }
+
+    /** Nama database tenant sebuah slug, sama dengan yang dibuat DatabaseManager stancl. */
+    protected static function databaseName(string $slug): string
+    {
+        return self::$databasePrefix.$slug.self::$databaseSuffix;
     }
 
     /** Koneksi central eksplisit - dipakai untuk membuktikan data tenant TIDAK bocor ke central. */
@@ -325,7 +342,7 @@ abstract class TenancyTestCase extends TestCase
             );
 
             foreach ($slugs as $slug) {
-                $pdo->exec("DROP DATABASE IF EXISTS `tenant_{$slug}`");
+                $pdo->exec('DROP DATABASE IF EXISTS `'.self::databaseName($slug).'`');
             }
 
             $central = $config['database'];

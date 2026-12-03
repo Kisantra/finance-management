@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTransactionCategoryRequest;
+use App\Http\Requests\TerapkanGrupLrRequest;
 use App\Http\Requests\UpdateTransactionCategoryRequest;
 use App\Models\TransactionCategory;
 use App\Services\CategoryTemplateService;
@@ -77,6 +78,8 @@ class TransactionCategoryController extends Controller
                 'id' => $cat->id,
                 'label' => $cat->label,
                 'type' => $cat->type,
+                // Form mengisi Grup L/R dari induk yang dipilih (sama dengan aturan store()).
+                'pl_group' => $cat->pl_group,
             ]);
 
         $reassignOptions = TransactionCategory::with('parent')
@@ -112,7 +115,12 @@ class TransactionCategoryController extends Controller
 
     public function store(StoreTransactionCategoryRequest $request): RedirectResponse|JsonResponse
     {
-        $category = TransactionCategory::create($request->validated());
+        $data = $request->validated();
+        // Subkategori baru tanpa grup L/R ikut grup induknya (dialog "+ Tambah" tidak menanyakan grup);
+        // grup yang dipilih pengguna sendiri tetap dipakai.
+        $data['pl_group'] ??= TransactionCategory::grupWarisan(isset($data['parent_id']) ? (int) $data['parent_id'] : null, $data['type']);
+
+        $category = TransactionCategory::create($data);
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -120,6 +128,7 @@ class TransactionCategoryController extends Controller
                 'label' => $category->label,
                 'type' => $category->type,
                 'parent_id' => $category->parent_id,
+                'pl_group' => $category->pl_group,
             ], 201);
         }
 
@@ -144,6 +153,23 @@ class TransactionCategoryController extends Controller
         }
 
         return redirect()->back()->with('success', $pesan);
+    }
+
+    /**
+     * Terapkan grup L/R ke beberapa kategori sekaligus (dialog Saran grup Laba Rugi), semua atau tidak
+     * sama sekali. Grup berlaku surut untuk semua transaksi kategori itu.
+     */
+    public function terapkanGrupLr(TerapkanGrupLrRequest $request): RedirectResponse
+    {
+        $items = $request->validated('items');
+
+        DB::transaction(function () use ($items) {
+            foreach ($items as $item) {
+                TransactionCategory::whereKey($item['id'])->update(['pl_group' => $item['pl_group']]);
+            }
+        });
+
+        return redirect()->back()->with('success', __('Grup Laba Rugi diterapkan ke :count kategori.', ['count' => count($items)]));
     }
 
     public function update(UpdateTransactionCategoryRequest $request, TransactionCategory $transactionCategory): RedirectResponse
