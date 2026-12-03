@@ -24,7 +24,7 @@
 | [loans.md](loans.md) | Utang perusahaan + pembayaran pokok/bunga | `/loans` |
 | [receivables.md](receivables.md) | Piutang (debtor polimorfik User/Client) | `/receivables` |
 | [profit-loss.md](profit-loss.md) | Laporan Laba Rugi (basis kas, pl_group) | `/reports/profit-loss` |
-| [dashboard.md](dashboard.md) | Dashboard & redirect fallback permission | `/dashboard` |
+| [dashboard.md](dashboard.md) | Dashboard & redirect fallback permission; Semua perusahaan (ringkasan lintas perusahaan untuk anggota ≥ 2 perusahaan) | `/dashboard`, `/grup` |
 | [notifications.md](notifications.md) | Notifikasi in-app (bell + drawer) | `/notifications` |
 | [feedbacks.md](feedbacks.md) | Feedback/bug report internal; laporan Bug diteruskan ke Watchpost | `/feedbacks` |
 | [admin-users-permissions.md](admin-users-permissions.md) | User, role, permission (Spatie) | `/admin/*` |

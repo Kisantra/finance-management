@@ -81,8 +81,7 @@ abstract class TestCase extends BaseTestCase
         '/tenancy',
         // Package kisantra/watchpost-laravel: skrip browser + laporan klien.
         '/watchpost',
-        // Lensa grup lintas perusahaan. BELUM ADA RUTENYA — entri ini mendahului
-        // fiturnya supaya /grup tidak pernah ikut ter-prefix saat dibuat nanti.
+        // Semua perusahaan (GroupOverviewController), ringkasan lintas perusahaan.
         '/grup',
         // Catatan: '/storage' TIDAK lagi central — berkas perusahaan dilayani
         // route /c/{company}/storage/{path} (lihat TenantStorageController).
