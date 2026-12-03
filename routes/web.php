@@ -652,6 +652,10 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
             Route::get('/companies', [App\Http\Controllers\Admin\CompanyController::class, 'index'])->name('companies.index');
             Route::post('/companies', [App\Http\Controllers\Admin\CompanyController::class, 'store'])->name('companies.store');
             Route::post('/companies/{targetCompany}/retry', [App\Http\Controllers\Admin\CompanyController::class, 'retry'])->name('companies.retry');
+            Route::post('/companies/{targetCompany}/deactivate', [App\Http\Controllers\Admin\CompanyController::class, 'deactivate'])->name('companies.deactivate');
+            Route::post('/companies/{targetCompany}/activate', [App\Http\Controllers\Admin\CompanyController::class, 'activate'])->name('companies.activate');
+            Route::get('/companies/{targetCompany}/summary', [App\Http\Controllers\Admin\CompanyController::class, 'summary'])->name('companies.summary');
+            Route::delete('/companies/{targetCompany}', [App\Http\Controllers\Admin\CompanyController::class, 'destroy'])->name('companies.destroy');
         });
     });
 
