@@ -214,6 +214,7 @@ Loading skeleton                  → Skeleton
 | Permissions/Roles | `/permissions` | Permissions + Roles CRUD |
 | Companies | `/admin/companies` | Provisioning perusahaan baru + anggota & peran tiap perusahaan (admin, kuota per organization; menu Administrasi › Perusahaan) |
 | Koneksi Claude | `/mcp/keuangan` (pusat), `/settings/claude` | Server MCP **hanya baca** untuk Claude + OAuth Passport; izin `use claude` (admin & FM). Lihat `docs/module/koneksi-claude.md` |
+| Fitur AI | Profil perusahaan › Fitur AI | Claude API lewat **satu pintu** `App\Services\Ai\AiGateway` (sakelar instalasi `AI_ENABLED` + perusahaan `ai_enabled` + izin `use ai`, kuota & log biaya `ai_requests`, jawaban JSON berskema). Angka dihitung server, AI hanya mengusulkan; tes memakai `Tests\Fakes\KlienAiPalsu`. Pengetahuan akuntansi: `resources/ai/pengetahuan-akuntansi.md` (skill `akuntansi-kisantra`). Kesiapan data: `php artisan keuangan:periksa-data`. Lihat `docs/module/ai.md` |
 
 ### Key Business Logic
 
@@ -284,7 +285,7 @@ $pdf = (new InvoicePrintService())->generateSingleInvoicePdf($invoice, $dp, $pel
 
 ## Tech Stack
 
-**Backend:** Laravel 12, Spatie Permission 6.21, DomPDF 3.1, Maatwebsite Excel 3.1, ngekoding/terbilang, PHP 8.4
+**Backend:** Laravel 12, Spatie Permission 6.21, DomPDF 3.1, Maatwebsite Excel 3.1, ngekoding/terbilang, anthropic-ai/sdk (Claude API, hanya lewat `AiGateway`), PHP 8.4
 
 **Frontend (Inertia + React):** React 18, TypeScript, Inertia.js 3, shadcn/ui, Tailwind CSS 4.1, Wayfinder (type-safe routes), react-hook-form + zod, @tanstack/react-table, react-day-picker v10, cmdk, Sonner, i18next + react-i18next, react-apexcharts, react-chartjs-2, react-dropzone, Vite 6.0
 
@@ -415,6 +416,8 @@ Berlaku untuk: shadcn/ui components, library React (react-day-picker, cmdk, reac
 | `resources/js/i18n.ts` | Inti multi bahasa: `t`, `tk`, `Trans`, `initI18n`, helper tanggal; kamus `resources/js/locales/{en,zh}.json` |
 | `app/Http/Middleware/SetLocale.php` | Satu-satunya penentu bahasa per request; `SetDocumentLocale` = alias `locale.dokumen` |
 | `scripts/i18n-check.mjs` | Pemindai teks multi bahasa frontend (`npm run i18n:check`) |
+| `app/Services/Ai/AiGateway.php` | Satu-satunya pintu ke Claude API (sakelar, kuota, log biaya, jawaban JSON) — lihat `docs/module/ai.md` |
+| `resources/ai/pengetahuan-akuntansi.md` | Kebijakan pembukuan untuk AI (prompt sistem) & skill `akuntansi-kisantra`; WAJIB ikut diperbarui bila aturan Laba Rugi/Pendanaan/pajak berubah |
 | `database/seeders/MasterPermissionSeeder.php` | Permission structure |
 | `routes/web.php` | All route definitions |
 | `resources/views/pdf/kisantra-invoice.blade.php` | Main invoice template |

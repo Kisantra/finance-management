@@ -83,6 +83,7 @@ const LABEL_IZIN: Record<string, string> = {
     'manage company profile': tk('Kelola profil perusahaan'),
     'manage invoice settings': tk('Kelola penomoran invoice'),
     'use claude': tk('Pakai koneksi Claude'),
+    'use ai': tk('Pakai fitur AI'),
 };
 
 /**
@@ -114,6 +115,7 @@ const LABEL_MODUL: Record<string, string> = {
     'company profile': tk('Profil Perusahaan', 'menu'),
     'invoice settings': tk('Penomoran Invoice', 'menu'),
     'claude': tk('Koneksi Claude', 'menu'),
+    'ai': tk('Fitur AI', 'menu'),
     'other': tk('Lainnya', 'menu'),
 };
 

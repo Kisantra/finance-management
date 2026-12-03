@@ -1,16 +1,21 @@
-import { Send, X } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
+import { Send, Sparkles, X } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
+import { BacaStruk } from '@/components/shared/baca-struk';
 import { CurrencyInput } from '@/components/shared/currency-input';
 import { FileUpload } from '@/components/shared/file-upload';
 import { cn, toastErrors, toLocalIso } from '@/lib/utils';
 import { BTN, FIELD, SURFACE } from '@/pages/invoices/components/ob';
+import type { SharedProps } from '@/types';
 import { rbAction } from './rb';
 import { t } from '@/i18n';
 
@@ -49,6 +54,7 @@ type FormErrors = Partial<Record<'title' | 'description' | 'amount' | 'expense_d
  */
 export function ReimbursementFormSheet({ open, onOpenChange, categoryOptions, initial, onSaved }: Props) {
     const isEdit = initial !== null;
+    const { aiAktif } = usePage<SharedProps>().props;
     const [title, setTitle] = React.useState('');
     const [description, setDescription] = React.useState('');
     const [amount, setAmount] = React.useState(0);
@@ -107,6 +113,27 @@ export function ReimbursementFormSheet({ open, onOpenChange, categoryOptions, in
 
     const existingName = isEdit && !removeExisting ? initial.attachment_name : null;
     const resubmit = initial?.status === 'rejected';
+    const lampiran = (
+        <FileUpload
+            label={aiAktif ? undefined : t('Bukti / kuitansi (opsional)')}
+            hint={
+                aiAktif
+                    ? t('Unggah foto atau PDF struk: AI mengisi judul, nominal, tanggal, dan kategori untuk Anda periksa. JPG, PNG, atau PDF, maksimal 5 MB.')
+                    : t('JPG, PNG, atau PDF, maksimal 5 MB.')
+            }
+            value={file}
+            onChange={(f) => {
+                setFile(f);
+                clear('attachment');
+            }}
+            accept={['.jpg', '.jpeg', '.png', '.pdf']}
+            maxSizeMb={5}
+            error={errors.attachment}
+            existingFileName={existingName}
+            existingFileUrl={existingName ? initial?.attachment_url : null}
+            onRemoveExisting={() => setRemoveExisting(true)}
+        />
+    );
 
     return (
         <Sheet open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
@@ -133,6 +160,45 @@ export function ReimbursementFormSheet({ open, onOpenChange, categoryOptions, in
                     }}
                     className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6"
                 >
+                    {/* AI aktif: bukti diunggah lebih dulu (paling atas) supaya struknya mengisi formulir di bawahnya. */}
+                    {aiAktif && (
+                        <div>
+                            <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                                <Label>{t('Bukti / kuitansi (opsional)')}</Label>
+                                <Badge variant="outline" size="sm" className="gap-1">
+                                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                                    {t('Isi otomatis dengan AI')}
+                                </Badge>
+                            </div>
+                            {lampiran}
+                            {/* Usulan isian dari foto/PDF struk; masuk ke formulir hanya lewat "Isi ke formulir". */}
+                            <BacaStruk
+                                berkas={file}
+                                kosong={amount === 0 && title.trim() === ''}
+                                untuk="reimbursement"
+                                labelKategori={(k) => categoryOptions.find((o) => o.value === k)?.label ?? null}
+                                onIsi={(h) => {
+                                    if (h.keterangan) {
+                                        setTitle(h.keterangan.slice(0, 255));
+                                        clear('title');
+                                    }
+                                    if (h.total !== null) {
+                                        setAmount(h.total);
+                                        clear('amount');
+                                    }
+                                    if (h.tanggal) {
+                                        setExpenseDate(new Date(h.tanggal + 'T00:00:00'));
+                                        clear('expense_date');
+                                    }
+                                    if (h.kategori !== null) {
+                                        setCategory(String(h.kategori));
+                                        clear('category');
+                                    }
+                                }}
+                            />
+                        </div>
+                    )}
+
                     {/* FIELD menata ulang semua tombol di dalamnya, jadi FileUpload sengaja di luar. */}
                     <div className={cn(FIELD, 'flex flex-col gap-5')}>
                     <Input
@@ -190,21 +256,7 @@ export function ReimbursementFormSheet({ open, onOpenChange, categoryOptions, in
                         maxLength={1000}
                     />
                     </div>
-                    <FileUpload
-                        label={t('Bukti / kuitansi (opsional)')}
-                        hint={t('JPG, PNG, atau PDF, maksimal 5 MB.')}
-                        value={file}
-                        onChange={(f) => {
-                            setFile(f);
-                            clear('attachment');
-                        }}
-                        accept={['.jpg', '.jpeg', '.png', '.pdf']}
-                        maxSizeMb={5}
-                        error={errors.attachment}
-                        existingFileName={existingName}
-                        existingFileUrl={existingName ? initial?.attachment_url : null}
-                        onRemoveExisting={() => setRemoveExisting(true)}
-                    />
+                    {!aiAktif && lampiran}
                 </form>
 
                 <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-ob-line px-6 py-4">

@@ -46,6 +46,7 @@ export const guide: ModuleGuide = {
                 'Panel **Perlu Diklasifikasi** di kanan berisi kategori yang transaksinya belum masuk laporan, beserta totalnya.',
                 'Pada kartu kategori, buka **Pilih grup L/R →** lalu pilih grupnya: Pemasukan → **Pendapatan Usaha** / **Pendapatan Lain**; Pengeluaran → **Harga Pokok Penjualan (HPP)** / **Beban Operasional** / **Beban Lain** / **Pajak Perusahaan**.',
                 'Laporan langsung dihitung ulang dan kartu hilang dari panel. Bila semua beres, panel menampilkan **Semua sudah diklasifikasi**.',
+                'Untuk merapikan sekaligus, klik **Sarankan semua**: dialog mengusulkan grup untuk setiap kategori tanpa grup (semua periode). **Ikut induk** bila induknya sudah bergrup; **Saran AI** bila AI dinyalakan untuk perusahaan dan peran Anda. Kategori yang tampak bukan pemasukan/pengeluaran (mis. pinjaman) ditandai untuk diubah jenisnya di Kategori Transaksi. Hapus centang yang tidak sesuai, lalu klik **Terapkan**.',
                 'Grup juga bisa diatur di **Operasional › Kategori Transaksi**: ikon pensil pada kategori › **Grup Laba Rugi (opsional)**; hasilnya tampil di kolom **Grup L/R**. Baris **(Tanpa Kategori)** harus diberi kategori dulu di transaksi rekening.',
             ],
         },

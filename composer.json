@@ -10,8 +10,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "anthropic-ai/sdk": "^1.16",
         "barryvdh/laravel-dompdf": "^3.1",
-        "google-gemini-php/laravel": "^2.0",
         "inertiajs/inertia-laravel": "^3.1",
         "intervention/image-laravel": "^1.5",
         "kisantra/watchpost-laravel": "^1.3",

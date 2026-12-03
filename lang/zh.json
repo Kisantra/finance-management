@@ -480,5 +480,14 @@
     "Total tagihan USD": "美元账单金额",
     "USD yang diterima harus berupa angka.": "收款美元金额必须是数字。",
     "USD yang diterima harus lebih dari 0.": "收款美元金额必须大于 0。",
-    "USD yang diterima wajib diisi.": "请填写收款美元金额。"
+    "USD yang diterima wajib diisi.": "请填写收款美元金额。",
+    "Fitur AI belum diaktifkan di aplikasi ini.": "本应用尚未启用 AI 功能。",
+    "Fitur AI belum dinyalakan untuk perusahaan ini. Admin bisa menyalakannya di Profil perusahaan.": "本公司尚未开启 AI 功能。管理员可在公司资料中开启。",
+    "Peran Anda tidak punya izin memakai fitur AI.": "您的角色没有使用 AI 功能的权限。",
+    "Kuota AI perusahaan ini untuk bulan ini sudah habis. Coba lagi bulan depan atau hubungi admin.": "本公司本月的 AI 额度已用完。请下月再试或联系管理员。",
+    "Layanan AI sedang tidak dapat dihubungi. Coba lagi beberapa saat lagi.": "暂时无法连接 AI 服务，请稍后再试。",
+    "Jawaban AI tidak dapat dipakai. Coba lagi.": "AI 的回复无法使用，请重试。",
+    "Kategori sistem \":nama\" tidak dapat diubah.": "系统类别“:nama”不可更改。",
+    "Grup Laba Rugi untuk \":nama\" tidak cocok dengan jenis kategorinya.": "“:nama”的损益分组与其类别类型不符。",
+    "Grup Laba Rugi diterapkan ke :count kategori.": "已将损益分组应用于 :count 个类别。"
 }

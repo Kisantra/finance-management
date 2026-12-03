@@ -126,7 +126,7 @@ class ValidasiLintasDatabaseTest extends TenancyTestCase
             );
         } catch (QueryException $e) {
             $this->assertStringContainsString(
-                'tenant_'.$this->slug(0).'.users',
+                self::databaseName($this->slug(0)).'.users',
                 $e->getMessage(),
                 'unique:users gagal, tetapi bukan karena mencari tabel users di database tenant.'
             );

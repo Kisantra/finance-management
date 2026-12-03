@@ -107,6 +107,25 @@ return back();
 5. `back()` memicu Inertia me-reload props → laporan langsung terhitung ulang dengan kategori yang baru diklasifikasi (angka pindah dari bucket unclassified ke barisnya).
 6. Transaksi yang **tanpa kategori** (`category_id NULL`, label "(Tanpa Kategori)") tidak bisa diklasifikasi dari panel ini — harus diberi kategori dulu di modul Bank Transactions.
 
+### Sarankan semua — rapikan grup L/R sekaligus (sejak 2026-12-03)
+
+Tombol **✦ Sarankan semua** di kepala panel (hanya pemegang `manage categories`) membuka dialog katalog
+`components/saran-grup-lr-dialog.tsx` (bergaya Obsidian; halaman ini sendiri belum dimigrasi).
+
+1. `POST /transaction-categories/saran-grup-lr` (`SaranGrupLrController` → `App\Services\Ai\SaranGrupLrService`;
+   `can:manage categories`, `throttle:10,1`) mengembalikan **semua** kategori pemasukan/pengeluaran tanpa grup
+   yang punya transaksi (semua periode — grup berlaku surut), dengan jumlah & total transaksi dan ≤ 5 contoh
+   deskripsi.
+2. **Ikut induk** (gratis): induk sejenis yang sudah bergrup → grup induk. Sisanya **satu panggilan AI** untuk
+   semua kategori (lihat [ai.md](ai.md); izin `use ai`). Grup dipatok per jenis di server
+   (`TransactionCategory::PL_GROUP_JENIS`): pilihan yang tidak cocok jenis, atau `periksa` (tampak Pendanaan/
+   transfer, mis. pinjaman yang tercatat sebagai pemasukan), tidak diberi grup dan menautkan ke Kategori
+   Transaksi untuk mengubah jenisnya. AI mati/gagal → hanya saran ikut induk (+ galat bila gagal).
+3. Dicentang otomatis: saran yang bisa diterapkan dan tidak berkeyakinan rendah. **Terapkan** →
+   `POST /transaction-categories/terapkan-grup-lr` (`TerapkanGrupLrRequest`): grup harus cocok jenis, kategori
+   sistem ditolak, semua atau tidak sama sekali (`DB::transaction`); redirect back → laporan dihitung ulang.
+4. Dikunci `tests/Feature/Ai/SaranGrupLrTest.php`.
+
 ### Unduh PDF
 
 **Alur step-by-step:**
