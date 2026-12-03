@@ -54,6 +54,40 @@ main() {
         return 1
     fi
 
+    # Akun & izin berkas, diperiksa paling awal: sebelum git fetch, log, atau mode maintenance.
+    # Root yang menjalankan deploy meninggalkan folder baru milik root. Deploy berikutnya sebagai
+    # akun situs lalu berhenti di `git merge` ("unable to unlink old ...: Permission denied") saat
+    # situs sudah maintenance (kejadian 2026-12-03). Root hanya diterima bila folder aplikasi
+    # memang milik root.
+    local owner me
+    owner=$(stat -c %U . 2>/dev/null || true)
+    me=$(id -un 2>/dev/null || true)
+    if [[ "$(id -u)" == 0 && -n "$owner" && "$owner" != root ]]; then
+        echo "Jangan jalankan deploy.sh sebagai root: folder aplikasi ini milik ${owner}."
+        echo "Folder dan berkas yang dibuat root tidak bisa diganti ${owner}, sehingga deploy berikutnya gagal."
+        echo "Pindah akun dulu, lalu ulangi:  su - ${owner}"
+        return 1
+    fi
+    # Git, composer, npm, dan vite mengganti berkas dengan menghapus lalu menulis ulang, jadi yang
+    # menentukan adalah izin tulis pada FOLDER. storage/ berisi data berjalan (boleh milik akun web
+    # server), jadi hanya folder yang ditulisi deploy yang diperiksa. `-writable` milik GNU find;
+    # find lain tidak menghasilkan apa-apa dan pemeriksaan ini dilewati.
+    local -a locked=()
+    local dir
+    mapfile -t locked < <(find . -path ./storage -prune -o -type d ! -writable -print 2>/dev/null | head -n 6)
+    for dir in storage/logs storage/framework storage/framework/views storage/app; do
+        if [[ -d "$dir" && ! -w "$dir" ]]; then locked+=("./$dir"); fi
+    done
+    if ((${#locked[@]})); then
+        echo "Akun ${me:-ini} tidak bisa menulis di folder berikut, jadi deploy akan gagal di tengah jalan:"
+        printf '  %s\n' "${locked[@]:0:5}"
+        if ((${#locked[@]} > 5)); then echo "  … dan folder lainnya"; fi
+        echo "Biasanya karena deploy sebelumnya dijalankan akun lain (mis. root). Perbaiki sekali sebagai root:"
+        echo "  chown -R ${owner:-$me}: $(pwd)"
+        echo "lalu ulangi deploy sebagai ${owner:-$me}. Belum ada yang diubah."
+        return 1
+    fi
+
     # Pembaruan mandiri: bash menjalankan deploy.sh yang ada di disk, jadi tanpa ini langkah baru
     # dari GitHub baru berlaku pada deploy BERIKUTNYA. Bila deploy.sh di origin/main berbeda,
     # versi itu yang dijalankan sekarang. Versi yang dijalankan lewat `bash <(...)` bukan berkas
