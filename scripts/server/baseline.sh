@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 #
-# baseline.sh — potret kondisi server SEBELUM tuning apa pun. HANYA MEMBACA.
+# scripts/server/baseline.sh — potret kondisi server SEBELUM tuning apa pun. HANYA MEMBACA.
 #
 # Skrip ini tidak mengubah satu pun berkas, konfigurasi, atau baris database.
 # Tidak ada restart, tidak ada TRUNCATE, tidak ada penulisan ke DB.
 #
 # Pemakaian (jalankan di VPS):
-#   ./baseline.sh                        dari dalam folder aplikasi
-#   /tmp/baseline.sh /path/ke/aplikasi   dari mana saja — dipakai untuk mengukur SEBELUM
+#   ./scripts/server/baseline.sh         dari folder aplikasi (folder aplikasi = dua tingkat di atas skrip)
+#   /tmp/baseline.sh /path/ke/aplikasi   dari mana saja (salin skripnya dulu) — dipakai untuk mengukur SEBELUM
 #                                        menarik kode baru, supaya deploy tidak mengubah
 #                                        kondisi yang sedang diukur
-#   ./baseline.sh > hasil.txt            simpan saja
+#   ./scripts/server/baseline.sh > hasil.txt            simpan saja
 #
-#   BASELINE_SAMPLE_SECONDS=10 ./baseline.sh    perpendek jeda sampling laju (default 60)
+#   BASELINE_SAMPLE_SECONDS=10 ./scripts/server/baseline.sh    perpendek jeda sampling laju (default 60)
 #
 # Hasil juga ditulis ke storage/logs/baseline-<waktu>.txt supaya mudah dikirim balik.
 #
@@ -31,7 +31,7 @@ main() {
     # skrip bisa dijalankan dari /tmp — sehingga baseline bisa diukur TANPA menarik kode
     # baru ke server, yang justru akan mengubah kondisi yang sedang diukur.
     local APP_DIR
-    APP_DIR="${1:-${BASELINE_APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}}"
+    APP_DIR="${1:-${BASELINE_APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
 
     if [ ! -f "$APP_DIR/artisan" ]; then
         echo "Bukan folder aplikasi Laravel: $APP_DIR" >&2

@@ -73,3 +73,6 @@ __pycache__/
 # folder ini yang ikut repo (petunjuk menaruh berkas).
 /storage/data-mentah/*
 !/storage/data-mentah/README.md
+
+# macOS
+.DS_Store
