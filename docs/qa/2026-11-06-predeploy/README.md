@@ -118,7 +118,7 @@ Satu sandi acak untuk semua akun: `Qafix-gM8Yj0yqwDY2#9`.
 Dibuat dengan skrip PHP di luar repo yang menolak berjalan bila database bukan `qafix_central`:
 akun dan data di bagian D test case (BCA, tiga kas, tiga transaksi November). Isi ulang Rp 2.500.000 +
 biaya admin Rp 6.500 di C05 dicatat lewat layar. **Setelah** bukti QA diambil, skrip kedua menambah
-data contoh untuk screenshot panduan Ringkasan (`video/dashboard/screens/`, di commit `955a39c`):
+data contoh untuk screenshot panduan Ringkasan (`resources/video/dashboard/screens/`, di commit `955a39c`):
 empat klien contoh, 12 invoice Juni–November, pengeluaran bulanan, dan dua transfer antar akun.
 Data itu tidak memengaruhi angka di case N11/N12/A09/C05.
 

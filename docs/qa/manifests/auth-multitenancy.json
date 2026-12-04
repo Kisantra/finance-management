@@ -16,7 +16,7 @@
       "title": "Pesan autentikasi, reset sandi, dan paginasi keluar dalam bahasa Inggris",
       "sifat": "Cacat lokalisasi. Terlihat hanya dari layar; pengujian lewat HTTP hanya membaca kode status, sehingga cacat ini lolos pada putaran pertama.",
       "gejala": "Salah memasukkan kata sandi menampilkan \"These credentials do not match our records.\" pada antarmuka yang seluruhnya berbahasa Indonesia.",
-      "sebab": "`config/app.php` menetapkan locale `id`, tetapi direktori `lang/id/` sama sekali tidak memuat `auth.php`, `passwords.php`, maupun `pagination.php` — hanya `lang/en/` yang punya. Laravel jatuh ke fallback bahasa Inggris. Hal yang sama berlaku untuk `lang/zh/`.",
+      "sebab": "`config/app.php` menetapkan locale `id`, tetapi direktori `resources/lang/id/` sama sekali tidak memuat `auth.php`, `passwords.php`, maupun `pagination.php` — hanya `resources/lang/en/` yang punya. Laravel jatuh ke fallback bahasa Inggris. Hal yang sama berlaku untuk `resources/lang/zh/`.",
       "cakupan": "Setiap pesan gagal login, seluruh alur lupa/atur ulang kata sandi (5 pesan), dan tautan paginasi bawaan. Semuanya jalur yang ditemui pengguna saat sedang bermasalah — justru saat kejelasan bahasa paling dibutuhkan.",
       "status": "BELUM DIPERBAIKI"
     },
@@ -25,7 +25,7 @@
       "title": "Halaman login masih mengiklankan \"121+ Komponen Livewire\"",
       "sifat": "Salin teks usang, risiko rendah, tetapi tampil di halaman pertama yang dilihat setiap pengguna.",
       "gejala": "Panel kiri halaman `/login` menampilkan statistik \"121+ / Komponen Livewire\".",
-      "sebab": "Livewire sudah sepenuhnya dilepas (lihat `CLAUDE.md`: seluruh frontend kini Inertia + React); teks promosi ini tertinggal dari versi lama.",
+      "sebab": "Livewire sudah sepenuhnya dilepas (lihat `.claude/CLAUDE.md`: seluruh frontend kini Inertia + React); teks promosi ini tertinggal dari versi lama.",
       "cakupan": "Kosmetik, tetapi menyesatkan siapa pun yang menilai tumpukan teknologi aplikasi dari layar login.",
       "status": "BELUM DIPERBAIKI"
     }
@@ -123,7 +123,7 @@
       "id": "A01",
       "title": "Password salah",
       "verdict": "Pass",
-      "note": "Dijalankan lewat layar: pesan galat tampil merah tepat di bawah kolom email, sesi tidak terbentuk. Awalnya pesan berbahasa Inggris (\"These credentials do not match our records.\") di aplikasi berbahasa Indonesia — lihat BUG-AUTH-02; setelah `lang/id/auth.php` ditambahkan pesannya menjadi \"Email atau kata sandi tidak cocok dengan data kami.\"",
+      "note": "Dijalankan lewat layar: pesan galat tampil merah tepat di bawah kolom email, sesi tidak terbentuk. Awalnya pesan berbahasa Inggris (\"These credentials do not match our records.\") di aplikasi berbahasa Indonesia — lihat BUG-AUTH-02; setelah `resources/lang/id/auth.php` ditambahkan pesannya menjadi \"Email atau kata sandi tidak cocok dengan data kami.\"",
       "attempts": "p",
       "steps": [
         {

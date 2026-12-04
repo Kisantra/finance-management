@@ -58,10 +58,10 @@ Satu sandi acak untuk semua akun QA: `Tplkat-m8i2VFFa7AIZ#9`.
 Setelah case QA selesai, skrip kedua di luar repo membuat organisasi "Grup Contoh QC" dengan perusahaan
 `contoh` (provisioning = template + data demo `ClientSeeder`, `BankAccountSeeder`, `InvoiceSeeder`,
 `BankTransactionSeeder`; profil contoh, bukan `CompanyProfileSeeder` yang berisi data perusahaan asli) dan
-`contoh-lama` (kategori sebelum template). Akun sesuai header `video/capture/transaction-categories.js`
+`contoh-lama` (kategori sebelum template). Akun sesuai header `resources/video/capture/transaction-categories.js`
 (`fm@qc.test`, `admin@gmail.com`, `fm.lama@qc.test`, sandi `password` — lingkungan lokal yang dibuang).
-`video/capture/bank-accounts.js` dijalankan dengan keluaran screenshot ke folder sementara (bukti skrip itu tetap
-berjalan dengan label template), lalu `video/capture/transaction-categories.js` mengambil 25 screenshot panduan.
+`resources/video/capture/bank-accounts.js` dijalankan dengan keluaran screenshot ke folder sementara (bukti skrip itu tetap
+berjalan dengan label template), lalu `resources/video/capture/transaction-categories.js` mengambil 25 screenshot panduan.
 
 ### Efek samping di luar lingkungan `tplkat`
 

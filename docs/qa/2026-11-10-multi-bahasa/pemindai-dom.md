@@ -3,7 +3,7 @@
 Putaran 1 dijalankan pada commit `b516112` (13 temuan, F01–F13). Putaran 2 dijalankan pada commit `1e7de08` setelah perbaikan, dengan crawler yang sama: `login → tiap halaman indeks → klik semua tombol aman: tab, dialog, drawer, dropdown, pemilih → kirim kosong pada dialog Tambah/Buat → klik baris daftar → dialog/drawer rincian`. Setiap layar/keadaan memindai teks yang terlihat plus `aria-label`, `title`, `placeholder`, `alt`.
 
 - **ZH**: setiap kata berhuruf Latin di luar pengecualian ditandai.
-- **EN dan ZH**: setiap teks yang SAMA PERSIS dengan kunci Indonesia di `resources/js/locales/{en,zh}.json` atau `lang/{en,zh}.json` (yang terjemahannya berbeda) ditandai sebagai jatuh kembali ke Indonesia; log console `[i18n] belum diterjemahkan` dikumpulkan.
+- **EN dan ZH**: setiap teks yang SAMA PERSIS dengan kunci Indonesia di `resources/js/locales/{en,zh}.json` atau `resources/lang/{en,zh}.json` (yang terjemahannya berbeda) ditandai sebagai jatuh kembali ke Indonesia; log console `[i18n] belum diterjemahkan` dikumpulkan.
 - **EN**: ditambah daftar kata Indonesia umum dan perbandingan teks layar EN dengan layar ID untuk 38 halaman dasar (hasil: hanya kata yang memang sama di kedua bahasa: Total, Status, Menu, Kisantra, nama bulan dan kode).
 
 ## Skor K7

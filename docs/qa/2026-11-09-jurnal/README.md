@@ -44,7 +44,7 @@ prefiks tenant bukan `jrn_central_tenant_`; setiap keluaran pemeriksaan DB menca
 4. Screenshot **sebelum** untuk dokumen PR diambil pada titik ini, masih di kode `main` (`81c6957`), sebelum cabang
    `fitur/jurnal` dibuat. Screenshot **sesudah** diambil dengan langkah yang sama sebelum QA mengubah data.
 5. Data contoh panduan: organisasi "Grup Contoh QC", perusahaan `contoh` (provisioning + seeder demo, sub "Sewa Ruang
-   Rapat" tanpa grup L/R, satu utang contoh Bank BRI), akun sesuai header `video/capture/*.js`.
+   Rapat" tanpa grup L/R, satu utang contoh Bank BRI), akun sesuai header `resources/video/capture/*.js`.
 
 ### Akun uji (lokal, hanya di `jrn_central`, ikut terhapus saat database di-drop)
 
