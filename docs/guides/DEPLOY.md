@@ -37,6 +37,11 @@ Istilah:
 
 ## Pembaruan rutin
 
+Jalankan sebagai **akun pemilik folder aplikasi** (di CloudPanel: pengguna situs), bukan root. Sebelum langkah 1, dan sebelum apa pun ditulis, skrip memeriksa dua hal dan berhenti bila salah satunya terjadi:
+
+- **Dijalankan root di folder milik akun lain.** Folder baru yang dibuat root tidak bisa diganti akun situs, sehingga deploy berikutnya gagal di `git merge`. Pindah akun dulu: `su - <pemilik folder>`.
+- **Ada folder yang tidak bisa ditulisi** akun yang menjalankan deploy (di luar `storage/`, ditambah `storage/logs`, `storage/framework`, `storage/framework/views`, `storage/app`). Skrip menampilkan foldernya beserta perintah `chown` untuk memperbaikinya.
+
 | # | Langkah | Kenapa begini |
 |---|---|---|
 | 1 | Cek prasyarat (`git php composer node npm mysql mysqldump gzip tar`, `.env`) | Gagal di awal lebih murah daripada di tengah. |
@@ -61,6 +66,7 @@ Skrip berhenti, menampilkan 20 baris terakhir log, dan **situs tetap maintenance
 1. Perbaiki lalu ulangi: `./deploy.sh --force` (migration yang sudah tercatat tidak diulang), atau buka apa adanya: `php artisan up`.
 2. Kembali ke kode sebelumnya: `git reset --hard <commit sebelumnya>` → `composer install … && npm ci && npm run build` → `php artisan optimize:clear && php artisan optimize && php artisan up`. Database tidak perlu dikembalikan: migration wajib **expand-contract** (hanya menambah), jadi kode lama tetap jalan di skema baru.
 3. Pulihkan satu database dari backup hanya bila datanya rusak: `gunzip < storage/app/backups/deploy-<waktu>/<database>.sql.gz | mysql -u <user> -p <database>`.
+4. `unable to unlink old '…': Permission denied` di langkah menarik kode: folder itu milik akun lain, biasanya karena deploy sebelumnya dijalankan root. Kode dan database belum berubah. Buka situs (`php artisan up`), perbaiki sekali sebagai root dengan `chown -R <pemilik folder>: <folder aplikasi>`, lalu ulangi `./deploy.sh --force` sebagai pemilik folder. Sejak 2026-12-03 keadaan ini ditolak sebelum maintenance dinyalakan.
 
 ---
 
