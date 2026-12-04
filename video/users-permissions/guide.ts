@@ -96,6 +96,25 @@ export const guide: ModuleGuide = {
             ],
         },
         {
+            title: 'Menonaktifkan atau mengaktifkan kembali perusahaan',
+            role: ROLES.admin,
+            steps: [
+                'Buka **Administrasi › Perusahaan**, lalu klik **•••** di kartu perusahaan yang tidak sedang Anda buka.',
+                'Pilih **Nonaktifkan**, lalu konfirmasi. Perusahaan tampil **Nonaktif** dan tidak bisa dibuka siapa pun.',
+                'Untuk memakainya lagi, klik **•••** lalu **Aktifkan kembali**. Tunggu beberapa detik selagi database-nya diperbarui.',
+            ],
+        },
+        {
+            title: 'Menghapus perusahaan secara permanen',
+            role: ROLES.admin,
+            steps: [
+                'Perusahaan harus **Nonaktif** (atau **Gagal dibuat**) dan tidak sedang Anda buka. Klik **•••** lalu **Hapus permanen**.',
+                'Baca **Isi perusahaan ini**: jumlah invoice, transaksi, klien, dan anggota yang akan hilang dari aplikasi.',
+                'Ketik nama perusahaan persis seperti tertulis, lalu klik **Hapus permanen**.',
+                'Server mencadangkan database dan berkas unggahan ke satu folder lebih dulu. Bila cadangan gagal, tidak ada yang dihapus. Catat lokasi folder yang muncul di notifikasi.',
+            ],
+        },
+        {
             title: 'Memberi pengguna akses ke perusahaan lain',
             role: ROLES.admin,
             steps: [
@@ -142,6 +161,25 @@ export const guide: ModuleGuide = {
                 'Perusahaan itu mendapat database sendiri; datanya tidak tercampur dengan perusahaan lain.',
                 'Pembuatnya otomatis menjadi **Admin** di sana. Pengguna lain belum bisa membukanya sampai diberi akses.',
                 'Formulir **Pengguna** mulai menampilkan pilihan **Perusahaan**, dan anggota lebih dari satu perusahaan mendapat pengalih perusahaan di menu akun.',
+                'Kuota perusahaan grup berkurang satu.',
+            ],
+        },
+        {
+            title: 'Saat perusahaan dinonaktifkan',
+            tone: 'wait',
+            items: [
+                'Perusahaan tidak bisa dibuka siapa pun dan hilang dari pemilih perusahaan, halaman **Semua perusahaan**, dan pengalih perusahaan.',
+                'Data dan akses anggota **tidak berubah**, jadi pulih penuh saat diaktifkan kembali.',
+                'Kuota perusahaan grup tetap terpakai sampai perusahaannya dihapus.',
+            ],
+        },
+        {
+            title: 'Saat perusahaan dihapus permanen',
+            tone: 'neg',
+            items: [
+                'Database perusahaan (invoice, transaksi, klien, dan seluruh isinya) dibuang dan **tidak bisa dipulihkan dari aplikasi**.',
+                'Akses anggota ke perusahaan itu, peran mereka di sana, serta notifikasi dan masukan yang tertaut ke perusahaan itu ikut dibersihkan.',
+                'Cadangan database dan berkas unggahan disimpan di folder server; pemulihan hanya lewat pengembang.',
                 'Kuota perusahaan grup berkurang satu.',
             ],
         },
@@ -194,8 +232,8 @@ export const guide: ModuleGuide = {
             body: 'Notifikasi mencari peran bernama **finance manager**; perlindungan hapus mencari **staff**. Mengganti namanya mematikan fitur itu. (Nama **admin** sudah dikunci.)',
         },
         {
-            title: 'Perusahaan tidak bisa dihapus',
-            body: 'Kode URL perusahaan bersifat permanen dan belum ada tombol untuk menghapus perusahaan. Jangan membuat perusahaan percobaan.',
+            title: 'Hapus permanen tidak bisa dibatalkan',
+            body: 'Kode URL perusahaan bersifat permanen dan menghapus perusahaan membuang databasenya. Bila ragu, **nonaktifkan** dulu: datanya utuh dan bisa dipulihkan kapan saja. Jangan membuat perusahaan percobaan.',
         },
         {
             title: 'Peran finance manager bisa terhapus',
@@ -211,6 +249,7 @@ export const guide: ModuleGuide = {
         { action: 'Menambah, mengubah & menghapus peran', cells: [false, true] },
         { action: 'Menghapus izin dari sistem (tanda ×)', cells: [false, true] },
         { action: 'Membuat perusahaan baru', cells: [false, true] },
+        { action: 'Menonaktifkan, mengaktifkan kembali & menghapus perusahaan', cells: [false, true] },
         { action: 'Memberi akses ke perusahaan lain', cells: [false, true] },
     ],
 };

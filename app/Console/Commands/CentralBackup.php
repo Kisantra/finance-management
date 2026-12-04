@@ -3,12 +3,11 @@
 namespace App\Console\Commands;
 
 use App\Models\Company;
+use App\Services\DatabaseDumper;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Symfony\Component\Process\ExecutableFinder;
-use Symfony\Component\Process\Process;
 
 class CentralBackup extends Command
 {
@@ -20,7 +19,7 @@ class CentralBackup extends Command
 
     public function handle(): int
     {
-        $binary = (new ExecutableFinder)->find('mysqldump');
+        $binary = app(DatabaseDumper::class)->binary();
 
         if ($binary === null) {
             $this->error('Binary mysqldump tidak ditemukan di PATH — install MySQL client tools lebih dulu.');
@@ -50,7 +49,7 @@ class CentralBackup extends Command
 
         foreach ($databases as $database) {
             $path = $dir.'/'.$database.'.sql.gz';
-            $error = $this->dumpDatabase($binary, $config, $database, $path);
+            $error = $this->dumpDatabase($database, $path);
 
             if ($error === null) {
                 $this->info(sprintf('✓ %s OK (%s)', $database, $this->formatBytes((int) filesize($path))));
@@ -118,48 +117,11 @@ class CentralBackup extends Command
 
     /**
      * Menjalankan mysqldump untuk satu database dan menulis hasilnya sebagai
-     * gzip. Password lewat env MYSQL_PWD (tidak pernah di argumen proses).
-     * Mengembalikan null bila sukses, atau pesan error singkat bila gagal.
-     *
-     * @param  array{host?: string, port?: int|string, username?: string, password?: string, unix_socket?: string}  $config
+     * gzip. Mengembalikan null bila sukses, atau pesan error singkat bila gagal.
      */
-    protected function dumpDatabase(string $binary, array $config, string $database, string $path): ?string
+    protected function dumpDatabase(string $database, string $path): ?string
     {
-        $command = [$binary, '--single-transaction', '--routines'];
-
-        if (! empty($config['unix_socket'])) {
-            $command[] = '--socket='.$config['unix_socket'];
-        } else {
-            $command[] = '--host='.($config['host'] ?? '127.0.0.1');
-            $command[] = '--port='.($config['port'] ?? 3306);
-        }
-
-        $command[] = '--user='.($config['username'] ?? 'root');
-        $command[] = $database;
-
-        $process = new Process($command, null, ['MYSQL_PWD' => $config['password'] ?? ''], null, 3600.0);
-
-        $handle = gzopen($path, 'wb9');
-
-        if ($handle === false) {
-            return "tidak bisa menulis {$path}";
-        }
-
-        $process->run(function (string $type, string $buffer) use ($handle): void {
-            if ($type === Process::OUT) {
-                gzwrite($handle, $buffer);
-            }
-        });
-
-        gzclose($handle);
-
-        if (! $process->isSuccessful()) {
-            File::delete($path);
-
-            return trim($process->getErrorOutput()) ?: 'exit code '.$process->getExitCode();
-        }
-
-        return null;
+        return app(DatabaseDumper::class)->dump($database, $path);
     }
 
     /**

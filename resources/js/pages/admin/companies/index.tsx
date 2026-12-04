@@ -1,11 +1,13 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Check, ChevronDown, Info, Loader2, Plus, RotateCcw, UserPlus } from 'lucide-react';
+import { Check, ChevronDown, Info, Loader2, MoreHorizontal, Plus, Power, RotateCcw, Trash2, UserPlus } from 'lucide-react';
 import * as React from 'react';
 import { AppLink } from '@/components/app-link';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { AppLayout } from '@/layouts/app-layout';
 import { companyUrl } from '@/lib/company';
@@ -25,7 +27,7 @@ interface CompanyRow {
     slug: string;
     name: string;
     abbreviation: string;
-    status: 'provisioning' | 'active' | 'failed';
+    status: 'provisioning' | 'active' | 'inactive' | 'failed';
     members_count: number;
     members: Member[];
     created_at: string | null;
@@ -58,8 +60,9 @@ interface CompanyForm {
     abbreviation: string;
 }
 
-const STATUS: Record<CompanyRow['status'], { label: string; variant: 'green' | 'yellow' | 'red' }> = {
+const STATUS: Record<CompanyRow['status'], { label: string; variant: 'green' | 'yellow' | 'red' | 'zinc' }> = {
     active: { label: tk('Aktif'), variant: 'green' },
+    inactive: { label: tk('Nonaktif'), variant: 'zinc' },
     provisioning: { label: tk('Sedang dibuat'), variant: 'yellow' },
     failed: { label: tk('Gagal dibuat'), variant: 'red' },
 };
@@ -115,6 +118,9 @@ function nomorInvoicePertama(format: string, padding: number, singkatan: string,
 export default function CompaniesIndex({ organizationCompanies: companies, quota, organizationName, preview }: Props) {
     const [createOpen, setCreateOpen] = React.useState(false);
     const [retryingSlug, setRetryingSlug] = React.useState<string | null>(null);
+    const [busySlug, setBusySlug] = React.useState<string | null>(null);
+    const [deactivateTarget, setDeactivateTarget] = React.useState<CompanyRow | null>(null);
+    const [deleteTarget, setDeleteTarget] = React.useState<CompanyRow | null>(null);
     const quotaFull = quota.used >= quota.total;
 
     function retry(slug: string) {
@@ -125,6 +131,20 @@ export default function CompaniesIndex({ organizationCompanies: companies, quota
             {
                 preserveScroll: true,
                 onFinish: () => setRetryingSlug(null),
+                onError: (errors) => toastErrors(errors),
+            },
+        );
+    }
+
+    function changeStatus(company: CompanyRow, action: 'activate' | 'deactivate') {
+        setBusySlug(company.slug);
+        router.post(
+            companyUrl(`/admin/companies/${company.slug}/${action}`),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => setDeactivateTarget(null),
+                onFinish: () => setBusySlug(null),
                 onError: (errors) => toastErrors(errors),
             },
         );
@@ -155,7 +175,11 @@ export default function CompaniesIndex({ organizationCompanies: companies, quota
                             key={company.slug}
                             company={company}
                             retrying={retryingSlug === company.slug}
+                            busy={busySlug === company.slug}
                             onRetry={() => retry(company.slug)}
+                            onActivate={() => changeStatus(company, 'activate')}
+                            onDeactivate={() => setDeactivateTarget(company)}
+                            onDelete={() => setDeleteTarget(company)}
                         />
                     ))}
                 </section>
@@ -164,13 +188,38 @@ export default function CompaniesIndex({ organizationCompanies: companies, quota
             </div>
 
             <CreateCompanyDialog open={createOpen} onOpenChange={setCreateOpen} quota={quota} preview={preview} />
+
+            <ConfirmDialog
+                open={deactivateTarget !== null}
+                onOpenChange={(open) => !open && busySlug === null && setDeactivateTarget(null)}
+                variant="warning"
+                title={t('Nonaktifkan {{name}}?', { name: deactivateTarget?.name ?? '' })}
+                description={t(
+                    'Perusahaan ini tidak bisa dibuka siapa pun dan hilang dari pemilih perusahaan, halaman Semua perusahaan, dan pengalih perusahaan. Data dan akses anggota tetap tersimpan, jadi bisa diaktifkan kembali kapan saja.',
+                )}
+                confirmLabel={t('Nonaktifkan')}
+                loading={busySlug !== null && deactivateTarget !== null}
+                onConfirm={() => deactivateTarget && changeStatus(deactivateTarget, 'deactivate')}
+            />
+
+            <DeleteCompanyDialog company={deleteTarget} onClose={() => setDeleteTarget(null)} />
         </>
     );
 }
 
 CompaniesIndex.layout = (page: React.ReactNode) => <AppLayout>{page}</AppLayout>;
 
-function CompanyCard({ company, retrying, onRetry }: { company: CompanyRow; retrying: boolean; onRetry: () => void }) {
+interface CardProps {
+    company: CompanyRow;
+    retrying: boolean;
+    busy: boolean;
+    onRetry: () => void;
+    onActivate: () => void;
+    onDeactivate: () => void;
+    onDelete: () => void;
+}
+
+function CompanyCard({ company, retrying, busy, onRetry, onActivate, onDeactivate, onDelete }: CardProps) {
     const [showMembers, setShowMembers] = React.useState(false);
     const status = STATUS[company.status];
     const titleId = `perusahaan-${company.slug}`;
@@ -178,6 +227,7 @@ function CompanyCard({ company, retrying, onRetry }: { company: CompanyRow; retr
     const faces = company.members.slice(0, 5);
     const more = company.members_count - faces.length;
     const canOpen = company.status === 'active' && !company.is_current;
+    const canManage = !company.is_current && ['active', 'inactive', 'failed'].includes(company.status);
 
     return (
         <article aria-labelledby={titleId} className={cn(CARD, 'flex flex-col gap-5')}>
@@ -208,7 +258,53 @@ function CompanyCard({ company, retrying, onRetry }: { company: CompanyRow; retr
                         )}
                     </p>
                 </div>
+                {canManage && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={t('Aksi untuk {{name}}', { name: company.name })} disabled={busy}>
+                                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-52">
+                            {company.status === 'active' && (
+                                <DropdownMenuItem onClick={onDeactivate}>
+                                    <Power className="h-4 w-4" />
+                                    {t('Nonaktifkan')}
+                                </DropdownMenuItem>
+                            )}
+                            {company.status === 'inactive' && (
+                                <DropdownMenuItem onClick={onActivate}>
+                                    <Power className="h-4 w-4" />
+                                    {t('Aktifkan kembali')}
+                                </DropdownMenuItem>
+                            )}
+                            {company.status !== 'active' && (
+                                <>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem onClick={onDelete} className="text-ob-late focus:text-ob-late">
+                                        <Trash2 className="h-4 w-4" />
+                                        {t('Hapus permanen')}
+                                    </DropdownMenuItem>
+                                </>
+                            )}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
             </div>
+
+            {busy && company.status === 'inactive' && (
+                <p role="status" className="flex items-center gap-2 rounded-2xl bg-ob-inner p-4 text-[13px] text-ob-ink-2">
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                    {t('Memperbarui database perusahaan, lalu mengaktifkannya. Mohon tunggu.')}
+                </p>
+            )}
+
+            {company.status === 'inactive' && (
+                <p className="flex gap-2.5 rounded-2xl bg-ob-inner p-4 text-[13px] text-ob-ink-2">
+                    <Info aria-hidden="true" className="mt-px h-4 w-4 shrink-0 text-ob-ink-3" />
+                    <span>{t('Nonaktif: tidak bisa dibuka siapa pun. Data dan akses anggota tetap tersimpan sampai perusahaan diaktifkan kembali atau dihapus permanen.')}</span>
+                </p>
+            )}
 
             {company.status === 'failed' ? (
                 <p className="rounded-2xl bg-ob-inner p-4 text-[13px] text-ob-ink-2">
@@ -296,6 +392,160 @@ function CompanyCard({ company, retrying, onRetry }: { company: CompanyRow; retr
                 </div>
             )}
         </article>
+    );
+}
+
+interface Summary {
+    database: boolean;
+    members: number;
+    invoices: number | null;
+    transactions: number | null;
+    clients: number | null;
+}
+
+function DeleteCompanyDialog({ company, onClose }: { company: CompanyRow | null; onClose: () => void }) {
+    const [summary, setSummary] = React.useState<Summary | null>(null);
+    const [summaryFailed, setSummaryFailed] = React.useState(false);
+    const [confirmName, setConfirmName] = React.useState('');
+    const [processing, setProcessing] = React.useState(false);
+    const [error, setError] = React.useState<string | undefined>();
+    const slug = company?.slug;
+
+    React.useEffect(() => {
+        setSummary(null);
+        setSummaryFailed(false);
+        setConfirmName('');
+        setError(undefined);
+
+        if (!slug) {
+            return;
+        }
+
+        const controller = new AbortController();
+        fetch(companyUrl(`/admin/companies/${slug}/summary`), {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+            signal: controller.signal,
+        })
+            .then((response) => (response.ok ? (response.json() as Promise<Summary>) : Promise.reject(new Error(String(response.status)))))
+            .then(setSummary)
+            .catch((reason: unknown) => {
+                if (!(reason instanceof DOMException && reason.name === 'AbortError')) {
+                    setSummaryFailed(true);
+                }
+            });
+
+        return () => controller.abort();
+    }, [slug]);
+
+    function close(open: boolean) {
+        if (!open && !processing) {
+            onClose();
+        }
+    }
+
+    function submit(event: React.FormEvent) {
+        event.preventDefault();
+        if (!company) {
+            return;
+        }
+        setProcessing(true);
+        setError(undefined);
+        router.delete(companyUrl(`/admin/companies/${company.slug}`), {
+            data: { confirm_name: confirmName },
+            preserveScroll: true,
+            onSuccess: () => onClose(),
+            onError: (errors) => {
+                setError(errors.confirm_name);
+                if (!errors.confirm_name) {
+                    toastErrors(errors);
+                }
+            },
+            onFinish: () => setProcessing(false),
+        });
+    }
+
+    const number = (value: number | null) => (value === null ? '–' : new Intl.NumberFormat('id-ID').format(value));
+    const matches = company !== null && confirmName === company.name;
+    const rows: { label: string; value: number | null }[] = summary
+        ? [
+              { label: t('Invoice'), value: summary.invoices },
+              { label: t('Transaksi'), value: summary.transactions },
+              { label: t('Klien'), value: summary.clients },
+              { label: t('Anggota'), value: summary.members },
+          ]
+        : [];
+    const empty = summary !== null && summary.invoices === 0 && summary.transactions === 0 && summary.clients === 0;
+
+    return (
+        <Dialog open={company !== null} onOpenChange={close}>
+            <DialogContent size="lg">
+                {company && (
+                    <form onSubmit={submit}>
+                        <DialogHeader className="px-6 pt-6 pb-2">
+                            <DialogTitle>{t('Hapus permanen {{name}}?', { name: company.name })}</DialogTitle>
+                            <DialogDescription>
+                                {t(
+                                    'Database perusahaan ini dibuang dan tidak bisa dipulihkan dari aplikasi. Sebelumnya server mencadangkan database dan memindahkan berkas unggahannya ke satu folder; bila cadangan gagal, tidak ada yang dihapus.',
+                                )}
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="flex flex-col gap-4 px-6 py-4">
+                            <section aria-label={t('Isi perusahaan ini')} className="rounded-2xl bg-ob-inner p-4" aria-live="polite">
+                                <h3 className="text-[13px] font-semibold text-ob-ink">{t('Isi perusahaan ini')}</h3>
+                                {summaryFailed && <p className="mt-2 text-[13px] text-ob-ink-2">{t('Isi perusahaan tidak bisa dibaca saat ini.')}</p>}
+                                {!summary && !summaryFailed && (
+                                    <p className="mt-2 flex items-center gap-2 text-[13px] text-ob-ink-2">
+                                        <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                                        {t('Memeriksa isi perusahaan…')}
+                                    </p>
+                                )}
+                                {summary && (
+                                    <>
+                                        {summary.database ? (
+                                            <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                                {rows.map((row) => (
+                                                    <div key={row.label}>
+                                                        <dt className="text-xs text-ob-ink-3">{row.label}</dt>
+                                                        <dd className="text-lg font-semibold text-ob-ink">{number(row.value)}</dd>
+                                                    </div>
+                                                ))}
+                                            </dl>
+                                        ) : (
+                                            <p className="mt-2 text-[13px] text-ob-ink-2">
+                                                {t('Database perusahaan ini tidak ada (penyiapannya tidak selesai), jadi tidak ada data bisnis yang hilang.')}
+                                            </p>
+                                        )}
+                                        {empty && <p className="mt-3 text-[13px] text-ob-ink-2">{t('Perusahaan ini masih kosong: belum ada invoice, transaksi, maupun klien.')}</p>}
+                                    </>
+                                )}
+                            </section>
+
+                            <Input
+                                label={t('Ketik nama perusahaan untuk mengonfirmasi')}
+                                value={confirmName}
+                                onChange={(event) => setConfirmName(event.target.value)}
+                                error={error}
+                                placeholder={company.name}
+                                hint={t('Ketik persis: {{name}}', { name: company.name })}
+                                autoComplete="off"
+                                autoFocus
+                            />
+                        </div>
+
+                        <DialogFooter className="border-t border-ob-line px-6 py-4">
+                            <Button type="button" variant="outline" onClick={() => close(false)} disabled={processing}>
+                                {t('Batal')}
+                            </Button>
+                            <Button type="submit" variant="red" disabled={!matches || processing} loading={processing}>
+                                {processing ? t('Mencadangkan dan menghapus…') : t('Hapus permanen')}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                )}
+            </DialogContent>
+        </Dialog>
     );
 }
 
@@ -425,7 +675,7 @@ function CreateCompanyDialog({
                                 />
                                 <p className="flex gap-2.5 rounded-2xl bg-ob-inner p-3.5 text-xs text-ob-ink-2">
                                     <Info aria-hidden="true" className="mt-px h-4 w-4 shrink-0 text-ob-ink-3" />
-                                    <span>{t('Kode URL tidak bisa diubah, dan perusahaan belum bisa dihapus dari aplikasi. Hindari membuat perusahaan percobaan.')}</span>
+                                    <span>{t('Kode URL tidak bisa diubah. Perusahaan yang tidak terpakai bisa dinonaktifkan, lalu dihapus permanen. Hindari membuat perusahaan percobaan.')}</span>
                                 </p>
                             </div>
 

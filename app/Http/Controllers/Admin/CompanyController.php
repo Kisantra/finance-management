@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\CompanyLifecycleException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\DestroyCompanyRequest;
 use App\Http\Requests\Admin\StoreCompanyRequest;
 use App\Models\Company;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\CompanyLifecycleService;
 use App\Services\InvoiceNumberService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -164,6 +168,58 @@ class CompanyController extends Controller
         $this->grantCreatorAccess($request, $company);
 
         return back()->with('success', __('Perusahaan :nama berhasil disiapkan ulang.', ['nama' => $company->name]));
+    }
+
+    public function deactivate(Request $request, Company $targetCompany, CompanyLifecycleService $lifecycle): RedirectResponse
+    {
+        $this->guardTarget($request, $targetCompany);
+
+        try {
+            $lifecycle->deactivate($targetCompany);
+        } catch (CompanyLifecycleException $e) {
+            return back()->withErrors(['company' => $e->getMessage()]);
+        }
+
+        return back()->with('success', __('Perusahaan :nama dinonaktifkan. Datanya utuh dan bisa diaktifkan kembali kapan saja.', ['nama' => $targetCompany->name]));
+    }
+
+    public function activate(Request $request, Company $targetCompany, CompanyLifecycleService $lifecycle): RedirectResponse
+    {
+        $this->guardTarget($request, $targetCompany);
+
+        try {
+            $lifecycle->activate($targetCompany);
+        } catch (CompanyLifecycleException $e) {
+            return back()->withErrors(['company' => $e->getMessage()]);
+        }
+
+        return back()->with('success', __('Perusahaan :nama aktif kembali.', ['nama' => $targetCompany->name]));
+    }
+
+    /** Bahan dialog hapus permanen: isi perusahaan, supaya admin tahu apa yang akan hilang. */
+    public function summary(Request $request, Company $targetCompany, CompanyLifecycleService $lifecycle): JsonResponse
+    {
+        $this->guardTarget($request, $targetCompany);
+
+        return response()->json($lifecycle->summary($targetCompany));
+    }
+
+    public function destroy(DestroyCompanyRequest $request, Company $targetCompany, CompanyLifecycleService $lifecycle): RedirectResponse
+    {
+        try {
+            $folder = $lifecycle->destroy($targetCompany, $request->user());
+        } catch (CompanyLifecycleException $e) {
+            return back()->withErrors(['company' => $e->getMessage()]);
+        }
+
+        return back()->with('success', __('Perusahaan :nama dihapus permanen. Cadangan database tersimpan di :folder.', ['nama' => $targetCompany->name, 'folder' => $lifecycle->relatif($folder)]));
+    }
+
+    /** Satu organisasi dengan pengguna, dan bukan perusahaan yang sedang dibuka (di URL). */
+    private function guardTarget(Request $request, Company $targetCompany): void
+    {
+        abort_unless($targetCompany->organization_id === $request->user()->organization_id, 403);
+        abort_if(tenant()?->getTenantKey() === $targetCompany->getTenantKey(), 403, __('Perusahaan yang sedang dibuka tidak bisa diubah dari sini. Buka perusahaan lain dulu.'));
     }
 
     /** Pembuat otomatis menjadi anggota + admin perusahaan baru (tanpa ini tidak ada yang bisa masuk). */

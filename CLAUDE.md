@@ -212,7 +212,7 @@ Loading skeleton                  → Skeleton
 | Settings | `/settings/*` | Hub, Profile, Password, Company, Penomoran Invoice, PDF Templates |
 | Users | `/admin/users` | Index, Create, Edit, Delete |
 | Permissions/Roles | `/permissions` | Permissions + Roles CRUD |
-| Companies | `/admin/companies` | Provisioning perusahaan baru + anggota & peran tiap perusahaan (admin, kuota per organization; menu Administrasi › Perusahaan) |
+| Companies | `/admin/companies` | Provisioning perusahaan baru + anggota & peran tiap perusahaan (admin, kuota per organization; menu Administrasi › Perusahaan) + **Nonaktifkan / Aktifkan kembali** (`inactive`, data & keanggotaan utuh; aktifkan = migrasi tenant dulu) + **Hapus permanen** (hanya `inactive`/`failed`; ketik nama; cadangan database + data pusat dulu ke `storage/app/backups/hapus-{slug}-…`, baru drop; `CompanyLifecycleService`) |
 | Koneksi Claude | `/mcp/keuangan` (pusat), `/settings/claude` | Server MCP **hanya baca** untuk Claude + OAuth Passport; izin `use claude` (admin & FM). Lihat `docs/module/koneksi-claude.md` |
 | Fitur AI | Profil perusahaan › Fitur AI | Claude API lewat **satu pintu** `App\Services\Ai\AiGateway` (sakelar instalasi `AI_ENABLED` + perusahaan `ai_enabled` + izin `use ai`, kuota & log biaya `ai_requests`, jawaban JSON berskema). Angka dihitung server, AI hanya mengusulkan; tes memakai `Tests\Fakes\KlienAiPalsu`. Pengetahuan akuntansi: `resources/ai/pengetahuan-akuntansi.md` (skill `akuntansi-kisantra`). Kesiapan data: `php artisan keuangan:periksa-data`. Lihat `docs/module/ai.md` |
 
