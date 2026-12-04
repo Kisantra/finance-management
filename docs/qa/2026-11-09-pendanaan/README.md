@@ -62,7 +62,7 @@ Satu sandi acak untuk semua akun QA (disimpan di luar repo, tidak dicetak di dok
 
 Organisasi "Grup Contoh QC": perusahaan `contoh` (provisioning baru + seeder demo `ClientSeeder`, `BankAccountSeeder`,
 `InvoiceSeeder`, `BankTransactionSeeder`, sub "Sewa Ruang Rapat" tanpa grup L/R, satu utang contoh Bank BRI) dan
-`contoh-lama` (kategori bentuk lama). Akun sesuai header `video/capture/*.js`. `video/capture/cash-flow.js` dijalankan
+`contoh-lama` (kategori bentuk lama). Akun sesuai header `resources/video/capture/*.js`. `resources/video/capture/cash-flow.js` dijalankan
 headless lewat runner Node kecil di luar repo; layar Kategori Transaksi yang berubah diambil ulang dengan lokator yang
 sama.
 

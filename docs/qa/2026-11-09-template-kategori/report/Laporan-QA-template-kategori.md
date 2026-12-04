@@ -44,9 +44,9 @@ melihat kategori tidak melihat tombol Pakai Template, mendapat pratinjau `null`,
 390 px dialog tidak meluap ke samping.
 
 Pemeriksaan pendukung di luar case: suite PHPUnit penuh dijalankan sekali di akhir sesi (angka di bagian
-*Pemeriksaan otomatis*), `npm run types` dan `npm run build` lulus. Skrip `video/capture/bank-accounts.js` dijalankan
+*Pemeriksaan otomatis*), `npm run types` dan `npm run build` lulus. Skrip `resources/video/capture/bank-accounts.js` dijalankan
 penuh di data contoh baru (berhasil setelah perbaikan kecil pemilih tombol "Tutup"), dan
-`video/capture/transaction-categories.js` mengambil ulang 25 screenshot panduan.
+`resources/video/capture/transaction-categories.js` mengambil ulang 25 screenshot panduan.
 
 ## Bug / temuan yang diperbaiki
 

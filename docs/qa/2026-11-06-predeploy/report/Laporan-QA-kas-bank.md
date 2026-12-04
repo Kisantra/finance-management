@@ -320,7 +320,7 @@ Ditemukan saat tindak lanjut 9 November (tidak diperbaiki, di luar cakupan UX-01
 
 **K-09 — Kas & Bank di bawah ±1200 px dengan menu terbuka: kolom daftar terlalu sempit.** Di 1024 px dengan menu terbuka kartu daftar ±150 px: nama turun 2–3 baris dan saldo besar melebihi kartu (gulir horizontal). Sebelum perbaikan UX-01 kondisinya lebih buruk (nama ±38 px). Saran: pakai tata letak ponsel di bawah `xl` atau container query. Menciutkan menu (`[`) melebarkan daftar.
 
-**K-10 — Skrip panduan `video/capture/dashboard.js` belum mengikuti URL multi-tenancy.** Skrip masih membuka `BASE + /dashboard` dan memilih tanggal Oktober 2026. Screenshot panduan Ringkasan diambil ulang 9 Nov secara manual lewat Chrome DevTools MCP dengan lokator yang sama.
+**K-10 — Skrip panduan `resources/video/capture/dashboard.js` belum mengikuti URL multi-tenancy.** Skrip masih membuka `BASE + /dashboard` dan memilih tanggal Oktober 2026. Screenshot panduan Ringkasan diambil ulang 9 Nov secara manual lewat Chrome DevTools MCP dengan lokator yang sama.
 
 **K-11 — Tombol ikon ••• akun tanpa `aria-label`.** Snapshot aksesibilitas menampilkan button tanpa nama di header akun Kas & Bank.
 

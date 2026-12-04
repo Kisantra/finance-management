@@ -72,7 +72,7 @@
       "sifat": "Rendah — kejelasan",
       "cases": "A01, A04",
       "gejala": "\"The client id field is required.\", \"The items.0.service_name field is required.\", \"The invoice number has already been taken.\"",
-      "sebab": "lang/id/validation.php belum diterjemahkan dan Form Request tidak punya messages().",
+      "sebab": "resources/lang/id/validation.php belum diterjemahkan dan Form Request tidak punya messages().",
       "cakupan": "Simpan/ubah invoice dan kirim invoice.",
       "perbaikan": "messages() di StoreInvoiceRequest (termasuk nomor baris lewat :position) dan SendInvoiceRequest. Tes test_store_validation_messages_are_in_indonesian dan test_send_rejects_a_number_already_used."
     },

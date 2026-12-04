@@ -39,7 +39,7 @@ Elemen di dalam band = **absolut relatif ke band** (1:1, presisi). Antar-band = 
 ## Pola Kerja (WAJIB diikuti eksekutor)
 
 - **Irisan vertikal kecil.** Satu kapabilitas per langkah, di atas yang sudah jalan. Jangan bangun banyak hal sekaligus.
-- **Ponytail (cara, bukan cakupan).** Pakai yang sudah terpasang: **DomPDF** (bukan Puppeteer), native > library, dependency baru hanya bila beberapa baris tak cukup. Reuse **katalog komponen React** (`CLAUDE.md` → "React Component Catalog") + token **Archipelago**. UI berbahasa Indonesia. Catatan: *cakupan* fitur sengaja kaya (setara Word/Excel) atas permintaan user — ponytail berlaku pada CARA implementasi (minimal, reuse, inkremental), bukan memangkas fitur.
+- **Ponytail (cara, bukan cakupan).** Pakai yang sudah terpasang: **DomPDF** (bukan Puppeteer), native > library, dependency baru hanya bila beberapa baris tak cukup. Reuse **katalog komponen React** (`.claude/CLAUDE.md` → "React Component Catalog") + token **Archipelago**. UI berbahasa Indonesia. Catatan: *cakupan* fitur sengaja kaya (setara Word/Excel) atas permintaan user — ponytail berlaku pada CARA implementasi (minimal, reuse, inkremental), bukan memangkas fitur.
 - **UI/UX dengan `/design-taste-frontend`.** Setiap sprint yang menyentuh UI editor/panel dikerjakan dengan standar skill ini: audit-first untuk redesign, anti-slop, hasil rapi & intuitif. Target rasa: sekuat alat familiar pengguna (Word/Excel) tapi lebih bersih.
 - **Verifikasi nyata sebelum klaim selesai:** `npm run build` tiap ubah frontend; `php artisan test --compact --filter=...` tiap ubah backend; lihat **editor DAN PDF asli**.
 - **Commit per sprint** — pesan terstruktur: ringkas tujuan, lalu bagian *Apa / Kenapa / Batasan (ponytail) / Tests*.

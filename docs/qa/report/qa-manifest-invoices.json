@@ -559,7 +559,7 @@
     {
       "id": "UX-03",
       "title": "Pesan validasi berbahasa Inggris",
-      "body": "lang/id/validation.php berisi teks Inggris apa adanya (147 baris belum diterjemahkan), padahal locale id aktif. Tidak diperbaiki: pekerjaan penerjemahan, di luar cakupan QA modul."
+      "body": "resources/lang/id/validation.php berisi teks Inggris apa adanya (147 baris belum diterjemahkan), padahal locale id aktif. Tidak diperbaiki: pekerjaan penerjemahan, di luar cakupan QA modul."
     },
     {
       "id": "UX-04",

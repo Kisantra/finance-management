@@ -295,7 +295,7 @@ yang sudah dilakukan reimbursement.
 
 Delapan hal diuji karena spec atau dokumen modul menyebutnya sebagai masalah aktif, dan
 semuanya **sudah diperbaiki di kode**. Dokumen modulnya yang belum menyusul — ini melanggar
-aturan pemeliharaan di `CLAUDE.md` ("perubahan yang mengubah perilaku modul WAJIB memperbarui
+aturan pemeliharaan di `.claude/CLAUDE.md` ("perubahan yang mengubah perilaku modul WAJIB memperbarui
 dokumen modulnya di commit yang sama") dan membuat penguji berikutnya memburu hantu.
 
 | Klaim | Sumber | Keadaan sebenarnya | Kasus |

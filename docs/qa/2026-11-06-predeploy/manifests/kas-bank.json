@@ -582,7 +582,7 @@
     },
     {
       "id": "K-10",
-      "title": "Skrip panduan video/capture/dashboard.js belum mengikuti URL multi-tenancy",
+      "title": "Skrip panduan resources/video/capture/dashboard.js belum mengikuti URL multi-tenancy",
       "body": "Skrip masih membuka BASE + /dashboard dan memilih tanggal Oktober 2026. Screenshot panduan Ringkasan diambil ulang 9 Nov secara manual lewat Chrome DevTools MCP dengan lokator yang sama."
     },
     {

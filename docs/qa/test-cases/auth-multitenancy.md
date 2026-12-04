@@ -36,7 +36,7 @@ hasil pengujian modul lain tidak bermakna.
 
 | ID | Skenario | Langkah | Hasil Diharapkan | Lapisan | Hasil Aktual | Status |
 |---|---|---|---|---|---|---|
-| A01 | Password salah | `staff@gmail.com` / `salah123` | Tetap di halaman login, muncul pesan kredensial tidak cocok; tidak ada sesi | FE+BE | Dijalankan lewat layar: pesan galat tampil merah tepat di bawah kolom email, sesi tidak terbentuk. Awalnya pesan berbahasa **Inggris** ("These credentials do not match our records.") di aplikasi berbahasa Indonesia — lihat BUG-AUTH-02; setelah `lang/id/auth.php` ditambahkan pesannya menjadi "Email atau kata sandi tidak cocok dengan data kami." | Pass |
+| A01 | Password salah | `staff@gmail.com` / `salah123` | Tetap di halaman login, muncul pesan kredensial tidak cocok; tidak ada sesi | FE+BE | Dijalankan lewat layar: pesan galat tampil merah tepat di bawah kolom email, sesi tidak terbentuk. Awalnya pesan berbahasa **Inggris** ("These credentials do not match our records.") di aplikasi berbahasa Indonesia — lihat BUG-AUTH-02; setelah `resources/lang/id/auth.php` ditambahkan pesannya menjadi "Email atau kata sandi tidak cocok dengan data kami." | Pass |
 | A02 | Slug perusahaan tidak dikenal | Buka `/c/tidak-ada/dashboard` sebagai staff | **404**, bukan 500 | BE | HTTP **404** | Pass |
 | A03 | Akses perusahaan yang bukan anggotanya | Staff (hanya Kisantra) buka `/c/semesta/dashboard` | **403** — ditolak di server, bukan sekadar menu disembunyikan | BE | HTTP **403** ("Anda tidak memiliki akses ke perusahaan ini") | Pass |
 | A04 | Guest membuka halaman perusahaan | Tanpa login buka `/c/kisantra/dashboard` | Redirect ke `/login` | BE | HTTP **302** → `/login` | Pass |
@@ -89,9 +89,9 @@ akan membuat pembaca laporan kehilangan pegangan mana yang benar-benar rusak.
 - **SIFAT**: Cacat lokalisasi. Terlihat hanya dari layar; pengujian lewat HTTP hanya membaca kode status, sehingga cacat ini lolos pada putaran pertama.
 - **TERKAIT**: A01.
 - **GEJALA**: Salah memasukkan kata sandi menampilkan "These credentials do not match our records." pada antarmuka yang seluruhnya berbahasa Indonesia.
-- **SEBAB**: `config/app.php` menetapkan locale `id`, tetapi direktori `lang/id/` sama sekali tidak memuat `auth.php`, `passwords.php`, maupun `pagination.php` — hanya `lang/en/` yang punya. Laravel jatuh ke fallback bahasa Inggris. Hal yang sama berlaku untuk `lang/zh/`.
+- **SEBAB**: `config/app.php` menetapkan locale `id`, tetapi direktori `resources/lang/id/` sama sekali tidak memuat `auth.php`, `passwords.php`, maupun `pagination.php` — hanya `resources/lang/en/` yang punya. Laravel jatuh ke fallback bahasa Inggris. Hal yang sama berlaku untuk `resources/lang/zh/`.
 - **CAKUPAN**: Setiap pesan gagal login, seluruh alur lupa/atur ulang kata sandi (5 pesan), dan tautan paginasi bawaan. Semuanya jalur yang ditemui pengguna saat sedang bermasalah — justru saat kejelasan bahasa paling dibutuhkan.
-- **DIPERBAIKI**: `lang/id/{auth,passwords,pagination}.php` dan `lang/zh/{auth,passwords,pagination}.php` ditambahkan. Diverifikasi ulang lewat layar (bukti `A01-1`).
+- **DIPERBAIKI**: `resources/lang/id/{auth,passwords,pagination}.php` dan `resources/lang/zh/{auth,passwords,pagination}.php` ditambahkan. Diverifikasi ulang lewat layar (bukti `A01-1`).
 
 ### CATATAN-AUTH-01 — Halaman login masih mengiklankan "121+ Komponen Livewire"
 
@@ -99,7 +99,7 @@ akan membuat pembaca laporan kehilangan pegangan mana yang benar-benar rusak.
   yang dilihat setiap pengguna.
 - **GEJALA**: Panel kiri halaman `/login` menampilkan statistik "121+ / Komponen
   Livewire".
-- **SEBAB**: Livewire sudah sepenuhnya dilepas (lihat `CLAUDE.md`: seluruh
+- **SEBAB**: Livewire sudah sepenuhnya dilepas (lihat `.claude/CLAUDE.md`: seluruh
   frontend kini Inertia + React); teks promosi ini tertinggal dari versi lama.
 - **CAKUPAN**: Kosmetik, tetapi menyesatkan siapa pun yang menilai tumpukan
   teknologi aplikasi dari layar login.

@@ -13,7 +13,7 @@
     "Seluruh 24 test case akhirnya lolos. Sembilan kasus menemukan cacat aplikasi (BUG-01 s.d. BUG-09): delapan gagal di percobaan pertama, sedangkan A07 baru gagal di percobaan kedua karena percobaan pertamanya tidak konklusif (belum ada data milik pengguna lain). Semuanya diperbaiki, diberi test regresi, dan dijalankan ulang lewat layar atau endpoint. Alur inti — buat, ajukan, setujui dengan kategori resmi, bayar cicilan lalu pelunasan, transaksi bank dan Arus Kas — sudah benar sejak percobaan pertama.",
     "Temuan paling serius menyangkut uang dan akses: pembayaran boleh melebihi sisa sehingga kelebihan keluar dari kas (BUG-04), admin bisa menghapus pengajuan yang sudah dibayar sehingga transaksi banknya menjadi pengeluaran yatim (BUG-09), staff bisa melihat pengajuan semua orang lewat ?tab=all (BUG-06) dan menghapus draft milik orang lain (BUG-07).",
     "Alur bisnis yang buntu: pengajuan yang ditolak tidak pernah bisa diajukan ulang — tombol Ajukan di form edit menampilkan toast sukses padahal status tetap Ditolak (BUG-08).",
-    "Akar BUG-03 lebih luas dari modul ini: lang/id/validation.php ternyata salinan bahasa Inggris, sehingga semua form di aplikasi menampilkan pesan validasi Inggris. File itu diterjemahkan, jadi perbaikannya berlaku untuk semua modul. Akar BUG-01 (hook hapus lampiran memakai disk yang salah) juga ditemukan dan diperbaiki di tiga model lain: transaksi bank, pembayaran invoice, dan feedback."
+    "Akar BUG-03 lebih luas dari modul ini: resources/lang/id/validation.php ternyata salinan bahasa Inggris, sehingga semua form di aplikasi menampilkan pesan validasi Inggris. File itu diterjemahkan, jadi perbaikannya berlaku untuk semua modul. Akar BUG-01 (hook hapus lampiran memakai disk yang salah) juga ditemukan dan diperbaiki di tiga model lain: transaksi bank, pembayaran invoice, dan feedback."
   ],
   "bugs": [
     {
@@ -42,9 +42,9 @@
       "sifat": "Sedang — membingungkan pengguna, melanggar standar proyek",
       "cases": "A01 (juga terlihat di A02, A04, A06)",
       "gejala": "Form kosong menampilkan \"The title field is required.\", \"The amount field must be at least 1.\"; toast hanya berbunyi \"Gagal menyimpan\".",
-      "sebab": "lang/id/validation.php — locale utama aplikasi — berisi teks bahasa Inggris (salinan file bawaan). Halaman reimbursement memakai toast.error generik, bukan toastErrors yang menampilkan pesan asli Laravel.",
+      "sebab": "resources/lang/id/validation.php — locale utama aplikasi — berisi teks bahasa Inggris (salinan file bawaan). Halaman reimbursement memakai toast.error generik, bukan toastErrors yang menampilkan pesan asli Laravel.",
       "cakupan": "Seluruh form di aplikasi yang tidak menulis pesan sendiri (modul invoice sebelumnya ditambal per form).",
-      "perbaikan": "lang/id/validation.php diterjemahkan lengkap + nama atribut umum (judul, nominal, kategori, lampiran, …), disalin ke lang/zh sesuai aturan proyek; pesan khusus nominal & lampiran (\"Ukuran lampiran maksimal 5 MB.\"); semua onError halaman memakai toastErrors. Test regresi: test_validation_messages_are_in_indonesian."
+      "perbaikan": "resources/lang/id/validation.php diterjemahkan lengkap + nama atribut umum (judul, nominal, kategori, lampiran, …), disalin ke resources/lang/zh sesuai aturan proyek; pesan khusus nominal & lampiran (\"Ukuran lampiran maksimal 5 MB.\"); semua onError halaman memakai toastErrors. Test regresi: test_validation_messages_are_in_indonesian."
     },
     {
       "id": "BUG-04",
