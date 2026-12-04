@@ -179,9 +179,9 @@ Baris tabel dapat dibuka menjadi dialog detail (`index.tsx`) yang menampilkan: h
 ### Panduan & video tutorial
 
 - Tombol **Tutorial** di header (`<TutorialButton slug="fund-requests" />`) membuka video per role; teks yang sama tampil di halaman `/panduan`.
-- `video/fund-requests/guide.ts` — naskah panduan (peran, alur status, langkah per tugas, dampak lintas modul, peringatan, matriks hak akses). Perbarui bila alur/aturan modul berubah.
-- `video/fund-requests/tutorial.tsx` — komposisi `FundRequestsStaff`, `FundRequestsFinanceManager`, `FundRequestsAdmin`; `steps.ts` (langkah walkthrough), `shots.ts` (koordinat elemen), `screens/*.webp` (screenshot asli dari DB QC).
-- Ambil ulang screenshot bila UI berubah: jalankan server QC (`DB_DATABASE=finance_management_qc php artisan serve --port=8015`), lalu lewat Playwright MCP `video/capture/fund-requests.js` (membuat 2 permintaan contoh: satu dicairkan, satu ditolak) disusul `video/capture/fund-requests-admin.js` (rekening, arus kas, laba rugi; hanya membaca), kemudian `python video/capture/to-webp.py fund-requests` dan sesuaikan `shots.ts`. Hapus dulu permintaan contoh + transaksi pencairannya sebelum menjalankan ulang.
+- `resources/video/fund-requests/guide.ts` — naskah panduan (peran, alur status, langkah per tugas, dampak lintas modul, peringatan, matriks hak akses). Perbarui bila alur/aturan modul berubah.
+- `resources/video/fund-requests/tutorial.tsx` — komposisi `FundRequestsStaff`, `FundRequestsFinanceManager`, `FundRequestsAdmin`; `steps.ts` (langkah walkthrough), `shots.ts` (koordinat elemen), `screens/*.webp` (screenshot asli dari DB QC).
+- Ambil ulang screenshot bila UI berubah: jalankan server QC (`DB_DATABASE=finance_management_qc php artisan serve --port=8015`), lalu lewat Playwright MCP `resources/video/capture/fund-requests.js` (membuat 2 permintaan contoh: satu dicairkan, satu ditolak) disusul `resources/video/capture/fund-requests-admin.js` (rekening, arus kas, laba rugi; hanya membaca), kemudian `python resources/video/capture/to-webp.py fund-requests` dan sesuaikan `shots.ts`. Hapus dulu permintaan contoh + transaksi pencairannya sebelum menjalankan ulang.
 
 ## Keterkaitan Antar Modul
 

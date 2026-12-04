@@ -106,7 +106,7 @@ return [
     /*
     | Bahasa tampilan yang bisa dipilih pengguna (pemilih bahasa, POST /language). Penentunya
     | hanya App\Http\Middleware\SetLocale. Dokumen (PDF/Excel) selalu 'id' (middleware
-    | locale.dokumen / withDocumentLocale()). Konvensi: CLAUDE.md › "Multi Bahasa".
+    | locale.dokumen / withDocumentLocale()). Konvensi: .claude/CLAUDE.md › "Multi Bahasa".
     */
     'available_locales' => ['id', 'en', 'zh'],
 

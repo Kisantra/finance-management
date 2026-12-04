@@ -74,19 +74,19 @@ punya `pl_group` (revenue/other_income/cogs/opex/other_expense/tax) — lihat
 - **Jenis akun Kas & Bank**: `bank_accounts.type` = `bank` (rekening) atau `cash` (kas tunai/kas kecil). Akun kas tetap punya `account_number` (kode `KAS-0001`, diisi model) dan `bank_name` `Tunai`, sehingga picker & label `nama — bank` di modul lain tidak perlu diubah; kenali kas lewat `type`/`isCash()`, bukan lewat nama bank. `custodian_id` (penanggung jawab) juga id pengguna PUSAT tanpa FK: nama lewat `BankAccount::custodianNames()` (`whereIn`), keanggotaan lewat `User::memberOfCurrentCompany()`. Total saldo di mana pun dirinci Total Bank + Total Kas memakai `withBalance()`. Detail di [bank-accounts.md](bank-accounts.md).
 - **Currency**: semua nominal disimpan `bigint` rupiah penuh (150000 = Rp 150.000), tanpa desimal. Pengecualian: harga satuan item invoice (`invoice_items.unit_price`, boleh bersen; jumlah baris tetap bulat) dan sisi USD tagihan USD — lihat [invoices.md](invoices.md).
 - **Multi bahasa (id · en · zh)**: setiap teks tampilan lewat `t('teks Indonesia persis')` (`@/i18n`) atau
-  `__('teks Indonesia')` di server; kamus `resources/js/locales/{en,zh}.json` dan `lang/{en,zh}.json`. Penentu
+  `__('teks Indonesia')` di server; kamus `resources/js/locales/{en,zh}.json` dan `resources/lang/{en,zh}.json`. Penentu
   bahasa tunggal `SetLocale` (`users.locale` → sesi → `id`); ganti bahasa = `POST /language` + muat ulang penuh.
   Teks yang **disimpan** (deskripsi transaksi otomatis, nomor dokumen, notifikasi) atau dikirim ke sistem lain
   (Watchpost, MCP) tetap Bahasa Indonesia; kode/status tetap kode, labelnya dari peta `tk()` → `t()` saat render.
   Dokumen (PDF/Excel/isi template builder) selalu Bahasa Indonesia: rute dokumen wajib middleware
   `locale.dokumen`, isi dokumen di request tampilan lewat `withDocumentLocale()`. Rupiah & angka tetap format
   `id-ID`; tanggal lewat `formatDate()`/`formatTanggal()`. Pemindai: `npm run i18n:check` +
-  `tests/Unit/TeksServerMultiBahasaTest.php`. Konvensi lengkap & contoh: CLAUDE.md › "Multi Bahasa".
-  Panduan pengguna cara mengganti bahasa: `/panduan/bahasa` (`video/bahasa/`, capture `video/capture/bahasa.js` — mengembalikan bahasa akun staff ke Indonesia di akhir).
+  `tests/Unit/TeksServerMultiBahasaTest.php`. Konvensi lengkap & contoh: .claude/CLAUDE.md › "Multi Bahasa".
+  Panduan pengguna cara mengganti bahasa: `/panduan/bahasa` (`resources/video/bahasa/`, capture `resources/video/capture/bahasa.js` — mengembalikan bahasa akun staff ke Indonesia di akhir).
 - **Permission**: Spatie Permission; gate di route (`can:...`), FormRequest, dan UI (`useCan`).
   Struktur lengkap: `database/seeders/MasterPermissionSeeder.php`.
 - **Frontend**: Inertia + React; controller mengirim props, halaman di `resources/js/pages/<modul>/`.
-  Komponen wajib pakai katalog di CLAUDE.md (Combobox, DatePicker, CurrencyInput, FileUpload, dll.).
+  Komponen wajib pakai katalog di .claude/CLAUDE.md (Combobox, DatePicker, CurrencyInput, FileUpload, dll.).
 - **Workflow status**: state machine hidup di model (`canSubmit()`, `approve()`, dst.), bukan controller.
 - **Kategori sistem Loans/Receivables** (bug `code` SUDAH DIPERBAIKI 2026-08-11): kategori sistem
   kini diidentifikasi lewat kolom `system_key` (`FIN-LOAN-IN` dst.) via

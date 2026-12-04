@@ -15,9 +15,9 @@
         "allowSyntheticDefaultImports": true,
         "paths": {
             "@/*": ["./resources/js/*"],
-            "@video/*": ["./video/*"]
+            "@video/*": ["./resources/video/*"]
         }
     },
-    "include": ["resources/js/**/*", "resources/js/**/*.d.ts", "video/**/*", "remotion.config.ts"],
+    "include": ["resources/js/**/*", "resources/js/**/*.d.ts", "resources/video/**/*"],
     "exclude": ["node_modules", "vendor", "public"]
 }

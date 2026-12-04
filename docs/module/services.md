@@ -44,7 +44,7 @@ Stat card (total layanan, harga rata-rata, harga tertinggi) dihitung agregat di 
 **Alur:** DELETE `/services/{service}` (`can:delete services`) → `$service->delete()`, redirect back. Aman terhadap data historis: `invoice_items` menyimpan `service_name` string, bukan `service_id`, sehingga tidak ada FK yang putus.
 
 ### Multi bahasa (pilot)
-Halaman ini adalah contoh rujukan konvensi multi bahasa (CLAUDE.md › "Multi Bahasa"): judul tab & `h1` memakai
+Halaman ini adalah contoh rujukan konvensi multi bahasa (.claude/CLAUDE.md › "Multi Bahasa"): judul tab & `h1` memakai
 `t('Layanan', { context: 'menu' })`, semua label/toast/konfirmasi lewat `t()`, kalimat bernilai memakai
 placeholder (`t('Apakah Anda yakin ingin menghapus "{{name}}"?', { name })`). Kategori (`type`) adalah kode yang
 **disimpan** sekaligus teks Indonesianya: tampil lewat `t(type)` (kamus `resources/js/locales/{en,zh}.json`,
@@ -67,10 +67,10 @@ pekerjaan teks server.
 
 ### Panduan & video tutorial
 
-- Tombol **Tutorial** di header daftar (`<TutorialButton slug="services" />`, di samping **Tambah Layanan**) dan halaman `/panduan` membaca `video/services/guide.ts` (teks panduan: peran, tugas, dampak, data yang disalin, peringatan, matriks hak akses) dan `video/services/tutorial.tsx` (komposisi Remotion `ServicesStaff`, `ServicesFinanceManager`, `ServicesAdmin`).
+- Tombol **Tutorial** di header daftar (`<TutorialButton slug="services" />`, di samping **Tambah Layanan**) dan halaman `/panduan` membaca `resources/video/services/guide.ts` (teks panduan: peran, tugas, dampak, data yang disalin, peringatan, matriks hak akses) dan `resources/video/services/tutorial.tsx` (komposisi Remotion `ServicesStaff`, `ServicesFinanceManager`, `ServicesAdmin`).
 - Isi video: Staff mencari/menyaring katalog lalu memakai **Dari katalog** di editor invoice; Finance manager menambah layanan lalu menaikkan harganya; Admin melihat peran, dampak (katalog hanya sumber salinan — tanpa transaksi/saldo/laporan), contoh baris yang disalin, jejak di editor invoice & template Invoice Berulang, peringatan, lalu menghapus layanan.
-- File: `video/services/{guide.ts, shots.ts, steps.ts, tutorial.tsx, screens/*.webp}`; capture `video/capture/services.js` (menambah layanan contoh di DB QC bila belum ada dan membuat ulang "Laporan SPT Tahunan Badan"; tidak menyimpan invoice/template).
-- Ambil ulang screenshot bila UI/alur berubah: jalankan server QC (`DB_DATABASE=finance_management_qc php artisan serve --host=127.0.0.1 --port=8012`), jalankan `video/capture/services.js` lewat Playwright MCP (`browser_run_code_unsafe`), lalu `python video/capture/to-webp.py services` dan salin koordinat ke `shots.ts`. Pratinjau: `npm run video`.
+- File: `resources/video/services/{guide.ts, shots.ts, steps.ts, tutorial.tsx, screens/*.webp}`; capture `resources/video/capture/services.js` (menambah layanan contoh di DB QC bila belum ada dan membuat ulang "Laporan SPT Tahunan Badan"; tidak menyimpan invoice/template).
+- Ambil ulang screenshot bila UI/alur berubah: jalankan server QC (`DB_DATABASE=finance_management_qc php artisan serve --host=127.0.0.1 --port=8012`), jalankan `resources/video/capture/services.js` lewat Playwright MCP (`browser_run_code_unsafe`), lalu `python resources/video/capture/to-webp.py services` dan salin koordinat ke `shots.ts`. Pratinjau: `npm run video`.
 
 ## File Kunci
 - `routes/web.php` (baris ±131–135)
@@ -78,5 +78,5 @@ pekerjaan teks server.
 - `app/Http/Requests/StoreServiceRequest.php`, `app/Http/Requests/UpdateServiceRequest.php`
 - `app/Models/Service.php`
 - `resources/js/pages/services/index.tsx`
-- `video/services/` (panduan & video tutorial), `video/capture/services.js`
+- `resources/video/services/` (panduan & video tutorial), `resources/video/capture/services.js`
 - `tests/Feature/ServiceControllerTest.php`

@@ -5,7 +5,7 @@ namespace Tests\Unit;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pemindai `scripts/i18n-check.mjs` harus menangkap pola yang pernah lolos
+ * Pemindai `tests/i18n-check.mjs` harus menangkap pola yang pernah lolos
  * (QA multi bahasa F01, F02, F10), diuji pada berkas contoh yang sengaja salah.
  */
 class PemindaiI18nTest extends TestCase
@@ -19,7 +19,7 @@ class PemindaiI18nTest extends TestCase
         $keluaran = [];
         $kode = 0;
         exec(
-            'cd '.escapeshellarg($akar).' && node scripts/i18n-check.mjs --root tests/Fixtures/i18n-pemindai 2>&1',
+            'cd '.escapeshellarg($akar).' && node tests/i18n-check.mjs --root tests/Fixtures/i18n-pemindai 2>&1',
             $keluaran,
             $kode,
         );

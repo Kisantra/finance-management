@@ -152,8 +152,8 @@ return $pdf->download($filename);
 ### Panduan & video tutorial (tombol **Tutorial** di header laporan)
 
 1. `<TutorialButton slug="profit-loss" />` di samping **Unduh PDF** membuka video per role: **Finance manager** (`ProfitLossFinanceManager`: membaca laporan, mengklasifikasi kategori dari panel, periode & PDF) dan **Admin** (`ProfitLossAdmin`: cara laporan terbentuk, asal tiap baris, jejak ke Arus Kas › Pemasukan & Kategori Transaksi, peringatan). Staff tidak punya `view profit-loss`.
-2. Sumber: `video/profit-loss/guide.ts` (teks `/panduan` + adegan), `steps.ts`, `shots.ts`, `tutorial.tsx`, `screens/`.
-3. Ambil ulang screenshot: server QC port 8014, jalankan `video/capture/cash-flow.js` lebih dulu (butuh pemasukan berkategori "Sewa Ruang Rapat" yang belum diklasifikasi), lalu `video/capture/profit-loss.js` lewat Playwright MCP (skrip ini mengubah grup L/R kategori contoh tersebut menjadi Pendapatan Lain), kemudian `python video/capture/to-webp.py profit-loss` dan salin koordinatnya ke `shots.ts`.
+2. Sumber: `resources/video/profit-loss/guide.ts` (teks `/panduan` + adegan), `steps.ts`, `shots.ts`, `tutorial.tsx`, `screens/`.
+3. Ambil ulang screenshot: server QC port 8014, jalankan `resources/video/capture/cash-flow.js` lebih dulu (butuh pemasukan berkategori "Sewa Ruang Rapat" yang belum diklasifikasi), lalu `resources/video/capture/profit-loss.js` lewat Playwright MCP (skrip ini mengubah grup L/R kategori contoh tersebut menjadi Pendapatan Lain), kemudian `python resources/video/capture/to-webp.py profit-loss` dan salin koordinatnya ke `shots.ts`.
 4. **Perubahan struktur laporan/klasifikasi harus diikuti ambil ulang screenshot + perbarui `guide.ts`/`steps.ts`.**
 
 ## Keterkaitan Antar Modul

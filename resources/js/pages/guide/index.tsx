@@ -6,7 +6,7 @@ import { GuideHome } from './components/home';
 import { GuideShell } from './components/shell';
 
 /*
- * Panduan pengguna (/panduan/{slug?}) — halaman PUBLIK. Isinya dari video/<modul>/guide.ts (sumber yang
+ * Panduan pengguna (/panduan/{slug?}) — halaman PUBLIK. Isinya dari resources/video/<modul>/guide.ts (sumber yang
  * sama dengan video tutorial), jadi teks dan video tidak bisa saling bertentangan. Semua orang, login
  * atau tidak, melihat isi dan kerangka yang sama (components/shell.tsx); hanya tombol kanan yang beda.
  */

@@ -17,7 +17,7 @@ class KunciTerjemahanBukanKodeTest extends TestCase
     /** Label tampil satu kata huruf kecil yang sah sebagai kunci (mis. atribut validasi). */
     private const LABEL_SAH = ['bahasa', 'tanpa nomor'];
 
-    /** Awalan kunci grup berkas lang/{locale}/*.php yang memang dipanggil lewat __(). */
+    /** Awalan kunci grup berkas resources/lang/{locale}/*.php yang memang dipanggil lewat __(). */
     private const GRUP_LANG = ['feedback.', 'invoice.', 'validation.', 'auth.', 'passwords.', 'pagination.'];
 
     public function test_tidak_ada_route_yang_namanya_diterjemahkan(): void

@@ -63,7 +63,7 @@ use Stancl\Tenancy\Middleware\InitializeTenancyByPath;
 
 Route::redirect('/', '/choose-company')->name('home');
 
-// Panduan (dokumentasi + video tutorial per modul; isi di video/<modul>/guide.ts) sengaja publik:
+// Panduan (dokumentasi + video tutorial per modul; isi di resources/video/<modul>/guide.ts) sengaja publik:
 // calon pengguna mempelajari sistem sebelum punya akun. Isinya data contoh, bukan data perusahaan.
 Route::get('/panduan/{slug?}', fn (?string $slug = null) => Inertia::render('guide/index', ['slug' => $slug]))
     ->where('slug', '[a-z0-9-]+')

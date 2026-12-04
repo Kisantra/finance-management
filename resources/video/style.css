@@ -1,0 +1,4 @@
+/* Token Obsidian + utility Tailwind yang sama dengan aplikasi. */
+@import '../css/app.css';
+/* Komponen aplikasi (resources/js) dipakai di video; pindai eksplisit karena berkas ini kini di resources/video. */
+@source '../js';

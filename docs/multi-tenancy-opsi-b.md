@@ -78,7 +78,7 @@ provisioning, migrasi per-DB, routing, storage, queue.
 ## 2. Implementasi dengan `stancl/tenancy`
 
 Package standar de facto untuk pola ini (v3, dokumentasi: tenancyforlaravel.com).
-**Sesuai protokol CLAUDE.md: baca dokumentasi resminya dulu sebelum implementasi —
+**Sesuai protokol .claude/CLAUDE.md: baca dokumentasi resminya dulu sebelum implementasi —
 bagian ini peta jalannya, bukan pengganti dokumentasi.**
 
 ### 2.1 Instalasi & model Tenant

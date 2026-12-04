@@ -16,7 +16,7 @@ import { ClipVideo, GROUPED, hasVideo, ROLE_ORDER, RoleDots, rolesOf } from './p
  * bergaya halaman isi buku (garis titik ke keterangan kanan) yang bisa disaring.
  */
 
-/** Video peluncuran terbaru (video/launch/bank-accounts.html). Tautan modul tampil bila panduannya terdaftar. */
+/** Video peluncuran terbaru (resources/video/launch/bank-accounts.html). Tautan modul tampil bila panduannya terdaftar. */
 const FEATURE = {
     slug: 'bank-accounts',
     src: '/videos/panduan/rekening-bank.mp4',

@@ -9,8 +9,8 @@ use RecursiveIteratorIterator;
 
 /**
  * Lapis 2 jaring multi bahasa (pemindai server). Teks server yang TAMPIL ke pengguna wajib lewat
- * __() (kunci = teks Indonesia persis, terjemahan di lang/en.json & lang/zh.json), dan berkas bahasa
- * en/zh wajib sejajar dengan id. Konvensi: CLAUDE.md › "Multi Bahasa".
+ * __() (kunci = teks Indonesia persis, terjemahan di resources/lang/en.json & resources/lang/zh.json), dan berkas bahasa
+ * en/zh wajib sejajar dengan id. Konvensi: .claude/CLAUDE.md › "Multi Bahasa".
  *
  * Yang ditolak bila berupa literal (bukan __()):
  *   - flash: ->with('success|error|warning|info', …), session()->flash(…), ->with(['error' => …])
@@ -41,7 +41,7 @@ class TeksServerMultiBahasaTest extends TestCase
     private const PENERJEMAH = ['__', 'trans', 'trans_choice'];
 
     /**
-     * Grup lang/id/*.php yang hanya dipakai dokumen (PDF selalu Bahasa Indonesia, K2): tidak butuh en/zh.
+     * Grup resources/lang/id/*.php yang hanya dipakai dokumen (PDF selalu Bahasa Indonesia, K2): tidak butuh en/zh.
      *
      * @var list<string>
      */
@@ -55,7 +55,7 @@ class TeksServerMultiBahasaTest extends TestCase
         }
 
         $this->assertEmpty($temuan, $this->ringkas(
-            'Teks server tampil tanpa __() — bungkus dengan __(\'teks Indonesia persis\') dan tambahkan ke lang/en.json & lang/zh.json'
+            'Teks server tampil tanpa __() — bungkus dengan __(\'teks Indonesia persis\') dan tambahkan ke resources/lang/en.json & resources/lang/zh.json'
             .' (teks yang DISIMPAN/dikirim ke sistem lain: tandai // i18n-abaikan: <alasan>).',
             $temuan,
         ));
@@ -69,14 +69,14 @@ class TeksServerMultiBahasaTest extends TestCase
         $temuan = [];
 
         foreach ($this->kunciJsonDipakai() as $kunci => $lokasi) {
-            // Kunci berbahasa Inggris bawaan Laravel/Breeze yang sudah diterjemahkan di lang/id.json tidak
+            // Kunci berbahasa Inggris bawaan Laravel/Breeze yang sudah diterjemahkan di resources/lang/id.json tidak
             // butuh entri en (kuncinya sudah Inggris). Kunci lain = teks Indonesia (K1): wajib en & zh.
             $sasaran = array_key_exists($kunci, $id) ? ['zh' => $zh] : ['en' => $en, 'zh' => $zh];
             foreach ($sasaran as $bahasa => $kamus) {
                 if (! array_key_exists($kunci, $kamus)) {
-                    $temuan[] = "{$lokasi}  lang/{$bahasa}.json belum punya \"{$kunci}\"";
+                    $temuan[] = "{$lokasi}  resources/lang/{$bahasa}.json belum punya \"{$kunci}\"";
                 } elseif ($this->placeholder($kamus[$kunci]) !== $this->placeholder($kunci)) {
-                    $temuan[] = "{$lokasi}  lang/{$bahasa}.json \"{$kunci}\": placeholder :x tidak sama";
+                    $temuan[] = "{$lokasi}  resources/lang/{$bahasa}.json \"{$kunci}\": placeholder :x tidak sama";
                 }
             }
         }
@@ -84,15 +84,15 @@ class TeksServerMultiBahasaTest extends TestCase
         // Teks bawaan Laravel (kunci Inggris, mis. email reset kata sandi) yang diterjemahkan untuk id wajib juga ada di zh.
         foreach ($id as $kunci => $nilai) {
             if (! array_key_exists($kunci, $zh)) {
-                $temuan[] = "lang/id.json  lang/zh.json belum punya \"{$kunci}\"";
+                $temuan[] = "resources/lang/id.json  resources/lang/zh.json belum punya \"{$kunci}\"";
             } elseif ($this->placeholder($zh[$kunci]) !== $this->placeholder((string) $nilai)) {
-                $temuan[] = "lang/id.json  lang/zh.json \"{$kunci}\": placeholder :x tidak sama dengan id";
+                $temuan[] = "resources/lang/id.json  resources/lang/zh.json \"{$kunci}\": placeholder :x tidak sama dengan id";
             }
         }
 
         $this->assertEmpty($temuan, $this->ringkas(
-            'Kunci JSON server belum lengkap di lang/en.json / lang/zh.json'
-            .' (kunci berbahasa Inggris bawaan Laravel: tambahkan terjemahannya ke lang/id.json & lang/zh.json).',
+            'Kunci JSON server belum lengkap di resources/lang/en.json / resources/lang/zh.json'
+            .' (kunci berbahasa Inggris bawaan Laravel: tambahkan terjemahannya ke resources/lang/id.json & resources/lang/zh.json).',
             $temuan,
         ));
     }
@@ -100,7 +100,7 @@ class TeksServerMultiBahasaTest extends TestCase
     public function test_berkas_lang_php_en_dan_zh_sejajar_dengan_id(): void
     {
         $temuan = [];
-        foreach (glob($this->akar('lang/id/*.php')) ?: [] as $berkasId) {
+        foreach (glob($this->akar('resources/lang/id/*.php')) ?: [] as $berkasId) {
             $grup = basename($berkasId, '.php');
             if (in_array($grup, self::GRUP_DOKUMEN, true)) {
                 continue;
@@ -108,24 +108,24 @@ class TeksServerMultiBahasaTest extends TestCase
             $sumber = $this->ratakan(require $berkasId);
 
             foreach (['en', 'zh'] as $bahasa) {
-                $berkas = $this->akar("lang/{$bahasa}/{$grup}.php");
+                $berkas = $this->akar("resources/lang/{$bahasa}/{$grup}.php");
                 if (! is_file($berkas)) {
-                    $temuan[] = "lang/{$bahasa}/{$grup}.php belum ada (".count($sumber).' kunci di lang/id)';
+                    $temuan[] = "resources/lang/{$bahasa}/{$grup}.php belum ada (".count($sumber).' kunci di resources/lang/id)';
 
                     continue;
                 }
                 $sasaran = $this->ratakan(require $berkas);
                 foreach ($sumber as $kunci => $nilai) {
                     if (! array_key_exists($kunci, $sasaran)) {
-                        $temuan[] = "lang/{$bahasa}/{$grup}.php belum punya '{$kunci}'";
+                        $temuan[] = "resources/lang/{$bahasa}/{$grup}.php belum punya '{$kunci}'";
                     } elseif ($this->placeholder($sasaran[$kunci]) !== $this->placeholder($nilai)) {
-                        $temuan[] = "lang/{$bahasa}/{$grup}.php '{$kunci}': placeholder :x tidak sama dengan id";
+                        $temuan[] = "resources/lang/{$bahasa}/{$grup}.php '{$kunci}': placeholder :x tidak sama dengan id";
                     }
                 }
             }
         }
 
-        $this->assertEmpty($temuan, $this->ringkas('Berkas lang/en & lang/zh tidak sejajar dengan lang/id.', $temuan));
+        $this->assertEmpty($temuan, $this->ringkas('Berkas resources/lang/en & resources/lang/zh tidak sejajar dengan resources/lang/id.', $temuan));
     }
 
     /* ── Pemindaian literal ─────────────────────────────────────────────────────────────────── */
@@ -446,14 +446,14 @@ class TeksServerMultiBahasaTest extends TestCase
         return $kunci;
     }
 
-    /** "invoice.title" (grup lang/id/invoice.php) atau "paket::grup.kunci" — bukan kunci JSON. */
+    /** "invoice.title" (grup resources/lang/id/invoice.php) atau "paket::grup.kunci" — bukan kunci JSON. */
     private function kunciGrup(string $kunci): bool
     {
         if (str_contains($kunci, '::')) {
             return true;
         }
 
-        return (bool) preg_match('/^([a-z][a-z0-9_-]*)\.[A-Za-z0-9_.-]+$/', $kunci, $m) && is_file($this->akar("lang/id/{$m[1]}.php"));
+        return (bool) preg_match('/^([a-z][a-z0-9_-]*)\.[A-Za-z0-9_.-]+$/', $kunci, $m) && is_file($this->akar("resources/lang/id/{$m[1]}.php"));
     }
 
     /**
@@ -461,7 +461,7 @@ class TeksServerMultiBahasaTest extends TestCase
      */
     private function bacaJson(string $bahasa): array
     {
-        $berkas = $this->akar("lang/{$bahasa}.json");
+        $berkas = $this->akar("resources/lang/{$bahasa}.json");
 
         return is_file($berkas) ? (array) json_decode((string) file_get_contents($berkas), true, 512, JSON_THROW_ON_ERROR) : [];
     }

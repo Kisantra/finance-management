@@ -46,7 +46,7 @@ export function TutorialVideosLazy({ slug, ...props }: { slug: string } & Videos
 
 /**
  * Tombol "Tutorial" untuk header halaman modul: membuka dialog video per role.
- * Pakai: <TutorialButton slug="reimbursements" /> (slug = video/<slug>/, terdaftar di @video/registry).
+ * Pakai: <TutorialButton slug="reimbursements" /> (slug = resources/video/<slug>/, terdaftar di @video/registry).
  * Isi video & panduan tetap Bahasa Indonesia (K3); hanya kerangka dialog yang diterjemahkan, dan di EN/ZH
  * dialog memberi tahu bahwa panduannya berbahasa Indonesia.
  */
