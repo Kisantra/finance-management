@@ -5,7 +5,7 @@
 > **v1.2:** pilihan yang berubah atau bertambah saat kamus `resources/js/locales/zh.json` diisi bertanda **[zh v1.2]**.
 > Sebabnya hampir selalu **kunci bersama**: satu teks Indonesia dipakai beberapa layar dengan makna berbeda, padahal kamus
 > hanya memberi satu terjemahan per kunci. Istilah baru (penyusun template PDF, penomoran, utang/piutang, Claude) ada di §2.8;
-> pilihan untuk teks server (`lang/zh.json`, `validation.php`, `feedback.php`) di §2.9.
+> pilihan untuk teks server (`resources/lang/zh.json`, `validation.php`, `feedback.php`) di §2.9.
 > **v1.3:** tindak lanjut [`pemeriksaan-silang-zh.md`](pemeriksaan-silang-zh.md), bertanda **[zh v1.3]**. Aksi & catatan pembayaran
 > invoice → 收款 (kunci bersama diberi konteks `invoice` di `pages/invoices/**`), status invoice tetap 已付款/未付款/部分付款
 > (§3 *Bayar*); AR → 税务客户经理; label "Buat …" diseragamkan ke 新建.
@@ -120,7 +120,7 @@
 
 ## 2. Tabel istilah
 
-Kolom **Catatan/alasan**: "dipakai ulang" = pilihan dari berkas `lang/zh` lama yang dipertahankan. "Ganti lama" = pilihan lama yang diganti, beserta alasannya. Ringkasan penggantian ada di §7.
+Kolom **Catatan/alasan**: "dipakai ulang" = pilihan dari berkas `resources/lang/zh` lama yang dipertahankan. "Ganti lama" = pilihan lama yang diganti, beserta alasannya. Ringkasan penggantian ada di §7.
 
 ### 2.1 Akuntansi umum
 
@@ -136,7 +136,7 @@ Kolom **Catatan/alasan**: "dipakai ulang" = pilihan dari berkas `lang/zh` lama y
 | Buku besar | General ledger | 总账 | 总分类账. |
 | Σ debit = Σ kredit | Debits equal credits | 借贷平衡 | Prinsip 有借必有贷，借贷必相等. |
 | Saldo | Balance | 余额 | Dipakai ulang. |
-| Saldo awal (rekening) | Initial balance | 初始余额 | Dipakai ulang dari `lang/zh/pages.php`. 期初余额 dicadangkan untuk saldo awal **periode** laporan. |
+| Saldo awal (rekening) | Initial balance | 初始余额 | Dipakai ulang dari `resources/lang/zh/pages.php`. 期初余额 dicadangkan untuk saldo awal **periode** laporan. |
 | Total Saldo | Total balance | 总余额 | |
 | Pendapatan | Revenue | 收入 | Istilah baku PRC (准则第14号《收入》). Berbagi aksara dengan Pemasukan: lihat §3. |
 | Pendapatan Usaha | Operating revenue | 营业收入 | Pos laporan laba rugi PRC. Grup L/R `revenue`. |
@@ -201,7 +201,7 @@ Kolom **Catatan/alasan**: "dipakai ulang" = pilihan dari berkas `lang/zh` lama y
 | PPN Keluaran diterima | Output VAT received | 已收增值税销项税额 | Memo Laba Rugi. |
 | PPN Masukan | Input VAT | 增值税进项税额 | Belum ada di UI. Dicantumkan supaya konsisten bila kelak ditambah. |
 | PKP (Pengusaha Kena Pajak) | VAT-registered business (PKP) | 增值税纳税人（PKP） | Pengusaha yang dikukuhkan untuk memungut PPN. Sengaja **bukan** 一般纳税人, karena itu kategori khusus PRC (lawan 小规模纳税人). Non-PKP → 非增值税纳税人. Risiko #6. |
-| NPWP | Tax ID (NPWP) | 税号（NPWP） | Dipakai ulang dari `lang/zh/invoice.php`. Bentuk formal 纳税人识别号; 税号 lebih ringkas dan lazim di dokumen. |
+| NPWP | Tax ID (NPWP) | 税号（NPWP） | Dipakai ulang dari `resources/lang/zh/invoice.php`. Bentuk formal 纳税人识别号; 税号 lebih ringkas dan lazim di dokumen. |
 | Faktur pajak | Tax invoice | 税务发票 | Bukti pungutan PPN (e-Faktur), padanan fungsi fapiao PRC. Harfiah faktur = 发票, pajak = 税务, jadi terjemah-baliknya bersih. |
 | No. faktur pajak | Tax invoice number | 税务发票号码 | Ganti lama: `'faktur' => '发票'` bertabrakan dengan `'invoice' => '发票'`. |
 | DPP (Dasar Pengenaan Pajak) | Tax base (DPP) | 计税依据（DPP） | "DPP (dasar PPN)" → 计税依据（DPP）. Ganti lama 应税所得: itu "penghasilan kena pajak" (objek PPh), konsep yang berbeda. |
@@ -496,7 +496,7 @@ Ditambahkan saat kamus `zh.json` frontend diisi. Istilah struktur penyusun templ
 | Kategori induk / Induk / Tanpa induk | Parent category / Parent / No parent | 上级类别 / 上级类别 / 无上级类别 | Sesuai §2.7. |
 | Ditransfer (dialog Detail Transfer) | Transferred | 已转出金额 | **[zh v1.3]** pemeriksaan silang T8 (dulu 转账金额, terlalu dekat dengan "Jumlah Transfer"). |
 
-### 2.9 Teks server (`lang/zh.json`, `lang/zh/*.php`) **[zh v1.2]**
+### 2.9 Teks server (`resources/lang/zh.json`, `resources/lang/zh/*.php`) **[zh v1.2]**
 
 | Indonesia / sumber | English | 中文 | Catatan/alasan |
 |---|---|---|---|
@@ -504,7 +504,7 @@ Ditambahkan saat kamus `zh.json` frontend diisi. Istilah struktur penyusun templ
 | organization / organisasi (pesan admin) | Organization | 集团 | Sama dengan "Grup (organisasi)" di §2.7. |
 | Penyambung daftar " dan " (`implode(__(' dan '), …)`) | " and " | `，以及 ` | Diakhiri satu spasi karena bagian berikutnya diawali angka. |
 | Status mentah `"failed"` dalam pesan | Failed | “创建失败” | Ditulis seperti label status di layar, bukan kodenya. |
-| Email bawaan Laravel: Hello! / Regards, / Whoops! / All rights reserved. | — | 您好！ / 此致， / 出错了！ / 版权所有。 | Kunci Inggris (D13), nilai id di `lang/id.json`. |
+| Email bawaan Laravel: Hello! / Regards, / Whoops! / All rights reserved. | — | 您好！ / 此致， / 出错了！ / 版权所有。 | Kunci Inggris (D13), nilai id di `resources/lang/id.json`. |
 | Contoh data "PT Contoh Klien" (pratinjau penomoran) | — | PT Contoh Klien | Dibiarkan: inisialnya `CK` dipatok di kode (risiko #24). |
 | Label jenis/status/prioritas Masukan (`feedback.php`) | — | 缺陷 / 功能请求 / 建议; 待处理 / 处理中 / 已解决 / 已关闭; 低 / 中 / 高 / 严重 | Diselaraskan dengan §2.4 (dulu 缺陷报告, 意见/建议, 进行中, 紧急). |
 
@@ -690,7 +690,7 @@ Saat menerjemah-balik zh → id, pasangan di bawah ini **bukan** selisih makna. 
 Untuk orkestrator dan pemilik modul. Glosarium sudah menetapkan cara menerjemahkannya.
 **v1.1:** butir 1, 2, 3, 5, dan 6 (label klien) kini ditangani lewat [`perapian-id.md`](perapian-id.md); butir 4 (mojibake) dan 8 (`Tunai`) ada di §8 dan §4.3 dokumen itu.
 
-1. **Kata Inggris di teks sumber Indonesia** sehingga kuncinya berbahasa Inggris: status & prioritas Permintaan Dana (`Pending Review`, `Approved`, `Rejected`, `Disbursed`, `Low`…`Urgent`, `fund-requests/index.tsx`, `create.tsx`, `edit.tsx`); label feedback di `lang/id/feedback.php` (`Open`, `In Progress`, `Bug Report`, `Critical`…); Invoice Berulang (`Published`, `Publish Invoice`); halaman izin (`Total Permission`, `Beri Semua Permission`, "Beri akses user lain"); menu `Feedback`; kategori `Parent`/`Sub Kategori`. Tampilan ID tetap campur; EN/ZH akan bersih.
+1. **Kata Inggris di teks sumber Indonesia** sehingga kuncinya berbahasa Inggris: status & prioritas Permintaan Dana (`Pending Review`, `Approved`, `Rejected`, `Disbursed`, `Low`…`Urgent`, `fund-requests/index.tsx`, `create.tsx`, `edit.tsx`); label feedback di `resources/lang/id/feedback.php` (`Open`, `In Progress`, `Bug Report`, `Critical`…); Invoice Berulang (`Published`, `Publish Invoice`); halaman izin (`Total Permission`, `Beri Semua Permission`, "Beri akses user lain"); menu `Feedback`; kategori `Parent`/`Sub Kategori`. Tampilan ID tetap campur; EN/ZH akan bersih.
 2. **Satu aksi, dua kata kerja**: "Kirim invoice" (drawer) dan "Terbitkan"/"Simpan & terbitkan" (editor) melakukan hal yang sama. Status "Terkirim" padahal dialog sendiri menyatakan klien tidak menerima email.
 3. **"Total Debit" bertentangan dengan kotak Jurnal** di dialog Transfer (`bank-accounts/components/transfer-dialog.tsx:251`) dan Detail Transfer (`cash-flow/components/transaction-detail-dialog.tsx:620`): angka itu adalah rekening asal di sisi **Kredit** jurnal. Teks kosong Ringkasan juga memakai "transaksi debit/kredit" dalam arti rekening koran. Pertimbangkan mengganti teks ID menjadi "Total keluar".
 4. **Mojibake** (UTF-8 tersandi ganda) di `resources/js/pages/settings/pdf-templates/edit.tsx`, 29 baris. Sebagian tampil di layar: `Menyimpanâ€¦`, `Tinggi otomatis â€” mengikuti jumlah baris item invoice.`, `Grid …Ã—…`, `title="Teks â€” klik tambah / seret ke band"`. **Perbaiki encoding sebelum membungkus dengan `t()`**, kalau tidak kunci kamus berisi karakter rusak.
@@ -699,8 +699,8 @@ Untuk orkestrator dan pemilik modul. Glosarium sudah menetapkan cara menerjemahk
 7. **"Modal" bermakna dua**: ekuitas ("Modal Pemilik") dan biaya ("tutup modal dulu"; deskripsi halaman Laba Rugi "Ringkasan pendapatan, modal, beban, dan laba bersih").
 8. **Nilai sistem tersimpan yang tampil di UI** akan tetap Indonesia di EN/ZH (D8): nama bank `Tunai` untuk akun kas (label "Kas Kecil — Tunai"), deskripsi tersimpan "Transfer + Admin Fee - …" (campur Inggris), dan deskripsi isian awal "Isi ulang {nama}" di dialog Isi ulang. Usul: label akun kas dirangkai saat tampil dari `type`, dan isian awal "Isi ulang {nama}" **tidak** diterjemahkan (yang tersimpan tetap Indonesia).
 9. **Tanggal & waktu keras di kode**: array bulan `MONTHS` ('Jan'…'Mei'…'Agt'…) dan "hari ini / kemarin / {n} hari lalu" di `invoices/components/ob.tsx`. Harus pindah ke helper tanggal (A2), bukan dijadikan kunci terjemahan.
-10. **Pajak & regulasi**: "Pendanaan" mencakup setor PPN & titipan pajak (secara akuntansi bukan pendanaan, tetapi sengaja diputuskan pemilik, Opsi A). `lang/id/invoice.php` `pph_final_note` masih merujuk PP 23/2018, padahal rekap PDF memakai PP 55/2022 yang menggantikannya. Hanya berdampak ke PDF (selalu ID).
-11. **Berkas `lang/zh` lama** (lihat §7): `common.php` berisi nilai yang belum diterjemahkan (`expand_sidebar` = "Perlebar sidebar", `optional` = "opsional", blok "Hapus Akun"/"Password Saat Ini"); `invoice.php` menabrakkan `invoice` dan `faktur` (keduanya 发票); `dpp`, `pph`, `tax_deposit`, `balance_due` salah konsep. Setelah K2, `lang/zh/invoice.php` praktis mati (dipakai PDF yang kini selalu ID).
+10. **Pajak & regulasi**: "Pendanaan" mencakup setor PPN & titipan pajak (secara akuntansi bukan pendanaan, tetapi sengaja diputuskan pemilik, Opsi A). `resources/lang/id/invoice.php` `pph_final_note` masih merujuk PP 23/2018, padahal rekap PDF memakai PP 55/2022 yang menggantikannya. Hanya berdampak ke PDF (selalu ID).
+11. **Berkas `resources/lang/zh` lama** (lihat §7): `common.php` berisi nilai yang belum diterjemahkan (`expand_sidebar` = "Perlebar sidebar", `optional` = "opsional", blok "Hapus Akun"/"Password Saat Ini"); `invoice.php` menabrakkan `invoice` dan `faktur` (keduanya 发票); `dpp`, `pph`, `tax_deposit`, `balance_due` salah konsep. Setelah K2, `resources/lang/zh/invoice.php` praktis mati (dipakai PDF yang kini selalu ID).
 12. **"Jumlah" yang tidak jelas tanpa membaca kode**: "berdasarkan jumlah invoice" (`invoices/index.tsx:309`, di bawah bar sebaran status) bisa terbaca nominal, padahal maksudnya **banyaknya** invoice → EN "by number of invoices", ZH 按账单数量. Pola serupa wajib dicek konteksnya (§3 *Jumlah*).
 
 ---

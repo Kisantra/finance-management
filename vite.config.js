@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => {
         resolve: {
             alias: {
                 '@': path.resolve(__dirname, './resources/js'),
-                '@video': path.resolve(__dirname, './video'),
+                '@video': path.resolve(__dirname, './resources/video'),
             },
         },
     };

@@ -622,9 +622,9 @@ Setiap kali membuat atau memodifikasi file PHP/Blade.
 
 1. Baca blade target + PHP component pasangannya
 2. Identifikasi hardcoded text: UI labels, placeholders, `$headers`, pesan toast/dialog
-3. Baca `lang/id/common.php` + `lang/id/pages.php`
+3. Baca `resources/lang/id/common.php` + `resources/lang/id/pages.php`
 4. Audit tabel: `Teks | Lokasi | Status | Key | File`
-5. Tambah missing keys ke `lang/id/` + `lang/zh/` (nilai sama)
+5. Tambah missing keys ke `resources/lang/id/` + `resources/lang/zh/` (nilai sama)
 6. Update blade + PHP component
 
 ### `$headers` — Pola Wajib

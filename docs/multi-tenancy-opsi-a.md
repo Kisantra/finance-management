@@ -277,7 +277,7 @@ Semua service (InvoicePrintService, CashFlowExportService, FundRequestExportServ
 ### Fase 4 — Pengerasan
 12. Seeder: `DatabaseSeeder` membuat ≥2 perusahaan + 1 admin per perusahaan, data demo tersebar di keduanya (supaya kebocoran langsung ketahuan saat development).
 13. Test isolasi (lihat §6).
-14. Update dokumen modul di `docs/module/` yang alurnya berubah (aturan CLAUDE.md: perubahan perilaku modul = update dokumen di commit yang sama).
+14. Update dokumen modul di `docs/module/` yang alurnya berubah (aturan .claude/CLAUDE.md: perubahan perilaku modul = update dokumen di commit yang sama).
 
 **Pola migrasi per tabel (dipakai berulang):**
 

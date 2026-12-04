@@ -1,5 +1,5 @@
 /*
- * Inti multi bahasa (id · en · zh). Konvensi lengkap: CLAUDE.md › "Multi Bahasa".
+ * Inti multi bahasa (id · en · zh). Konvensi lengkap: .claude/CLAUDE.md › "Multi Bahasa".
  *
  * - Kunci = teks Indonesia persis (K1): t('Simpan Pemasukan'). Bahasa Indonesia tidak butuh kamus;
  *   kunci yang belum diterjemahkan tampil sebagai teks Indonesia, bukan kunci mentah.

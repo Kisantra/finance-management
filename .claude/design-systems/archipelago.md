@@ -248,7 +248,7 @@ Pick the accent + icon color by role: revenue/total → `bg-blue-500` / `text-bl
 
 ## React Component Catalog Compliance (MANDATORY)
 
-**CRITICAL — check this before writing any interactive element in a React page.** Before you render a form control or UI primitive, consult the catalog in `CLAUDE.md` → "React Component Catalog". If a catalog component covers the case, **use it — no exceptions.** Write raw HTML or a custom component only when the catalog has no equivalent, and only after telling the user about the gap.
+**CRITICAL — check this before writing any interactive element in a React page.** Before you render a form control or UI primitive, consult the catalog in `.claude/CLAUDE.md` → "React Component Catalog". If a catalog component covers the case, **use it — no exceptions.** Write raw HTML or a custom component only when the catalog has no equivalent, and only after telling the user about the gap.
 
 This rule exists because every catalog component is pre-styled to Archipelago tokens (colors, radii, dark mode, error states); writing raw HTML duplicates that work and drifts out of sync. A past incident shipped `<input type="file">` and custom segmented buttons across nine forms that all had catalog equivalents (`FileUpload`, `SegmentedControl`).
 
@@ -305,7 +305,7 @@ const TYPE_OPTIONS: SegmentedOption<FeedbackType>[] = [
 />
 ```
 
-**When the catalog has no equivalent:** do not silently write custom inline UI. Tell the user ("There is no catalog component for X — should I create a reusable `ComponentName` in `@/components/ui/` first?"), and if they agree, build a properly styled, reusable component and add it to the CLAUDE.md catalog before using it anywhere. This keeps one-off UI from accumulating across the codebase.
+**When the catalog has no equivalent:** do not silently write custom inline UI. Tell the user ("There is no catalog component for X — should I create a reusable `ComponentName` in `@/components/ui/` first?"), and if they agree, build a properly styled, reusable component and add it to the .claude/CLAUDE.md catalog before using it anywhere. This keeps one-off UI from accumulating across the codebase.
 
 
 ---
@@ -357,7 +357,7 @@ Chip status = latar `bg-ob-<tone>/12` + teks `text-ob-<tone>` + titik (status fi
 
 ### Komponen katalog — gaya bawaan Obsidian
 
-Komponen `components/ui/*` dan `components/shared/*` sudah bergaya Obsidian tanpa perlu ditimpa. Kelas `FIELD`, `BTN`, `SURFACE` di `pages/invoices/components/ob.tsx` tetap boleh dipakai (hasilnya sama), tetapi halaman baru cukup memakai komponennya apa adanya. **Props dan varian tidak berubah** dari katalog di `CLAUDE.md`; yang berubah hanya tampilannya.
+Komponen `components/ui/*` dan `components/shared/*` sudah bergaya Obsidian tanpa perlu ditimpa. Kelas `FIELD`, `BTN`, `SURFACE` di `pages/invoices/components/ob.tsx` tetap boleh dipakai (hasilnya sama), tetapi halaman baru cukup memakai komponennya apa adanya. **Props dan varian tidak berubah** dari katalog di `.claude/CLAUDE.md`; yang berubah hanya tampilannya.
 
 Prinsip yang berlaku untuk semua komponen:
 - Hanya kelas `ob-*`. Tanpa awalan `dark:` (variabel `--ob-*` sudah berganti per tema), tanpa hex, tanpa gradient.

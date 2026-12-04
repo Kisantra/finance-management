@@ -17,7 +17,7 @@ use Tests\TestCase;
 /**
  * Infrastruktur multi bahasa (id/en/zh): satu penentu bahasa (SetLocale), POST /language (muat ulang
  * penuh, tersimpan per pengguna, pilihan tamu dibawa saat masuk), Carbon ikut bahasa, dokumen selalu
- * Bahasa Indonesia (locale.dokumen + withDocumentLocale). Konvensi: CLAUDE.md › "Multi Bahasa".
+ * Bahasa Indonesia (locale.dokumen + withDocumentLocale). Konvensi: .claude/CLAUDE.md › "Multi Bahasa".
  */
 class MultiBahasaTest extends TestCase
 {

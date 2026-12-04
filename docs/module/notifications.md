@@ -113,7 +113,7 @@ Karena berupa closure, query hanya dijalankan saat prop diminta, dan bisa di-ref
 
 ### Alur UI: Bell → Drawer
 
-Implementasi React saat ini memakai **props/callback antar komponen**, bukan browser event — deskripsi lama `dispatch('open-notification-drawer')` di CLAUDE.md adalah warisan era Livewire/Alpine.
+Implementasi React saat ini memakai **props/callback antar komponen**, bukan browser event — deskripsi lama `dispatch('open-notification-drawer')` di .claude/CLAUDE.md adalah warisan era Livewire/Alpine.
 
 1. `resources/js/layouts/header.tsx` memegang state `drawerOpen` dan me-render keduanya:
 
@@ -130,9 +130,9 @@ Implementasi React saat ini memakai **props/callback antar komponen**, bukan bro
 ### Panduan & video tutorial
 
 1. Notifikasi tidak punya halaman sendiri (lonceng di header semua halaman), jadi **tidak ada** `<TutorialButton>`; panduannya tampil di `/panduan/notifications` (kelompok Ringkasan) dan videonya diputar dari sana.
-2. Teks panduan (halaman `/panduan` dan adegan video) bersumber dari `video/notifications/guide.ts`: siapa menerima apa, yang tidak memicu notifikasi, isi satu notifikasi, peringatan (penjadwal & WITA, hanya invoice Draft/Sebagian, batas 30 hari lonceng, penerima mengikuti nama peran).
-3. Komposisi Remotion di `video/notifications/tutorial.tsx`: **`NotificationsStaff`** (lonceng, klik notifikasi, Tandai semua, panel Semua Notifikasi — berlaku untuk semua peran), **`NotificationsFinanceManager`** (Masukan Baru + kartu pengingat jatuh tempo + 2 peringatan pertama), **`NotificationsAdmin`** (peran, sumber notifikasi, isi notifikasi, layar Admin, semua peringatan, rekap). Langkah walkthrough di `steps.ts`, koordinat (px CSS layar 1280×720) di `shots.ts`, screenshot di `screens/*.webp`.
-4. Ambil ulang screenshot: jalankan server QC (`DB_DATABASE=finance_management_qc php artisan serve --host=127.0.0.1 --port=8017`), jalankan dulu `video/capture/feedbacks.js` lewat Playwright MCP (`browser_run_code_unsafe`) — skrip itu membuat 2 feedback staff di DB QC beserta notifikasi Masukan Baru (Admin & Finance manager) dan Tanggapan Masukan (staff) yang belum dibaca — lalu `video/capture/notifications.js` (menandai notifikasi ketiga akun uji dibaca), kemudian `python video/capture/to-webp.py notifications` dan salin koordinat hasilnya ke `shots.ts`. Pratinjau: `npm run video`.
+2. Teks panduan (halaman `/panduan` dan adegan video) bersumber dari `resources/video/notifications/guide.ts`: siapa menerima apa, yang tidak memicu notifikasi, isi satu notifikasi, peringatan (penjadwal & WITA, hanya invoice Draft/Sebagian, batas 30 hari lonceng, penerima mengikuti nama peran).
+3. Komposisi Remotion di `resources/video/notifications/tutorial.tsx`: **`NotificationsStaff`** (lonceng, klik notifikasi, Tandai semua, panel Semua Notifikasi — berlaku untuk semua peran), **`NotificationsFinanceManager`** (Masukan Baru + kartu pengingat jatuh tempo + 2 peringatan pertama), **`NotificationsAdmin`** (peran, sumber notifikasi, isi notifikasi, layar Admin, semua peringatan, rekap). Langkah walkthrough di `steps.ts`, koordinat (px CSS layar 1280×720) di `shots.ts`, screenshot di `screens/*.webp`.
+4. Ambil ulang screenshot: jalankan server QC (`DB_DATABASE=finance_management_qc php artisan serve --host=127.0.0.1 --port=8017`), jalankan dulu `resources/video/capture/feedbacks.js` lewat Playwright MCP (`browser_run_code_unsafe`) — skrip itu membuat 2 feedback staff di DB QC beserta notifikasi Masukan Baru (Admin & Finance manager) dan Tanggapan Masukan (staff) yang belum dibaca — lalu `resources/video/capture/notifications.js` (menandai notifikasi ketiga akun uji dibaca), kemudian `python resources/video/capture/to-webp.py notifications` dan salin koordinat hasilnya ke `shots.ts`. Pratinjau: `npm run video`.
 5. **Menambah pengirim/tipe notifikasi, mengubah penerima, jam penjadwal, atau tampilan lonceng/drawer → perbarui `guide.ts` (`impacts`, `records`, `matrix`, `warnings`) dan `steps.ts`, serta ambil ulang screenshot bila tampilan berubah.**
 
 ## Keterkaitan Antar Modul

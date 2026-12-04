@@ -196,8 +196,8 @@ public function respond(int $responderId, string $response, ?string $newStatus =
 ### Panduan & video tutorial
 
 1. Tombol **Tutorial** di header halaman Masukan (`<TutorialButton slug="feedbacks" />`, di samping **Kirim Masukan**) membuka video per role; teks lengkap di `/panduan/feedbacks`.
-2. Isi panduan: `video/feedbacks/guide.ts` (alur Terbuka → Diproses → Selesai → Ditutup, cara mengirim/menanggapi, dampak notifikasi, peringatan). Video: `video/feedbacks/tutorial.tsx` (`FeedbacksStaff`, `FeedbacksFinanceManager`, `FeedbacksAdmin`), langkah di `steps.ts`, koordinat di `shots.ts`.
-3. Ambil ulang screenshot: jalankan server QC di port 8017, lalu `video/capture/feedbacks.js` lewat Playwright MCP. Skrip itu membuat 2 feedback milik `staff@qc.test` (Fitur → Diproses, Bug → Selesai, lampiran `video/capture/fixtures/feedback-tangkapan-layar.png`) beserta notifikasinya; hapus dulu keduanya bila ingin mengulang. Lalu `python video/capture/to-webp.py feedbacks`.
+2. Isi panduan: `resources/video/feedbacks/guide.ts` (alur Terbuka → Diproses → Selesai → Ditutup, cara mengirim/menanggapi, dampak notifikasi, peringatan). Video: `resources/video/feedbacks/tutorial.tsx` (`FeedbacksStaff`, `FeedbacksFinanceManager`, `FeedbacksAdmin`), langkah di `steps.ts`, koordinat di `shots.ts`.
+3. Ambil ulang screenshot: jalankan server QC di port 8017, lalu `resources/video/capture/feedbacks.js` lewat Playwright MCP. Skrip itu membuat 2 feedback milik `staff@qc.test` (Fitur → Diproses, Bug → Selesai, lampiran `resources/video/capture/fixtures/feedback-tangkapan-layar.png`) beserta notifikasinya; hapus dulu keduanya bila ingin mengulang. Lalu `python resources/video/capture/to-webp.py feedbacks`.
 4. Perubahan alur status, tombol, atau notifikasi modul ini harus diikuti pembaruan `guide.ts`, ambil ulang screenshot, dan `shots.ts`/`steps.ts`.
 
 ## Keterkaitan Antar Modul
@@ -206,7 +206,7 @@ public function respond(int $responderId, string $response, ?string $newStatus =
 - **Notifications**: create → `feedback_submitted` ke admin/FM perusahaan ini; respond → `feedback_responded` ke pemilik. `data.url` menunjuk `route('feedbacks.index')` sehingga klik notifikasi membuka halaman feedback.
 - **Permissions/Roles**: penerima broadcast dicari via `User::role(['admin', 'finance manager'])`; seluruh gating memakai permission `... feedbacks` dari `MasterPermissionSeeder`.
 - **Layout React**: `FloatingFeedbackButton` dipasang di `resources/js/layouts/app-layout.tsx` — muncul di semua halaman ber-layout aplikasi.
-- **i18n**: label type/priority/status dari `lang/*/feedback.php` (`__('feedback.type_bug')`, dst.).
+- **i18n**: label type/priority/status dari `resources/lang/*/feedback.php` (`__('feedback.type_bug')`, dst.).
 - **Storage**: lampiran di disk `public` (`feedbacks/`) milik perusahaan (`storage/tenant{slug}/app/public`), dilayani route `/c/{company}/storage/{path}`; `Storage::url` sudah ber-prefix perusahaan (tidak lewat `storage:link`).
 
 ## Invarian & Jebakan
@@ -233,7 +233,7 @@ public function respond(int $responderId, string $response, ?string $newStatus =
 - `resources/js/components/floating-feedback-button.tsx`
 - `resources/js/layouts/app-layout.tsx` (mount floating button)
 - `resources/js/pages/feedbacks/index.tsx`
-- `lang/id/feedback.php` (label i18n)
+- `resources/lang/id/feedback.php` (label i18n)
 - `tests/Feature/FeedbackControllerTest.php`
 - `app/Jobs/KirimLaporanBugKeWatchpost.php`, `app/Listeners/PerbaruiFeedbackDariWatchpost.php`, `resources/js/lib/watchpost.ts`
 - `tests/Feature/FeedbackWatchpostTest.php`, `tests/Feature/StatusTiketWatchpostTest.php`, `tests/Tenancy/LaporanBugWatchpostTenantTest.php`, `tests/Tenancy/FeedbackTransaksiPusatTest.php`

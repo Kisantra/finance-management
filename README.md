@@ -65,8 +65,8 @@ Deploy ke VPS memakai satu perintah, `./deploy.sh`, yang memilih mode (instalasi
 
 | Untuk | Lihat |
 |-------|-------|
-| Konvensi kode, design system, katalog komponen, aturan multi bahasa | [`CLAUDE.md`](CLAUDE.md) |
+| Konvensi kode, design system, katalog komponen, aturan multi bahasa | [`.claude/CLAUDE.md`](.claude/CLAUDE.md) |
 | Cara kerja tiap modul dan peta alur data lintas modul | [`docs/module/README.md`](docs/module/README.md) |
 | Indeks seluruh dokumentasi | [`docs/README.md`](docs/README.md) |
 | Panduan pengguna (publik, tanpa login) | halaman `/panduan` di aplikasi |
-| Sumber panduan dan video tutorial (Remotion) | folder [`video/`](video/), `npm run video` membuka Remotion Studio |
+| Sumber panduan dan video tutorial (Remotion) | folder [`resources/video/`](resources/video/), `npm run video` membuka Remotion Studio |

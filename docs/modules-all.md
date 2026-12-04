@@ -92,7 +92,7 @@ punya `pl_group` (revenue/other_income/cogs/opex/other_expense/tax) — lihat
 - **Permission**: Spatie Permission; gate di route (`can:...`), FormRequest, dan UI (`useCan`).
   Struktur lengkap: `database/seeders/MasterPermissionSeeder.php`.
 - **Frontend**: Inertia + React; controller mengirim props, halaman di `resources/js/pages/<modul>/`.
-  Komponen wajib pakai katalog di CLAUDE.md (Combobox, DatePicker, CurrencyInput, FileUpload, dll.).
+  Komponen wajib pakai katalog di .claude/CLAUDE.md (Combobox, DatePicker, CurrencyInput, FileUpload, dll.).
 - **Workflow status**: state machine hidup di model (`canSubmit()`, `approve()`, dst.), bukan controller.
 - **Kategori sistem Loans/Receivables** (bug `code` SUDAH DIPERBAIKI 2026-08-11): kategori sistem
   kini diidentifikasi lewat kolom `system_key` (`FIN-LOAN-IN` dst.) via
@@ -392,7 +392,7 @@ $cycleDate = match ($this->frequency) {
 if ($cycleDate->gt($endDate)) { break; }
 $months[] = ['year' => ..., 'month' => ...];
 ```
-Siklus maju dari `start_date` per interval; bulan penagihan pertama adalah **satu interval setelah start_date** (contoh di komentar kode: start 19 Feb, end 10 Des, monthly → tagihan 19 Mar … 19 Nov; 19 Des > end, berhenti). `isValidPeriodForGeneration($year, $month)` mengecek apakah pasangan tahun-bulan ada di daftar siklus valid; `getTotalInvoicesCount()` = jumlah siklus. Catatan: method bernama `calculateNextGenerationDate()`/`isDueForGeneration()` yang disebut di CLAUDE.md sudah digantikan model `getValidMonths()`/`isValidPeriodForGeneration()` di kode saat ini.
+Siklus maju dari `start_date` per interval; bulan penagihan pertama adalah **satu interval setelah start_date** (contoh di komentar kode: start 19 Feb, end 10 Des, monthly → tagihan 19 Mar … 19 Nov; 19 Des > end, berhenti). `isValidPeriodForGeneration($year, $month)` mengecek apakah pasangan tahun-bulan ada di daftar siklus valid; `getTotalInvoicesCount()` = jumlah siklus. Catatan: method bernama `calculateNextGenerationDate()`/`isDueForGeneration()` yang disebut di .claude/CLAUDE.md sudah digantikan model `getValidMonths()`/`isValidPeriodForGeneration()` di kode saat ini.
 
 ### Generate Monthly (batch dari template aktif)
 **Alur step-by-step:**
@@ -480,7 +480,7 @@ Publish membuat baris `invoices` + `invoice_items` nyata (idempoten: bila sudah 
 | `person_in_charge` | PIC klien |
 | `address` | text nullable |
 
-Catatan relasi: CLAUDE.md menyebut relasi self-referential owners/companies, tetapi **kode saat ini tidak memilikinya** — `app/Models/Client.php` hanya mendefinisikan `invoices()`, `invoiceItems()`, dan `receivables()` (morphMany sebagai `debtor`). Sisa jejak legacy: `Invoice::getClientInitials()` masih membaca `$client->company_name`, kolom yang tidak ada di fillable — selalu jatuh ke `$client->name`.
+Catatan relasi: .claude/CLAUDE.md menyebut relasi self-referential owners/companies, tetapi **kode saat ini tidak memilikinya** — `app/Models/Client.php` hanya mendefinisikan `invoices()`, `invoiceItems()`, dan `receivables()` (morphMany sebagai `debtor`). Sisa jejak legacy: `Invoice::getClientInitials()` masih membaca `$client->company_name`, kolom yang tidak ada di fillable — selalu jatuh ke `$client->name`.
 
 ## Fitur
 
@@ -531,7 +531,7 @@ Model meng-override `delete()` untuk cascade manual: **menghapus klien ikut meng
 ## Invarian & Jebakan
 - **Hapus klien = hapus semua invoice + item-nya** (override `delete()`); tidak ada soft delete.
 - Inkonsistensi kapitalisasi status: form/validasi memakai `Active`/`Inactive` dan `InvoiceController::create` memfilter `where('status', 'Active')`, tetapi `RecurringInvoiceController` memfilter `where('status', 'active')` (lowercase) — berfungsi hanya bila collation DB case-insensitive; jangan "merapikan" salah satu sisi tanpa menyamakan keduanya.
-- Relasi self-referential owners/companies **tidak ada** di kode saat ini meskipun terdokumentasi di CLAUDE.md; `company_name` juga bukan kolom nyata (legacy di kalkulasi inisial).
+- Relasi self-referential owners/companies **tidak ada** di kode saat ini meskipun terdokumentasi di .claude/CLAUDE.md; `company_name` juga bukan kolom nyata (legacy di kalkulasi inisial).
 - `email` unique tapi nullable — banyak klien tanpa email tidak masalah.
 - Field kosong disimpan sebagai `NULL`, bukan string kosong (normalisasi di controller).
 - Nama kolom pajak memakai huruf besar apa adanya (`NPWP`, `KPP`, `EFIN`) — ikuti persis di query/props.
@@ -2537,7 +2537,7 @@ Karena berupa closure, query hanya dijalankan saat prop diminta, dan bisa di-ref
 
 ### Alur UI: Bell → Drawer
 
-Implementasi React saat ini memakai **props/callback antar komponen**, bukan browser event — deskripsi lama `dispatch('open-notification-drawer')` di CLAUDE.md adalah warisan era Livewire/Alpine.
+Implementasi React saat ini memakai **props/callback antar komponen**, bukan browser event — deskripsi lama `dispatch('open-notification-drawer')` di .claude/CLAUDE.md adalah warisan era Livewire/Alpine.
 
 1. `resources/js/layouts/header.tsx` memegang state `drawerOpen` dan me-render keduanya:
 
@@ -2749,7 +2749,7 @@ public function respond(int $responderId, string $response, ?string $newStatus =
 - **Notifications**: create → `feedback_submitted` ke semua admin/FM; respond → `feedback_responded` ke pemilik. `data.url` menunjuk `route('feedbacks.index')` sehingga klik notifikasi membuka halaman feedback.
 - **Permissions/Roles**: penerima broadcast dicari via `User::role(['admin', 'finance manager'])`; seluruh gating memakai permission `... feedbacks` dari `MasterPermissionSeeder`.
 - **Layout React**: `FloatingFeedbackButton` dipasang di `resources/js/layouts/app-layout.tsx` — muncul di semua halaman ber-layout aplikasi.
-- **i18n**: label type/priority/status dari `lang/*/feedback.php` (`__('feedback.type_bug')`, dst.).
+- **i18n**: label type/priority/status dari `resources/lang/*/feedback.php` (`__('feedback.type_bug')`, dst.).
 - **Storage**: lampiran di disk `public` (`feedbacks/`), diakses via `Storage::url` — butuh `php artisan storage:link`.
 
 ## Invarian & Jebakan
