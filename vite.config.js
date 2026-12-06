@@ -10,7 +10,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
-    const hmrHost = env.VITE_HMR_HOST || null;
+    // Akses jarak jauh lewat Tailscale Serve (privat, hanya perangkat di tailnet): isi TAILSCALE_HOST di .env.
+    // Serve meneruskan https://<host> → :8000 (Laravel) dan https://<host>:5173 → :5173 (Vite + HMR).
+    const tailscaleHost = env.TAILSCALE_HOST || null;
 
     return {
         plugins: [
@@ -30,6 +32,13 @@ export default defineConfig(({ mode }) => {
         optimizeDeps: {
             include: ['remotion', '@remotion/player', '@remotion/google-fonts/PlusJakartaSans'],
         },
+        server: tailscaleHost
+            ? {
+                  origin: `https://${tailscaleHost}:5173`,
+                  allowedHosts: [tailscaleHost],
+                  cors: { origin: [`https://${tailscaleHost}`, /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/] },
+              }
+            : undefined,
         build: {
             chunkSizeWarningLimit: 1500,
         },
