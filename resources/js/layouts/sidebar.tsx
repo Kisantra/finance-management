@@ -28,7 +28,7 @@ import type { SharedProps } from '@/types';
  * tanpa garis pemisah; ikon dan label duduk di baris 48 px yang sama. Grup aktif = satu pil
  * (bg-ob-invert) yang dimulai di belakang ikon dan berakhir di ujung label — saat diciutkan,
  * pil yang sama tinggal di ikonnya. Hanya satu grup terbuka (accordion). Spesifikasi:
- * artboard "Navigasi" di kanvas desain dan .claude/design-systems/archipelago.md → Obsidian.
+ * artboard "Navigasi" di kanvas desain dan DESIGN.md → Obsidian.
  */
 
 export const RAIL_WIDTH = 76;

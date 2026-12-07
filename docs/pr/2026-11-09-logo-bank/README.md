@@ -88,7 +88,7 @@ Isinya bank besar, bank digital, bank daerah, bank asing, dan dompet digital (Go
 | `resources/js/pages/bank-accounts/components/account-form-dialog.tsx` | Nama Bank memakai `Autocomplete` |
 | `docs/module/bank-accounts.md`, `docs/module/README.md` | Dokumentasi modul: bagian "Logo bank & saran Nama Bank" + invarian |
 | `video/bank-accounts/guide.ts`, `steps.ts` | Panduan pengguna: langkah "Menambah rekening bank" |
-| `CLAUDE.md`, `.claude/design-systems/archipelago.md` | Katalog komponen: `Autocomplete`, `BankLogo` |
+| `CLAUDE.md`, `DESIGN.md` | Katalog komponen: `Autocomplete`, `BankLogo` |
 
 ---
 
