@@ -568,7 +568,7 @@ class InvoiceController extends Controller
     /**
      * Pilihan klien & layanan untuk editor invoice.
      *
-     * @return array{clients: Collection<int, array<string, mixed>>, services: Collection<int, array<string, mixed>>, ppn: array{enabled: bool, rate: float}, defaultDueDays: int, documents: array{debitNote: bool, code: bool, codes: Collection<int, array{value: string, type: string}>}}
+     * @return array{clients: Collection<int, array<string, mixed>>, services: Collection<int, array<string, mixed>>, serviceTypes: list<string>, ppn: array{enabled: bool, rate: float}, defaultDueDays: int, documents: array{debitNote: bool, code: bool, codes: Collection<int, array{value: string, type: string}>}}
      */
     private function formOptions(?Invoice $invoice = null): array
     {
@@ -617,6 +617,8 @@ class InvoiceController extends Controller
             'services' => Service::orderBy('name')
                 ->get(['id', 'name', 'price', 'type'])
                 ->map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'price' => $s->price, 'type' => $s->type]),
+            // Pilihan Tipe di pintasan "Simpan sebagai layanan baru".
+            'serviceTypes' => ServiceController::TYPES,
         ];
     }
 

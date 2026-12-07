@@ -57,6 +57,7 @@ interface Props extends SharedProps {
     invoice: InvoiceData;
     clients: ClientOption[];
     services: ServiceOption[];
+    serviceTypes: string[];
     ppn: PpnOption;
     pph: PphOption;
     foreignCurrency: ForeignCurrencyOption;
@@ -65,11 +66,12 @@ interface Props extends SharedProps {
     companyTemplate: CompanyTemplate | null;
 }
 
-function EditInvoicePage({ invoice, clients, services, ppn, pph, foreignCurrency, documents, defaultDueDays, companyTemplate }: Props) {
+function EditInvoicePage({ invoice, clients, services, serviceTypes, ppn, pph, foreignCurrency, documents, defaultDueDays, companyTemplate }: Props) {
     return (
         <InvoiceEditor
             clients={clients}
             services={services}
+            serviceTypes={serviceTypes}
             ppn={ppn}
             pph={pph}
             foreignCurrency={foreignCurrency}

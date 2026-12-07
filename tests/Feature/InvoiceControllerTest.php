@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Exports\InvoiceRecapExport;
+use App\Http\Controllers\ServiceController;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -103,7 +104,9 @@ class InvoiceControllerTest extends TestCase
 
     public function test_create_page_renders(): void
     {
-        $this->actingAs($this->admin)->get('/invoices/create')->assertOk();
+        $this->actingAs($this->admin)->get('/invoices/create')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('serviceTypes', ServiceController::TYPES));
     }
 
     public function test_create_page_requires_create_invoices_permission(): void

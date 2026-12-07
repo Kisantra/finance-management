@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\UpdateServiceRequest;
 use App\Models\Service;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -83,9 +84,21 @@ class ServiceController extends Controller
         ]);
     }
 
-    public function store(StoreServiceRequest $request): RedirectResponse
+    /**
+     * Halaman Layanan memakai kunjungan Inertia (redirect back). Pintasan "Simpan sebagai layanan baru"
+     * di editor invoice memanggil lewat fetch dan butuh layanan barunya: jawaban JSON.
+     */
+    public function store(StoreServiceRequest $request): RedirectResponse|JsonResponse
     {
-        Service::create($request->validated());
+        $service = Service::create($request->validated());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => __('Layanan berhasil ditambahkan.'),
+                // Bentuk opsi layanan editor invoice (InvoiceController::formOptions).
+                'service' => ['id' => $service->id, 'name' => $service->name, 'price' => $service->price, 'type' => $service->type],
+            ], 201);
+        }
 
         return redirect()->back()->with('success', __('Layanan berhasil ditambahkan.'));
     }

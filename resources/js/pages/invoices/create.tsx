@@ -27,6 +27,7 @@ import { InvoicePaper, type PaperZoom } from './components/invoice-paper';
 import type { CompanyTemplate } from './components/print-invoice-dialog';
 import { parseQty } from './components/item-table-helpers';
 import { QuickClientDialog } from './components/quick-client-dialog';
+import { QuickServiceDialog, type QuickServiceDraft } from './components/quick-service-dialog';
 import { BTN, CARD, FIELD, FIELD_SM, readPref, rp, rpSen, SumRow, SURFACE, usd, writePref } from './components/ob';
 
 /* ─────────────────────────────────── types ─── */
@@ -140,6 +141,8 @@ export const formatRate = (rate: number) => rate.toLocaleString('id-ID', { maxim
 interface EditorProps {
     clients: ClientOption[];
     services: ServiceOption[];
+    /** Tipe layanan yang sah, untuk pintasan "Simpan sebagai layanan baru". */
+    serviceTypes: string[];
     ppn: PpnOption;
     pph: PphOption;
     foreignCurrency: ForeignCurrencyOption;
@@ -327,7 +330,7 @@ function useLivePreview(payload: unknown, enabled: boolean) {
 
 /* ─────────────────────────────────── editor ─── */
 
-export function InvoiceEditor({ clients, services, ppn, pph, foreignCurrency, documents, defaultDueDays, companyTemplate = null, invoice, initialData }: EditorProps) {
+export function InvoiceEditor({ clients, services, serviceTypes, ppn, pph, foreignCurrency, documents, defaultDueDays, companyTemplate = null, invoice, initialData }: EditorProps) {
     const isEdit = !!invoice;
     const isDraft = !invoice || invoice.status === 'draft';
     const today = toLocalIso(new Date());
@@ -383,10 +386,20 @@ export function InvoiceEditor({ clients, services, ppn, pph, foreignCurrency, do
     // Klien yang dibuat lewat pintasan "Buat klien baru" ditambahkan di sini (tanpa memuat ulang halaman).
     const [addedClients, setAddedClients] = React.useState<ClientOption[]>([]);
     const [newClientName, setNewClientName] = React.useState<string | null>(null);
+    // Tempat klien baru dipilih: null = klien kepala invoice, angka = indeks baris (mode banyak klien).
+    const [newClientRow, setNewClientRow] = React.useState<number | null>(null);
     const canCreateClient = can('create clients') && can('view clients');
     const allClients = React.useMemo(
         () => [...clients, ...addedClients.filter((a) => !clients.some((c) => c.id === a.id))].sort((a, b) => a.name.localeCompare(b.name, 'id')),
         [clients, addedClients],
+    );
+    // Layanan yang disimpan lewat pintasan "Simpan sebagai layanan baru" masuk katalog editor tanpa muat ulang.
+    const [addedServices, setAddedServices] = React.useState<ServiceOption[]>([]);
+    const [newService, setNewService] = React.useState<(QuickServiceDraft & { row: number }) | null>(null);
+    const canCreateService = can('create services') && can('view services');
+    const allServices = React.useMemo(
+        () => [...services, ...addedServices.filter((a) => !services.some((s) => s.id === a.id))].sort((a, b) => a.name.localeCompare(b.name, 'id')),
+        [services, addedServices],
     );
     const selectedClient = allClients.find((c) => c.id === data.client_id);
     const isDebitNote = data.document_type === 'debit_note';
@@ -488,7 +501,7 @@ export function InvoiceEditor({ clients, services, ppn, pph, foreignCurrency, do
     }, [data.items.length]);
 
     const onServiceName = (idx: number, name: string) => {
-        const match = services.find((s) => s.name === name);
+        const match = allServices.find((s) => s.name === name);
         updateItem(idx, { service_name: name, ...(match && !data.items[idx].unit_price ? { unit_price: match.price } : {}) });
     };
 
@@ -778,7 +791,7 @@ export function InvoiceEditor({ clients, services, ppn, pph, foreignCurrency, do
                                     emptyText={t('Klien tidak ditemukan')}
                                     clearable={false}
                                     error={errors.client_id}
-                                    create={canCreateClient ? { label: t('Buat klien baru'), onCreate: (search) => setNewClientName(search) } : undefined}
+                                    create={canCreateClient ? { label: t('Buat klien baru'), onCreate: (search) => { setNewClientRow(null); setNewClientName(search); } } : undefined}
                                 />
                                 {/* Input meneruskan className ke <input>, bukan pembungkusnya: bentang kolom di div. */}
                                 <div className="sm:col-span-3">
@@ -897,7 +910,9 @@ export function InvoiceEditor({ clients, services, ppn, pph, foreignCurrency, do
                                                 foreignInvoice={isForeign}
                                                 multiClient={multiClient}
                                                 clientOptions={clientOptions}
-                                                services={services}
+                                                services={allServices}
+                                                onCreateService={canCreateService ? (search) => setNewService({ row: idx, name: search || item.service_name, price: Math.round(item.unit_price || 0) }) : undefined}
+                                                onCreateClient={canCreateClient ? (search) => { setNewClientRow(idx); setNewClientName(search); } : undefined}
                                                 canRemove={data.items.length > 1}
                                                 error={(f) => itemError(idx, f)}
                                                 inputRef={(el) => (serviceInputs.current[idx] = el)}
@@ -1076,7 +1091,19 @@ export function InvoiceEditor({ clients, services, ppn, pph, foreignCurrency, do
                 onOpenChange={(open) => !open && setNewClientName(null)}
                 onCreated={(client) => {
                     setAddedClients((list) => [...list, client]);
-                    selectClient(client.id);
+                    if (newClientRow === null) selectClient(client.id);
+                    else updateItem(newClientRow, { client_id: client.id });
+                }}
+            />
+
+            <QuickServiceDialog
+                open={newService !== null}
+                draft={newService ?? { name: '', price: 0 }}
+                types={serviceTypes}
+                onOpenChange={(open) => !open && setNewService(null)}
+                onCreated={(service) => {
+                    setAddedServices((list) => [...list, service]);
+                    if (newService) updateItem(newService.row, { service_name: service.name, unit_price: service.price });
                 }}
             />
 
@@ -1161,6 +1188,8 @@ function ItemEditorRow({
     multiClient,
     clientOptions,
     services,
+    onCreateService,
+    onCreateClient,
     canRemove,
     error,
     inputRef,
@@ -1183,6 +1212,10 @@ function ItemEditorRow({
     multiClient: boolean;
     clientOptions: { value: number; label: string }[];
     services: ServiceOption[];
+    /** Pintasan "Simpan sebagai layanan baru" di katalog baris (hanya bila boleh `create services`). */
+    onCreateService?: (search: string) => void;
+    /** Pintasan "Buat klien baru" di pemilih klien baris (hanya bila boleh membuat klien). */
+    onCreateClient?: (search: string) => void;
     canRemove: boolean;
     error: (field: keyof ItemRow) => string | undefined;
     inputRef: (el: HTMLInputElement | null) => void;
@@ -1227,6 +1260,7 @@ function ItemEditorRow({
                         services={services}
                         label={t('Pilih layanan baris {{n}} dari katalog', { n: index + 1 })}
                         onPick={(svc) => onChange({ service_name: svc.name, unit_price: svc.price })}
+                        onCreate={onCreateService}
                     />
                     <datalist id={listId}>
                         {services.map((s) => (
@@ -1285,6 +1319,7 @@ function ItemEditorRow({
                                     searchPlaceholder={t('Cari klien...')}
                                     clearable={false}
                                     popoverWidth="w-64"
+                                    create={onCreateClient ? { label: t('Buat klien baru'), onCreate: onCreateClient } : undefined}
                                 />
                             </span>
                         )}
@@ -1365,7 +1400,7 @@ function ItemEditorRow({
 /* ─────────────────────────────────── katalog ─── */
 
 /** Tombol katalog per baris: mengisi nama & harga baris itu saja. */
-function CatalogPicker({ services, label, onPick }: { services: ServiceOption[]; label: string; onPick: (svc: ServiceOption) => void }) {
+function CatalogPicker({ services, label, onPick, onCreate }: { services: ServiceOption[]; label: string; onPick: (svc: ServiceOption) => void; onCreate?: (search: string) => void }) {
     const [open, setOpen] = React.useState(false);
     const [q, setQ] = React.useState('');
     const list = q ? services.filter((s) => s.name.toLowerCase().includes(q.toLowerCase())) : services;
@@ -1406,6 +1441,27 @@ function CatalogPicker({ services, label, onPick }: { services: ServiceOption[];
                                 <span className="shrink-0 text-xs text-ob-ink-2">{rp(svc.price)}</span>
                             </button>
                         ))
+                    )}
+                    {onCreate && (
+                        <>
+                            <div role="presentation" className="mx-1 my-1.5 border-t border-ob-line" />
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const search = q.trim();
+                                    setOpen(false);
+                                    setQ('');
+                                    onCreate(search);
+                                }}
+                                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-ob-act transition-colors duration-150 ease-out hover:bg-ob-hover focus-visible:bg-ob-hover focus-visible:outline-none motion-reduce:transition-none"
+                            >
+                                <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span className="min-w-0">
+                                    <span className="block truncate">{t('Simpan sebagai layanan baru')}</span>
+                                    {q.trim() && <span className="block truncate text-xs font-normal text-ob-ink-3">“{q.trim()}”</span>}
+                                </span>
+                            </button>
+                        </>
                     )}
                 </div>
             </PopoverContent>
@@ -1475,6 +1531,7 @@ function PreviewPanel({
 function CreateInvoicePage({
     clients,
     services,
+    serviceTypes,
     ppn,
     pph,
     foreignCurrency,
@@ -1484,6 +1541,7 @@ function CreateInvoicePage({
 }: SharedProps & {
     clients: ClientOption[];
     services: ServiceOption[];
+    serviceTypes: string[];
     ppn: PpnOption;
     pph: PphOption;
     foreignCurrency: ForeignCurrencyOption;
@@ -1495,6 +1553,7 @@ function CreateInvoicePage({
         <InvoiceEditor
             clients={clients}
             services={services}
+            serviceTypes={serviceTypes}
             ppn={ppn}
             pph={pph}
             foreignCurrency={foreignCurrency}
