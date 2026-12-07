@@ -396,7 +396,7 @@ export function InvoiceEditor({ clients, services, serviceTypes, ppn, pph, forei
     // Layanan yang disimpan lewat pintasan "Simpan sebagai layanan baru" masuk katalog editor tanpa muat ulang.
     const [addedServices, setAddedServices] = React.useState<ServiceOption[]>([]);
     const [newService, setNewService] = React.useState<(QuickServiceDraft & { row: number }) | null>(null);
-    const canCreateService = can('create services');
+    const canCreateService = can('create services') && can('view services');
     const allServices = React.useMemo(
         () => [...services, ...addedServices.filter((a) => !services.some((s) => s.id === a.id))].sort((a, b) => a.name.localeCompare(b.name, 'id')),
         [services, addedServices],
