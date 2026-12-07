@@ -33,4 +33,14 @@ class UpdateAdjustmentRequest extends FormRequest
             'remove_attachment' => ['nullable', 'boolean'],
         ];
     }
+
+    /**
+     * Label isian di formulir adalah "Keterangan / alasan", bukan "Deskripsi".
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['description' => __('keterangan')];
+    }
 }

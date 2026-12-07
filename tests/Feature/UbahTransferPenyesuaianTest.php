@@ -270,6 +270,12 @@ class UbahTransferPenyesuaianTest extends TestCase
         $this->assertSame(0, BankTransaction::count());
     }
 
+    public function test_pesan_keterangan_kosong_memakai_nama_isian_formulir(): void
+    {
+        $this->actingAs($this->pengguna)->post('/bank-transactions/adjustment', $this->payloadPenyesuaian(['description' => '']))
+            ->assertSessionHasErrors(['description' => 'Keterangan wajib diisi.']);
+    }
+
     public function test_server_menghitung_ulang_selisih_dan_mengabaikan_isian_klien(): void
     {
         $this->actingAs($this->pengguna)->post('/bank-transactions/adjustment', $this->payloadPenyesuaian([

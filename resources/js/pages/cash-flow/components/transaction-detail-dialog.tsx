@@ -49,6 +49,8 @@ export interface TransactionDialogData {
     /** Label kategori untuk tampilan hanya-lihat. */
     category_label?: string | null;
     is_financing?: boolean;
+    /** Penyesuaian saldo (kategori bertipe `adjustment`): judul rincian bukan Pemasukan/Pengeluaran. */
+    is_adjustment?: boolean;
     reference_number: string | null;
     attachment_url: string | null;
     attachment_name: string | null;
@@ -434,7 +436,9 @@ function TransactionReadOnlyContent({ data, onClose }: { data: TransactionDialog
                     </div>
                     <div>
                         <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
-                            {isIncome ? t('Rincian Pemasukan') : t('Rincian Pengeluaran')}
+                            {data.is_adjustment
+                                ? t('Rincian Penyesuaian Saldo')
+                                : isIncome ? t('Rincian Pemasukan') : t('Rincian Pengeluaran')}
                         </DialogTitle>
                         <p className="text-sm text-dark-500 dark:text-dark-400 mt-0.5">ID #{data.id}</p>
                     </div>

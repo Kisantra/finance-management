@@ -29,4 +29,14 @@ class StoreAdjustmentRequest extends FormRequest
             'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];
     }
+
+    /**
+     * Label isian di formulir adalah "Keterangan / alasan", bukan "Deskripsi".
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['description' => __('keterangan')];
+    }
 }

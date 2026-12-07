@@ -81,6 +81,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
             category_id: row.category?.id ?? null,
             category_label: row.category?.label ?? null,
             is_financing: row.category?.type === 'financing',
+            is_adjustment: row.category?.type === 'adjustment',
             reference_number: row.reference_number,
             attachment_url: row.attachment_url,
             attachment_name: row.attachment_name,
