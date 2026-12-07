@@ -327,7 +327,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                                 <Trans
                                     i18nKey="Menampilkan <b>{{shown}}</b> dari <b>{{count}}</b> hasil"
                                     count={pagination.total}
-                                    values={{ shown: rows.length }}
+                                    values={{ shown: isAdjustments ? adjustments.length : rows.length }}
                                     components={{ b: <span className="tabular-nums" /> }}
                                 />
                             </span>
