@@ -73,6 +73,36 @@ class ServiceControllerTest extends TestCase
         ]);
     }
 
+    public function test_store_from_invoice_editor_returns_the_new_service_as_json(): void
+    {
+        $response = $this->actingAs($this->admin)->postJson('/services', [
+            'name' => 'Jasa Pendampingan Audit',
+            'type' => 'Administrasi Perpajakan',
+            'price' => 1750000,
+        ]);
+
+        $service = Service::where('name', 'Jasa Pendampingan Audit')->sole();
+        $response->assertCreated()->assertExactJson([
+            'message' => 'Layanan berhasil ditambahkan.',
+            'service' => ['id' => $service->id, 'name' => 'Jasa Pendampingan Audit', 'price' => 1750000, 'type' => 'Administrasi Perpajakan'],
+        ]);
+        $this->assertSame(1750000, $service->price);
+    }
+
+    public function test_store_json_validates_fields_and_permission(): void
+    {
+        $this->actingAs($this->admin)->postJson('/services', ['name' => 'X', 'type' => 'Tipe Ngawur', 'price' => 1000])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['type']);
+        $this->actingAs($this->admin)->postJson('/services', ['name' => '', 'type' => 'Perizinan', 'price' => 1000])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name']);
+        $this->actingAs($this->viewer)->postJson('/services', ['name' => 'X', 'type' => 'Perizinan', 'price' => 1000])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('services', 0);
+    }
+
     public function test_store_requires_create_services_permission(): void
     {
         $this->actingAs($this->viewer)->post('/services', [

@@ -37,6 +37,8 @@ Stat card (total layanan, harga rata-rata, harga tertinggi) dihitung agregat di 
 ```
 `Service::create($request->validated())` → redirect back flash `success`. Input harga di UI memakai `CurrencyInput` (mengirim raw integer).
 
+**Pintasan editor invoice:** pintasan **+ Simpan sebagai layanan baru** di popover katalog tiap baris item (`CatalogPicker` → `quick-service-dialog.tsx`, hanya bila `can('create services')`) memanggil endpoint yang sama lewat `fetch` JSON (`Accept: application/json`). Bila `$request->expectsJson()`, `store` membalas **201** `{message, service: {id, name, price, type}}` (bentuk sama dengan opsi `services` di `InvoiceController::formOptions()`) sebagai ganti redirect; galat validasi = 422 JSON per isian, tanpa izin = 403. Redirect untuk halaman Layanan tidak berubah.
+
 ### Ubah Layanan (Update)
 **Alur:** PUT `/services/{service}` (`can:edit services`), validasi `UpdateServiceRequest` (aturan sama), `$service->update()`, redirect back. Perubahan harga **tidak** mempengaruhi invoice/template yang sudah ada (harga di-snapshot ke item saat penyusunan).
 
