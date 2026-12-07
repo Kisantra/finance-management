@@ -1,0 +1,439 @@
+{
+  "module": "pintasan-klien-layanan",
+  "title": "QA — Pintasan \"Simpan sebagai layanan baru\" & \"Buat klien baru\" per baris di editor invoice",
+  "kicker": "QA 7 DESEMBER 2026 · INVOICE · EDITOR",
+  "date": "7 Desember 2026",
+  "environment": "Lingkungan pengembangan pengguna (bukan production): database pusat demo_central + tenant_utama (perusahaan /c/utama) + tenant_cabang (hanya di-snapshot), MySQL 8.0.45 lokal, php artisan serve http://127.0.0.1:8000 lewat composer run dev + Vite dev server, Chromium headless lewat Playwright MCP viewport 1280x900 (390x844 untuk N10), kode cabang fitur/pintasan-klien-layanan 307be6d lalu c122d91 (setelah perbaikan BUG-01) dalam keadaan detached; tangkapan \"sebelum\" memakai main 03333b0. Folder utama dikembalikan ke main dan data dipulihkan dari dump setelah QA.",
+  "scope": "Eksekusi 20 test case untuk (1) pintasan \"Simpan sebagai layanan baru\" di popover katalog per baris dan (2) \"Buat klien baru\" di pemilih klien per baris pada mode \"Tagih ke beberapa klien\", termasuk regresi pintasan klien kepala & Master Data › Layanan, izin per pintasan, penegakan di server, Enter/Batal pada dialog, tiga bahasa, lebar 390 px. Aktor: admin QA, staf QA, dan dua pengguna sementara berperan khusus.",
+  "shots_src": "../evidence/pintasan-klien-layanan",
+  "shots_dst": "../evidence/pintasan-klien-layanan",
+  "evidence_into": "../test-cases/pintasan-klien-layanan.md",
+  "report_out": "../report/Laporan-QA-pintasan-klien-layanan.pdf",
+  "summary": [
+    "Seluruh 20 test case akhirnya lolos; satu cacat ditemukan dan diperbaiki (BUG-01, A09: pintasan layanan tampil untuk pengguna tanpa izin lihat layanan) sehingga A09 lolos pada percobaan ke-2. 81 tes otomatis (controller Service, Client, Invoice) lulus setelah perbaikan.",
+    "Pintasan layanan: nama dari teks cari atau nama baris, harga awal dibulatkan, layanan langsung masuk katalog & saran nama semua baris, baris terisi nama + harga, data tersimpan benar di DB. Pintasan klien baris: klien baru hanya mengisi baris pemicu; klien kepala & baris lain tak berubah. Enter/Batal di dialog tidak menyimpan invoice; izin per pintasan ditegakkan di UI dan server (403).",
+    "Regresi aman: pintasan klien kepala dan Master Data › Layanan (redirect + toast) tetap bekerja. Tampilan EN, 中文, dan 390 px diperiksa. Observasi (bukan cacat fitur): nama layanan boleh kembar (OBS-01), harga baris bersen dibulatkan (OBS-02)."
+  ],
+  "bugs": [
+    {
+      "id": "BUG-01",
+      "title": "Pintasan layanan tampil untuk pengguna yang boleh membuat layanan tetapi tidak boleh melihatnya",
+      "sifat": "rendah-sedang (tombol menjebak: dialog terbuka lalu 403)",
+      "cases": "A09",
+      "gejala": "Pengguna dengan izin `create services` tanpa `view services` melihat \"Simpan sebagai layanan baru\"; setelah mengisi dialog dan menekan Simpan muncul toast \"This action is unauthorized.\" dan dialog tetap terbuka.",
+      "sebab": "Syarat tombol di editor hanya `can('create services')`, sedangkan rute `POST /services` berada di grup `can:view services` (routes/web.php). Pintasan klien sudah memakai `create clients && view clients`; pintasan layanan tidak menyamakannya.",
+      "cakupan": "Hanya pintasan layanan di `resources/js/pages/invoices/create.tsx` (dipakai halaman buat & ubah). Pintasan klien benar.",
+      "perbaikan": "`canCreateService = can('create services') && can('view services')` (commit c122d91) + tes `test_store_requires_view_services_in_addition_to_create_services` yang mengunci aturan rute. Diuji ulang di browser: pintasan hilang untuk pengguna itu, tetap ada untuk admin."
+    }
+  ],
+  "notes": [
+    {
+      "id": "OBS-01",
+      "title": "Nama layanan boleh kembar",
+      "body": "`StoreServiceRequest` tidak punya aturan unik pada nama (juga di Master Data). Lewat pintasan mudah membuat dua \"Contoh Jasa Audit\" berharga beda; saran nama (`<datalist>`) lalu mencocokkan yang pertama berdasar nama. Tidak diubah (keputusan produk)."
+    },
+    {
+      "id": "OBS-02",
+      "title": "Harga baris desimal ditimpa harga katalog yang dibulatkan",
+      "body": "Baris berharga 2.500.000,60 menjadi 2.500.001 setelah layanan disimpan (harga katalog Rupiah bulat, sesuai rancangan \"baris terisi nama + harga\"). Selisih Rp 0,40 per unit; perlu diketahui pemakai invoice bersen."
+    },
+    {
+      "id": "OBS-03",
+      "title": "Harga layanan Rp 0 diterima",
+      "body": "Dialog menerima harga 0 (Master Data juga: `min:0`); layanan \"Contoh Jasa Legalitas\" tersimpan dengan harga 0 pada N01."
+    }
+  ],
+  "tooling_problems": [
+    "`mysqldump`/`mysql` tidak ada di PATH Git Bash; dipanggil lewat path penuh. Skrip penghitung baris pertama saya salah karena nama tabel berakhiran CR dari klien mysql Windows (galat 1103 \"Incorrect table name\"), kesalahan skrip saya dan bukan masalah database; diperbaiki dengan menghapus CR.",
+    "Kode Playwright `browser_run_code_unsafe` tidak punya `require`, sehingga sandi akun QA tidak bisa dibaca dari berkas; sandi pengguna sementara disetel ke nilai sementara yang ikut terhapus oleh pemulihan DB.",
+    "Beberapa skrip pertama gagal karena saya salah memilih elemen (nama tombol kategori ternyata \"Kategori *\"; tombol pemilih klien baris bernama klien terpilih, bukan \"Klien baris ini\"; `listitem` pertama adalah menu navigasi). Tangkapan A06-1, N09-1/N09-3, dan A04-2 diambil ulang karena animasi/pemotongan; semuanya kesalahan alat uji, bukan cacat aplikasi.",
+    "Setelah peramban ditutup, sesi baru mewarisi cookie login sehingga halaman login tidak menampilkan isian; diatasi dengan menghapus cookie.",
+    "Migrasi tertunda di database dev (`migrate --pretend` dan `tenants:migrate --pretend` menampilkan migrasi AI & kategori Penyesuaian Saldo) sudah ada sebelum QA dan bukan bagian cabang ini (cabang tanpa berkas migrasi); tidak dijalankan."
+  ],
+  "honesty": "Kode yang diuji dan pengujinya sama-sama dibuat asisten dari keluarga model yang sama, jadi asumsi penulis ikut terbawa. BUG-01 ditemukan justru karena kasus izin sengaja dirancang menyilang aturan rute, bukan dari membaca diff. Yang layak diperiksa manusia secara mandiri: (a) alur keyboard penuh di popover katalog (panah/Enter), saya hanya menguji klik; (b) pintasan klien baris pada halaman Ubah Invoice (hanya pintasan layanan yang dicoba di edit, N06); (c) teks toast sukses dan galat dalam bahasa EN/ZH (hanya teks statis diperiksa); (d) mode gelap; (e) dua pengguna membuat layanan bernama sama bersamaan. Respons 422 sisi layar pada A02 adalah tiruan. Klien #1–#5 bawaan seeder (nama contoh seeder) ikut terlihat di daftar pemilih pada beberapa tangkapan; semuanya data contoh, tanpa nama perusahaan asli.",
+  "cases": [
+    {
+      "section": "A. KONDISI NORMAL"
+    },
+    {
+      "id": "N01",
+      "title": "Simpan layanan baru dari teks cari popover katalog",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Nama = teks cari; layanan tersimpan dan baris terisi.",
+      "steps": [
+        {
+          "img": "N01-1",
+          "cap": "Popover katalog baris 1 dengan teks cari tanpa hasil: muncul **Simpan sebagai layanan baru** dan teks cari di bawahnya."
+        },
+        {
+          "img": "N01-3",
+          "cap": "Dialog **Layanan baru**: Nama terisi teks cari, Kategori Perizinan dipilih, tombol Simpan aktif."
+        },
+        {
+          "img": "N01-4",
+          "cap": "Setelah simpan: baris 1 terisi \"Contoh Jasa Legalitas\", dialog tertutup."
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Simpan layanan baru dari nama baris (cari kosong) dengan harga awal dibulatkan",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Harga awal dibulatkan; baris terisi nama + harga.",
+      "steps": [
+        {
+          "img": "N02-1",
+          "cap": "Baris 2: nama \"Contoh Jasa Audit\", harga 2.500.000,60; popover katalog (cari kosong) menampilkan baris pintasan tanpa teks cari."
+        },
+        {
+          "img": "N02-2",
+          "cap": "Dialog **Layanan baru**: Nama dari baris, Harga **2.500.001** (dibulatkan)."
+        },
+        {
+          "img": "N02-3",
+          "cap": "Setelah simpan baris 2 terisi harga katalog Rp 2.500.001."
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "title": "Layanan baru masuk katalog & saran baris lain tanpa muat ulang; invoice draft tersimpan",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Katalog dan saran nama diperbarui tanpa muat ulang; data invoice sesuai.",
+      "steps": [
+        {
+          "img": "N03-1",
+          "cap": "Katalog baris 3 sudah memuat Contoh Jasa Audit (baru) dan Legalitas tanpa memuat ulang halaman."
+        },
+        {
+          "img": "N03-2",
+          "cap": "Tiga baris sebelum disimpan: Legalitas 100.000, Audit 2.500.001, Audit (dari nama persis) 2.500.001."
+        },
+        {
+          "img": "N03-3",
+          "cap": "Draft tersimpan: rincian invoice menampilkan ketiga baris dan total Rp 5.100.002 (tangkapan dipotong ke panel rincian)."
+        }
+      ]
+    },
+    {
+      "id": "N04",
+      "title": "Mode \"Tagih ke beberapa klien\": buat klien baru dari pemilih klien baris",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Klien baru hanya mengisi baris yang memicu; kepala & baris lain tak berubah.",
+      "steps": [
+        {
+          "img": "N04-1",
+          "cap": "Pemilih klien baris 2 (daftar sudah digulir): di akhir daftar ada **+ Buat klien baru**; baris 1 sudah Contoh Klien Dua."
+        },
+        {
+          "img": "N04-2",
+          "cap": "Dialog **Klien baru** terbuka dari pemilih baris (satu dialog yang sama dengan kepala invoice)."
+        },
+        {
+          "img": "N04-3",
+          "cap": "Setelah simpan: baris 2 = Contoh Klien Baru Baris Dua, baris 1 tetap Contoh Klien Dua."
+        }
+      ]
+    },
+    {
+      "id": "N05",
+      "title": "Regresi: pintasan \"Buat klien baru\" di klien kepala invoice tetap bekerja",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Jalur lama tidak terganggu oleh perubahan satu dialog untuk dua asal.",
+      "steps": [
+        {
+          "img": "N05-1",
+          "cap": "Pemilih klien kepala: opsi **+ Buat klien baru** di akhir daftar."
+        },
+        {
+          "img": "N05-2",
+          "cap": "Setelah simpan: klien kepala = Contoh Klien Baru Kepala."
+        }
+      ]
+    },
+    {
+      "id": "N06",
+      "title": "Pintasan juga ada di halaman Ubah Invoice (draft)",
+      "layer": "FE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Editor yang sama dipakai halaman buat & ubah.",
+      "steps": [
+        {
+          "img": "N06-1",
+          "cap": "Halaman Ubah Invoice: popover katalog memuat pintasan dan layanan hasil N01/N02."
+        }
+      ]
+    },
+    {
+      "id": "N07",
+      "title": "Regresi: Master Data › Layanan › Tambah Layanan masih redirect + toast (jalur non-JSON)",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "`expectsJson()` hanya aktif untuk fetch JSON; Inertia tetap redirect.",
+      "steps": [
+        {
+          "img": "N07-1",
+          "cap": "Dialog Tambah Layanan di Master Data berisi nama, Digital Marketing, Rp 750.000."
+        },
+        {
+          "img": "N07-2",
+          "cap": "Setelah simpan: toast, daftar memuat layanan baru bersama layanan hasil pintasan."
+        }
+      ]
+    },
+    {
+      "id": "N08",
+      "title": "Tampilan bahasa Inggris: popover, dialog Layanan baru, pemilih klien & dialog Klien baru",
+      "layer": "FE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Teks toast sukses tidak ikut diperiksa di EN/ZH (hanya teks statis).",
+      "steps": [
+        {
+          "img": "N08-1",
+          "cap": "Popover katalog: \"Service not found\" + \"Save as new service\"."
+        },
+        {
+          "img": "N08-2",
+          "cap": "Dialog **New service** dengan kategori berbahasa Inggris."
+        },
+        {
+          "img": "N08-3",
+          "cap": "Pemilih klien baris: **Create new client**."
+        },
+        {
+          "img": "N08-4",
+          "cap": "Dialog **New client**."
+        }
+      ]
+    },
+    {
+      "id": "N09",
+      "title": "Tampilan bahasa Mandarin (中文) untuk pintasan yang sama",
+      "layer": "FE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Istilah mengikuti glosarium proyek; bahasa dikembalikan.",
+      "steps": [
+        {
+          "img": "N09-1",
+          "cap": "Popover katalog Mandarin: \"未找到服务项目\" + \"另存为新服务项目\"."
+        },
+        {
+          "img": "N09-2",
+          "cap": "Dialog **新建服务项目**."
+        },
+        {
+          "img": "N09-3",
+          "cap": "Pemilih klien baris: **新建客户**."
+        },
+        {
+          "img": "N09-4",
+          "cap": "Dialog **新建客户**."
+        }
+      ]
+    },
+    {
+      "id": "N10",
+      "title": "Tampilan lebar 390 px (ponsel): popover & dialog muat layar",
+      "layer": "FE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Diuji pada 390 px; ukuran layar lain tidak diuji.",
+      "steps": [
+        {
+          "img": "N10-1",
+          "cap": "390 px: popover katalog baris dengan pintasan."
+        },
+        {
+          "img": "N10-2",
+          "cap": "390 px: dialog Layanan baru (lebar penuh)."
+        },
+        {
+          "img": "N10-3",
+          "cap": "390 px: pemilih klien baris dengan **+ Buat klien baru**."
+        },
+        {
+          "img": "N10-4",
+          "cap": "390 px: dialog Klien baru."
+        }
+      ]
+    },
+    {
+      "section": "B. KONDISI TIDAK NORMAL / EDGE CASE"
+    },
+    {
+      "id": "A01",
+      "title": "Kategori kosong: tombol Simpan layanan nonaktif",
+      "layer": "FE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Aturan UI; server tetap menolak kategori tak sah (A02).",
+      "steps": [
+        {
+          "img": "A01-1",
+          "cap": "Dialog dengan nama terisi, kategori kosong: **Simpan layanan** nonaktif."
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Validasi server 422 ditampilkan di isian; payload tak sah ditolak server",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Sisi FE memakai respons tiruan; sisi BE nyata.",
+      "steps": [
+        {
+          "img": "A02-1",
+          "cap": "Respons 422 (tiruan) untuk Nama: pesan merah di bawah isian, dialog tetap terbuka."
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Enter di dialog hanya menyimpan layanan, TIDAK ikut menyimpan invoice",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "`stopPropagation` pada submit dialog mencegah form invoice ikut terkirim.",
+      "steps": [
+        {
+          "img": "A03-1",
+          "cap": "Dialog terisi lengkap, siap di-Enter."
+        },
+        {
+          "img": "A03-2",
+          "cap": "Setelah Enter: toast layanan; masih di halaman Buat Invoice, invoice belum disimpan."
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Batal tidak membuat apa pun dan tidak mengubah baris",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Diulang saat pengambilan ulang tangkapan (A04-2): tetap tidak membuat layanan.",
+      "steps": [
+        {
+          "img": "A04-1",
+          "cap": "Dialog terisi sebelum Batal."
+        },
+        {
+          "img": "A04-2",
+          "cap": "Setelah Batal: dialog tertutup, nama baris tidak berubah."
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "title": "Pengguna tanpa `create services` (peran staff) tidak melihat baris layanan; baris klien tetap ada",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Pemisahan izin per pintasan bekerja.",
+      "steps": [
+        {
+          "img": "A05-1",
+          "cap": "Staff: popover katalog tanpa baris pintasan."
+        },
+        {
+          "img": "A05-2",
+          "cap": "Staff: pemilih klien baris tetap memuat **+ Buat klien baru**."
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "title": "Pengguna tanpa `create clients` tidak melihat baris klien; baris layanan tetap ada",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Jumlah elemen dari DOM; daftar pada tangkapan sebagian terpotong.",
+      "steps": [
+        {
+          "img": "A06-1",
+          "cap": "Pemilih klien kepala tanpa izin buat klien (awal daftar)."
+        },
+        {
+          "img": "A06-2",
+          "cap": "Pemilih klien baris: akhir daftar tanpa pintasan."
+        },
+        {
+          "img": "A06-3",
+          "cap": "Katalog baris: pintasan layanan tetap ada."
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "title": "API tanpa izin ditolak: `POST /services` JSON (staff) dan `POST /clients` JSON (tanpa create clients) → 403",
+      "layer": "BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Server menegakkan izin, bukan hanya UI.",
+      "steps": []
+    },
+    {
+      "id": "A08",
+      "title": "Nama layanan duplikat lewat pintasan diterima (perilaku Master Data yang sama)",
+      "layer": "BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Observasi OBS-01; tidak diubah.",
+      "steps": []
+    },
+    {
+      "id": "A09",
+      "title": "Izin `create services` TANPA `view services`: pintasan tidak boleh tampil (BUG-01)",
+      "layer": "FE+BE",
+      "verdict": "Pass (percobaan ke-2)",
+      "attempts": "fp",
+      "note": "Gagal di percobaan 1 (BUG-01); lulus setelah perbaikan c122d91.",
+      "steps": [
+        {
+          "img": "A09-1",
+          "cap": "Percobaan 1 (sebelum perbaikan): pengguna tanpa `view services` melihat dialog dan Simpan ditolak \"This action is unauthorized.\" (dialog masih terbuka)."
+        },
+        {
+          "img": "A09-2",
+          "cap": "Percobaan 2 (sesudah perbaikan): popover katalog tanpa baris pintasan untuk pengguna yang sama."
+        }
+      ]
+    },
+    {
+      "section": "C. ALUR BERANTAI (LINTAS MODUL)"
+    },
+    {
+      "id": "C01",
+      "title": "Layanan dari editor invoice → Master Data › Layanan → invoice draft",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Layanan satu sumber (tabel `services`) untuk editor dan Master Data.",
+      "steps": [
+        {
+          "img": "C01-1",
+          "cap": "Master Data › Layanan memuat layanan hasil pintasan (kategori & harga sama), berdampingan dengan layanan yang ditambah lewat Master Data."
+        },
+        {
+          "img": "C01-2",
+          "cap": "Draft invoice yang memakai layanan itu: nama & harga sama dengan katalog."
+        }
+      ]
+    }
+  ]
+}
