@@ -190,3 +190,32 @@ export interface TransferFilters {
     per_page: number;
     page: number;
 }
+
+/** Satu baris tab Penyesuaian (transaksi berkategori bertipe `adjustment`). */
+export interface AdjustmentRow {
+    id: number;
+    transaction_date: string;
+    /** credit = menambah saldo, debit = mengurangi saldo. */
+    transaction_type: 'credit' | 'debit';
+    amount: number;
+    description: string | null;
+    /** Label kategori; kategori sistem sudah diterjemahkan server. */
+    category_label: string | null;
+    account: {
+        id: number;
+        account_name: string;
+        bank_name: string;
+        journal_name: string;
+    };
+    created_by_name: string | null;
+    attachment_url: string | null;
+    attachment_name: string | null;
+    /** Jurnal tersimpan dari server (JournalService). */
+    journal: JournalLine[];
+}
+
+export interface AdjustmentStats {
+    increase: number;
+    decrease: number;
+    count: number;
+}

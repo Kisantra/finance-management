@@ -54,8 +54,8 @@ class TransactionCategorySeederTest extends TestCase
         $this->assertSame('transfer', $antarRekening->type);
         $this->assertSame('Transfer Internal', $antarRekening->parent->label);
 
-        // 6 kategori tetap (sistem) + 2 transfer + 76 template (16 induk, 60 sub).
-        $this->assertSame(84, TransactionCategory::count());
+        // 7 kategori tetap (sistem, termasuk Penyesuaian Saldo) + 2 transfer + 76 template (16 induk, 60 sub).
+        $this->assertSame(85, TransactionCategory::count());
         $this->assertSame(
             ['new' => 0, 'existing' => 76, 'skipped' => 0],
             app(CategoryTemplateService::class)->plan()['summary'],
@@ -82,7 +82,7 @@ class TransactionCategorySeederTest extends TestCase
             ->where(fn ($q) => $q->whereNotNull('system_key')->orWhere('type', 'transfer'))
             ->pluck('label');
 
-        $this->assertCount(8, $luarTemplate);
+        $this->assertCount(9, $luarTemplate);
         foreach ($luarTemplate as $label) {
             $this->assertNotContains(CategoryTemplateService::normalize($label), $template, "\"{$label}\" bentrok dengan template.");
         }
@@ -95,7 +95,7 @@ class TransactionCategorySeederTest extends TestCase
 
         $this->seed(TransactionCategorySeeder::class);
 
-        $this->assertSame(84, TransactionCategory::count());
+        $this->assertSame(85, TransactionCategory::count());
         $this->assertSame('opex', TransactionCategory::findSystem('EXP-INTEREST')->pl_group);
     }
 

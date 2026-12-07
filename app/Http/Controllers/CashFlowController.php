@@ -12,11 +12,14 @@ use App\Models\TransactionCategory;
 use App\Models\User;
 use App\Services\JournalService;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
@@ -411,10 +414,15 @@ class CashFlowController extends Controller
     }
 
     /**
-     * TRANSFERS page — paired TRF transactions + adjustments.
+     * Halaman Transfer & Penyesuaian — tab Transfer (kaki TRF berpasangan) dan tab Penyesuaian
+     * (`?tab=adjustments`: transaksi berkategori bertipe `adjustment`).
      */
     public function transfers(Request $request): Response
     {
+        if ($request->input('tab') === 'adjustments') {
+            return $this->halamanPenyesuaian($request);
+        }
+
         [$dateFrom, $dateTo] = $this->parseDateRange($request);
         $bankAccountIds = $this->parseIntArray($request->input('bank_accounts'));
         $search = $request->input('search');
@@ -528,11 +536,117 @@ class CashFlowController extends Controller
         })->all();
 
         return Inertia::render('cash-flow/transfers', [
+            'tab' => 'transfers',
+            'adjustments' => [],
+            'adjustmentStats' => null,
             'rows' => $rows,
             'pagination' => $this->paginationMeta($page, $perPage, $total),
             'stats' => [
                 'total_amount' => (int) ($statsRow->total_amount ?? 0),
                 'total_count' => (int) ($statsRow->count ?? 0),
+            ],
+            'filters' => [
+                'date_from' => $dateFrom,
+                'date_to' => $dateTo,
+                'bank_accounts' => $bankAccountIds,
+                'search' => $search,
+                'per_page' => $perPage,
+                'page' => $page,
+            ],
+            'bankAccountOptions' => $this->bankAccountOptions(),
+            'accounts' => $this->accountsForForm(),
+        ]);
+    }
+
+    /**
+     * Saldo tercatat satu rekening per akhir tanggal (formulir penyesuaian saldo): saldo awal +
+     * pembayaran invoice + kredit − debit sampai tanggal itu, rumus bersama BankAccount::balanceAsOf.
+     * `exclude` = id penyesuaian yang sedang diubah (tidak ikut dihitung).
+     */
+    public function adjustmentBalance(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'account' => ['required', 'integer', 'exists:bank_accounts,id'],
+            'date' => ['required', 'date'],
+            'exclude' => ['nullable', 'integer'],
+        ]);
+
+        return response()->json([
+            'balance' => BankAccount::balanceAsOf(
+                (int) $data['account'],
+                Carbon::parse($data['date'])->toDateString(),
+                isset($data['exclude']) ? (int) $data['exclude'] : null,
+            ),
+        ]);
+    }
+
+    /**
+     * Tab Penyesuaian: semua transaksi berkategori bertipe `adjustment` (kategori sistem Penyesuaian
+     * Saldo maupun kategori buatan pengguna dari data lama), dengan filter yang sama dengan tab Transfer.
+     */
+    private function halamanPenyesuaian(Request $request): Response
+    {
+        [$dateFrom, $dateTo] = $this->parseDateRange($request);
+        $bankAccountIds = $this->parseIntArray($request->input('bank_accounts'));
+        $search = $request->input('search');
+        $perPage = (int) $request->input('per_page', 25);
+        $page = (int) $request->input('page', 1);
+
+        $query = BankTransaction::query()
+            ->whereIn('category_id', TransactionCategory::query()->where('type', 'adjustment')->select('id'))
+            ->when($dateFrom && $dateTo, fn ($q) => $q->whereBetween('transaction_date', [$dateFrom, $dateTo]))
+            ->when(! empty($bankAccountIds), fn ($q) => $q->whereIn('bank_account_id', $bankAccountIds))
+            ->when($search, fn ($q) => $q->where('description', 'like', "%{$search}%"));
+
+        $total = (clone $query)->count();
+        $statsRow = (clone $query)
+            ->selectRaw("COALESCE(SUM(CASE WHEN transaction_type = 'credit' THEN amount END), 0) AS naik")
+            ->selectRaw("COALESCE(SUM(CASE WHEN transaction_type = 'debit' THEN amount END), 0) AS turun")
+            ->toBase()
+            ->first();
+
+        $baris = $query
+            ->with(['bankAccount', 'category'])
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->offset(($page - 1) * $perPage)
+            ->limit($perPage)
+            ->get();
+
+        $jurnal = JournalService::forTransactions($baris->map(fn (BankTransaction $t): object => JournalService::rowOf($t)));
+        $nama = $this->namaPengguna($baris->pluck('created_by'));
+
+        $adjustments = $baris->map(fn (BankTransaction $t, int $i): array => [
+            'id' => $t->id,
+            'transaction_date' => $t->transaction_date->toDateString(),
+            'transaction_type' => $t->transaction_type,
+            'amount' => $t->amount,
+            'description' => $t->description,
+            'category_label' => $t->category?->system_key === TransactionCategory::ADJUSTMENT_KEY
+                ? __(TransactionCategory::ADJUSTMENT_LABEL)
+                : $t->category?->label,
+            'account' => [
+                'id' => $t->bank_account_id,
+                'account_name' => $t->bankAccount?->account_name,
+                'bank_name' => $t->bankAccount?->bank_name,
+                'journal_name' => $t->bankAccount?->journalName(),
+            ],
+            'created_by_name' => $this->namaPencatat($t->created_by, $nama),
+            'attachment_url' => $t->attachment_path ? Storage::disk('public')->url($t->attachment_path) : null,
+            'attachment_name' => $t->attachment_name,
+            'journal' => $jurnal[$i],
+        ])->all();
+
+        return Inertia::render('cash-flow/transfers', [
+            'tab' => 'adjustments',
+            'rows' => [],
+            'adjustments' => $adjustments,
+            'pagination' => $this->paginationMeta($page, $perPage, $total),
+            'stats' => ['total_amount' => 0, 'total_count' => 0],
+            'adjustmentStats' => [
+                'increase' => (int) $statsRow->naik,
+                'decrease' => (int) $statsRow->turun,
+                'count' => $total,
             ],
             'filters' => [
                 'date_from' => $dateFrom,

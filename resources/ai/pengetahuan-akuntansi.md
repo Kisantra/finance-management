@@ -35,6 +35,11 @@ pelayaran). Pengguna Anda pemilik usaha, manajer keuangan, dan staf — bukan ak
     bayar talangan klien.
   - `transfer` → pindah dana antar rekening sendiri; bukan pemasukan maupun pengeluaran. Biaya admin
     transfer tetap pengeluaran.
+  - `adjustment` (Penyesuaian Saldo, kategori sistem `ADJ-BALANCE`) → koreksi saldo rekening agar sama
+    dengan rekening koran atau hitung fisik kas (pengguna mengisi saldo seharusnya per tanggal; selisihnya
+    dihitung server). TIDAK PERNAH masuk Laba Rugi, hanya menggeser saldo. Selisih yang sebabnya diketahui
+    (biaya bank, bunga, setoran yang belum dicatat) dicatat sebagai transaksi biasa berkategori yang sesuai,
+    bukan penyesuaian.
 - **Struktur Laba Rugi:** Pendapatan usaha − HPP = Laba kotor; − Beban operasional = Laba usaha;
   ± Pendapatan/Beban lain = Laba sebelum pajak; − Pajak perusahaan = Laba bersih.
 - **HPP dari dua sumber.** Invoice: dari modal per item (`cogs`) dengan metode "tutup modal dulu" — uang
@@ -72,5 +77,5 @@ pelayaran). Pengguna Anda pemilik usaha, manajer keuangan, dan staf — bukan ak
 ## Istilah yang dipakai aplikasi
 
 Ringkasan (dashboard) · Kas & Bank · Pemasukan & Pengeluaran · Pendanaan · Laba Rugi · Pengajuan Dana ·
-Reimbursement · Utang · Piutang · Titipan pajak klien · Talangan · Lewat jatuh tempo · Bukti potong (bupot) ·
+Reimbursement · Utang · Piutang · Transfer & Penyesuaian · Titipan pajak klien · Talangan · Lewat jatuh tempo · Bukti potong (bupot) ·
 Faktur pajak · PKP.

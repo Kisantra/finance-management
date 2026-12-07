@@ -45,11 +45,17 @@ class BankTransaction extends Model
 
     /**
      * Resolve which cash-flow feature this transaction belongs to for permission
-     * checks. Transfer legs (TRF reference) override the credit/debit direction.
+     * checks. Transfer legs (TRF reference) and penyesuaian saldo (kategori bertipe `adjustment`)
+     * override the credit/debit direction: keduanya memakai izin menu Transfer & Penyesuaian.
+     * Pemanggil massal memuat `category` lebih dulu (with('category')) agar tidak N+1.
      */
     public function permissionFeature(): string
     {
         if ($this->reference_number && str_starts_with($this->reference_number, 'TRF')) {
+            return 'transfer';
+        }
+
+        if ($this->category?->type === 'adjustment') {
             return 'transfer';
         }
 

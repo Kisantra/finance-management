@@ -111,12 +111,12 @@ class ProvisioningPipelineTest extends TenancyTestCase
         $gaji = (clone $kategori)->where('label', 'Gaji Karyawan')->first();
         $this->assertNotNull($gaji, 'Template kategori tidak ikut terpasang saat provisioning.');
         $this->assertSame('opex', $gaji->pl_group);
-        $this->assertSame(6, (clone $kategori)->whereNotNull('system_key')->count());
+        $this->assertSame(7, (clone $kategori)->whereNotNull('system_key')->count());
         $this->assertTrue((clone $kategori)->where('label', 'Antar Rekening Sendiri')->whereNotNull('parent_id')->exists());
         $this->assertSame(0, (clone $kategori)->whereIn('label', ['Operational Expenses', 'HPP', 'CAPEX', 'Penghasilan'])->count());
         $this->assertTrue((clone $kategori)->where('label', 'Setor PPN')->where('type', 'financing')->whereNotNull('parent_id')->exists());
         $this->assertTrue((clone $kategori)->where('label', 'Bayar Talangan Klien')->where('type', 'financing')->whereNotNull('parent_id')->exists());
-        $this->assertSame(84, (clone $kategori)->count());
+        $this->assertSame(85, (clone $kategori)->count());
 
         $profil = $koneksi->table('company_profiles')->first();
 

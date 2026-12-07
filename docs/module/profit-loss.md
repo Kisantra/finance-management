@@ -85,7 +85,7 @@ if ($invoiceCogs > 0) {
 
 **Baris berbasis kategori** (`transactionsByGroup()`, baris 164-188): join `bank_transactions × transaction_categories`, filter `pl_group` + arah (`credit`/`debit`) + rentang `transaction_date`, group by kategori → `{by_category: [{category_id, category_label, amount}], total}`.
 
-**Bucket unclassified** (`unclassified()`, baris 199-232): transaksi (a) tanpa kategori sama sekali, atau (b) kategorinya bertipe income/expense tapi `pl_group` masih NULL. Sengaja **tidak digulung ke total** — memaksa user mengklasifikasi alih-alih salah laci diam-diam. Kategori `financing`/`transfer` tidak muncul di sini (dikecualikan by design — termasuk setoran titipan pajak ke negara).
+**Bucket unclassified** (`unclassified()`, baris 199-232): transaksi (a) tanpa kategori sama sekali, atau (b) kategorinya bertipe income/expense tapi `pl_group` masih NULL. Sengaja **tidak digulung ke total** — memaksa user mengklasifikasi alih-alih salah laci diam-diam. Kategori `financing`/`transfer`/`adjustment` (Penyesuaian Saldo, `ADJ-BALANCE`) tidak muncul di sini (dikecualikan by design — termasuk setoran titipan pajak ke negara).
 
 ### Panel Klasifikasi Inline (`PATCH /transaction-categories/{id}/pl-group`)
 

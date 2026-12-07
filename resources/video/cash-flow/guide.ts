@@ -98,6 +98,16 @@ export const guide: ModuleGuide = {
             ],
         },
         {
+            title: 'Penyesuaian saldo',
+            role: ROLES.fm,
+            steps: [
+                'Buka **Arus Kas › Transfer & Penyesuaian**, pilih tab **Penyesuaian**, lalu klik **Catat Penyesuaian**.',
+                'Pilih **Rekening** dan **Tanggal**, lalu isi **Saldo seharusnya** (saldo sesuai mutasi bank). Aplikasi menampilkan saldo tercatat pada tanggal itu dan **Selisih**-nya.',
+                'Isi **Keterangan** (wajib) dan **Lampiran** (opsional). Selisih positif dicatat sebagai uang masuk, selisih negatif sebagai uang keluar; selisih nol ditolak.',
+                'Penyesuaian bukan pemasukan atau pengeluaran: tidak masuk Laba Rugi. Klik barisnya untuk melihat rincian, mengubah, atau menghapus.',
+            ],
+        },
+        {
             title: 'Mengubah catatan',
             role: ROLES.fm,
             steps: [
@@ -105,7 +115,7 @@ export const guide: ModuleGuide = {
                 'Urutan isiannya sama dengan dialog Catat. Ubah **Jumlah**, **Tanggal**, **Kategori**, **Deskripsi**, **Nomor Referensi**, atau **Lampiran**, lalu klik **Simpan Perubahan**. Kotak **Jurnal** menampilkan jurnal tersimpan; begitu Jumlah atau Kategori diubah, ia menjadi **Pratinjau** jurnal setelah disimpan.',
                 'Tanpa izin ubah, dialognya berupa **Rincian** hanya-lihat (dengan jurnal) tanpa tombol simpan.',
                 '**Rekening** tampil nonaktif dan tidak bisa diubah. Salah rekening? Hapus lalu catat ulang.',
-                'Transfer hanya bisa diubah **Tanggal** dan **Deskripsi**-nya (berlaku untuk kedua sisi). Salah nominal? Hapus lalu buat transfer baru.',
+                'Pada transfer, **Jumlah Transfer**, **Biaya Admin**, **Tanggal**, dan **Deskripsi** bisa diubah dan berlaku untuk kedua sisi sekaligus; rekening sumber & tujuan terkunci (salah rekening? hapus lalu buat transfer baru). Transfer yang pasangannya sudah tidak ada hanya bisa diubah tanggal & deskripsinya.',
                 'Baris bersumber **Invoice** hanya bisa dilihat (**Detail Pembayaran Invoice**, beserta jurnalnya).',
                 'Baris pokok utang/piutang (ikon gembok, tulisan **Hanya-lihat · kelola di Utang/Piutang**) bisa dibuka untuk melihat **Rincian** dan jurnalnya, tetapi tidak bisa diubah atau dihapus di sini. Klik tautannya untuk mengelolanya di menu Utang / Piutang.',
             ],

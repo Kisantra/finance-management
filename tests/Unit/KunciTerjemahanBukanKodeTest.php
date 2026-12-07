@@ -15,7 +15,7 @@ use RecursiveIteratorIterator;
 class KunciTerjemahanBukanKodeTest extends TestCase
 {
     /** Label tampil satu kata huruf kecil yang sah sebagai kunci (mis. atribut validasi). */
-    private const LABEL_SAH = ['bahasa', 'tanpa nomor'];
+    private const LABEL_SAH = ['bahasa', 'keterangan', 'tanpa nomor'];
 
     /** Awalan kunci grup berkas resources/lang/{locale}/*.php yang memang dipanggil lewat __(). */
     private const GRUP_LANG = ['feedback.', 'invoice.', 'validation.', 'auth.', 'passwords.', 'pagination.'];

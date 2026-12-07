@@ -372,6 +372,11 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
         ->name('bank-transactions.bulk-destroy');
     Route::post('/bank-transactions/transfer', [BankTransactionController::class, 'transfer'])
         ->name('bank-transactions.transfer');
+    // Penyesuaian saldo (koreksi saldo rekening): izin menu Transfer & Penyesuaian, dicek di FormRequest.
+    Route::post('/bank-transactions/adjustment', [BankTransactionController::class, 'storeAdjustment'])
+        ->name('bank-transactions.store-adjustment');
+    Route::put('/bank-transactions/{bankTransaction}/adjustment', [BankTransactionController::class, 'updateAdjustment'])
+        ->name('bank-transactions.update-adjustment');
     // Saran kategori dialog Catat (riwayat dulu, lalu AI). Izin di SaranKategoriRequest; dibatasi
     // 30/menit per pengguna karena langkah AI-nya berbiaya.
     // Baca foto/PDF struk untuk mengisi formulir (Reimbursement, Catat). Izin di BacaStrukRequest;
@@ -416,6 +421,8 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
         Route::get('/income', [CashFlowController::class, 'income'])->middleware('can:view income')->name('income');
         Route::get('/expenses', [CashFlowController::class, 'expenses'])->middleware('can:view expense')->name('expenses');
         Route::get('/transfers', [CashFlowController::class, 'transfers'])->middleware('can:view transfer')->name('transfers');
+        // Saldo tercatat satu rekening per tanggal (formulir penyesuaian saldo).
+        Route::get('/adjustment-balance', [CashFlowController::class, 'adjustmentBalance'])->middleware('can:view transfer')->name('adjustment-balance');
         // Bulk delete is authorized per-feature inside the controller.
         Route::post('/bulk-delete', [CashFlowController::class, 'bulkDestroy'])->name('bulk-destroy');
 

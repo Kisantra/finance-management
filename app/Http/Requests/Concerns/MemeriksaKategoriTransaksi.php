@@ -13,6 +13,7 @@ trait MemeriksaKategoriTransaksi
     /**
      * Pesan galat bila kategori tidak boleh dipakai untuk transaksi `$tipe` (credit/debit), atau null.
      *
+     * - Kategori `adjustment` (Penyesuaian Saldo) hanya dicatat lewat menu Transfer & Penyesuaian.
      * - Kategori sistem (pokok utang/piutang, bunga) dipakai otomatis modul Utang/Piutang.
      * - Kategori yang PUNYA ANAK adalah judul grup. Kategori datar tanpa anak tetap sah — kecuali
      *   pendanaan, yang wajib sub: induk pendanaan yang dipakai langsung membuat Pakai Template
@@ -23,6 +24,10 @@ trait MemeriksaKategoriTransaksi
      */
     protected function pesanKategoriTidakSah(TransactionCategory $kategori, string $tipe): ?string
     {
+        if ($kategori->type === 'adjustment') {
+            return __('Kategori ":nama" adalah penyesuaian saldo dan tidak bisa dipilih di sini. Catat lewat menu Transfer & Penyesuaian.', ['nama' => $kategori->label]);
+        }
+
         if ($kategori->isSystem()) {
             return __('Kategori ":nama" dipakai otomatis oleh modul Utang/Piutang dan tidak bisa dipilih di sini. Catat lewat menu Utang atau Piutang.', ['nama' => $kategori->label]);
         }

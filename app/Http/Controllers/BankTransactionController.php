@@ -3,22 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BulkDestroyBankTransactionRequest;
+use App\Http\Requests\StoreAdjustmentRequest;
 use App\Http\Requests\StoreBankTransactionRequest;
 use App\Http\Requests\TransferBankTransactionRequest;
+use App\Http\Requests\UpdateAdjustmentRequest;
 use App\Http\Requests\UpdateBankTransactionRequest;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\Payment;
+use App\Models\TransactionCategory;
 use App\Services\JournalService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class BankTransactionController extends Controller
 {
@@ -275,55 +280,94 @@ class BankTransactionController extends Controller
     }
 
     /**
-     * Update a transaction. For TRF transfers, syncs description + date to the paired transaction.
+     * Update a transaction. Kaki transfer: tanggal, keterangan, jumlah dan biaya admin diubah pada
+     * KEDUA kaki sekaligus (rekening asal/tujuan tetap).
      */
     public function update(UpdateBankTransactionRequest $request, BankTransaction $bankTransaction): RedirectResponse
     {
         $kaki = $this->kakiTransfer($bankTransaction);
-        $isTransfer = $kaki !== null;
 
         $validated = $request->validated();
+
+        if ($kaki !== null) {
+            $this->perbaruiTransfer($kaki->get(), $validated, $request->user()->id);
+
+            return redirect()->back()->with('success', __('Transaksi berhasil diperbarui'));
+        }
 
         $data = [
             'transaction_date' => $validated['transaction_date'],
             'description' => $validated['description'],
+            'amount' => $validated['amount'],
+            'category_id' => $validated['category_id'],
+            'reference_number' => $validated['reference_number'] ?? null,
         ];
 
-        if (! $isTransfer) {
-            $data['amount'] = $validated['amount'];
-            $data['category_id'] = $validated['category_id'];
-            $data['reference_number'] = $validated['reference_number'] ?? null;
-
-            if ($request->boolean('remove_attachment')) {
-                if ($bankTransaction->attachment_path) {
-                    Storage::disk('public')->delete($bankTransaction->attachment_path);
-                }
-                $data['attachment_path'] = null;
-                $data['attachment_name'] = null;
-            } elseif ($request->hasFile('attachment')) {
-                if ($bankTransaction->attachment_path) {
-                    Storage::disk('public')->delete($bankTransaction->attachment_path);
-                }
-                $file = $request->file('attachment');
-                $data['attachment_path'] = $file->store('transaction-attachments', 'public');
-                $data['attachment_name'] = $file->getClientOriginalName();
+        if ($request->boolean('remove_attachment')) {
+            if ($bankTransaction->attachment_path) {
+                Storage::disk('public')->delete($bankTransaction->attachment_path);
             }
+            $data['attachment_path'] = null;
+            $data['attachment_name'] = null;
+        } elseif ($request->hasFile('attachment')) {
+            if ($bankTransaction->attachment_path) {
+                Storage::disk('public')->delete($bankTransaction->attachment_path);
+            }
+            $file = $request->file('attachment');
+            $data['attachment_path'] = $file->store('transaction-attachments', 'public');
+            $data['attachment_name'] = $file->getClientOriginalName();
         }
 
         $bankTransaction->update($data);
 
-        if ($isTransfer) {
-            $pairType = $bankTransaction->transaction_type === 'credit' ? 'debit' : 'credit';
-            $kaki->where('transaction_type', $pairType)
-                ->update([
-                    'transaction_date' => $validated['transaction_date'],
-                    'description' => $validated['description'],
-                    // Update massal tidak memicu MencatatPengguna.
-                    'updated_by' => $request->user()->id,
-                ]);
+        return redirect()->back()->with('success', __('Transaksi berhasil diperbarui'));
+    }
+
+    /**
+     * Ubah satu transfer: tanggal & keterangan di kedua kaki (pola deskripsi sama dengan transfer()),
+     * dan bila jumlah/biaya admin berubah, nominal kedua kaki — kaki masuk (tujuan) = jumlah, kaki
+     * keluar (asal) = jumlah + biaya admin. Nominal hanya bisa diubah bila pasangannya lengkap
+     * (tepat satu kaki keluar + satu kaki masuk); tanpa itu 422, sementara tanggal & keterangan
+     * tetap boleh. Model disimpan satu per satu supaya `updated_by` terisi (MencatatPengguna).
+     *
+     * @param  Collection<int, BankTransaction>  $kaki
+     * @param  array<string, mixed>  $validated
+     */
+    private function perbaruiTransfer(Collection $kaki, array $validated, int $penggunaId): void
+    {
+        $masuk = $kaki->firstWhere('transaction_type', 'credit');
+        $keluar = $kaki->firstWhere('transaction_type', 'debit');
+        $lengkap = $kaki->count() === 2 && $masuk !== null && $keluar !== null;
+
+        $jumlah = isset($validated['amount']) ? (int) $validated['amount'] : null;
+        $biayaAdmin = $lengkap
+            ? (int) ($validated['admin_fee'] ?? max(0, $keluar->amount - $masuk->amount))
+            : (int) ($validated['admin_fee'] ?? 0);
+
+        $nominalBerubah = $jumlah !== null && ($lengkap
+            ? $masuk->amount !== $jumlah || $keluar->amount !== $jumlah + $biayaAdmin
+            : $biayaAdmin > 0 || $kaki->doesntContain(fn (BankTransaction $k): bool => $k->amount === $jumlah));
+
+        if ($nominalBerubah && ! $lengkap) {
+            throw ValidationException::withMessages([
+                'amount' => __('Jumlah transfer tidak bisa diubah karena pasangan transfernya tidak lengkap. Hapus lalu catat ulang transfernya.'),
+            ]);
         }
 
-        return redirect()->back()->with('success', __('Transaksi berhasil diperbarui'));
+        $inti = preg_replace('/^(Transfer masuk|Transfer \+ Admin Fee) - /u', '', (string) $validated['description']);
+
+        DB::transaction(function () use ($kaki, $validated, $inti, $nominalBerubah, $jumlah, $biayaAdmin): void {
+            foreach ($kaki as $leg) {
+                $leg->transaction_date = $validated['transaction_date'];
+                $leg->description = ($leg->transaction_type === 'credit' ? 'Transfer masuk - ' : 'Transfer + Admin Fee - ').$inti;
+
+                if ($nominalBerubah) {
+                    $leg->amount = $leg->transaction_type === 'credit' ? $jumlah : $jumlah + $biayaAdmin;
+                }
+
+                $leg->save();
+            }
+        });
     }
 
     /**
@@ -451,5 +495,101 @@ class BankTransactionController extends Controller
         });
 
         return redirect()->back()->with('success', __('Transfer berhasil dicatat.'));
+    }
+
+    /**
+     * Catat penyesuaian saldo: pengguna mengisi saldo SEHARUSNYA per tanggal (menurut rekening
+     * koran / hitung fisik kas); server menghitung ulang selisihnya dari saldo tercatat per tanggal
+     * itu dan menyimpan satu baris berkategori Penyesuaian Saldo — kredit bila saldo kurang dari
+     * seharusnya, debit bila berlebih. Selisih kiriman klien tidak dipakai. Tidak masuk Laba Rugi.
+     */
+    public function storeAdjustment(StoreAdjustmentRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        $selisih = $this->selisihPenyesuaian(
+            (int) $validated['bank_account_id'],
+            $validated['adjustment_date'],
+            (int) $validated['expected_balance'],
+        );
+
+        $data = [
+            'bank_account_id' => $validated['bank_account_id'],
+            'category_id' => TransactionCategory::penyesuaianSaldo()->id,
+            'amount' => abs($selisih),
+            'transaction_date' => $validated['adjustment_date'],
+            'transaction_type' => $selisih > 0 ? 'credit' : 'debit',
+            'description' => $validated['description'],
+        ];
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $data['attachment_path'] = $file->store('bank-transactions', 'public');
+            $data['attachment_name'] = $file->getClientOriginalName();
+        }
+
+        BankTransaction::create($data);
+
+        return redirect()->back()->with('success', __('Penyesuaian saldo berhasil dicatat.'));
+    }
+
+    /**
+     * Ubah penyesuaian saldo: selisih dihitung ulang dari saldo seharusnya baru, TANPA menghitung
+     * baris penyesuaian ini sendiri. Rekening & kategori tetap (penyesuaian lama berkategori buatan
+     * pengguna tetap memakai kategorinya).
+     */
+    public function updateAdjustment(UpdateAdjustmentRequest $request, BankTransaction $bankTransaction): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        $selisih = $this->selisihPenyesuaian(
+            $bankTransaction->bank_account_id,
+            $validated['adjustment_date'],
+            (int) $validated['expected_balance'],
+            $bankTransaction->id,
+        );
+
+        $data = [
+            'amount' => abs($selisih),
+            'transaction_type' => $selisih > 0 ? 'credit' : 'debit',
+            'transaction_date' => $validated['adjustment_date'],
+            'description' => $validated['description'],
+        ];
+
+        if ($request->boolean('remove_attachment') || $request->hasFile('attachment')) {
+            if ($bankTransaction->attachment_path) {
+                Storage::disk('public')->delete($bankTransaction->attachment_path);
+            }
+            $data['attachment_path'] = null;
+            $data['attachment_name'] = null;
+        }
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $data['attachment_path'] = $file->store('bank-transactions', 'public');
+            $data['attachment_name'] = $file->getClientOriginalName();
+        }
+
+        $bankTransaction->update($data);
+
+        return redirect()->back()->with('success', __('Penyesuaian saldo berhasil diperbarui.'));
+    }
+
+    /**
+     * Selisih penyesuaian = saldo seharusnya − saldo tercatat per akhir tanggal itu
+     * (BankAccount::balanceAsOf, satu rumus saldo). Selisih nol ditolak 422.
+     */
+    private function selisihPenyesuaian(int $rekeningId, string $tanggal, int $saldoSeharusnya, ?int $kecualikanTransaksiId = null): int
+    {
+        $tanggal = Carbon::parse($tanggal)->toDateString();
+        $selisih = $saldoSeharusnya - BankAccount::balanceAsOf($rekeningId, $tanggal, $kecualikanTransaksiId);
+
+        if ($selisih === 0) {
+            throw ValidationException::withMessages([
+                'expected_balance' => __('Saldo seharusnya sama dengan saldo tercatat, jadi tidak ada selisih untuk disesuaikan.'),
+            ]);
+        }
+
+        return $selisih;
     }
 }

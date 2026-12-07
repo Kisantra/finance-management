@@ -32,7 +32,7 @@ import { JournalBox } from '@/components/shared/journal-box';
 import { QuickAddCategoryDialog, type QuickAddCategoryResult } from '@/components/shared/quick-add-category-dialog';
 import * as bankTransactionsRoutes from '@/routes/bank-transactions';
 import { useCan } from '@/hooks/use-can';
-import { cashJournal, splitCashJournal, type JournalLine } from '@/lib/journal';
+import { cashJournal, splitCashJournal, transferJournal, type JournalLine } from '@/lib/journal';
 import { cn, formatCurrency, formatDate, toastErrors, toLocalIso } from '@/lib/utils';
 import type { FilterOption } from '../types';
 import { t } from '@/i18n';
@@ -49,6 +49,8 @@ export interface TransactionDialogData {
     /** Label kategori untuk tampilan hanya-lihat. */
     category_label?: string | null;
     is_financing?: boolean;
+    /** Penyesuaian saldo (kategori bertipe `adjustment`): judul rincian bukan Pemasukan/Pengeluaran. */
+    is_adjustment?: boolean;
     reference_number: string | null;
     attachment_url: string | null;
     attachment_name: string | null;
@@ -107,6 +109,8 @@ interface Props {
 interface EditForm {
     _method: 'put';
     amount: number;
+    /** Hanya dikirim untuk transfer: biaya admin (selisih kaki keluar − kaki masuk). */
+    admin_fee: number;
     transaction_date: string;
     description: string;
     category_id: number | null;
@@ -148,6 +152,7 @@ export function TransactionDetailDialog({ open, onOpenChange, data, categoryOpti
     const { data: form, setData, post, processing, errors, clearErrors } = useForm<EditForm>({
         _method: 'put',
         amount: 0,
+        admin_fee: 0,
         transaction_date: '',
         description: '',
         category_id: null,
@@ -162,6 +167,7 @@ export function TransactionDetailDialog({ open, onOpenChange, data, categoryOpti
             setData({
                 _method: 'put',
                 amount: data.amount,
+                admin_fee: 0,
                 transaction_date: data.date,
                 description: data.description ?? '',
                 category_id: data.category_id,
@@ -173,8 +179,10 @@ export function TransactionDetailDialog({ open, onOpenChange, data, categoryOpti
             setData({
                 _method: 'put',
                 amount: data.amount,
+                admin_fee: data.admin_fee,
                 transaction_date: data.date,
-                description: data.description ?? '',
+                // Awalan "Transfer masuk - " dibuat server saat menyimpan; isian hanya memuat keterangannya.
+                description: (data.description ?? '').replace(/^(Transfer masuk|Transfer \+ Admin Fee) - /, ''),
                 category_id: null,
                 reference_number: '',
                 attachment: null,
@@ -428,7 +436,9 @@ function TransactionReadOnlyContent({ data, onClose }: { data: TransactionDialog
                     </div>
                     <div>
                         <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
-                            {isIncome ? t('Rincian Pemasukan') : t('Rincian Pengeluaran')}
+                            {data.is_adjustment
+                                ? t('Rincian Penyesuaian Saldo')
+                                : isIncome ? t('Rincian Pemasukan') : t('Rincian Pengeluaran')}
                         </DialogTitle>
                         <p className="text-sm text-dark-500 dark:text-dark-400 mt-0.5">ID #{data.id}</p>
                     </div>
@@ -580,6 +590,15 @@ interface TransferEditProps {
 function TransferEditContent({ data, form, setData, errors, processing, onSubmit, onClose }: TransferEditProps) {
     const { can } = useCan();
 
+    // Jumlah & biaya admin hanya bisa diubah bila pasangan transfernya lengkap (server menolak sisanya).
+    const paired = data.from_account !== null;
+    const nominalChanged = form.amount !== data.amount || form.admin_fee !== data.admin_fee;
+    // Pratinjau jurnal: nama rekening diambil dari jurnal tersimpan (Debit tujuan … / Kredit asal),
+    // rumusnya cermin JournalService::transferLines di @/lib/journal.
+    const toName = data.journal.find((l) => l.side === 'debit')?.account;
+    const fromName = data.journal.find((l) => l.side === 'credit')?.account;
+    const journal = nominalChanged && paired && toName && fromName ? transferJournal(fromName, toName, form.amount, form.admin_fee) : data.journal;
+
     return (
         <>
             <DialogHeader>
@@ -621,7 +640,11 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
                     <SumStat label={t('Total Keluar')} value={data.total_debit} color="red" />
                 </div>
 
-                <JournalBox lines={data.journal} caption={t('Jurnal otomatis dari rekening asal & tujuan · belum buku besar')} />
+                <JournalBox
+                    mode={nominalChanged && paired ? 'preview' : 'saved'}
+                    lines={journal}
+                    caption={t('Jurnal otomatis dari rekening asal & tujuan · belum buku besar')}
+                />
 
                 <Separator />
 
@@ -646,6 +669,22 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
                         {t('Ubah Transfer')}
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <CurrencyInput
+                            label={t('Jumlah Transfer *')}
+                            value={form.amount}
+                            onChange={(v) => setData('amount', v)}
+                            hint={t('Jumlah yang diterima rekening tujuan.')}
+                            error={errors.amount}
+                            disabled={!paired}
+                        />
+                        <CurrencyInput
+                            label={t('Biaya Admin')}
+                            value={form.admin_fee}
+                            onChange={(v) => setData('admin_fee', v)}
+                            hint={t('Ikut dipotong dari rekening sumber.')}
+                            error={errors.admin_fee}
+                            disabled={!paired}
+                        />
                         <DatePicker
                             mode="single"
                             label={t('Tanggal *')}
@@ -661,6 +700,11 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
                             error={errors.description}
                         />
                     </div>
+                    <p className="text-xs text-dark-500 dark:text-dark-400">
+                        {paired
+                            ? t('Rekening asal dan tujuan tidak bisa diubah. Salah rekening? Hapus transfer ini lalu catat ulang.')
+                            : t('Pasangan transfer ini tidak lengkap, jadi jumlah dan biaya admin tidak bisa diubah. Tanggal dan deskripsi tetap bisa. Salah rekening? Hapus transfer ini lalu catat ulang.')}
+                    </p>
                 </div>
             </form>
             )}

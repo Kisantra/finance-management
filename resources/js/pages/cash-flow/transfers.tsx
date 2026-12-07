@@ -1,12 +1,14 @@
 import { Head, router } from '@inertiajs/react';
 import {
+    ArrowDownLeft,
     ArrowLeftRight,
     ArrowRight,
+    ArrowUpRight,
     Building2,
     Download,
     Filter,
-    Paperclip,
     Plus,
+    Scale,
     Search,
     Trash2,
     X,
@@ -20,6 +22,8 @@ import { useCan } from '@/hooks/use-can';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
+import { Tabs } from '@/components/ui/tabs';
+import { StatsCard } from '@/components/shared/stats-card';
 import { AttachmentPreviewButton } from '@/components/shared/file-preview-dialog';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -30,6 +34,7 @@ import { AppLayout } from '@/layouts/app-layout';
 import { companyUrl } from '@/lib/company';
 import { cn, formatCurrency, formatDate, toLocalIso } from '@/lib/utils';
 import * as cashFlowRoutes from '@/routes/cash-flow';
+import { AdjustmentDialog } from './components/adjustment-dialog';
 import { CashFlowStatsBar } from './components/cash-flow-stats';
 import {
     TransactionDetailDialog,
@@ -38,6 +43,8 @@ import {
 import { TransferDialog } from '../bank-accounts/components/transfer-dialog';
 import type { AccountPickerItem } from '../bank-accounts/types';
 import type {
+    AdjustmentRow,
+    AdjustmentStats,
     CashFlowStats,
     FilterOption,
     PaginationMeta,
@@ -46,8 +53,13 @@ import type {
 } from './types';
 import { t, Trans } from '@/i18n';
 
+type TabKey = 'transfers' | 'adjustments';
+
 interface Props {
+    tab: TabKey;
     rows: TransferRow[];
+    adjustments: AdjustmentRow[];
+    adjustmentStats: AdjustmentStats | null;
     pagination: PaginationMeta;
     stats: CashFlowStats;
     filters: TransferFilters;
@@ -62,10 +74,13 @@ function parseIso(s: string | null): Date | null {
     return s ? new Date(s) : null;
 }
 
-export default function CashFlowTransfers({ rows, pagination, stats, filters, bankAccountOptions, accounts }: Props) {
+export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentStats, pagination, stats, filters, bankAccountOptions, accounts }: Props) {
     const { can } = useCan();
     const canCreate = can('create transfer');
+    const isAdjustments = tab === 'adjustments';
     const [createOpen, setCreateOpen] = React.useState(false);
+    const [adjustmentOpen, setAdjustmentOpen] = React.useState(false);
+    const [adjustmentRow, setAdjustmentRow] = React.useState<AdjustmentRow | null>(null);
     const [selected, setSelected] = React.useState<number[]>([]);
     const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
     const [deleteProcessing, setDeleteProcessing] = React.useState(false);
@@ -98,11 +113,17 @@ export default function CashFlowTransfers({ rows, pagination, stats, filters, ba
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [search]);
 
+    const openAdjustment = (row: AdjustmentRow | null) => {
+        setAdjustmentRow(row);
+        setAdjustmentOpen(true);
+    };
+
     const apply = (patch: Partial<TransferFilters>) => {
         const next = { ...filters, ...patch };
         router.get(
             cashFlowRoutes.transfers.url(),
             {
+                tab: isAdjustments ? 'adjustments' : undefined,
                 search: next.search || undefined,
                 date_from: next.date_from || undefined,
                 date_to: next.date_to || undefined,
@@ -110,13 +131,35 @@ export default function CashFlowTransfers({ rows, pagination, stats, filters, ba
                 per_page: next.per_page,
                 page: next.page,
             },
-            { preserveScroll: true, preserveState: true, only: ['rows', 'pagination', 'stats', 'filters'], replace: true },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                only: ['rows', 'adjustments', 'adjustmentStats', 'pagination', 'stats', 'filters'],
+                replace: true,
+            },
         );
     };
 
     const reset = () => {
         setSearch('');
-        router.get(cashFlowRoutes.transfers.url(), {}, { preserveScroll: true });
+        router.get(cashFlowRoutes.transfers.url(), { tab: isAdjustments ? 'adjustments' : undefined }, { preserveScroll: true });
+    };
+
+    const changeTab = (next: string) => {
+        if (next === tab) return;
+        setSelected([]);
+        router.get(
+            cashFlowRoutes.transfers.url(),
+            {
+                tab: next === 'adjustments' ? 'adjustments' : undefined,
+                search: filters.search || undefined,
+                date_from: filters.date_from || undefined,
+                date_to: filters.date_to || undefined,
+                bank_accounts: filters.bank_accounts.length > 0 ? filters.bank_accounts.join(',') : undefined,
+                per_page: filters.per_page,
+            },
+            { preserveScroll: true, replace: true },
+        );
     };
 
     const toggleAll = () => {
@@ -171,30 +214,79 @@ export default function CashFlowTransfers({ rows, pagination, stats, filters, ba
             <div className="space-y-6">
                 <PageHeader
                     title={t('Transfer & Penyesuaian', { context: 'menu' })}
-                    description={t('Riwayat transfer antar rekening internal Anda.')}
+                    description={
+                        isAdjustments
+                            ? t('Koreksi saldo rekening menurut rekening koran atau hitungan fisik kas. Tidak masuk Laba Rugi.')
+                            : t('Riwayat transfer antar rekening internal Anda.')
+                    }
                     action={
                         <div className="flex items-center gap-2">
                             <TutorialButton slug="cash-flow" />
-                            <Button variant="outline" size="md" onClick={exportPdf}>
-                                <Download className="w-4 h-4" />
-                                {t('Ekspor PDF')}
-                            </Button>
-                            {canCreate && accounts.length > 1 && (
+                            {!isAdjustments && (
+                                <Button variant="outline" size="md" onClick={exportPdf}>
+                                    <Download className="w-4 h-4" />
+                                    {t('Ekspor PDF')}
+                                </Button>
+                            )}
+                            {!isAdjustments && canCreate && accounts.length > 1 && (
                                 <Button variant="primary" size="md" onClick={() => setCreateOpen(true)}>
                                     <Plus className="w-4 h-4" />
                                     {t('Catat Transfer')}
+                                </Button>
+                            )}
+                            {isAdjustments && canCreate && accounts.length > 0 && (
+                                <Button variant="primary" size="md" onClick={() => openAdjustment(null)}>
+                                    <Plus className="w-4 h-4" />
+                                    {t('Catat Penyesuaian')}
                                 </Button>
                             )}
                         </div>
                     }
                 />
 
-                <CashFlowStatsBar
-                    stats={stats}
-                    period={periodLabel}
-                    primaryLabel={t('Total Transfer')}
-                    primaryTone="purple"
+                <Tabs
+                    items={[
+                        { value: 'transfers', label: t('Transfer'), icon: <ArrowLeftRight className="w-4 h-4" /> },
+                        { value: 'adjustments', label: t('Penyesuaian'), icon: <Scale className="w-4 h-4" /> },
+                    ]}
+                    value={tab}
+                    onChange={changeTab}
                 />
+
+                {isAdjustments ? (
+                    adjustmentStats && (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <StatsCard
+                                label={t('Total Menambah Saldo')}
+                                value={formatCurrency(adjustmentStats.increase)}
+                                icon={<ArrowDownLeft className="w-5 h-5" />}
+                                color="green"
+                                hint={periodLabel}
+                            />
+                            <StatsCard
+                                label={t('Total Mengurangi Saldo')}
+                                value={formatCurrency(adjustmentStats.decrease)}
+                                icon={<ArrowUpRight className="w-5 h-5" />}
+                                color="red"
+                                hint={periodLabel}
+                            />
+                            <StatsCard
+                                label={t('Jumlah Penyesuaian')}
+                                value={adjustmentStats.count.toLocaleString('id-ID')}
+                                icon={<Scale className="w-5 h-5" />}
+                                color="blue"
+                                hint={t('Catatan tersaring')}
+                            />
+                        </div>
+                    )
+                ) : (
+                    <CashFlowStatsBar
+                        stats={stats}
+                        period={periodLabel}
+                        primaryLabel={t('Total Transfer')}
+                        primaryTone="purple"
+                    />
+                )}
 
                 <div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -219,7 +311,7 @@ export default function CashFlowTransfers({ rows, pagination, stats, filters, ba
                             icon={<Search className="w-4 h-4" />}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder={t('Deskripsi, referensi...')}
+                            placeholder={isAdjustments ? t('Keterangan...') : t('Deskripsi, referensi...')}
                         />
                     </div>
 
@@ -235,7 +327,7 @@ export default function CashFlowTransfers({ rows, pagination, stats, filters, ba
                                 <Trans
                                     i18nKey="Menampilkan <b>{{shown}}</b> dari <b>{{count}}</b> hasil"
                                     count={pagination.total}
-                                    values={{ shown: rows.length }}
+                                    values={{ shown: isAdjustments ? adjustments.length : rows.length }}
                                     components={{ b: <span className="tabular-nums" /> }}
                                 />
                             </span>
@@ -249,6 +341,9 @@ export default function CashFlowTransfers({ rows, pagination, stats, filters, ba
                     </div>
                 </div>
 
+                {isAdjustments ? (
+                    <AdjustmentsTable rows={adjustments} pagination={pagination} onOpen={openAdjustment} onPageChange={(page) => apply({ page })} />
+                ) : (
                 <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
                     {rows.length === 0 ? (
                         <EmptyState
@@ -353,9 +448,10 @@ export default function CashFlowTransfers({ rows, pagination, stats, filters, ba
                         </div>
                     )}
                 </div>
+                )}
             </div>
 
-            {selected.length > 0 && (
+            {selected.length > 0 && !isAdjustments && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-bottom-4 duration-200">
                     <div className="bg-white dark:bg-dark-700 rounded-xl shadow-xl border border-secondary-200 dark:border-dark-600 px-4 py-3 flex items-center gap-4 min-w-80">
                         <div className="flex items-center gap-2">
@@ -394,6 +490,16 @@ export default function CashFlowTransfers({ rows, pagination, stats, filters, ba
                 categoryOptions={[]}
             />
 
+            <AdjustmentDialog
+                open={adjustmentOpen}
+                onOpenChange={(open) => {
+                    setAdjustmentOpen(open);
+                    if (!open) setAdjustmentRow(null);
+                }}
+                accounts={accounts}
+                row={adjustmentRow}
+            />
+
             {canCreate && accounts.length > 1 && (
                 <TransferDialog
                     open={createOpen}
@@ -405,6 +511,78 @@ export default function CashFlowTransfers({ rows, pagination, stats, filters, ba
                 />
             )}
         </AppLayout>
+    );
+}
+
+/* ─── Tabel penyesuaian ─────────────────────────────────── */
+
+interface AdjustmentsTableProps {
+    rows: AdjustmentRow[];
+    pagination: PaginationMeta;
+    onOpen: (row: AdjustmentRow) => void;
+    onPageChange: (page: number) => void;
+}
+
+function AdjustmentsTable({ rows, pagination, onOpen, onPageChange }: AdjustmentsTableProps) {
+    if (rows.length === 0) {
+        return (
+            <div className="rounded-3xl border border-ob-line bg-ob-card">
+                <EmptyState
+                    icon={<Scale className="w-7 h-7" />}
+                    title={t('Belum ada penyesuaian saldo')}
+                    description={t('Catat penyesuaian bila saldo di aplikasi berbeda dengan rekening koran atau hitungan fisik kas.')}
+                />
+            </div>
+        );
+    }
+
+    const head = 'px-3 py-3 text-left text-xs font-semibold text-ob-ink-3';
+
+    return (
+        <div className="overflow-hidden rounded-3xl border border-ob-line bg-ob-card">
+            <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                    <thead className="border-b border-ob-line bg-ob-inner">
+                        <tr>
+                            <th className={head}>{t('Tanggal')}</th>
+                            <th className={head}>{t('Rekening')}</th>
+                            <th className={cn(head, 'hidden lg:table-cell')}>{t('Keterangan')}</th>
+                            <th className={head}>{t('Arah')}</th>
+                            <th className={cn(head, 'text-right')}>{t('Jumlah')}</th>
+                            <th className={cn(head, 'hidden md:table-cell')}>{t('Diinput oleh')}</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-ob-line-soft">
+                        {rows.map((row) => (
+                            <tr key={row.id} onClick={() => onOpen(row)} className="cursor-pointer transition-colors hover:bg-ob-hover">
+                                <td className="whitespace-nowrap px-3 py-3 align-middle text-ob-ink-2">{formatDate(row.transaction_date)}</td>
+                                <td className="px-3 py-3 align-middle">
+                                    <div className="font-medium text-ob-ink">{row.account.account_name}</div>
+                                    <div className="text-xs text-ob-ink-3">{row.category_label}</div>
+                                </td>
+                                <td className="hidden px-3 py-3 align-middle lg:table-cell">
+                                    <div className="max-w-72 truncate text-ob-ink-2">{row.description || '—'}</div>
+                                </td>
+                                <td className="px-3 py-3 align-middle">
+                                    <Badge variant={row.transaction_type === 'credit' ? 'green' : 'red'}>
+                                        {row.transaction_type === 'credit' ? t('Menambah saldo') : t('Mengurangi saldo')}
+                                    </Badge>
+                                </td>
+                                <td className="px-3 py-3 text-right align-middle font-semibold tabular-nums text-ob-ink">
+                                    {formatCurrency(row.amount)}
+                                </td>
+                                <td className="hidden px-3 py-3 align-middle text-ob-ink-2 md:table-cell">{row.created_by_name ?? '—'}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            {pagination.last_page > 1 && (
+                <div className="border-t border-ob-line px-4 py-3">
+                    <Pagination meta={pagination} onPageChange={onPageChange} />
+                </div>
+            )}
+        </div>
     );
 }
 

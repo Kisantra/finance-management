@@ -1,0 +1,289 @@
+{
+  "module": "ubah-transfer-penyesuaian",
+  "title": "QA — Ubah nominal transfer & penyesuaian saldo (Arus Kas)",
+  "kicker": "QA 7 DESEMBER 2026 · ARUS KAS · TRANSFER & PENYESUAIAN",
+  "date": "7 Desember 2026",
+  "environment": "Lingkungan pengembangan pengguna (bukan production): database pusat demo_central + tenant_utama (perusahaan /c/utama) + tenant_cabang (hanya di-snapshot), MySQL 8.0.45 lokal, php artisan serve di http://127.0.0.1:8000 lewat composer run dev, aset Vite dev server, Chromium headless lewat Playwright MCP viewport 1280x900, kode cabang fitur/ubah-transfer-penyesuaian (15d085d lalu 6191dc6 setelah perbaikan BUG-01, working tree dalam keadaan detached, dikembalikan ke main setelah QA). Data diseed ulang sementara: rekening \"Bank Contoh A/B\", akun QA sementara; semuanya dipulihkan dari dump setelah QA.",
+  "scope": "Eksekusi 13 test case untuk (1) Ubah Transfer dengan jumlah & biaya admin dan (2) tab Penyesuaian (catat, rincian, ubah, hapus, selisih dihitung server), termasuk validasi UI & server, pembatasan izin, kesamaan Laba Rugi, tampilan di Kas & Bank, dan bahasa Mandarin. Aktor: admin QA sementara dan staff QA sementara (tanpa izin transfer).",
+  "shots_src": "../evidence/ubah-transfer-penyesuaian",
+  "shots_dst": "../evidence/ubah-transfer-penyesuaian",
+  "evidence_into": "../test-cases/ubah-transfer-penyesuaian.md",
+  "report_out": "../report/Laporan-QA-ubah-transfer-penyesuaian.pdf",
+  "summary": [
+    "Seluruh 13 test case lolos; satu cacat tampilan ditemukan dan diperbaiki (BUG-01, penghitung hasil di tab Penyesuaian), sehingga N02 lolos pada percobaan ke-2. Tidak ada cacat pada angka: saldo, jurnal, dan selisih benar di semua kasus.",
+    "Ubah Transfer: jumlah 1.500.000 + admin 5.000 menghasilkan kaki keluar 1.505.000 dan kaki masuk 1.500.000 dengan grup yang sama. Penyesuaian: saldo seharusnya menghasilkan selisih yang dihitung server (+500.000 / −495.000 / ubah → −395.000); server mengabaikan jumlah/arah/kategori kiriman klien; selisih 0, keterangan kosong, jumlah 0 dan izin tidak ada ditolak (UI dan server).",
+    "Laba Rugi 1 Jan–7 Des 2026 identik sebelum dan sesudah penyesuaian (laba bersih Rp 5.712.500). Tab Penyesuaian dan dialognya lengkap dalam bahasa Mandarin."
+  ],
+  "bugs": [
+    {
+      "id": "BUG-01",
+      "title": "Teks \"Menampilkan N dari M hasil\" di tab Penyesuaian menulis 0",
+      "sifat": "rendah (tampilan), tidak memengaruhi data",
+      "cases": "N02",
+      "gejala": "Dengan penyesuaian tampil di tabel, teks di atas tabel berbunyi \"Menampilkan 0 dari 2 hasil\" (Mandarin: \"显示 0 条，共 2 条\").",
+      "sebab": "`transfers.tsx` memakai `rows.length` (baris tab Transfer, kosong di tab Penyesuaian) untuk bilangan \"ditampilkan\"; total (`pagination.total`) benar.",
+      "cakupan": "Hanya halaman Transfer & Penyesuaian, tab Penyesuaian. Halaman Pemasukan/Pengeluaran/Semua memakai `rows` miliknya sendiri dan tidak terkena.",
+      "perbaikan": "`shown: isAdjustments ? adjustments.length : rows.length` (commit `6191dc6`). Diuji ulang di peramban: \"Menampilkan 2 dari 2 hasil\". Tidak ada tes regresi otomatis: proyek tidak punya penguji komponen JS dan perubahannya murni tampilan; dijaga hanya oleh uji ulang manual ini."
+    }
+  ],
+  "notes": [
+    {
+      "id": "UX-01",
+      "title": "Pesan validasi keterangan penyesuaian memakai kata \"Deskripsi\"",
+      "body": "Label kolom \"Keterangan / alasan\" tetapi pesan server \"Deskripsi wajib diisi.\"; pesan merah juga baru hilang saat submit berikutnya. Tidak diperbaiki: pesan dipakai bersama modul lain; menunggu keputusan kata."
+    },
+    {
+      "id": "UX-02",
+      "title": "Rincian penyesuaian di Kas & Bank berjudul \"Rincian Pemasukan\"/\"Pengeluaran\"",
+      "body": "Dialog rincian transaksi umum tidak membedakan kategori penyesuaian; jurnal & kategori benar. Tidak diperbaiki: di luar cakupan."
+    },
+    {
+      "id": "UX-03",
+      "title": "Perusahaan contoh tanpa sub-kategori transfer",
+      "body": "Kategori \"Transfer Internal\" di tenant_utama tidak punya anak, sehingga Catat Transfer tidak bisa memilih kategori. Untuk QA dibuat satu sub \"Pindah Dana Contoh\" (ikut dipulihkan). Perilaku lama dan data seeder, bukan bagian fitur ini."
+    }
+  ],
+  "tooling_problems": [
+    "Mengaktifkan server pengembangan: perintah `cmd //c start ... /min` dari Git Bash mengubah `/min` menjadi path dan memunculkan dialog Windows di layar pengguna (kesalahan alat saya; perintah diganti skrip .cmd lewat PowerShell). Berkas log `composer-dev.log` terkunci oleh proses sisa `php -S 127.0.0.1:8001` dari sesi sebelumnya sehingga log ditulis ke `composer-dev-qa.log`; proses sisa itu tidak dimatikan.",
+    "Setelah `git switch --detach` ke kode fitur, plugin Wayfinder menulis ulang `resources/js/routes/bank-transactions/index.ts` dengan isi terpotong (dua penulisan beruntun) sehingga Vite menjawab 500 dan halaman tidak memuat modul; diperbaiki dengan `php artisan wayfinder:generate`. Bukan cacat fitur.",
+    "Dua percobaan pertama memilih kategori di dialog Transfer gagal karena data contoh tanpa sub-kategori (UX-03), dan pemilih rekening memakai teks \"Pilih rekening\" bukan role button; skrip uji disesuaikan. Toast kesalahan lama sering tidak menutup otomatis di Chromium headless (tampak di N03-1).",
+    "Tangkapan layar hanya bisa disimpan di dalam folder repositori utama (batas akar alat Playwright), sehingga lewat `.playwright-mcp/` (tidak di-commit) lalu dipotong/dikecilkan ke scratchpad."
+  ],
+  "honesty": "Kode yang diuji dan pengujinya sama-sama dibuat asisten yang sama, jadi asumsi penulis kode bisa ikut terbawa ke uji. Satu hal yang layak diperiksa manusia secara mandiri: buat penyesuaian pada rekening yang punya mutasi **bertanggal setelah** tanggal penyesuaian (saldo \"per tanggal\" harus mengabaikan mutasi lebih baru) dan penyesuaian di rekening kas — keduanya tidak diuji di sini (semua data uji bertanggal sama, 7 Des 2026). Kombinasi izin sebagian (mis. hanya `view transfer`) juga tidak diuji, begitu pula lampiran berkas. Perbandingan \"sebelum\" pada C01 adalah teks halaman (tidak ada tangkapan layar sebelumnya).",
+  "cases": [
+    {
+      "section": "A. KONDISI NORMAL"
+    },
+    {
+      "id": "N01",
+      "title": "Ubah nominal & biaya admin transfer: kedua kaki dan saldo ikut berubah",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Jumlah & biaya admin berubah di kedua kaki; saldo kedua rekening sesuai hitungan.",
+      "steps": [
+        {
+          "img": "N01-1",
+          "cap": "Detail transfer sebelum diubah (Rp 1.000.000, admin Rp 2.500): kolom **Jumlah Transfer** dan **Biaya Admin** sekarang bisa diisi; rekening terkunci (catatan di bawah form)."
+        },
+        {
+          "img": "N01-2",
+          "cap": "Jumlah 1.500.000, admin 5.000: **jurnal pratinjau** ikut menghitung 1.505.000 sebelum disimpan."
+        },
+        {
+          "img": "N01-3",
+          "cap": "Setelah simpan: toast sukses; daftar menampilkan Jumlah Rp 1.500.000, Total Keluar Rp 1.505.000 (+ admin 5.000)."
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Catat penyesuaian menambah saldo (saldo seharusnya > saldo tercatat)",
+      "layer": "FE+BE",
+      "verdict": "Pass (percobaan ke-2)",
+      "attempts": "fp",
+      "note": "Percobaan 1 gagal karena BUG-01 (teks \"0 dari 1 hasil\"); lolos setelah perbaikan.",
+      "steps": [
+        {
+          "img": "N02-1",
+          "cap": "Tab **Penyesuaian** masih kosong: tiga kartu Rp 0, keadaan kosong menjelaskan kegunaannya."
+        },
+        {
+          "img": "N02-2",
+          "cap": "Dialog **Catat Penyesuaian Saldo**: rekening, tanggal, saldo seharusnya, keterangan wajib, lampiran, jurnal pratinjau."
+        },
+        {
+          "img": "N02-3",
+          "cap": "Setelah simpan (kode sebelum perbaikan): baris **Menambah saldo Rp 500.000** muncul, tetapi teks hasil keliru **\"Menampilkan 0 dari 1 hasil\"** (BUG-01)."
+        },
+        {
+          "img": "N02-4",
+          "cap": "Setelah perbaikan BUG-01: \"Menampilkan **2 dari 2** hasil\" (daftar sudah berisi dua penyesuaian dari N02 & N03)."
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "title": "Catat penyesuaian mengurangi saldo (saldo seharusnya < saldo tercatat)",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Saldo rekening setelah penyesuaian = saldo seharusnya (8.000.000 saat dicatat).",
+      "steps": [
+        {
+          "img": "N03-1",
+          "cap": "Bank Contoh A: saldo tercatat Rp 8.495.000 (hasil N01), saldo seharusnya 8.000.000 → **selisih − Rp 495.000, mengurangi saldo**."
+        },
+        {
+          "img": "N03-2",
+          "cap": "Setelah simpan: toast sukses dan baris **Mengurangi saldo Rp 495.000**; kartu Total Mengurangi Saldo terisi."
+        }
+      ]
+    },
+    {
+      "id": "N04",
+      "title": "Ubah penyesuaian: selisih dihitung ulang tanpa baris itu sendiri",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Selisih dihitung ulang; baris sendiri dikecualikan.",
+      "steps": [
+        {
+          "img": "N04-1",
+          "cap": "Rincian penyesuaian: rekening terkunci, saldo seharusnya 8.000.000, saldo tercatat **8.495.000** (tidak ikut menghitung penyesuaian ini)."
+        },
+        {
+          "img": "N04-2",
+          "cap": "Saldo seharusnya diganti 8.100.000 → selisih **− Rp 395.000** dihitung ulang langsung."
+        },
+        {
+          "img": "N04-3",
+          "cap": "Setelah simpan: toast \"berhasil diperbarui\"; kartu Total Mengurangi Saldo Rp 395.000."
+        }
+      ]
+    },
+    {
+      "id": "N05",
+      "title": "Hapus penyesuaian mengembalikan saldo",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Hapus lewat UI berfungsi; saldo kembali.",
+      "steps": [
+        {
+          "img": "N05-1",
+          "cap": "Klik **Hapus** di rincian → dialog konfirmasi menjelaskan akibatnya pada saldo."
+        },
+        {
+          "img": "N05-2",
+          "cap": "Setelah konfirmasi: toast \"berhasil dihapus\"; daftar kembali dua penyesuaian (kartu Rp 500.000 / Rp 395.000)."
+        }
+      ]
+    },
+    {
+      "section": "B. KONDISI TIDAK NORMAL / EDGE CASE"
+    },
+    {
+      "id": "A01",
+      "title": "Selisih 0 tidak bisa disimpan",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Ditegakkan di UI (tombol nonaktif) dan server (422).",
+      "steps": [
+        {
+          "img": "A01-1",
+          "cap": "Saldo seharusnya = saldo tercatat (Rp 6.500.000): selisih **Tidak ada selisih**, tombol simpan nonaktif."
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Keterangan kosong ditolak",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Wajib diisi ditegakkan server.",
+      "steps": [
+        {
+          "img": "A02-1",
+          "cap": "Keterangan kosong → toast & pesan \"Deskripsi wajib diisi.\" di bawah kolom; selisih + Rp 500.000 dan jurnal pratinjau tetap tampil."
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Jumlah transfer 0 / negatif & biaya admin negatif ditolak",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Batas bawah ditegakkan server.",
+      "steps": [
+        {
+          "img": "A03-1",
+          "cap": "Jumlah 0 → toast & kolom merah **\"Nominal minimal 1.\"**, jurnal pratinjau kosong (—)."
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Pengguna tanpa izin transfer tidak bisa mengakses/mengubah penyesuaian",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Gerbang izin berlaku di halaman dan semua endpoint.",
+      "steps": [
+        {
+          "img": "A04-1",
+          "cap": "Staff membuka tab Penyesuaian → halaman 403 \"Akses ditolak\" (kode 403)."
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "title": "Payload rakitan: selisih/jumlah/arah/kategori dari klien diabaikan",
+      "layer": "BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Server menghitung ulang selisih sendiri.",
+      "steps": []
+    },
+    {
+      "section": "C. ALUR BERANTAI (LINTAS MODUL)"
+    },
+    {
+      "id": "C01",
+      "title": "Penyesuaian & ubah transfer tidak mengubah Laba Rugi",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Perbandingan teks halaman sebelum/sesudah; gambar hanya keadaan sesudah (dipotong).",
+      "steps": [
+        {
+          "img": "C01-1",
+          "cap": "Laba Rugi 1 Jan–7 Des 2026 **sesudah** dua penyesuaian dan ubah transfer: Laba Bersih Rp 5.712.500, sama dengan teks halaman sebelum penyesuaian (kop perusahaan dipotong)."
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Penyesuaian tampil di Kas & Bank › Transaksi dengan saldo & jurnal benar",
+      "layer": "FE+BE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Saldo & jurnal konsisten dengan tab Penyesuaian.",
+      "steps": [
+        {
+          "img": "C02-1",
+          "cap": "Bank Contoh B di Kas & Bank: baris transfer masuk Rp 1.500.000 dan **Penyesuaian Saldo Rp 500.000** pada kategori sistem (tangkapan dipotong ke data contoh)."
+        },
+        {
+          "img": "C02-2",
+          "cap": "Klik baris penyesuaian: rincian + jurnal **Bank Contoh B 500.000 debit / Penyesuaian Saldo 500.000 kredit**."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Tab Penyesuaian & dialog dalam bahasa 中文 tanpa sisa teks Indonesia",
+      "layer": "FE",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Kamus zh lengkap untuk fitur ini.",
+      "steps": [
+        {
+          "img": "C03-1",
+          "cap": "Tab Penyesuaian dalam bahasa Mandarin (kartu, filter, tabel, arah \"增加余额/减少余额\")."
+        },
+        {
+          "img": "C03-2",
+          "cap": "Dialog **记录余额调整**: label, bantuan, jurnal (\"会计分录 · 预览\") Mandarin."
+        },
+        {
+          "img": "C03-3",
+          "cap": "Detail transfer: \"编辑转账\", \"转账金额\", \"手续费\", jurnal Mandarin."
+        }
+      ]
+    }
+  ]
+}
