@@ -126,8 +126,8 @@ Semua komponen sudah bergaya **Obsidian** sebagai bawaan (gaya bawaan: `DESIGN.m
 | `PageHeader` | `@/components/shared/page-header` | Header halaman: judul 26/600 tanpa gradient. Props: `title`, `description`, `action`. WAJIB di semua halaman utama. |
 | `StatsCard` | `@/components/shared/stats-card` | Stats card horizontal. Props: `label`, `value`, `icon`, `color` (`blue`\|`green`\|`purple`\|`red`\|`emerald`\|`yellow`\|`orange`\|`indigo` — mewarnai ikon saja, ungu & indigo jadi netral), `inModal` (boolean), `hint` (keterangan kecil di bawah angka). |
 | `FormSection` | `@/components/shared/form-section` | Section header dalam form. Props: `title`, `description`. |
-| `DataTable` | `@/components/shared/data-table` | Tabel data dengan sorting. Props: `columns`, `data`, `loading`, `emptyState`. Berbasis `@tanstack/react-table`. |
-| `Pagination` | `@/components/shared/pagination` | Pagination navigasi. Props: `currentPage`, `lastPage`, `perPage`, `total`, `onPageChange`. |
+| `DataTable` | `@/components/shared/data-table` | Tabel data dengan sorting. Props: `columns`, `data`, `loading`, `emptyMessage`, `sorting`/`onSortingChange`, `pagination` (meta server) + `onPageChange`. Berbasis `@tanstack/react-table`. |
+| `Pagination` | `@/components/shared/pagination` | Pagination navigasi. Props: `meta` (`current_page`, `last_page`, `per_page`, `total`, `from`, `to` dari paginator Laravel), `onPageChange`. |
 | `EmptyState` | `@/components/shared/empty-state` | State kosong. Props: `icon`, `title`, `description`, `action`. |
 | `ConfirmDialog` | `@/components/shared/confirm-dialog` | Dialog konfirmasi. Props: `open`, `onOpenChange`, `onConfirm`, `title`, `description`, `variant` (`danger`\|`warning`). |
 | `CurrencyInput` | `@/components/shared/currency-input` | **Input Rupiah — WAJIB untuk semua input mata uang.** Props: `value`, `onChange`, `label`, `hint`, `error`, `prefix` (bawaan `Rp`), `decimals` (bawaan 0 = Rupiah bulat; harga satuan invoice bersen `decimals={2}`; valas mis. `prefix="USD" decimals={2}`; koma = desimal, pecahan tampil minimal 2 desimal). Display `Rp 1.500.000`. |
