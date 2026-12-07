@@ -31,6 +31,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'locale.dokumen' => SetDocumentLocale::class,
         ]);
 
+        // Proksi di mesin yang sama (mis. Tailscale Serve di pengembangan) meneruskan https + nama host
+        // lewat X-Forwarded-*; tanpa ini tautan & pengalihan jatuh ke http://.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+
         // SetPermissionsTeam wajib sebelum HandleInertiaRequests:
         // share() memanggil getAllPermissions() yang butuh konteks team.
         // Instalasi baru: semua halaman ke walkthrough /setup selama berkas token deploy.sh ada.
