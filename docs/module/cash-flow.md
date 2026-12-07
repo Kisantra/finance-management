@@ -1,6 +1,6 @@
 # Modul: Cash Flow (Arus Kas)
 
-> Modul monitoring dan pencatatan arus kas dalam dua menu: **Pemasukan & Pengeluaran** — satu halaman bertab **Semua** (`/cash-flow/all`, pemasukan + pengeluaran) | **Pemasukan** (`/cash-flow/income`) | **Pengeluaran** (`/cash-flow/expenses`) — dan **Transfer & Penyesuaian** (`/cash-flow/transfers`, pindah dana antar rekening). Route prefix `/cash-flow` untuk halaman, sedangkan mutasi memakai endpoint bersama `/bank-transactions/*`. Permission granular per fitur: `view|create|edit|delete income`, `view|create|edit|delete expense`, `view|create|edit|delete transfer` — tab **Semua** butuh `view income` **dan** `view expense`; otorisasi mutasi dilakukan di FormRequest/Gate (bukan middleware route), sehingga endpoint bersama bisa dipakai user cash-flow yang tidak punya akses `bank-accounts`. Ketiga tab punya kolom & filter **Diinput oleh** (`created_by`). Sejak 9 Nov 2026 ketiga tab juga memuat **pendanaan** (kategori `financing`: setoran modal, prive, setor PPN, setor titipan pajak klien, pokok utang/piutang) berpenanda **Pendanaan** dan dirinci di kartu ringkasan karena tidak masuk Laba Rugi — lihat [Pendanaan](#pendanaan--dicatat-ditandai-tidak-masuk-laba-rugi). Setiap transaksi & pembayaran invoice juga menampilkan kotak **Jurnal** (debit/kredit yang diturunkan dari rekening & kategori, tidak disimpan, bukan buku besar) — lihat [Jurnal tampilan](#jurnal-tampilan-cara-a--debitkredit-dari-rekening--kategori). Ekspor PDF digate `can:view bank-accounts`; ekspor Excel tab Semua mengikuti izin tab Semua.
+> Modul monitoring dan pencatatan arus kas dalam dua menu: **Pemasukan & Pengeluaran** — satu halaman bertab **Semua** (`/cash-flow/all`, pemasukan + pengeluaran) | **Pemasukan** (`/cash-flow/income`) | **Pengeluaran** (`/cash-flow/expenses`) — dan **Transfer & Penyesuaian** (`/cash-flow/transfers`, halaman bertab **Transfer** = pindah dana antar rekening | **Penyesuaian** = koreksi saldo rekening, `?tab=adjustments`). Route prefix `/cash-flow` untuk halaman, sedangkan mutasi memakai endpoint bersama `/bank-transactions/*`. Permission granular per fitur: `view|create|edit|delete income`, `view|create|edit|delete expense`, `view|create|edit|delete transfer` — tab **Semua** butuh `view income` **dan** `view expense`; otorisasi mutasi dilakukan di FormRequest/Gate (bukan middleware route), sehingga endpoint bersama bisa dipakai user cash-flow yang tidak punya akses `bank-accounts`. Ketiga tab punya kolom & filter **Diinput oleh** (`created_by`). Sejak 9 Nov 2026 ketiga tab juga memuat **pendanaan** (kategori `financing`: setoran modal, prive, setor PPN, setor titipan pajak klien, pokok utang/piutang) berpenanda **Pendanaan** dan dirinci di kartu ringkasan karena tidak masuk Laba Rugi — lihat [Pendanaan](#pendanaan--dicatat-ditandai-tidak-masuk-laba-rugi). Setiap transaksi & pembayaran invoice juga menampilkan kotak **Jurnal** (debit/kredit yang diturunkan dari rekening & kategori, tidak disimpan, bukan buku besar) — lihat [Jurnal tampilan](#jurnal-tampilan-cara-a--debitkredit-dari-rekening--kategori). Ekspor PDF digate `can:view bank-accounts`; ekspor Excel tab Semua mengikuti izin tab Semua.
 
 ## Tabel Database
 
@@ -62,7 +62,7 @@ Pemasukan dan pengeluaran dalam satu daftar. Definisi tiap sisi **sama persis** 
 - `bank_transactions` `credit` yang kategorinya bertipe `income` **atau `financing`** → `direction = 'in'`;
 - `bank_transactions` `debit` yang kategorinya bertipe `expense` **atau `financing`** → `direction = 'out'`.
 
-Transfer (kategori `transfer`) dan penyesuaian (`adjustment`) **tidak** termasuk. Pendanaan termasuk (sejak 9 Nov 2026; sebelumnya dikecualikan), berpenanda dan dirinci di ringkasan; pokok utang/piutang (kategori sistem FIN-*) tampil **hanya-lihat**. Bunga (`EXP-INTEREST` / `REV-INTEREST`, bertipe `expense` / `income`) termasuk sebagai beban/pendapatan biasa. Tidak ada saldo berjalan.
+Transfer (kategori `transfer`) dan penyesuaian saldo (`adjustment`, dicatat di tab Penyesuaian halaman Transfer & Penyesuaian) **tidak** termasuk. Pendanaan termasuk (sejak 9 Nov 2026; sebelumnya dikecualikan), berpenanda dan dirinci di ringkasan; pokok utang/piutang (kategori sistem FIN-*) tampil **hanya-lihat**. Bunga (`EXP-INTEREST` / `REV-INTEREST`, bertipe `expense` / `income`) termasuk sebagai beban/pendapatan biasa. Tidak ada saldo berjalan.
 
 **Alur step-by-step:**
 
@@ -187,7 +187,7 @@ Sejak 9 Nov 2026 setiap transaksi menampilkan kotak **Jurnal**: akun mana yang d
 | Pokok utang `FIN-LOAN-IN` / `FIN-LOAN-OUT` | rekening / **Utang Pinjaman – {pemberi pinjaman}** | Utang Pinjaman – {…} / rekening |
 | Pokok piutang `FIN-RCV-IN` / `FIN-RCV-OUT` | rekening / **Piutang – {debitur}** | Piutang – {…} / rekening |
 | Bunga `EXP-INTEREST` / `REV-INTEREST` | beban/pendapatan biasa berlabel kategori | |
-| Penyesuaian (`adjustment`) | label kategori, arah menurut credit/debit | |
+| Penyesuaian (`adjustment`) | label kategori (kategori sistem Penyesuaian Saldo → akun **Penyesuaian Saldo**), arah menurut credit/debit | |
 | Transfer antar rekening (sepasang kaki) | rekening **tujuan** (jumlah diterima) + **Biaya Admin Transfer** (bila ada) | rekening **asal** (jumlah + biaya admin) |
 | Pembayaran invoice | rekening (penuh) + **PPh 23 Dibayar di Muka** (bagian potongan PPh 23 yang ikut lunas, proporsional; hanya invoice yang dipotong klien, sejak 2026-11-18) + **Selisih Kurs** bila rugi kurs (tagihan USD, sejak 2026-11-20) | **Titipan Pajak Klien** → **PPN Keluaran** → **Pendapatan dari Invoice** (lihat bawah) + **Selisih Kurs** bila laba kurs. Tagihan USD dialokasikan atas Rupiah yang tertutup dinilai dengan kurs invoice (`Invoice::settledAtInvoiceRate`); selisihnya dengan uang yang masuk (kurs saat diterima) ke Selisih Kurs, sehingga Σ-nya = `fx_difference` Laba Rugi (`JournalService::paymentLines($settled)`, cermin `paymentJournal(…, settled)` di `lib/journal.ts`) |
 | Pembayaran Debit Note talangan | rekening (penuh) | **Talangan Biaya Klien** (semua itemnya talangan, tanpa PPN; `JournalService::depositAccountFor()` dari `Invoice::isPassThrough()`). Debit Note **tagihan jasa** dijurnal seperti pembayaran invoice di atas |
@@ -236,7 +236,7 @@ Satu transfer = **dua baris** `bank_transactions` (debit di rekening asal, credi
 2. Query dasar mengambil **sisi credit** saja: `transaction_type='credit'`, kategori bertipe `transfer`, `reference_number` not null.
 3. Setelah paginasi, seluruh `reference_number` di halaman itu dicari pasangan **debit**-nya dalam satu query, di-key by reference. (Tampilan daftar masih memakai reference; yang pindah ke `transfer_group_id` adalah jalur **ubah dan hapus**, tempat salah-pasangan merusak data.)
 4. Tiap baris digabung: `amount` (nominal diterima), `total_debit` (nominal keluar dari rekening asal), `admin_fee = max(0, total_debit − amount)`, `from_account` (dari leg debit), `to_account` (dari leg credit), attachment.
-5. Respons Inertia `cash-flow/transfers`; UI menampilkan arah transfer antar-rekening, biaya admin, dan dialog create transfer.
+5. Respons Inertia `cash-flow/transfers`; UI menampilkan arah transfer antar-rekening, biaya admin, dan dialog create transfer. Halaman memakai `Tabs` **Transfer** | **Penyesuaian** (`?tab=adjustments`; props `tab`, `rows`, `adjustments`, `adjustmentStats`): hanya tab aktif yang diisi. Rincian/ubah satu transfer: klik baris → dialog **Detail Transfer** (jumlah, biaya admin, tanggal, deskripsi bisa diubah; rekening tidak). Tab Penyesuaian: lihat [Penyesuaian saldo](#penyesuaian-saldo--koreksi-saldo-rekening).
 
 ```php
 $rows = $credits->map(function ($c) use ($debits, &$totalTransferAmount) {
@@ -249,6 +249,28 @@ $rows = $credits->map(function ($c) use ($debits, &$totalTransferAmount) {
     ];
 });
 ```
+
+### Penyesuaian saldo — koreksi saldo rekening
+
+Tab **Penyesuaian** di halaman Transfer & Penyesuaian (`GET /cash-flow/transfers?tab=adjustments`, `can:view transfer`; `CashFlowController::halamanPenyesuaian`) memuat koreksi saldo rekening bank/kas ketika saldo di aplikasi berbeda dengan **rekening koran** atau **hitung fisik kas**. **Tidak ada permission baru**: memakai `view|create|edit|delete transfer` (`BankTransaction::permissionFeature()` mengembalikan `transfer` untuk kategori bertipe `adjustment`; cermin klien `featureOf` di `bank-accounts/components/transactions-tab.tsx`).
+
+**Cara mengisi:** pengguna mengetik **saldo seharusnya** per **tanggal**; dialog menampilkan **saldo tercatat per tanggal itu** (semua mutasi sampai akhir tanggal: saldo awal + pembayaran invoice + kredit − debit) dan **selisihnya** (tambah/kurang). Server **menghitung ulang** selisih sendiri dari saldo seharusnya — selisih/jumlah/arah/kategori kiriman klien tidak dipakai. Selisih 0 → 422 (tidak bisa disimpan). Hasilnya **satu baris** `bank_transactions` berkategori sistem **Penyesuaian Saldo**: `credit` bila selisih positif, `debit` bila negatif, `amount` = |selisih|.
+
+**Alur step-by-step:**
+
+1. Dialog **Catat Penyesuaian** (`adjustment-dialog.tsx`): Rekening (Combobox), Tanggal (DatePicker, bawaan hari ini), Saldo seharusnya (CurrencyInput), kotak saldo tercatat + selisih, Keterangan/alasan (wajib), Lampiran (opsional), pratinjau **Jurnal**.
+2. Saldo tercatat diambil dari `GET /cash-flow/adjustment-balance?account=&date=&exclude=` (`can:view transfer`) → `BankAccount::balanceAsOf()`. Rumus saldo per tanggal **satu-satunya** ada di `BankAccount::balanceRange()` (dipakai juga alat Claude `MutasiRekening` → `saldo_rekening`); jangan menulis rumus saldo kedua.
+3. Simpan: `POST /bank-transactions/adjustment` (`StoreAdjustmentRequest`, izin `create transfer`; `bank_account_id`, `adjustment_date`, `expected_balance` bulat, `description` wajib, `attachment`) → `BankTransactionController::storeAdjustment()`.
+4. Klik baris → rincian + **Ubah** (`PUT /bank-transactions/{id}/adjustment`, `UpdateAdjustmentRequest`, izin `edit transfer`, hanya baris berkategori `adjustment`): tanggal, saldo seharusnya, keterangan, lampiran. Selisih dihitung ulang dengan **mengecualikan baris itu sendiri** (`exclude`). Rekening & kategori tetap, jadi **penyesuaian lama berkategori buatan pengguna tetap memakai kategorinya**. **Hapus** lewat `DELETE /bank-transactions/{id}` (`delete transfer`, `ConfirmDialog`).
+5. Daftar tab: semua transaksi berkategori bertipe `adjustment` (kategori sistem maupun kategori buatan pengguna dari data lama) — tanggal, rekening, keterangan, arah (menambah/mengurangi saldo), jumlah, diinput oleh; kartu Total Menambah/Mengurangi Saldo + jumlah; filter rentang tanggal, rekening, cari keterangan.
+
+**Kategori sistem `ADJ-BALANCE`** (`TransactionCategory::ADJUSTMENT_KEY`; `type=adjustment`, label "Penyesuaian Saldo", tanpa `pl_group`, tanpa induk): dibuat migrasi tenant `2026_12_07_090000_add_penyesuaian_saldo_category` untuk perusahaan yang sudah berjalan (expand-only, idempoten; database tanpa satu kategori pun dilewati) dan `TransactionCategorySeeder` untuk instalasi baru; `TransactionCategory::penyesuaianSaldo()` membuatnya bila belum ada. "Pakai Template" tidak menyentuhnya (hanya menambah). Karena `system_key`-nya terisi, halaman Kategori Transaksi menolak mengubah/menghapusnya. Ia **tidak bisa dipilih** di formulir Pemasukan/Pengeluaran: `MemeriksaKategoriTransaksi` menolak tipe `adjustment` (422) dan `opsiPemilih('credit'|'debit')` tidak menawarkannya.
+
+**Tidak masuk Laba Rugi:** hanya mengoreksi saldo, seperti transfer & pendanaan. `ProfitLossService` memakai tipe kategori (`income`/`expense` + `pl_group`) dan bucket "belum diklasifikasi" hanya memuat tipe `income`/`expense`, jadi penyesuaian tidak pernah terhitung (`UbahTransferPenyesuaianTest`). Selisih yang **sebabnya diketahui** (biaya bank, bunga, setoran yang belum dicatat) dicatat sebagai transaksi biasa berkategori yang sesuai, bukan penyesuaian. Ringkasan/Dashboard tidak berubah: penyesuaian tetap terhitung di angka Pemasukan/Pengeluaran-nya seperti sebelumnya (invarian Pemasukan − Pengeluaran = perubahan total saldo).
+
+**Jurnal:** kategori sistem → akun **Penyesuaian Saldo** (`JournalService::ADJUSTMENT`); arah menurut credit/debit (naik: Debit rekening / Kredit Penyesuaian Saldo; turun: sebaliknya). Pratinjau formulir memakai `cashJournal()` di `@/lib/journal` (`JOURNAL_ACCOUNTS.adjustment`).
+
+Diverifikasi `tests/Feature/UbahTransferPenyesuaianTest.php`.
 
 ### Create Income/Expense — `POST /bank-transactions`
 
@@ -302,18 +324,22 @@ public function abilityFor(string $action): string
 1. User edit dari detail dialog → `PUT /bank-transactions/{id}` payload `{transaction_date, description, amount?, category_id?, reference_number?, attachment?, remove_attachment?}`.
 2. **Otorisasi di `UpdateBankTransactionRequest::authorize()`**: pokok utang/piutang ditolak 403 dengan pesan `moduleLockMessage()`; selain itu `user->can($transaction->abilityFor('edit'))` — jadi leg transfer butuh `edit transfer`, transaksi credit butuh `edit income`, dst. Bila `category_id` **diganti** (bukan kaki transfer), kategori baru diperiksa dengan aturan yang sama dengan pencatatan; kategori yang tidak berganti tidak diperiksa ulang (bunga utang berkategori sistem tetap bisa diubah tanggal/deskripsinya).
 3. `BankTransactionController::update()` mendeteksi leg transfer lewat helper `kakiTransfer()` (`transfer_group_id` bila ada, cadangan `reference_number` berprefix `TRF` untuk baris warisan):
-   - **Bukan transfer**: amount, category, reference, dan attachment (ganti/hapus, file lama dihapus dari disk) ikut diupdate.
-   - **Transfer**: hanya `transaction_date` + `description` yang diubah, lalu **disinkronkan ke pasangan** (leg dengan tipe berlawanan dalam `transfer_group_id` yang sama) — nominal transfer tidak boleh diubah lewat edit.
+   - **Bukan transfer**: amount, category, reference, dan attachment (ganti/hapus, file lama dihapus dari disk) ikut diupdate. Baris berkategori **penyesuaian** (`adjustment`) ditolak di endpoint ini (422) — ubah lewat [Penyesuaian saldo](#penyesuaian-saldo--koreksi-saldo-rekening).
+   - **Transfer** (`perbaruiTransfer()`): dalam `DB::transaction`, **kedua kaki** diperbarui sekaligus: `transaction_date`, `description` (pola sama dengan `transfer()`: kaki keluar `Transfer + Admin Fee - {desc}`, kaki masuk `Transfer masuk - {desc}`; awalan yang ikut terkirim dari isian dibuang dulu, jadi tidak berganda), dan — bila `amount`/`admin_fee` dikirim dan berbeda — **nominal**: kaki masuk (tujuan) = `amount`, kaki keluar (asal) = `amount + admin_fee`. Validasi sama dengan membuat transfer (`amount` bulat ≥ 1, `admin_fee` bulat ≥ 0). **Rekening asal/tujuan tetap** (salah rekening = hapus lalu catat ulang). Nominal hanya bisa diubah bila pasangan **lengkap** (tepat satu kaki masuk + satu kaki keluar dalam `transfer_group_id`); kaki tanpa pasangan → 422 pada `amount` dengan pesan terbaca, sementara tanggal & deskripsi tetap boleh. Kaki disimpan lewat model (satu per satu), jadi `updated_by` terisi (`MencatatPengguna`) di kedua kaki.
 4. Redirect back + flash `pages.transaction_updated_successfully`.
 
 ```php
-if ($isTransfer) {
-    $pairType = $bankTransaction->transaction_type === 'credit' ? 'debit' : 'credit';
-    BankTransaction::where('reference_number', $bankTransaction->reference_number)
-        ->where('transaction_type', $pairType)
-        ->update(['transaction_date' => ..., 'description' => ...]);
+foreach ($kaki as $leg) { // kedua kaki, dalam DB::transaction
+    $leg->transaction_date = $validated['transaction_date'];
+    $leg->description = ($leg->transaction_type === 'credit' ? 'Transfer masuk - ' : 'Transfer + Admin Fee - ').$inti;
+    if ($nominalBerubah) {
+        $leg->amount = $leg->transaction_type === 'credit' ? $jumlah : $jumlah + $biayaAdmin;
+    }
+    $leg->save();
 }
 ```
+
+Di UI (`transaction-detail-dialog.tsx` › `TransferEditContent`, izin `edit transfer`) bagian **Ubah Transfer** berisi Jumlah Transfer, Biaya Admin, Tanggal, Deskripsi, ditambah petunjuk bahwa rekening asal/tujuan tidak bisa diubah; pratinjau **Jurnal** ikut jumlah & biaya admin baru (`transferJournal` di `@/lib/journal`, nama rekening dari jurnal tersimpan). Transfer tanpa pasangan menonaktifkan isian jumlah & biaya admin.
 
 ### Delete Transaksi — `DELETE /bank-transactions/{bankTransaction}`
 
@@ -438,7 +464,8 @@ Perilaku ini ditest di `tests/Feature/CashFlowExportControllerTest.php`.
 - **Nama pencatat dicari di database pusat** (`User::whereIn`), tidak pernah join/`whereHas` tabel `users` dari query bisnis — tabel itu tidak ada di database perusahaan.
 - **Otorisasi mutasi TIDAK di route.** Route `bank-transactions.*` sengaja tanpa `can:` middleware; keamanan sepenuhnya di `authorize()` FormRequest + `Gate::authorize()` di `destroy()`/`bulkDestroy()`. Menambah endpoint baru di grup ini tanpa authorize = lubang keamanan.
 - **Transfer selalu sepasang.** Invariannya: dua baris berbagi `reference_number` `TRF...`; hapus/edit satu leg harus menjaga pasangannya (controller sudah menangani — jangan hapus leg via query manual). Deteksi transfer memakai `str_starts_with($reference_number, 'TRF')` — jangan beri reference berprefix `TRF` pada transaksi biasa.
-- **Nominal transfer tidak bisa diubah** lewat `PUT /bank-transactions/{id}` — hanya tanggal & deskripsi (disinkron ke pasangan). Ubah nominal = hapus lalu buat transfer baru.
+- **Nominal transfer diubah pada KEDUA kaki sekaligus** lewat `PUT /bank-transactions/{id}` (`perbaruiTransfer()`): kaki masuk = jumlah, kaki keluar = jumlah + biaya admin, dalam satu transaksi database; tidak pernah satu kaki saja. Hanya untuk pasangan lengkap (selain itu 422), dan rekening asal/tujuan tidak bisa diubah (hapus lalu catat ulang). Mengubah satu kaki lewat query manual merusak saldo kedua rekening.
+- **Penyesuaian = satu baris, selisih dihitung server.** Saldo tercatat per tanggal hanya lewat `BankAccount::balanceRange()/balanceAsOf()`; saat mengubah, baris itu dikecualikan. Kategorinya bertipe `adjustment` (sistem `ADJ-BALANCE`), tidak masuk Laba Rugi, izin = menu Transfer (`permissionFeature()`), dan tidak bisa dipilih/diubah lewat formulir Pemasukan/Pengeluaran. Jangan mencatat selisih yang sebabnya diketahui sebagai penyesuaian.
 - **Admin fee melekat di leg debit** (`total_debit = amount + admin_fee`); tidak ada baris terpisah untuk biaya admin. `admin_fee` direkonstruksi di halaman transfers sebagai selisih debit−credit.
 - **Klasifikasi halaman bergantung tipe kategori**, bukan hanya arah transaksi: credit dengan kategori selain `income`/`financing` tidak muncul di halaman Income (mis. leg credit transfer); debit dengan kategori selain `expense`/`financing` (transfer, penyesuaian) tidak muncul di Expenses — tapi semuanya tetap memengaruhi saldo & laporan PDF.
 - **Filter income saling eksklusif**: filter client menyembunyikan baris transaksi; filter kategori menyembunyikan baris payment (kolomnya memang tidak ada di sumber lain).
@@ -451,13 +478,17 @@ Perilaku ini ditest di `tests/Feature/CashFlowExportControllerTest.php`.
 
 | File | Peran |
 |------|-------|
-| `app/Http/Controllers/CashFlowController.php` | Tab Semua (`all`, UNION 3 sumber) + ekspor Excel (`exportAll`), halaman income (UNION), expenses, transfers, bulk delete uid, helper "Diinput oleh" (`namaPengguna`, `pilihanPencatat`) |
+| `app/Http/Controllers/CashFlowController.php` | Tab Semua (`all`, UNION 3 sumber) + ekspor Excel (`exportAll`), halaman income (UNION), expenses, transfers (+ tab Penyesuaian `halamanPenyesuaian()`, saldo tercatat `adjustmentBalance()`), bulk delete uid, helper "Diinput oleh" (`namaPengguna`, `pilihanPencatat`) |
 | `app/Exports/ArusKasExport.php` | Lembar Excel tab Semua (Masuk/Keluar terpisah, kolom terakhir Jenis (Laba Rugi/Pendanaan), tanpa saldo berjalan) |
 | `app/Http/Requests/Concerns/MemeriksaKategoriTransaksi.php` | Aturan kategori pencatatan & pengubahan (sistem/induk ditolak, pendanaan wajib sub, arah) |
 | `resources/js/components/shared/financing.tsx` | `withFinancingGroup()`, `FinancingBadge`, `FinancingHint`, `ManagedByNote`, `quickAddParents()` |
 | `app/Services/JournalService.php` | Jurnal tampilan: `counterAccount()`, `cashLines()`, `transferLines()`, `paymentLines()`, `forTransactions()`/`forPayments()` (per halaman), `forTransaction()`/`forPayment()` |
 | `resources/js/components/shared/journal-box.tsx`, `resources/js/lib/journal.ts` | Kotak Jurnal (katalog) + cermin pratinjau di formulir |
-| `app/Http/Controllers/BankTransactionController.php` | store/update/destroy/bulkDestroy/transfer + endpoint tab JSON |
+| `app/Http/Controllers/BankTransactionController.php` | store/update (kaki transfer: `perbaruiTransfer()`)/destroy/bulkDestroy/transfer + `storeAdjustment()`/`updateAdjustment()` + endpoint tab JSON |
+| `app/Http/Requests/StoreAdjustmentRequest.php`, `UpdateAdjustmentRequest.php` | Otorisasi `create`/`edit transfer` + validasi penyesuaian saldo |
+| `app/Models/BankAccount.php` | `balanceRange()`/`balanceAsOf()` — satu rumus saldo per tanggal |
+| `resources/js/pages/cash-flow/components/adjustment-dialog.tsx` | Dialog catat/rincian/ubah/hapus penyesuaian saldo |
+| `database/migrations/tenant/2026_12_07_090000_add_penyesuaian_saldo_category.php` | Kategori sistem `ADJ-BALANCE` untuk perusahaan yang sudah berjalan |
 | `app/Http/Requests/StoreBankTransactionRequest.php` | Otorisasi `create income`/`create expense` berdasar `transaction_type` |
 | `app/Http/Requests/UpdateBankTransactionRequest.php` | Otorisasi `abilityFor('edit')` per fitur |
 | `app/Http/Requests/BulkDestroyBankTransactionRequest.php` | Otorisasi delete per fitur untuk seluruh seleksi |
@@ -470,4 +501,5 @@ Perilaku ini ditest di `tests/Feature/CashFlowExportControllerTest.php`.
 | `resources/js/layouts/sidebar.tsx`, `resources/js/layouts/header.tsx` | Menu Arus Kas (izin & prefix berbentuk array) dan breadcrumb tab |
 | `resources/js/components/shared/file-upload.tsx` | Upload + paste clipboard bukti transaksi |
 | `routes/web.php` | Redirect index per permission (Semua bila boleh keduanya), route `cash-flow.all` + `cash-flow.all.export`, route `bank-transactions.*` tanpa middleware can |
+| `tests/Feature/UbahTransferPenyesuaianTest.php` | Ubah nominal transfer (kedua kaki, pasangan tak lengkap, izin) + penyesuaian saldo (dua arah, saldo per tanggal, selisih 0, selisih klien diabaikan, ubah/hapus, izin, tidak masuk Laba Rugi, jurnal, kategori sistem/migrasi) |
 | `tests/Feature/CashFlowPermissionTest.php`, `BankTransactionControllerTest.php`, `CashFlowExportControllerTest.php`, `ArusKasSemuaTest.php`, `PendanaanTest.php`, `JurnalTest.php` | Test perilaku permission, CRUD, export PDF, tab Semua + ekspor Excel + "Diinput oleh", pendanaan, jurnal tampilan |

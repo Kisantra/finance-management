@@ -10,7 +10,7 @@
 |-------|------|------------|
 | `id` | bigint PK | — |
 | `parent_id` | FK self-referential → `transaction_categories.id`, nullable, **onDelete cascade** | `NULL` = kategori induk (parent) |
-| `type` | string | `income` \| `expense` \| `transfer` \| `adjustment` \| `financing` |
+| `type` | string | `income` \| `expense` \| `transfer` \| `adjustment` \| `financing` (`adjustment` = koreksi saldo, tidak masuk Laba Rugi; kategori sistem `ADJ-BALANCE` "Penyesuaian Saldo") |
 | `pl_group` | string, nullable | Grup Laba Rugi: `revenue` \| `cogs` \| `opex` \| `other_income` \| `other_expense` \| `tax` (konstanta `TransactionCategory::PL_GROUPS`) |
 | `label` | string | Nama kategori |
 | `created_at`/`updated_at` | timestamp | — |
@@ -111,11 +111,11 @@ Tidak ada unique index pada `transaction_categories`; dua permintaan yang benar-
 
 Dijalankan pipeline provisioning (`TenantDatabaseSeeder` → `SeedDatabase`); **deploy tidak menjalankannya**, jadi perusahaan yang sudah ada tidak berubah (mereka memakai Pakai Template). Isinya, idempoten:
 
-1. Kategori sistem `FIN-LOAN-IN`, `FIN-LOAN-OUT`, `FIN-RCV-OUT`, `FIN-RCV-IN` (financing), `EXP-INTEREST` (+`pl_group` other_expense), `REV-INTEREST` (+other_income) — logika patch lama dipertahankan: `system_key` dipasang bila belum, `pl_group` hanya diisi bila masih kosong (pilihan pengguna tidak ditimpa).
+1. Kategori sistem `FIN-LOAN-IN`, `FIN-LOAN-OUT`, `FIN-RCV-OUT`, `FIN-RCV-IN` (financing), `EXP-INTEREST` (+`pl_group` other_expense), `REV-INTEREST` (+other_income), dan `ADJ-BALANCE` (`adjustment`, "Penyesuaian Saldo", tanpa `pl_group`; dipakai menu Transfer & Penyesuaian — lihat [cash-flow.md](cash-flow.md#penyesuaian-saldo--koreksi-saldo-rekening)) — logika patch lama dipertahankan: `system_key` dipasang bila belum, `pl_group` hanya diisi bila masih kosong (pilihan pengguna tidak ditimpa).
 2. `Transfer Internal → Antar Rekening Sendiri` — WAJIB: tanpa sub, pemilih kategori dialog Transfer kosong.
 3. Template lewat `CategoryTemplateService::apply()` — satu sumber kebenaran dengan tombol Pakai Template, termasuk bagian Pendanaan. `Setoran Modal` & `Penarikan Modal` tidak lagi didefinisikan di seeder (dulu induk tanpa anak) agar tidak ada definisi ganda.
 
-Kategori bawaan lama yang khas satu perusahaan (`Operational Expenses` + 6 anak, `PENGELUARAN LAIN-LAIN` + 2, `HPP` + 4, `CAPEX` + 1, `Penghasilan` + `Kembali Dana`) **tidak lagi** diisikan. Hasil di perusahaan baru: 84 kategori (6 sistem + 2 transfer + 76 template; sebelum 18 Nov 2026 tanpa grup Talangan Klien: 82), 0 pemasukan/pengeluaran yang belum diklasifikasi. (Sebelum 9 Nov 2026: 77 = 8 tetap + 2 transfer + 67 template.) Seeder demo `BankTransactionSeeder` kini hanya memakai **sub** kategori (label template yang sesuai deskripsinya, mis. "Gaji Karyawan", "Bunga & Jasa Giro Bank"), bukan `where('type', …)->first()` yang bisa mengambil induk.
+Kategori bawaan lama yang khas satu perusahaan (`Operational Expenses` + 6 anak, `PENGELUARAN LAIN-LAIN` + 2, `HPP` + 4, `CAPEX` + 1, `Penghasilan` + `Kembali Dana`) **tidak lagi** diisikan. Hasil di perusahaan baru: 85 kategori (7 sistem + 2 transfer + 76 template; sebelum `ADJ-BALANCE` 84; sebelum 18 Nov 2026 tanpa grup Talangan Klien: 82), 0 pemasukan/pengeluaran yang belum diklasifikasi. (Sebelum 9 Nov 2026: 77 = 8 tetap + 2 transfer + 67 template.) Seeder demo `BankTransactionSeeder` kini hanya memakai **sub** kategori (label template yang sesuai deskripsinya, mis. "Gaji Karyawan", "Bunga & Jasa Giro Bank"), bukan `where('type', …)->first()` yang bisa mengambil induk.
 
 **Perusahaan Mitra Group hasil impor data mentah** (`DataPerusahaanSeeder`, lihat [invoices.md](invoices.md) › Template invoice per perusahaan): di atas template (dipastikan lewat `CategoryTemplateService::apply()`), `Database\Seeders\DataPerusahaan\KategoriImpor` menambah induk **Biaya Operasional Pelabuhan & Kapal** (`cogs`, 12 sub: Upah TKBM, Sewa Alat Berat, PNBP Kepelabuhanan, Mooring, Foreman, Jasa Pandu & Tunda, dst.), sub tambahan di Beban Karyawan (Kontribusi Biaya Holding, Kegiatan Karyawan & Grup), Beban Administrasi & Umum (Biaya Operasional Direksi, Iuran Asosiasi), Beban Lain-lain (Beban Lainnya), Pendapatan Lain-lain (Penggantian Biaya Grup), serta pendanaan **Mutasi Dana Internal** (dana ke/dari staf keuangan, isi ulang kas, saldo pindahan, mutasi antar perusahaan grup), **Dana Titipan**, dan **Aset Tetap**; **Perlu Ditinjau › Arah Transaksi Janggal** hanya dibuat bila ada baris yang isinya bertentangan dengan kolomnya. Tidak berlaku untuk perusahaan lain; template dan `TransactionCategorySeeder` tidak berubah.
 
@@ -230,6 +230,7 @@ Modul Loans & Receivables mencatat kas otomatis dengan mencari kategori sistem t
 | `FIN-RCV-OUT` | Pencairan piutang (`ReceivableController` approve) | debit |
 | `FIN-RCV-IN` | Pembayaran pokok piutang | credit |
 | `REV-INTEREST` | Pembayaran bunga piutang | credit |
+| `ADJ-BALANCE` | Penyesuaian saldo (`BankTransactionController::storeAdjustment`) | credit/debit menurut selisih |
 
 ```php
 // app/Http/Controllers/LoanController.php
@@ -269,7 +270,7 @@ Identitas kategori sistem hidup di kolom **`system_key`** (nullable unique, dita
 - **[DIPERBAIKI 2026-08-11] Bug kolom `code`.** Lookup lama `where('code', ...)` (kolom sudah di-drop 2026-02-05) diganti kolom `system_key` + `TransactionCategory::findSystem()`. **Kategori ber-`system_key` diproteksi controller**: `update()` dan `destroy()` menolaknya — jangan melonggarkan proteksi ini, modul Loans/Receivables bergantung pada identitas kategori tersebut. Kode baru yang butuh kategori sistem WAJIB memakai `findSystem()`, bukan label.
 - `store()` punya dua mode respons (redirect vs JSON 201 `wantsJson()`); jaga kompatibilitas keduanya saat mengubah method ini.
 - **Tidak ada guard parent = diri sendiri / parent bertingkat.** Form Edit menawarkan semua kategori utama setipe sebagai parent, termasuk kategori yang sedang diedit, dan `StoreTransactionCategoryRequest` hanya memeriksa `exists`. Memilihnya membuat `parent_id = id` sendiri (kategori lenyap dari picker `selectOptions()` beserta anaknya); memberi parent pada kategori utama yang punya anak membuat hierarki tiga level.
-- **Quick-add kategori dari form transaksi** (`components/shared/quick-add-category-dialog.tsx`) memakai opsi grup dari `/api/transaction-categories?type=credit|debit`, yang juga memuat kelompok `transfer`/`adjustment`; subkategori baru (tipe income/expense) bisa tercipta di bawah kelompok bertipe lain. Tombol **+ Tambah** juga tidak digate `manage categories` di frontend (server tetap menolak 403).
+- **Quick-add kategori dari form transaksi** (`components/shared/quick-add-category-dialog.tsx`) memakai opsi grup dari `/api/transaction-categories?type=credit|debit`, yang juga memuat kelompok `transfer` (kelompok `adjustment` tidak ditawarkan: penyesuaian dicatat di menu Transfer & Penyesuaian, dan server menolaknya di formulir Pemasukan/Pengeluaran); subkategori baru (tipe income/expense) bisa tercipta di bawah kelompok bertipe lain. Tombol **+ Tambah** juga tidak digate `manage categories` di frontend (server tetap menolak 403).
 - **`/api/transaction-categories` (dan `/api/bank-accounts`, `/api/clients`) berada di luar grup `auth`** di `routes/web.php` — bisa dibaca tanpa login.
 - **Template tidak pernah mengubah kategori yang sudah ada** dan pencocokannya hanya nama ternormalisasi (huruf besar/kecil + spasi). Jangan menambah pencocokan "mirip" (fuzzy) diam-diam: hasilnya menempelkan sub ke induk yang salah tanpa bisa ditelusuri. Isi template diubah di `CategoryTemplateService::TEMPLATE` saja (seeder dan tombol ikut); perubahan isi tidak menyentuh perusahaan lama sampai mereka menekan Pakai Template.
 - **Penjaga induk wajib ikut bila ada tabel baru ber-`category_id`**: tambahkan relasinya ke `withCount` di `CategoryTemplateService::plan()` dan ke `blockReason()`, sama seperti `destroy()`/`index()`.
