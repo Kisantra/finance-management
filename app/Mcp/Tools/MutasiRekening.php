@@ -290,39 +290,14 @@ class MutasiRekening extends AlatKeuangan
 
     /**
      * Saldo sebelum `dari` dan per `sampai` untuk rekening terpilih (atau semua), rumus yang sama
-     * dengan BankAccount::balance dan CashFlowExportService::getBalanceBeforeDate():
+     * lewat BankAccount::balanceRange() (satu rumus bersama penyesuaian saldo):
      * saldo awal rekening + pembayaran invoice + kredit − debit.
      *
      * @return array{awal: int, akhir: int}
      */
     private function saldo(?int $rekeningId, string $dari, string $sampai): array
     {
-        $saldoAwalRekening = (int) BankAccount::query()
-            ->when($rekeningId !== null, fn (Builder $q) => $q->whereKey($rekeningId))
-            ->sum('initial_balance');
-
-        $pembayaran = Payment::query()
-            ->when($rekeningId !== null, fn (Builder $q) => $q->where('bank_account_id', $rekeningId))
-            ->where('payment_date', '<=', $sampai)
-            ->selectRaw('COALESCE(SUM(CASE WHEN payment_date < ? THEN amount ELSE 0 END), 0) AS sebelum', [$dari])
-            ->selectRaw('COALESCE(SUM(amount), 0) AS sampai')
-            ->toBase()
-            ->first();
-
-        $netto = "CASE WHEN transaction_type = 'credit' THEN amount ELSE -amount END";
-
-        $transaksi = BankTransaction::query()
-            ->when($rekeningId !== null, fn (Builder $q) => $q->where('bank_account_id', $rekeningId))
-            ->where('transaction_date', '<=', $sampai)
-            ->selectRaw("COALESCE(SUM(CASE WHEN transaction_date < ? THEN {$netto} ELSE 0 END), 0) AS sebelum", [$dari])
-            ->selectRaw("COALESCE(SUM({$netto}), 0) AS sampai")
-            ->toBase()
-            ->first();
-
-        return [
-            'awal' => $saldoAwalRekening + (int) $pembayaran->sebelum + (int) $transaksi->sebelum,
-            'akhir' => $saldoAwalRekening + (int) $pembayaran->sampai + (int) $transaksi->sampai,
-        ];
+        return BankAccount::balanceRange($rekeningId, $dari, $sampai);
     }
 
     /**

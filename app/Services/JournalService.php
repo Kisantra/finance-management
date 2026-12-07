@@ -59,6 +59,9 @@ class JournalService
 
     public const UNCATEGORIZED = 'Tanpa Kategori';
 
+    /** Akun lawan penyesuaian saldo (kategori sistem ADJ-BALANCE) — koreksi, bukan pendapatan/beban. */
+    public const ADJUSTMENT = 'Penyesuaian Saldo';
+
     /**
      * Nama akun sistem untuk layar, dalam bahasa pengguna. Konstanta di atas tetap menjadi identitas
      * (pembanding, kunci); terjemahan hanya di batas keluaran. Nama lain (label kategori, nama
@@ -77,6 +80,7 @@ class JournalService
             self::RECEIVABLE => __('Piutang'),
             self::TRANSFER_FEE => __('Biaya Admin Transfer'),
             self::UNCATEGORIZED => __('Tanpa Kategori'),
+            self::ADJUSTMENT => __('Penyesuaian Saldo'),
             'Modal Pemilik' => __('Modal Pemilik'),
             'Prive Pemilik' => __('Prive Pemilik'),
             default => $akun,
@@ -96,6 +100,10 @@ class JournalService
 
         if ($modul !== null) {
             return self::terjemahAkun($modul === 'loans' ? self::LOAN : self::RECEIVABLE);
+        }
+
+        if ($systemKey === TransactionCategory::ADJUSTMENT_KEY) {
+            return self::terjemahAkun(self::ADJUSTMENT);
         }
 
         $label = trim((string) $label);

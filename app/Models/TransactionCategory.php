@@ -46,6 +46,14 @@ class TransactionCategory extends Model
         'FIN-RCV-IN' => ['module' => 'receivables', 'direction' => 'credit'],
     ];
 
+    /**
+     * Kategori sistem penyesuaian saldo (koreksi saldo rekening menurut rekening koran / hitung fisik
+     * kas): bertipe `adjustment`, tanpa grup L/R, hanya dipakai menu Transfer & Penyesuaian.
+     */
+    public const ADJUSTMENT_KEY = 'ADJ-BALANCE';
+
+    public const ADJUSTMENT_LABEL = 'Penyesuaian Saldo';
+
     protected $fillable = [
         'type',
         'pl_group',
@@ -60,6 +68,20 @@ class TransactionCategory extends Model
     public static function findSystem(string $key): ?self
     {
         return static::where('system_key', $key)->first();
+    }
+
+    /**
+     * Kategori sistem Penyesuaian Saldo; dibuat bila belum ada (perusahaan yang migrasinya belum
+     * sempat membuatnya, atau data lama tanpa kategori sama sekali).
+     */
+    public static function penyesuaianSaldo(): self
+    {
+        return static::findSystem(self::ADJUSTMENT_KEY)
+            ?? static::query()->forceCreate([
+                'type' => 'adjustment',
+                'label' => self::ADJUSTMENT_LABEL,
+                'system_key' => self::ADJUSTMENT_KEY,
+            ]);
     }
 
     public function isSystem(): bool
@@ -158,8 +180,10 @@ class TransactionCategory extends Model
     public static function opsiPemilih(?string $type): Collection
     {
         $categoryTypes = match ($type) {
-            'credit' => ['income', 'adjustment', 'transfer'],
-            'debit' => ['expense', 'adjustment', 'transfer'],
+            // Penyesuaian tidak ditawarkan di formulir Pemasukan/Pengeluaran: dicatat di menu
+            // Transfer & Penyesuaian (saldo seharusnya per tanggal), dan server menolaknya di sini.
+            'credit' => ['income', 'transfer'],
+            'debit' => ['expense', 'transfer'],
             'income' => ['income'],
             'expense' => ['expense'],
             'adjustment' => ['adjustment'],

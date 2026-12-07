@@ -181,6 +181,55 @@ class BankAccount extends Model
         ]);
     }
 
+    /**
+     * Saldo sebelum `$dari` dan per `$sampai` (semua mutasi s.d. akhir tanggal itu) untuk satu
+     * rekening, atau semua rekening bila `$rekeningId` null: saldo awal + pembayaran invoice +
+     * kredit − debit. SATU-SATUNYA rumus saldo per tanggal: dipakai alat Claude MutasiRekening
+     * dan penyesuaian saldo (saldo tercatat per tanggal), sama dengan accessor `balance` dan
+     * CashFlowExportService::getBalanceBeforeDate().
+     *
+     * @param  int|null  $kecualikanTransaksiId  baris bank_transactions yang tidak dihitung (penyesuaian yang sedang diubah)
+     * @return array{awal: int, akhir: int}
+     */
+    public static function balanceRange(?int $rekeningId, string $dari, string $sampai, ?int $kecualikanTransaksiId = null): array
+    {
+        $saldoAwalRekening = (int) static::query()
+            ->when($rekeningId !== null, fn (Builder $q) => $q->whereKey($rekeningId))
+            ->sum('initial_balance');
+
+        $pembayaran = Payment::query()
+            ->when($rekeningId !== null, fn (Builder $q) => $q->where('bank_account_id', $rekeningId))
+            ->where('payment_date', '<=', $sampai)
+            ->selectRaw('COALESCE(SUM(CASE WHEN payment_date < ? THEN amount ELSE 0 END), 0) AS sebelum', [$dari])
+            ->selectRaw('COALESCE(SUM(amount), 0) AS sampai')
+            ->toBase()
+            ->first();
+
+        $netto = "CASE WHEN transaction_type = 'credit' THEN amount ELSE -amount END";
+
+        $transaksi = BankTransaction::query()
+            ->when($rekeningId !== null, fn (Builder $q) => $q->where('bank_account_id', $rekeningId))
+            ->when($kecualikanTransaksiId !== null, fn (Builder $q) => $q->whereKeyNot($kecualikanTransaksiId))
+            ->where('transaction_date', '<=', $sampai)
+            ->selectRaw("COALESCE(SUM(CASE WHEN transaction_date < ? THEN {$netto} ELSE 0 END), 0) AS sebelum", [$dari])
+            ->selectRaw("COALESCE(SUM({$netto}), 0) AS sampai")
+            ->toBase()
+            ->first();
+
+        return [
+            'awal' => $saldoAwalRekening + (int) $pembayaran->sebelum + (int) $transaksi->sebelum,
+            'akhir' => $saldoAwalRekening + (int) $pembayaran->sampai + (int) $transaksi->sampai,
+        ];
+    }
+
+    /**
+     * Saldo tercatat satu rekening per akhir `$tanggal` (Y-m-d), tanpa baris `$kecualikanTransaksiId`.
+     */
+    public static function balanceAsOf(int $rekeningId, string $tanggal, ?int $kecualikanTransaksiId = null): int
+    {
+        return self::balanceRange($rekeningId, $tanggal, $tanggal, $kecualikanTransaksiId)['akhir'];
+    }
+
     public function transactions(): HasMany
     {
         return $this->hasMany(BankTransaction::class);

@@ -34,6 +34,8 @@ export const JOURNAL_ACCOUNTS = {
     /** Selisih Rupiah pembayaran tagihan USD vs kurs invoice (kredit laba, debit rugi) — JournalService::EXCHANGE_DIFFERENCE. */
     exchangeDifference: tk('Selisih Kurs'),
     transferFee: tk('Biaya Admin Transfer'),
+    /** Akun lawan penyesuaian saldo (kategori sistem ADJ-BALANCE) — JournalService::ADJUSTMENT. */
+    adjustment: tk('Penyesuaian Saldo'),
 } as const;
 
 function amountOrNull(amount: number): number | null {

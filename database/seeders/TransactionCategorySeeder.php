@@ -11,7 +11,7 @@ use Illuminate\Database\Seeder;
  * TenantDatabaseSeeder; deploy TIDAK menjalankannya, jadi perusahaan yang sudah
  * ada tidak berubah (mereka memakai tombol Pakai Template). Idempoten.
  *
- * Isi: kategori sistem modul Utang/Piutang, Transfer Internal → Antar Rekening
+ * Isi: kategori sistem modul Utang/Piutang dan Penyesuaian Saldo, Transfer Internal → Antar Rekening
  * Sendiri, lalu template kategori lewat CategoryTemplateService — sumber yang sama
  * dengan tombol Pakai Template, termasuk bagian Pendanaan (Setoran Modal, Penarikan
  * Modal, Pajak Titipan & PPN). Setoran/Penarikan Modal tidak lagi didefinisikan di
@@ -35,6 +35,8 @@ class TransactionCategorySeeder extends Seeder
         // Beban Lain / Pendapatan Lain di Laporan Laba Rugi.
         ['type' => 'expense', 'label' => 'Beban Bunga Pinjaman', 'system_key' => 'EXP-INTEREST', 'pl_group' => 'other_expense'],
         ['type' => 'income', 'label' => 'Pendapatan Bunga', 'system_key' => 'REV-INTEREST', 'pl_group' => 'other_income'],
+        // Koreksi saldo rekening (menu Transfer & Penyesuaian): bukan pendapatan/beban, tanpa grup L/R.
+        ['type' => 'adjustment', 'label' => 'Penyesuaian Saldo', 'system_key' => 'ADJ-BALANCE'],
     ];
 
     public function run(CategoryTemplateService $template): void

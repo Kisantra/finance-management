@@ -25,6 +25,7 @@ import { t, Trans } from '@/i18n';
 /** Resolve which cash-flow feature a row belongs to for delete gating. */
 function featureOf(row: TransactionRow): 'income' | 'expense' | 'transfer' {
     if (row.reference_number?.startsWith('TRF')) return 'transfer';
+    if (row.category?.type === 'adjustment') return 'transfer';
     return row.transaction_type === 'credit' ? 'income' : 'expense';
 }
 

@@ -44,6 +44,8 @@ class UpdateBankTransactionRequest extends FormRequest
             'transaction_date' => ['required', 'date'],
             'description' => ['required', 'string', 'max:255'],
             'amount' => ['nullable', 'integer', 'min:1'],
+            // Hanya dibaca untuk kaki transfer (nominal transfer = amount, biaya admin = admin_fee).
+            'admin_fee' => ['nullable', 'integer', 'min:0'],
             'category_id' => ['nullable', 'exists:transaction_categories,id'],
             'reference_number' => ['nullable', 'string', 'max:255'],
             'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
@@ -62,6 +64,12 @@ class UpdateBankTransactionRequest extends FormRequest
         $validator->after(function ($validator) {
             $transaction = $this->route('bankTransaction');
             $categoryId = $this->input('category_id');
+
+            if ($transaction instanceof BankTransaction && $transaction->category?->type === 'adjustment') {
+                $validator->errors()->add('amount', __('Penyesuaian saldo diubah lewat menu Transfer & Penyesuaian.'));
+
+                return;
+            }
 
             if (! $transaction instanceof BankTransaction || ! $categoryId
                 || (int) $categoryId === (int) $transaction->category_id
