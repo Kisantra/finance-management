@@ -171,12 +171,12 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
 
     const intentClasses = isIncome
         ? {
-              ring: 'bg-green-50 dark:bg-green-900/20',
-              icon: 'text-green-600 dark:text-green-400',
+              ring: 'bg-ob-pos/12',
+              icon: 'text-ob-pos',
           }
         : {
-              ring: 'bg-red-50 dark:bg-red-900/20',
-              icon: 'text-red-600 dark:text-red-400',
+              ring: 'bg-ob-neg/12',
+              icon: 'text-ob-neg',
           };
 
     return (
@@ -192,10 +192,10 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                             )}
                         </div>
                         <div>
-                            <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                            <DialogTitle className="text-xl font-bold text-ob-ink">
                                 {isIncome ? t('Catat Pemasukan') : t('Catat Pengeluaran')}
                             </DialogTitle>
-                            <p className="text-sm text-dark-600 dark:text-dark-400 mt-0.5">
+                            <p className="text-sm text-ob-ink-2 mt-0.5">
                                 {isIncome
                                     ? t('Tambahkan transaksi pemasukan ke rekening.')
                                     : t('Tambahkan transaksi pengeluaran dari rekening.')}

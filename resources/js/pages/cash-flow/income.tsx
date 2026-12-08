@@ -317,6 +317,7 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
                         />
                     ) : (
                         <div className={TABLE_SCROLL}>
+                            {/* desain-abaikan: tabel kustom (kepala terurut berfokus papan ketik, baris dapat dibuka); DataTable belum mendukung */}
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className={HEAD_ROW}>

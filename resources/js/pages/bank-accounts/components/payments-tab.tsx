@@ -177,7 +177,7 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                                     {t('{{count}} filter aktif', { count: activeFilterCount })}
                                 </Badge>
                             )}
-                            <div className="text-sm text-dark-500 dark:text-dark-400">
+                            <div className="text-sm text-ob-ink-3">
                                 {data && data.total !== rows.length ? (
                                     <Trans
                                         i18nKey="Menampilkan <b>{{shown}}</b> dari <b>{{count}}</b> hasil"
@@ -200,7 +200,7 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                             variant="ghost"
                             size="sm"
                             onClick={() => setFilters(DEFAULT_FILTERS)}
-                            className="text-xs text-dark-500"
+                            className="text-xs text-ob-ink-3"
                         >
                             <X className="w-3.5 h-3.5" />
                             {t('Hapus filter')}
@@ -210,7 +210,7 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
             </div>
 
             {/* Table */}
-            <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
+            <div className="bg-ob-card rounded-xl border border-ob-line overflow-hidden">
                 {loading ? (
                     <TableSkeleton />
                 ) : rows.length === 0 ? (
@@ -221,8 +221,9 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                     />
                 ) : (
                     <div className="overflow-x-auto">
+                        {/* desain-abaikan: tabel kustom (kepala terurut berfokus papan ketik, baris dapat dibuka); DataTable belum mendukung */}
                         <table className="w-full text-sm">
-                            <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
+                            <thead className="bg-ob-inner border-b border-ob-line">
                                 <tr>
                                     <SortableHeader
                                         label={t('Tanggal')}
@@ -246,7 +247,7 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                                         onSort={onSort}
                                         className="hidden md:table-cell"
                                     />
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400 hidden sm:table-cell">
+                                    <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3 hidden sm:table-cell">
                                         {t('Metode')}
                                     </th>
                                     <SortableHeader
@@ -259,18 +260,20 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                                     />
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
+                            <tbody className="divide-y divide-ob-line-soft">
                                 {rows.map((row) => (
                                     <tr
                                         key={row.id}
-                                        className="hover:bg-secondary-50/80 dark:hover:bg-dark-800/50 transition-colors"
+                                        className="hover:bg-ob-hover transition-colors"
                                     >
-                                        <td className="px-3 py-3 align-middle text-sm text-dark-700 dark:text-dark-300 whitespace-nowrap">
+                                        <td className="px-3 py-3 align-middle text-sm text-ob-ink whitespace-nowrap">
                                             {formatDate(row.payment_date)}
                                         </td>
                                         <td className="px-3 py-3 align-middle">
                                             <div className="flex items-center gap-2">
-                                                <button
+                                                <Button
+                                                    variant={null}
+                                                    size={null}
                                                     type="button"
                                                     onClick={() =>
                                                         setDetail({
@@ -285,11 +288,11 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                                                             journal: row.journal,
                                                         })
                                                     }
-                                                    className="rounded-md text-left font-mono text-sm font-medium text-dark-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill dark:text-dark-50"
+                                                    className="justify-start whitespace-normal rounded-lg text-left font-mono text-sm font-medium text-ob-ink hover:underline"
                                                 >
                                                     {row.invoice_number || '—'}
                                                     <span className="sr-only"> — {t('lihat rincian dan jurnal')}</span>
-                                                </button>
+                                                </Button>
                                                 {row.invoice_status && (
                                                     <Badge
                                                         variant={STATUS_VARIANT[row.invoice_status] ?? 'zinc'}
@@ -300,7 +303,7 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                                                 )}
                                             </div>
                                             {row.reference_number && (
-                                                <div className="text-xs text-dark-500 dark:text-dark-400 font-mono mt-0.5">
+                                                <div className="text-xs text-ob-ink-3 font-mono mt-0.5">
                                                     {t('Ref: {{number}}', { number: row.reference_number })}
                                                 </div>
                                             )}
@@ -312,15 +315,15 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                                             )}
                                         </td>
                                         <td className="px-3 py-3 align-middle hidden md:table-cell">
-                                            <div className="font-medium text-dark-900 dark:text-dark-50 truncate max-w-50">
+                                            <div className="font-medium text-ob-ink truncate max-w-50">
                                                 {row.client_name}
                                             </div>
-                                            <div className="text-xs text-dark-500 dark:text-dark-400">
+                                            <div className="text-xs text-ob-ink-3">
                                                 {CLIENT_TYPE_LABEL[row.client_type] ? t(CLIENT_TYPE_LABEL[row.client_type]) : row.client_type}
                                             </div>
                                         </td>
                                         <td className="px-3 py-3 align-middle hidden sm:table-cell">
-                                            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs bg-secondary-100 dark:bg-dark-600 text-dark-700 dark:text-dark-300">
+                                            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs bg-ob-chip text-ob-ink">
                                                 {row.payment_method === 'cash' ? (
                                                     <Banknote className="w-3 h-3" />
                                                 ) : (
@@ -330,7 +333,7 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                                             </span>
                                         </td>
                                         <td className="px-3 py-3 align-middle text-right">
-                                            <span className="font-semibold text-green-600 dark:text-green-400 tabular-nums">
+                                            <span className="font-semibold text-ob-pos tabular-nums">
                                                 +{formatCurrency(row.amount)}
                                             </span>
                                         </td>
@@ -342,7 +345,7 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
                 )}
 
                 {data && data.last_page > 1 && (
-                    <div className="px-4 py-3 border-t border-secondary-200 dark:border-dark-600">
+                    <div className="px-4 py-3 border-t border-ob-line">
                         <Pagination
                             meta={data}
                             onPageChange={(page) => setFilters((p) => ({ ...p, page }))}
@@ -375,20 +378,22 @@ function SortableHeader({ label, column, current, direction, onSort, align = 'le
     const active = current === column;
     return (
         <th className={cn(
-            'px-3 py-3 text-xs font-semibold text-dark-500 dark:text-dark-400',
+            'px-3 py-3 text-xs font-semibold text-ob-ink-3',
             align === 'right' ? 'text-right' : 'text-left',
             className,
         )}>
-            <button
+            <Button
+                variant={null}
+                size={null}
                 onClick={() => onSort(column)}
                 className={cn(
-                    'inline-flex items-center gap-1 hover:text-dark-900 dark:hover:text-dark-50 transition-colors',
-                    active && 'text-primary-600 dark:text-primary-400',
+                    'gap-1 text-xs font-semibold hover:text-ob-ink transition-colors',
+                    active && 'text-ob-act',
                 )}
             >
                 {label}
                 <ArrowUpDown className={cn('w-3 h-3', active ? 'opacity-100' : 'opacity-40')} />
-            </button>
+            </Button>
         </th>
     );
 }
@@ -397,7 +402,7 @@ function TableSkeleton() {
     return (
         <div className="p-4 space-y-3">
             {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-12 bg-secondary-100/60 dark:bg-dark-600/40 rounded-lg animate-pulse" />
+                <div key={i} className="h-12 bg-ob-chip rounded-lg animate-pulse" />
             ))}
         </div>
     );

@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AttachmentPreviewButton } from '@/components/shared/file-preview-dialog';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -242,7 +243,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                                     {t('{{count}} filter aktif', { count: activeFilterCount })}
                                 </Badge>
                             )}
-                            <div className="text-sm text-dark-500 dark:text-dark-400">
+                            <div className="text-sm text-ob-ink-3">
                                 {data && data.total !== rows.length ? (
                                     <Trans
                                         i18nKey="Menampilkan <b>{{shown}}</b> dari <b>{{count}}</b> hasil"
@@ -265,7 +266,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                             variant="ghost"
                             size="sm"
                             onClick={() => setFilters(DEFAULT_FILTERS)}
-                            className="text-xs text-dark-500"
+                            className="text-xs text-ob-ink-3"
                         >
                             <X className="w-3.5 h-3.5" />
                             {t('Hapus filter')}
@@ -275,7 +276,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
             </div>
 
             {/* Table card */}
-            <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
+            <div className="bg-ob-card rounded-xl border border-ob-line overflow-hidden">
                 {loading ? (
                     <TableSkeleton />
                 ) : rows.length === 0 ? (
@@ -286,8 +287,9 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                     />
                 ) : (
                     <div className="overflow-x-auto">
+                        {/* desain-abaikan: tabel kustom (kepala terurut berfokus papan ketik, baris dapat dibuka); DataTable belum mendukung */}
                         <table className="w-full text-sm">
-                            <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
+                            <thead className="bg-ob-inner border-b border-ob-line">
                                 <tr>
                                     <th className="w-10 px-4 py-3">
                                         {rows.some(canDeleteRow) && (
@@ -301,7 +303,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                                         direction={filters.direction}
                                         onSort={onSort}
                                     />
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400 hidden md:table-cell">
+                                    <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3 hidden md:table-cell">
                                         {t('Kategori')}
                                     </th>
                                     <SortableHeader
@@ -323,15 +325,15 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                                     <th className="w-10 px-3 py-3" />
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
+                            <tbody className="divide-y divide-ob-line-soft">
                                 {rows.map((row) => (
                                     <tr
                                         key={row.id}
                                         className={cn(
                                             'group transition-colors',
                                             selected.includes(row.id)
-                                                ? 'bg-primary-50/50 dark:bg-primary-900/10'
-                                                : 'hover:bg-secondary-50/80 dark:hover:bg-dark-800/50',
+                                                ? 'bg-ob-act/12'
+                                                : 'hover:bg-ob-hover',
                                         )}
                                     >
                                         <td className="px-4 py-3 align-middle">
@@ -346,12 +348,12 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                                             <div className="flex items-start gap-3">
                                                 <TypeIcon type={row.transaction_type} />
                                                 <div className="min-w-0">
-                                                    <button type="button" onClick={() => openDetail(row)} className="block max-w-70 truncate rounded-md text-left font-medium text-dark-900 dark:text-dark-50 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill">
+                                                    <Button variant={null} size={null} type="button" onClick={() => openDetail(row)} className="block max-w-70 truncate rounded-lg text-left font-medium text-ob-ink hover:underline">
                                                         {row.description}
                                                         <span className="sr-only"> — {t('lihat rincian dan jurnal')}</span>
-                                                    </button>
+                                                    </Button>
                                                     {row.managed_by && <ManagedByNote managedBy={row.managed_by} className="mt-0.5" />}
-                                                    <div className="text-xs text-dark-500 dark:text-dark-400 flex items-center gap-2 mt-0.5">
+                                                    <div className="text-xs text-ob-ink-3 flex items-center gap-2 mt-0.5">
                                                         {row.reference_number && (
                                                             <span className="font-mono">{row.reference_number}</span>
                                                         )}
@@ -359,7 +361,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                                                             <AttachmentPreviewButton
                                                                 url={row.attachment_url}
                                                                 name={row.attachment_name}
-                                                                className="inline-flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:underline"
+                                                                className="inline-flex items-center gap-1 text-xs text-ob-act hover:underline"
                                                             />
                                                         )}
                                                     </div>
@@ -370,7 +372,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                                             {row.category ? (
                                                 <div>
                                                     {row.category.parent_label && (
-                                                        <div className="text-[11px] text-dark-400 dark:text-dark-500 truncate">
+                                                        <div className="text-[11px] text-ob-ink-3 truncate">
                                                             {row.category.parent_label}
                                                         </div>
                                                     )}
@@ -382,31 +384,40 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                                                     </div>
                                                 </div>
                                             ) : (
-                                                <span className="text-xs text-dark-400 dark:text-dark-500">—</span>
+                                                <span className="text-xs text-ob-ink-3">—</span>
                                             )}
                                         </td>
-                                        <td className="px-3 py-3 align-middle hidden sm:table-cell text-sm text-dark-700 dark:text-dark-300 whitespace-nowrap">
+                                        <td className="px-3 py-3 align-middle hidden sm:table-cell text-sm text-ob-ink whitespace-nowrap">
                                             {formatDate(row.transaction_date)}
                                         </td>
                                         <td className="px-3 py-3 align-middle text-right">
                                             <span className={cn(
                                                 'font-semibold tabular-nums',
                                                 row.transaction_type === 'credit'
-                                                    ? 'text-green-600 dark:text-green-400'
-                                                    : 'text-red-600 dark:text-red-400',
+                                                    ? 'text-ob-pos'
+                                                    : 'text-ob-neg',
                                             )}>
                                                 {row.transaction_type === 'credit' ? '+' : '−'}{formatCurrency(row.amount)}
                                             </span>
                                         </td>
                                         <td className="px-3 py-3 align-middle">
                                             {canDeleteRow(row) && (
-                                                <button
-                                                    onClick={() => setDeleteId(row.id)}
-                                                    className="p-1.5 rounded-lg text-dark-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                                                    title={t('Hapus')}
-                                                >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                </button>
+                                                <TooltipProvider delayDuration={300}>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon-sm"
+                                                                onClick={() => setDeleteId(row.id)}
+                                                                aria-label={t('Hapus')}
+                                                                className="hover:text-ob-late hover:bg-ob-late/12"
+                                                            >
+                                                                <Trash2 className="w-3.5 h-3.5" />
+                                                            </Button>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>{t('Hapus')}</TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
                                             )}
                                         </td>
                                     </tr>
@@ -417,7 +428,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
                 )}
 
                 {data && data.last_page > 1 && (
-                    <div className="px-4 py-3 border-t border-secondary-200 dark:border-dark-600">
+                    <div className="px-4 py-3 border-t border-ob-line">
                         <Pagination
                             meta={data}
                             onPageChange={(page) => setFilters((p) => ({ ...p, page }))}
@@ -429,10 +440,10 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
             {/* Floating bulk-action bar */}
             {selected.length > 0 && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-bottom-4 duration-200">
-                    <div className="bg-white dark:bg-dark-700 rounded-xl shadow-xl border border-secondary-200 dark:border-dark-600 px-4 py-3 flex items-center gap-4 min-w-80">
+                    <div className="bg-ob-card rounded-xl shadow-xl border border-ob-line px-4 py-3 flex items-center gap-4 min-w-80">
                         <div className="flex items-center gap-2">
                             <Badge variant="default">{selected.length}</Badge>
-                            <span className="text-sm font-medium text-dark-900 dark:text-dark-50">
+                            <span className="text-sm font-medium text-ob-ink">
                                 {t('transaksi dipilih', { count: selected.length })}
                             </span>
                         </div>
@@ -486,12 +497,12 @@ function TypeIcon({ type }: { type: 'credit' | 'debit' }) {
     return (
         <div className={cn(
             'h-8 w-8 rounded-lg flex items-center justify-center shrink-0',
-            isIn ? 'bg-green-100 dark:bg-green-900/30' : 'bg-red-100 dark:bg-red-900/30',
+            isIn ? 'bg-ob-pos/12' : 'bg-ob-neg/12',
         )}>
             {isIn ? (
-                <ArrowDownLeft className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <ArrowDownLeft className="w-4 h-4 text-ob-pos" />
             ) : (
-                <ArrowUpRight className="w-4 h-4 text-red-600 dark:text-red-400" />
+                <ArrowUpRight className="w-4 h-4 text-ob-neg" />
             )}
         </div>
     );
@@ -511,20 +522,22 @@ function SortableHeader({ label, column, current, direction, onSort, align = 'le
     const active = current === column;
     return (
         <th className={cn(
-            'px-3 py-3 text-xs font-semibold text-dark-500 dark:text-dark-400',
+            'px-3 py-3 text-xs font-semibold text-ob-ink-3',
             align === 'right' ? 'text-right' : 'text-left',
             className,
         )}>
-            <button
+            <Button
+                variant={null}
+                size={null}
                 onClick={() => onSort(column)}
                 className={cn(
-                    'inline-flex items-center gap-1 hover:text-dark-900 dark:hover:text-dark-50 transition-colors',
-                    active && 'text-primary-600 dark:text-primary-400',
+                    'gap-1 text-xs font-semibold hover:text-ob-ink transition-colors',
+                    active && 'text-ob-act',
                 )}
             >
                 {label}
                 <ArrowUpDown className={cn('w-3 h-3', active ? 'opacity-100' : 'opacity-40')} />
-            </button>
+            </Button>
         </th>
     );
 }
@@ -533,7 +546,7 @@ function TableSkeleton() {
     return (
         <div className="p-4 space-y-3">
             {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-12 bg-secondary-100/60 dark:bg-dark-600/40 rounded-lg animate-pulse" />
+                <div key={i} className="h-12 bg-ob-chip rounded-lg animate-pulse" />
             ))}
         </div>
     );

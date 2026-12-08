@@ -323,7 +323,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                                     {t('{{count}} filter aktif', { count: activeFilterCount })}
                                 </Badge>
                             )}
-                            <span className="text-sm text-dark-500 dark:text-dark-400">
+                            <span className="text-sm text-ob-ink-3">
                                 <Trans
                                     i18nKey="Menampilkan <b>{{shown}}</b> dari <b>{{count}}</b> hasil"
                                     count={pagination.total}
@@ -344,7 +344,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                 {isAdjustments ? (
                     <AdjustmentsTable rows={adjustments} pagination={pagination} onOpen={openAdjustment} onPageChange={(page) => apply({ page })} />
                 ) : (
-                <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
+                <div className="bg-ob-card rounded-xl border border-ob-line overflow-hidden">
                     {rows.length === 0 ? (
                         <EmptyState
                             icon={<ArrowLeftRight className="w-7 h-7" />}
@@ -353,30 +353,31 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                         />
                     ) : (
                         <div className="overflow-x-auto">
+                            {/* desain-abaikan: tabel kustom (kepala terurut berfokus papan ketik, baris dapat dibuka); DataTable belum mendukung */}
                             <table className="w-full text-sm">
-                                <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
+                                <thead className="bg-ob-inner border-b border-ob-line">
                                     <tr>
                                         <th className="w-10 px-4 py-3">
                                             <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
                                         </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
+                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3">
                                             {t('Tanggal')}
                                         </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
+                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3">
                                             {t('Alur Transfer')}
                                         </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400 hidden lg:table-cell">
+                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3 hidden lg:table-cell">
                                             {t('Deskripsi')}
                                         </th>
-                                        <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400">
+                                        <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-3">
                                             {t('Jumlah')}
                                         </th>
-                                        <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400 hidden md:table-cell">
+                                        <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-3 hidden md:table-cell">
                                             {t('Total Keluar')}
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
+                                <tbody className="divide-y divide-ob-line-soft">
                                     {rows.map((row) => (
                                         <tr
                                             key={row.id}
@@ -384,8 +385,8 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                                             className={cn(
                                                 'transition-colors cursor-pointer',
                                                 selected.includes(row.id)
-                                                    ? 'bg-primary-50/50 dark:bg-primary-900/10'
-                                                    : 'hover:bg-secondary-50/80 dark:hover:bg-dark-800/50',
+                                                    ? 'bg-ob-act/12'
+                                                    : 'hover:bg-ob-hover',
                                             )}
                                         >
                                             <td className="px-4 py-3 align-middle" onClick={(e) => e.stopPropagation()}>
@@ -394,10 +395,10 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                                                     onCheckedChange={() => toggleOne(row.id)}
                                                 />
                                             </td>
-                                            <td className="px-3 py-3 align-middle whitespace-nowrap text-sm text-dark-700 dark:text-dark-300">
+                                            <td className="px-3 py-3 align-middle whitespace-nowrap text-sm text-ob-ink">
                                                 <div>{formatDate(row.transaction_date)}</div>
                                                 {row.reference_number && (
-                                                    <div className="text-[11px] text-dark-400 dark:text-dark-500 font-mono mt-0.5">
+                                                    <div className="text-[11px] text-ob-ink-3 font-mono mt-0.5">
                                                         {row.reference_number}
                                                     </div>
                                                 )}
@@ -405,12 +406,12 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                                             <td className="px-3 py-3 align-middle">
                                                 <div className="flex items-center gap-2 min-w-0">
                                                     <AccountChip account={row.from_account} tone="red" />
-                                                    <ArrowRight className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                                                    <ArrowRight className="w-3.5 h-3.5 text-ob-ink-2 shrink-0" />
                                                     <AccountChip account={row.to_account} tone="green" />
                                                 </div>
                                             </td>
                                             <td className="px-3 py-3 align-middle hidden lg:table-cell">
-                                                <div className="text-sm text-dark-700 dark:text-dark-300 truncate max-w-72">
+                                                <div className="text-sm text-ob-ink truncate max-w-72">
                                                     {row.description || '—'}
                                                 </div>
                                                 {row.attachment_url && (
@@ -421,16 +422,16 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                                                 )}
                                             </td>
                                             <td className="px-3 py-3 align-middle text-right">
-                                                <span className="font-semibold text-purple-600 dark:text-purple-400 tabular-nums">
+                                                <span className="font-semibold text-ob-ink-2 tabular-nums">
                                                     {formatCurrency(row.amount)}
                                                 </span>
                                             </td>
                                             <td className="px-3 py-3 align-middle text-right hidden md:table-cell">
-                                                <div className="text-sm font-semibold text-dark-900 dark:text-dark-50 tabular-nums">
+                                                <div className="text-sm font-semibold text-ob-ink tabular-nums">
                                                     {formatCurrency(row.total_debit)}
                                                 </div>
                                                 {row.admin_fee > 0 && (
-                                                    <div className="text-[11px] text-dark-500 dark:text-dark-400">
+                                                    <div className="text-[11px] text-ob-ink-3">
                                                         {t('+ admin {{amount}}', { amount: formatCurrency(row.admin_fee) })}
                                                     </div>
                                                 )}
@@ -443,7 +444,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                     )}
 
                     {pagination.last_page > 1 && (
-                        <div className="px-4 py-3 border-t border-secondary-200 dark:border-dark-600">
+                        <div className="px-4 py-3 border-t border-ob-line">
                             <Pagination meta={pagination} onPageChange={(page) => apply({ page })} />
                         </div>
                     )}
@@ -453,10 +454,10 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
 
             {selected.length > 0 && !isAdjustments && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-bottom-4 duration-200">
-                    <div className="bg-white dark:bg-dark-700 rounded-xl shadow-xl border border-secondary-200 dark:border-dark-600 px-4 py-3 flex items-center gap-4 min-w-80">
+                    <div className="bg-ob-card rounded-xl shadow-xl border border-ob-line px-4 py-3 flex items-center gap-4 min-w-80">
                         <div className="flex items-center gap-2">
                             <Badge variant="default">{selected.length}</Badge>
-                            <span className="text-sm font-medium text-dark-900 dark:text-dark-50">
+                            <span className="text-sm font-medium text-ob-ink">
                                 {t('transfer dipilih', { count: selected.length })}
                             </span>
                         </div>
@@ -541,6 +542,7 @@ function AdjustmentsTable({ rows, pagination, onOpen, onPageChange }: Adjustment
     return (
         <div className="overflow-hidden rounded-3xl border border-ob-line bg-ob-card">
             <div className="overflow-x-auto">
+                {/* desain-abaikan: tabel kustom (kepala terurut berfokus papan ketik, baris dapat dibuka); DataTable belum mendukung */}
                 <table className="w-full text-sm">
                     <thead className="border-b border-ob-line bg-ob-inner">
                         <tr>
@@ -595,14 +597,14 @@ interface AccountChipProps {
 
 function AccountChip({ account, tone }: AccountChipProps) {
     const toneMap = {
-        red: 'border-red-200 dark:border-red-900/40 bg-red-50/60 dark:bg-red-900/10 text-red-700 dark:text-red-300',
-        green: 'border-green-200 dark:border-green-900/40 bg-green-50/60 dark:bg-green-900/10 text-green-700 dark:text-green-300',
+        red: 'border-ob-neg/30 bg-ob-neg/12 text-ob-neg',
+        green: 'border-ob-pos/30 bg-ob-pos/12 text-ob-pos',
     };
     if (!account) {
-        return <span className="text-xs text-dark-400 dark:text-dark-500 italic">{t('tidak diketahui')}</span>;
+        return <span className="text-xs text-ob-ink-3 italic">{t('tidak diketahui')}</span>;
     }
     return (
-        <div className={cn('inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs min-w-0 max-w-44', toneMap[tone])}>
+        <div className={cn('inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs min-w-0 max-w-44', toneMap[tone])}>
             <Building2 className="w-3 h-3 shrink-0" />
             <span className="truncate font-medium">{account.account_name}</span>
         </div>

@@ -14,20 +14,20 @@ interface Props {
 }
 
 const TONE = {
-    green: { accent: 'bg-green-500', icon: 'text-green-500', value: 'text-green-600 dark:text-green-400' },
-    red: { accent: 'bg-red-500', icon: 'text-red-500', value: 'text-red-600 dark:text-red-400' },
-    purple: { accent: 'bg-purple-500', icon: 'text-purple-500', value: 'text-purple-600 dark:text-purple-400' },
+    green: { accent: 'bg-ob-pos', icon: 'text-ob-pos', value: 'text-ob-pos' },
+    red: { accent: 'bg-ob-neg', icon: 'text-ob-neg', value: 'text-ob-neg' },
+    purple: { accent: 'bg-ob-ink-3', icon: 'text-ob-ink-2', value: 'text-ob-ink-2' },
 };
 
 export function CashFlowStatsBar({ stats, period, primaryLabel, primaryTone }: Props) {
     const tone = TONE[primaryTone];
     return (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card className="overflow-hidden hover:shadow-md transition-shadow">
+            <Card className="overflow-hidden">
                 <div className={cn('h-1', tone.accent)} />
                 <CardContent className="p-5">
                     <div className="flex items-start justify-between mb-3">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-dark-500 dark:text-dark-400 leading-none">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-ob-ink-3 leading-none">
                             {primaryLabel}
                         </p>
                         <TrendingUp className={cn('w-5 h-5 shrink-0', tone.icon)} />
@@ -35,43 +35,43 @@ export function CashFlowStatsBar({ stats, period, primaryLabel, primaryTone }: P
                     <p className={cn('text-2xl font-bold tabular-nums leading-none', tone.value)}>
                         {formatCurrency(stats.total_amount)}
                     </p>
-                    <p className="text-xs text-dark-500 dark:text-dark-400 mt-2">
+                    <p className="text-xs text-ob-ink-3 mt-2">
                         {t('Total transaksi terfilter')}
                     </p>
                 </CardContent>
             </Card>
 
-            <Card className="overflow-hidden hover:shadow-md transition-shadow">
-                <div className="h-1 bg-blue-500" />
+            <Card className="overflow-hidden">
+                <div className="h-1 bg-ob-act" />
                 <CardContent className="p-5">
                     <div className="flex items-start justify-between mb-3">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-dark-500 dark:text-dark-400 leading-none">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-ob-ink-3 leading-none">
                             {t('Jumlah Transaksi')}
                         </p>
-                        <FileText className="w-5 h-5 text-blue-500 shrink-0" />
+                        <FileText className="w-5 h-5 text-ob-act shrink-0" />
                     </div>
-                    <p className="text-2xl font-bold text-dark-900 dark:text-dark-50 tabular-nums leading-none">
+                    <p className="text-2xl font-bold text-ob-ink tabular-nums leading-none">
                         {stats.total_count.toLocaleString('id-ID')}
                     </p>
-                    <p className="text-xs text-dark-500 dark:text-dark-400 mt-2">
+                    <p className="text-xs text-ob-ink-3 mt-2">
                         {t('Catatan tersaring')}
                     </p>
                 </CardContent>
             </Card>
 
-            <Card className="overflow-hidden hover:shadow-md transition-shadow">
-                <div className="h-1 bg-emerald-500" />
+            <Card className="overflow-hidden">
+                <div className="h-1 bg-ob-pos" />
                 <CardContent className="p-5">
                     <div className="flex items-start justify-between mb-3">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-dark-500 dark:text-dark-400 leading-none">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-ob-ink-3 leading-none">
                             {t('Periode')}
                         </p>
-                        <Calendar className="w-5 h-5 text-emerald-500 shrink-0" />
+                        <Calendar className="w-5 h-5 text-ob-pos shrink-0" />
                     </div>
-                    <p className="text-2xl font-bold text-dark-900 dark:text-dark-50 leading-none truncate">
+                    <p className="text-2xl font-bold text-ob-ink leading-none truncate">
                         {period}
                     </p>
-                    <p className="text-xs text-dark-500 dark:text-dark-400 mt-2">
+                    <p className="text-xs text-ob-ink-3 mt-2">
                         {t('Rentang aktif')}
                     </p>
                 </CardContent>

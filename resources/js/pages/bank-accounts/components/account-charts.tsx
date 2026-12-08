@@ -1,7 +1,9 @@
 import { ArrowDownLeft, ArrowUpRight, BarChart3, MinusCircle, PieChart, PlusCircle, X } from 'lucide-react';
 import * as React from 'react';
 import ReactApexChart from 'react-apexcharts';
+import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn, formatCurrency } from '@/lib/utils';
 import type { AccountDetail } from '../types';
 import { t } from '@/i18n';
@@ -139,8 +141,8 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
         <div className="space-y-4">
             {/* Period header + filter */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs text-dark-500 dark:text-dark-400">
-                    <span className="inline-block w-1 h-4 rounded-full bg-primary-500" />
+                <div className="flex items-center gap-2 text-xs text-ob-ink-3">
+                    <span className="inline-block w-1 h-4 rounded-full bg-ob-act-fill" />
                     <span className="font-medium">
                         {period.is_all_time ? t('Semua Waktu') : t('Periode: {{label}}', { label: period.label })}
                     </span>
@@ -156,13 +158,21 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
                         />
                     </div>
                     {selectedMonth && (
-                        <button
-                            onClick={() => onMonthChange('')}
-                            className="h-8 w-8 inline-flex items-center justify-center rounded-md text-dark-400 hover:text-dark-700 dark:hover:text-dark-200 hover:bg-secondary-100 dark:hover:bg-dark-600 transition-colors"
-                            title={t('Kembali ke semua waktu')}
-                        >
-                            <X className="w-4 h-4" />
-                        </button>
+                        <TooltipProvider delayDuration={300}>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        onClick={() => onMonthChange('')}
+                                        aria-label={t('Kembali ke semua waktu')}
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>{t('Kembali ke semua waktu')}</TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
                     )}
                 </div>
             </div>
@@ -193,27 +203,27 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
             {/* Charts grid */}
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
                 {/* Bar chart */}
-                <div className="lg:col-span-3 bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 p-4 lg:p-5">
+                <div className="lg:col-span-3 bg-ob-card rounded-xl border border-ob-line p-4 lg:p-5">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 bg-blue-50 dark:bg-blue-900/20 rounded-xl flex items-center justify-center shrink-0">
-                                <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                            <div className="h-9 w-9 bg-ob-act/12 rounded-xl flex items-center justify-center shrink-0">
+                                <BarChart3 className="w-5 h-5 text-ob-act" />
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-dark-900 dark:text-dark-50">
+                                <h3 className="text-sm font-semibold text-ob-ink">
                                     {t('Pemasukan vs Pengeluaran')}
                                 </h3>
-                                <p className="text-xs text-dark-500 dark:text-dark-400">{t('12 bulan terakhir')}</p>
+                                <p className="text-xs text-ob-ink-3">{t('12 bulan terakhir')}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3 text-xs">
                             <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 bg-green-500 rounded-full" />
-                                <span className="text-dark-500 dark:text-dark-400">{t('Masuk', { context: 'arah' })}</span>
+                                <span className="w-2.5 h-2.5 bg-ob-pos rounded-full" />
+                                <span className="text-ob-ink-3">{t('Masuk', { context: 'arah' })}</span>
                             </span>
                             <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 bg-red-500 rounded-full" />
-                                <span className="text-dark-500 dark:text-dark-400">{t('Keluar', { context: 'arah' })}</span>
+                                <span className="w-2.5 h-2.5 bg-ob-neg rounded-full" />
+                                <span className="text-ob-ink-3">{t('Keluar', { context: 'arah' })}</span>
                             </span>
                         </div>
                     </div>
@@ -221,16 +231,16 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
                 </div>
 
                 {/* Donut chart */}
-                <div className="lg:col-span-2 bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 p-4 lg:p-5">
+                <div className="lg:col-span-2 bg-ob-card rounded-xl border border-ob-line p-4 lg:p-5">
                     <div className="flex items-center gap-3 mb-4">
-                        <div className="h-9 w-9 bg-purple-50 dark:bg-purple-900/20 rounded-xl flex items-center justify-center shrink-0">
-                            <PieChart className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                        <div className="h-9 w-9 bg-ob-chip rounded-xl flex items-center justify-center shrink-0">
+                            <PieChart className="w-5 h-5 text-ob-ink-2" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-semibold text-dark-900 dark:text-dark-50">
+                            <h3 className="text-sm font-semibold text-ob-ink">
                                 {t('Rincian per Kategori')}
                             </h3>
-                            <p className="text-xs text-dark-500 dark:text-dark-400">
+                            <p className="text-xs text-ob-ink-3">
                                 {period.is_all_time ? t('Pengeluaran semua waktu') : t('Pengeluaran {{label}}', { label: period.label })}
                             </p>
                         </div>
@@ -252,17 +262,17 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
                                             <div className="flex items-center gap-2 min-w-0">
                                                 <span
                                                     className="w-2 h-2 rounded-full shrink-0"
-                                                    style={{ backgroundColor: DONUT_COLORS[i] ?? '#9ca3af' }}
+                                                    style={{ backgroundColor: DONUT_COLORS[i] ?? 'var(--ob-ink-3)' }}
                                                 />
-                                                <span className="text-dark-600 dark:text-dark-400 truncate">
+                                                <span className="text-ob-ink-2 truncate">
                                                     {cat.name}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2 shrink-0">
-                                                <span className="font-medium text-dark-900 dark:text-dark-50 tabular-nums">
+                                                <span className="font-medium text-ob-ink tabular-nums">
                                                     {formatCurrency(cat.total)}
                                                 </span>
-                                                <span className="text-dark-400 dark:text-dark-500 w-8 text-right tabular-nums">
+                                                <span className="text-ob-ink-3 w-8 text-right tabular-nums">
                                                     {pct}%
                                                 </span>
                                             </div>
@@ -274,10 +284,10 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
                     ) : (
                         <div className="h-[200px] flex items-center justify-center text-center">
                             <div>
-                                <div className="w-12 h-12 bg-secondary-100 dark:bg-dark-600 rounded-full flex items-center justify-center mx-auto mb-3">
-                                    <PieChart className="w-6 h-6 text-dark-400 dark:text-dark-500" />
+                                <div className="w-12 h-12 bg-ob-chip rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <PieChart className="w-6 h-6 text-ob-ink-3" />
                                 </div>
-                                <p className="text-sm text-dark-500 dark:text-dark-400">
+                                <p className="text-sm text-ob-ink-3">
                                     {t('Belum ada data kategori')}
                                 </p>
                             </div>
@@ -302,36 +312,36 @@ interface StatPillProps {
 function StatPill({ icon, label, value, tone, prefix }: StatPillProps) {
     const toneMap = {
         green: {
-            bg: 'bg-green-50 dark:bg-green-900/20',
-            border: 'border-green-100 dark:border-green-900/30',
-            iconBg: 'bg-green-100 dark:bg-green-900/40',
-            iconText: 'text-green-600 dark:text-green-400',
-            label: 'text-green-600 dark:text-green-400',
-            value: 'text-green-700 dark:text-green-300',
+            bg: 'bg-ob-pos/12',
+            border: 'border-ob-pos/30',
+            iconBg: 'bg-ob-pos/12',
+            iconText: 'text-ob-pos',
+            label: 'text-ob-pos',
+            value: 'text-ob-pos',
         },
         red: {
-            bg: 'bg-red-50 dark:bg-red-900/20',
-            border: 'border-red-100 dark:border-red-900/30',
-            iconBg: 'bg-red-100 dark:bg-red-900/40',
-            iconText: 'text-red-600 dark:text-red-400',
-            label: 'text-red-600 dark:text-red-400',
-            value: 'text-red-700 dark:text-red-300',
+            bg: 'bg-ob-neg/12',
+            border: 'border-ob-neg/30',
+            iconBg: 'bg-ob-neg/12',
+            iconText: 'text-ob-neg',
+            label: 'text-ob-neg',
+            value: 'text-ob-neg',
         },
         blue: {
-            bg: 'bg-blue-50 dark:bg-blue-900/20',
-            border: 'border-blue-100 dark:border-blue-900/30',
-            iconBg: 'bg-blue-100 dark:bg-blue-900/40',
-            iconText: 'text-blue-600 dark:text-blue-400',
-            label: 'text-blue-600 dark:text-blue-400',
-            value: 'text-blue-700 dark:text-blue-300',
+            bg: 'bg-ob-act/12',
+            border: 'border-ob-act/30',
+            iconBg: 'bg-ob-act/12',
+            iconText: 'text-ob-act',
+            label: 'text-ob-act',
+            value: 'text-ob-act',
         },
         orange: {
-            bg: 'bg-orange-50 dark:bg-orange-900/20',
-            border: 'border-orange-100 dark:border-orange-900/30',
-            iconBg: 'bg-orange-100 dark:bg-orange-900/40',
-            iconText: 'text-orange-600 dark:text-orange-400',
-            label: 'text-orange-600 dark:text-orange-400',
-            value: 'text-orange-700 dark:text-orange-300',
+            bg: 'bg-ob-neg/12',
+            border: 'border-ob-neg/30',
+            iconBg: 'bg-ob-neg/12',
+            iconText: 'text-ob-neg',
+            label: 'text-ob-neg',
+            value: 'text-ob-neg',
         },
     };
     const tones = toneMap[tone];
