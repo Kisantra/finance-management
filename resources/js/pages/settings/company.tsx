@@ -26,8 +26,10 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Textarea } from '@/components/ui/textarea';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { FileUpload } from '@/components/shared/file-upload';
 import { FormSection } from '@/components/shared/form-section';
@@ -158,10 +160,10 @@ const bankOptions = (): AutocompleteOption[] =>
     }));
 
 const COLOR_MAP: Record<string, { bg: string; text: string }> = {
-    blue: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-600 dark:text-blue-400' },
-    purple: { bg: 'bg-purple-50 dark:bg-purple-900/20', text: 'text-purple-600 dark:text-purple-400' },
-    green: { bg: 'bg-green-50 dark:bg-green-900/20', text: 'text-green-600 dark:text-green-400' },
-    orange: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-600 dark:text-orange-400' },
+    blue: { bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
+    purple: { bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
+    green: { bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
+    orange: { bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
 };
 
 export default function CompanySettings() {
@@ -256,10 +258,10 @@ export default function CompanySettings() {
                     {missingFields.length > 0 && (
                         <div
                             role="alert"
-                            className="rounded-xl border border-yellow-200 dark:border-yellow-900/50 bg-yellow-50 dark:bg-yellow-950/20 p-4 flex items-start gap-3"
+                            className="rounded-2xl border border-ob-wait/35 bg-ob-wait/10 p-4 flex items-start gap-3"
                         >
-                            <Info className="w-4 h-4 text-yellow-700 dark:text-yellow-400 shrink-0 mt-0.5" />
-                            <div className="text-sm text-yellow-900 dark:text-yellow-200">
+                            <Info className="w-4 h-4 text-ob-wait shrink-0 mt-0.5" />
+                            <div className="text-sm text-ob-ink">
                                 <p className="font-semibold">{t('Lengkapi profil perusahaan sebelum melanjutkan')}</p>
                                 <p className="mt-1">
                                     {t('Perusahaan ini belum bisa dipakai siapa pun sampai profilnya disimpan. Yang masih kosong: {{fields}}.', {
@@ -290,7 +292,7 @@ export default function CompanySettings() {
                                 placeholder={t('mis. KSN')}
                             />
                         </div>
-                        <p className="text-xs text-dark-500 dark:text-dark-400 -mt-2">
+                        <p className="text-xs text-ob-ink-3 -mt-2">
                             {t('Singkatan menjadi kode perusahaan di nomor invoice ({{token}}) dan nomor pengajuan dana, 2-10 huruf.', { token: '{PT}' })}
                             {lastInvoiceNumber && (
                                 <>
@@ -298,7 +300,7 @@ export default function CompanySettings() {
                                     <Trans
                                         i18nKey="Nomor invoice terakhir: <kode>{{number}}</kode>. Samakan kodenya supaya nomor berikutnya tetap bersambung."
                                         values={{ number: lastInvoiceNumber }}
-                                        components={{ kode: <span className="font-mono text-dark-700 dark:text-dark-200" /> }}
+                                        components={{ kode: <span className="font-mono text-ob-ink-2" /> }}
                                     />
                                 </>
                             )}
@@ -367,15 +369,15 @@ export default function CompanySettings() {
                         description={t('Untuk klien yang membayar dalam USD. Pembukuan tetap Rupiah dengan kurs yang diisi manual di tiap invoice.')}
                     >
                         <div className="flex flex-col gap-1.5">
-                            <label className="flex items-center gap-3 cursor-pointer">
+                            <Label className="flex items-center gap-3 cursor-pointer leading-normal">
                                 <Checkbox
                                     checked={data.foreign_currency_enabled}
                                     onCheckedChange={(c) => setData('foreign_currency_enabled', Boolean(c))}
                                 />
-                                <span className="text-sm text-dark-900 dark:text-dark-50">
+                                <span className="text-sm text-ob-ink">
                                     <Trans i18nKey="Perusahaan ini bisa <b>menagih dalam USD</b>" components={{ b: <strong /> }} />
                                 </span>
-                            </label>
+                            </Label>
                             <p className="pl-7 text-[13px] text-ob-ink-2">
                                 {t('Editor invoice menampilkan mata uang tagihan, kurs, dan harga USD per baris; pembayaran tagihan USD dicatat dalam USD dengan kurs saat diterima. Mematikannya tidak mengubah invoice yang sudah ber-USD.')}
                             </p>
@@ -389,15 +391,15 @@ export default function CompanySettings() {
                             description={t('Dokumen tagihan selain invoice, mis. untuk menagih kembali biaya yang dibayar atas nama klien.')}
                         >
                             <div className="flex flex-col gap-1.5">
-                                <label className="flex items-center gap-3 cursor-pointer">
+                                <Label className="flex items-center gap-3 cursor-pointer leading-normal">
                                     <Checkbox
                                         checked={data.debit_note_enabled}
                                         onCheckedChange={(c) => setData('debit_note_enabled', Boolean(c))}
                                     />
-                                    <span className="text-sm text-dark-900 dark:text-dark-50">
+                                    <span className="text-sm text-ob-ink">
                                         <Trans i18nKey="Perusahaan ini menerbitkan <b>Debit Note</b>" components={{ b: <strong /> }} />
                                     </span>
-                                </label>
+                                </Label>
                                 <p className="pl-7 text-[13px] text-ob-ink-2">
                                     {t('Editor invoice menampilkan pilihan jenis dokumen Invoice / Debit Note. Selama mati, dokumen baru selalu invoice; Debit Note yang sudah ada tetap bisa dibuka dan diubah.')}
                                 </p>
@@ -412,12 +414,12 @@ export default function CompanySettings() {
                             description={t('Saran dan analisis dari AI untuk perusahaan ini. AI hanya mengusulkan; semua perubahan data tetap disetujui pengguna.')}
                         >
                             <div className="flex flex-col gap-1.5">
-                                <label className="flex items-center gap-3 cursor-pointer">
+                                <Label className="flex items-center gap-3 cursor-pointer leading-normal">
                                     <Checkbox checked={data.ai_enabled} onCheckedChange={(c) => setData('ai_enabled', Boolean(c))} />
-                                    <span className="text-sm text-dark-900 dark:text-dark-50">
+                                    <span className="text-sm text-ob-ink">
                                         <Trans i18nKey="Nyalakan <b>fitur AI</b> untuk perusahaan ini" components={{ b: <strong /> }} />
                                     </span>
-                                </label>
+                                </Label>
                                 <p className="pl-7 text-[13px] text-ob-ink-2">
                                     {t('Data yang diperlukan dikirim ke penyedia AI (Anthropic) saat fitur dipakai, sebisa mungkin dalam bentuk ringkasan. Hanya peran berizin "Pakai fitur AI" yang bisa memakainya.')}
                                 </p>
@@ -440,7 +442,7 @@ export default function CompanySettings() {
                         description={t('Rekening tujuan transfer yang tercetak di invoice, sesuai urutan di sini.')}
                     >
                         {data.bank_accounts.length === 0 && (
-                            <p className="text-sm text-dark-500 dark:text-dark-400">
+                            <p className="text-sm text-ob-ink-2">
                                 {t('Belum ada rekening. Invoice tercetak tanpa rekening tujuan transfer.')}
                             </p>
                         )}
@@ -520,7 +522,7 @@ export default function CompanySettings() {
                             )}
                             </div>
                         ))}
-                        {errors.bank_accounts && <p className="text-xs text-red-600 dark:text-red-400">{errors.bank_accounts}</p>}
+                        {errors.bank_accounts && <p className="text-xs text-ob-late">{errors.bank_accounts}</p>}
                         {data.bank_accounts.length < MAX_BANK_ACCOUNTS && (
                             <Button
                                 type="button"
@@ -541,15 +543,15 @@ export default function CompanySettings() {
                         title={t('Status PKP & Pajak')}
                         description={t('Selama PKP aktif, invoice baru bisa ditagih PPN (sakelar di editor invoice). Mematikan PKP tidak mengubah invoice yang sudah ber-PPN; tarif tersimpan di tiap invoice.')}
                     >
-                        <label className="flex items-center gap-3 cursor-pointer">
+                        <Label className="flex items-center gap-3 cursor-pointer leading-normal">
                             <Checkbox
                                 checked={data.is_pkp}
                                 onCheckedChange={(c) => setData('is_pkp', Boolean(c))}
                             />
-                            <span className="text-sm text-dark-900 dark:text-dark-50">
+                            <span className="text-sm text-ob-ink">
                                 <Trans i18nKey="Perusahaan adalah <b>Pengusaha Kena Pajak (PKP)</b>" components={{ b: <strong /> }} />
                             </span>
-                        </label>
+                        </Label>
 
                         {data.is_pkp && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -574,15 +576,15 @@ export default function CompanySettings() {
                         )}
 
                         <div className="flex flex-col gap-1.5">
-                            <label className="flex items-center gap-3 cursor-pointer">
+                            <Label className="flex items-center gap-3 cursor-pointer leading-normal">
                                 <Checkbox
                                     checked={data.pph_enabled}
                                     onCheckedChange={(c) => setData('pph_enabled', Boolean(c))}
                                 />
-                                <span className="text-sm text-dark-900 dark:text-dark-50">
+                                <span className="text-sm text-ob-ink">
                                     <Trans i18nKey="Klien memotong <b>PPh 23</b> dari invoice perusahaan ini" components={{ b: <strong /> }} />
                                 </span>
-                            </label>
+                            </Label>
                             <p className="pl-7 text-[13px] text-ob-ink-2">
                                 {t('Editor invoice menampilkan sakelar PPh 23 dan memotongnya otomatis; pilihan per klien diingat. Mematikannya tidak mengubah invoice yang sudah dipotong.')}
                             </p>
@@ -616,36 +618,46 @@ export default function CompanySettings() {
                                 return (
                                     <div
                                         key={key}
-                                        className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-800/40 p-4 space-y-3"
+                                        className="rounded-2xl border border-ob-line bg-ob-inner p-4 space-y-3"
                                     >
                                         <div className="flex items-center gap-3">
                                             <div className={cn('h-10 w-10 rounded-xl flex items-center justify-center shrink-0', colors.bg)}>
                                                 <Icon className={cn('w-5 h-5', colors.text)} />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <h4 className="text-sm font-semibold text-dark-900 dark:text-dark-50">{t(meta.label)}</h4>
-                                                <p className="text-xs text-dark-500 dark:text-dark-400 truncate">{t(meta.description)}</p>
+                                                <h4 className="text-sm font-semibold text-ob-ink">{t(meta.label)}</h4>
+                                                <p className="text-xs text-ob-ink-3 truncate">{t(meta.description)}</p>
                                             </div>
                                         </div>
 
                                         {currentUrl && (
-                                            <div className="rounded-lg bg-secondary-50/80 dark:bg-dark-800 p-2 flex items-center justify-between gap-2">
-                                                <button
+                                            <div className="rounded-xl bg-ob-chip p-2 flex items-center justify-between gap-2">
+                                                <Button
                                                     type="button"
+                                                    variant="link"
                                                     onClick={() => setPreviewAsset(key)}
-                                                    className="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400 hover:underline truncate"
+                                                    className="min-w-0 justify-start gap-2 text-xs"
                                                 >
                                                     <ImageIcon className="w-3.5 h-3.5 shrink-0" />
                                                     <span className="truncate">{t('Lihat file saat ini')}</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setDeletingAsset(key)}
-                                                    className="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded p-1"
-                                                    title={t('Hapus file')}
-                                                >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                </button>
+                                                </Button>
+                                                <TooltipProvider delayDuration={300}>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button
+                                                            type="button"
+                                                            variant="red"
+                                                            size="icon-sm"
+                                                            onClick={() => setDeletingAsset(key)}
+                                                            className="h-7 w-7 shrink-0"
+                                                            aria-label={t('Hapus file')}
+                                                        >
+                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>{t('Hapus file')}</TooltipContent>
+                                                </Tooltip>
+                                                </TooltipProvider>
                                             </div>
                                         )}
 
@@ -663,24 +675,24 @@ export default function CompanySettings() {
                     </FormSection>
 
                     {company?.logo_url && (
-                        <div className="rounded-xl border border-primary-200 dark:border-primary-900/50 bg-primary-50/70 dark:bg-primary-950/20 p-4 flex items-start gap-3">
-                            <Info className="w-4 h-4 text-primary-600 dark:text-primary-400 shrink-0 mt-0.5" />
-                            <div className="flex-1 text-xs text-primary-900 dark:text-primary-200">
+                        <div className="rounded-2xl border border-ob-act/30 bg-ob-act/10 p-4 flex items-start gap-3">
+                            <Info className="w-4 h-4 text-ob-act shrink-0 mt-0.5" />
+                            <div className="flex-1 text-xs text-ob-ink">
                                 <p className="font-semibold mb-1">{t('Buat Ulang Favicon')}</p>
                                 <p className="mb-2">{t('Setelah mengganti logo, jalankan perintah berikut untuk membuat ulang favicon:')}</p>
-                                <code className="block px-3 py-2 bg-white dark:bg-dark-900 rounded-lg text-xs font-mono text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800">
+                                <code className="block px-3 py-2 bg-ob-card rounded-xl text-xs font-mono text-ob-ink-2 border border-ob-line">
                                     php artisan favicon:generate
                                 </code>
                             </div>
                         </div>
                     )}
 
-                    <div className="flex items-center gap-3 pt-4 border-t border-secondary-200 dark:border-dark-600">
+                    <div className="flex items-center gap-3 pt-4 border-t border-ob-line">
                         <Button type="submit" variant="primary" loading={processing}>
                             {t('Simpan Perubahan')}
                         </Button>
                         {recentlySuccessful && (
-                            <span className="text-sm text-green-600 dark:text-green-400">{t('Tersimpan')}</span>
+                            <span className="text-sm text-ob-pos">{t('Tersimpan')}</span>
                         )}
                     </div>
                 </form>
@@ -695,7 +707,7 @@ export default function CompanySettings() {
                         </DialogTitle>
                     </DialogHeader>
                     {previewAsset && company && (
-                        <div className="p-4 bg-secondary-50 dark:bg-dark-800 rounded-xl">
+                        <div className="p-4 bg-ob-inner rounded-2xl">
                             <img
                                 src={company[`${previewAsset}_url` as keyof Company] as string}
                                 alt={t(ASSET_META[previewAsset].label)}

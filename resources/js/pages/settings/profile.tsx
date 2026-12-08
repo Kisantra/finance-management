@@ -90,20 +90,21 @@ export default function ProfileSettings() {
                     />
 
                     {user.must_verify_email && user.email_verified_at === null && (
-                        <div className="rounded-xl border border-yellow-200 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-900/20 p-4">
+                        <div className="rounded-2xl border border-ob-wait/35 bg-ob-wait/10 p-4">
                             <div className="flex items-start gap-3">
-                                <AlertTriangle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
-                                <div className="flex-1 text-sm text-yellow-900 dark:text-yellow-100">
+                                <AlertTriangle className="w-5 h-5 text-ob-wait shrink-0 mt-0.5" />
+                                <div className="flex-1 text-sm text-ob-ink">
                                     <p>{t('Alamat email Anda belum diverifikasi.')}</p>
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="link"
                                         onClick={resendVerification}
-                                        className="mt-2 font-medium underline hover:no-underline text-yellow-700 dark:text-yellow-200"
+                                        className="mt-2 font-medium text-ob-wait"
                                     >
                                         {t('Kirim ulang email verifikasi')}
-                                    </button>
+                                    </Button>
                                     {status === 'verification-link-sent' && (
-                                        <p className="mt-2 text-green-700 dark:text-green-400 font-medium">
+                                        <p className="mt-2 text-ob-pos font-medium">
                                             {t('Email verifikasi baru telah dikirim.')}
                                         </p>
                                     )}
@@ -117,7 +118,7 @@ export default function ProfileSettings() {
                             {t('Simpan Perubahan')}
                         </Button>
                         {recentlySuccessful && (
-                            <span className="text-sm text-green-600 dark:text-green-400">{t('Tersimpan')}</span>
+                            <span className="text-sm text-ob-pos">{t('Tersimpan')}</span>
                         )}
                     </div>
                 </form>
@@ -155,16 +156,16 @@ function DeleteAccountSection() {
 
     return (
         <>
-            <div className="mt-10 pt-8 border-t border-secondary-200 dark:border-dark-600">
-                <div className="rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 p-5">
+            <div className="mt-10 pt-8 border-t border-ob-line">
+                <div className="rounded-2xl border border-ob-late/35 bg-ob-late/10 p-5">
                     <div className="flex items-start justify-between gap-4 flex-col sm:flex-row">
                         <div className="flex items-start gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-red-100 dark:bg-red-900/40 flex items-center justify-center shrink-0">
-                                <ShieldOff className="w-5 h-5 text-red-600 dark:text-red-400" />
+                            <div className="h-10 w-10 rounded-xl bg-ob-late/15 flex items-center justify-center shrink-0">
+                                <ShieldOff className="w-5 h-5 text-ob-late" />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-red-900 dark:text-red-100">{t('Hapus Akun')}</h3>
-                                <p className="text-xs text-red-700 dark:text-red-300 mt-1 max-w-md">
+                                <h3 className="text-sm font-bold text-ob-ink">{t('Hapus Akun')}</h3>
+                                <p className="text-xs text-ob-ink-2 mt-1 max-w-md">
                                     {t('Setelah akun dihapus, seluruh data Anda akan hilang permanen. Pastikan Anda telah mengunduh data yang ingin disimpan.')}
                                 </p>
                             </div>
@@ -190,20 +191,20 @@ function DeleteAccountSection() {
                     <form onSubmit={submit}>
                         <DialogHeader className="px-6 pt-6 pb-2">
                             <div className="flex items-center gap-4">
-                                <div className="h-12 w-12 rounded-xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center shrink-0">
-                                    <ShieldOff className="w-6 h-6 text-red-600 dark:text-red-400" />
+                                <div className="h-12 w-12 rounded-xl bg-ob-late/12 flex items-center justify-center shrink-0">
+                                    <ShieldOff className="w-6 h-6 text-ob-late" />
                                 </div>
                                 <div>
-                                    <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                                    <DialogTitle className="text-xl font-bold text-ob-ink">
                                         {t('Konfirmasi Hapus Akun')}
                                     </DialogTitle>
-                                    <p className="text-sm text-dark-500 dark:text-dark-400">{t('Tindakan ini tidak dapat dibatalkan')}</p>
+                                    <p className="text-sm text-ob-ink-3">{t('Tindakan ini tidak dapat dibatalkan')}</p>
                                 </div>
                             </div>
                         </DialogHeader>
 
                         <div className="px-6 py-4 space-y-4">
-                            <div className="rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 p-3 text-sm text-red-700 dark:text-red-300">
+                            <div className="rounded-2xl bg-ob-late/10 border border-ob-late/35 p-3 text-sm text-ob-ink">
                                 {t('Masukkan kata sandi Anda untuk mengonfirmasi penghapusan akun permanen.')}
                             </div>
                             <Input

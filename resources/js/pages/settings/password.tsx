@@ -54,14 +54,15 @@ export default function PasswordSettings() {
                 placeholder={placeholder}
                 autoComplete={autoComplete}
             />
-            <button
+            <Button
                 type="button"
+                variant="ghost"
                 onClick={toggleShow}
-                className="absolute right-3 top-[2.1rem] text-dark-400 hover:text-dark-600 dark:hover:text-dark-200"
+                className="absolute right-2 top-[1.9rem] h-7 w-7 p-0 text-ob-ink-3 hover:text-ob-ink"
                 tabIndex={-1}
             >
                 {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
+            </Button>
         </div>
     );
 
@@ -99,10 +100,10 @@ export default function PasswordSettings() {
                         'new-password',
                     )}
 
-                    <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-zinc-50/60 dark:bg-dark-800/40 p-3">
+                    <div className="rounded-2xl border border-ob-line bg-ob-inner p-3">
                         <div className="flex items-start gap-2">
-                            <ShieldCheck className="w-4 h-4 text-primary-600 dark:text-primary-400 shrink-0 mt-0.5" />
-                            <p className="text-xs text-dark-600 dark:text-dark-400">
+                            <ShieldCheck className="w-4 h-4 text-ob-act shrink-0 mt-0.5" />
+                            <p className="text-xs text-ob-ink-2">
                                 {t('Gunakan kombinasi huruf besar, huruf kecil, angka, dan simbol untuk keamanan maksimal.')}
                             </p>
                         </div>
@@ -113,7 +114,7 @@ export default function PasswordSettings() {
                             {t('Perbarui Kata Sandi')}
                         </Button>
                         {recentlySuccessful && (
-                            <span className="text-sm text-green-600 dark:text-green-400">{t('Tersimpan')}</span>
+                            <span className="text-sm text-ob-pos">{t('Tersimpan')}</span>
                         )}
                     </div>
                 </form>
