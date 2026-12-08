@@ -25,6 +25,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Combobox } from '@/components/ui/combobox';
 import {
     Dialog,
@@ -139,9 +140,9 @@ interface Props extends SharedProps {
 /* ─────────────────────────────────── meta maps ─── */
 
 const TYPE_META: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; variant: 'red' | 'blue' | 'zinc'; bg: string; text: string }> = {
-    bug: { label: tk('Bug'), icon: Bug, variant: 'red', bg: 'bg-red-50 dark:bg-red-900/20', text: 'text-red-600 dark:text-red-400' },
-    feature: { label: tk('Fitur'), icon: Lightbulb, variant: 'blue', bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-600 dark:text-blue-400' },
-    feedback: { label: tk('Saran'), icon: MessageCircle, variant: 'zinc', bg: 'bg-zinc-100 dark:bg-dark-700', text: 'text-zinc-700 dark:text-zinc-300' },
+    bug: { label: tk('Bug'), icon: Bug, variant: 'red', bg: 'bg-ob-late/12', text: 'text-ob-late' },
+    feature: { label: tk('Fitur'), icon: Lightbulb, variant: 'blue', bg: 'bg-ob-act/12', text: 'text-ob-act' },
+    feedback: { label: tk('Saran'), icon: MessageCircle, variant: 'zinc', bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
 };
 
 const PRIORITY_META: Record<string, { label: string; variant: 'zinc' | 'blue' | 'yellow' | 'red' }> = {
@@ -159,16 +160,16 @@ const STATUS_META: Record<string, { label: string; variant: 'yellow' | 'blue' | 
 };
 
 const FEEDBACK_TYPE_OPTIONS: SegmentedOption<'bug' | 'feature' | 'feedback'>[] = [
-    { value: 'bug', label: tk('Bug'), icon: <Bug className="w-5 h-5" />, activeClassName: 'bg-red-50 dark:bg-red-900/20 border-red-500 text-red-600 dark:text-red-400' },
-    { value: 'feature', label: tk('Fitur'), icon: <Lightbulb className="w-5 h-5" />, activeClassName: 'bg-blue-50 dark:bg-blue-900/20 border-blue-500 text-blue-600 dark:text-blue-400' },
-    { value: 'feedback', label: tk('Saran'), icon: <MessageCircle className="w-5 h-5" />, activeClassName: 'bg-zinc-100 dark:bg-dark-700 border-zinc-400 dark:border-dark-500 text-zinc-700 dark:text-zinc-300' },
+    { value: 'bug', label: tk('Bug'), icon: <Bug className="w-5 h-5" />, activeClassName: 'bg-ob-late/12 border-ob-late/40 text-ob-late' },
+    { value: 'feature', label: tk('Fitur'), icon: <Lightbulb className="w-5 h-5" />, activeClassName: 'bg-ob-act/12 border-ob-act/40 text-ob-act' },
+    { value: 'feedback', label: tk('Saran'), icon: <MessageCircle className="w-5 h-5" />, activeClassName: 'bg-ob-chip border-ob-line-strong text-ob-ink-2' },
 ];
 
 const FEEDBACK_PRIORITY_OPTIONS: SegmentedOption<'low' | 'medium' | 'high' | 'critical'>[] = [
-    { value: 'low', label: tk('Rendah'), activeClassName: 'bg-zinc-100 dark:bg-dark-700 border-zinc-300 dark:border-dark-500 text-zinc-700 dark:text-zinc-300' },
-    { value: 'medium', label: tk('Sedang'), activeClassName: 'bg-blue-50 dark:bg-blue-900/20 border-blue-500 text-blue-700 dark:text-blue-300' },
-    { value: 'high', label: tk('Tinggi'), activeClassName: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-500 text-yellow-700 dark:text-yellow-300' },
-    { value: 'critical', label: tk('Kritis'), activeClassName: 'bg-red-50 dark:bg-red-900/20 border-red-500 text-red-700 dark:text-red-300' },
+    { value: 'low', label: tk('Rendah'), activeClassName: 'bg-ob-chip border-ob-line-strong text-ob-ink-2' },
+    { value: 'medium', label: tk('Sedang'), activeClassName: 'bg-ob-act/12 border-ob-act/40 text-ob-act' },
+    { value: 'high', label: tk('Tinggi'), activeClassName: 'bg-ob-wait/12 border-ob-wait/40 text-ob-wait' },
+    { value: 'critical', label: tk('Kritis'), activeClassName: 'bg-ob-late/12 border-ob-late/40 text-ob-late' },
 ];
 
 /* ─────────────────────────────────── helpers ─── */
@@ -255,19 +256,19 @@ function FeedbackFormDialog({
                             <div className={cn(
                                 'h-12 w-12 rounded-xl flex items-center justify-center shrink-0',
                                 mode === 'create'
-                                    ? 'bg-primary-50 dark:bg-primary-900/20'
-                                    : 'bg-blue-50 dark:bg-blue-900/20',
+                                    ? 'bg-ob-act/12'
+                                    : 'bg-ob-act/12',
                             )}>
                                 {mode === 'create'
-                                    ? <MessageSquare className="w-6 h-6 text-primary-600 dark:text-primary-400" />
-                                    : <Pencil className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                                    ? <MessageSquare className="w-6 h-6 text-ob-act" />
+                                    : <Pencil className="w-6 h-6 text-ob-act" />
                                 }
                             </div>
                             <div>
-                                <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                                <DialogTitle className="text-xl font-bold text-ob-ink">
                                     {mode === 'create' ? t('Kirim Masukan') : t('Ubah Masukan')}
                                 </DialogTitle>
-                                <p className="text-sm text-dark-500 dark:text-dark-400">
+                                <p className="text-sm text-ob-ink-3">
                                     {t('Bantu kami meningkatkan aplikasi dengan masukan Anda')}
                                 </p>
                             </div>
@@ -390,14 +391,14 @@ function RespondDialog({
                 <form onSubmit={submit}>
                     <DialogHeader className="px-6 pt-6 pb-2">
                         <div className="flex items-center gap-4">
-                            <div className="h-12 w-12 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0">
-                                <Reply className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                            <div className="h-12 w-12 rounded-xl bg-ob-act/12 flex items-center justify-center shrink-0">
+                                <Reply className="w-6 h-6 text-ob-act" />
                             </div>
                             <div>
-                                <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                                <DialogTitle className="text-xl font-bold text-ob-ink">
                                     {t('Tanggapi Masukan')}
                                 </DialogTitle>
-                                <p className="text-sm text-dark-500 dark:text-dark-400 truncate max-w-md">
+                                <p className="text-sm text-ob-ink-3 truncate max-w-md">
                                     {feedback?.title}
                                 </p>
                             </div>
@@ -415,14 +416,14 @@ function RespondDialog({
                             autoFocus
                         />
                         {feedback?.status_ikut_watchpost ? (
-                            <p className="text-xs text-dark-500 dark:text-dark-400">
+                            <p className="text-xs text-ob-ink-3">
                                 {feedback.watchpost
                                     ? t('Status laporan ini mengikuti tiket Watchpost {{number}} yang dikerjakan tim IT. Tanggapan Anda tetap terkirim ke pelapor.', { number: feedback.watchpost.number })
                                     : t('Status laporan ini mengikuti tiket Watchpost yang dikerjakan tim IT. Tanggapan Anda tetap terkirim ke pelapor.')}
                             </p>
                         ) : (
                         <div className="space-y-1.5">
-                            <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">{t('Status Baru *')}</label>
+                            <Label>{t('Status Baru *')}</Label>
                             <Combobox
                                 options={[
                                     { label: t('Diproses'), value: 'in_progress' },
@@ -433,7 +434,7 @@ function RespondDialog({
                                 onChange={(v) => setData('status', v ? String(v) : 'in_progress')}
                                 placeholder={t('Pilih status')}
                             />
-                            {errors.status && <p className="text-xs text-red-600 dark:text-red-400">{errors.status}</p>}
+                            {errors.status && <p className="text-xs text-ob-late">{errors.status}</p>}
                         </div>
                         )}
                     </div>
@@ -499,7 +500,7 @@ function ShowFeedbackDialog({
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent size="2xl" className="p-0 overflow-hidden">
-                <DialogHeader className="px-6 pt-6 pb-4 border-b border-secondary-200 dark:border-dark-600">
+                <DialogHeader className="px-6 pt-6 pb-4 border-b border-ob-line">
                     <div className="flex items-start gap-4">
                         <div className={cn('h-12 w-12 rounded-xl flex items-center justify-center shrink-0', typeMeta.bg)}>
                             <TypeIcon className={cn('w-6 h-6', typeMeta.text)} />
@@ -513,14 +514,14 @@ function ShowFeedbackDialog({
                                     {t(statusMeta.label)}
                                 </Badge>
                             </div>
-                            <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50 leading-snug">
+                            <DialogTitle className="text-xl font-bold text-ob-ink leading-snug">
                                 {feedback.title}
                             </DialogTitle>
-                            <DialogDescription className="mt-1 text-xs text-dark-500 dark:text-dark-400">
+                            <DialogDescription className="mt-1 text-xs text-ob-ink-3">
                                 <Trans
                                     i18nKey="Dikirim oleh <b>{{name}}</b> · {{date}}"
                                     values={{ name: feedback.user?.name ?? '—', date: formatDateTime(feedback.created_at) }}
-                                    components={{ b: <span className="font-medium text-dark-700 dark:text-dark-300" /> }}
+                                    components={{ b: <span className="font-medium text-ob-ink-2" /> }}
                                 />
                             </DialogDescription>
                         </div>
@@ -529,32 +530,32 @@ function ShowFeedbackDialog({
 
                 <div className="px-6 py-5 max-h-[60vh] overflow-y-auto space-y-5">
                     <div>
-                        <h4 className="text-xs font-semibold uppercase tracking-wider text-dark-500 dark:text-dark-400 mb-2">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-ob-ink-3 mb-2">
                             {t('Deskripsi')}
                         </h4>
-                        <div className="text-sm text-dark-700 dark:text-dark-300 whitespace-pre-wrap leading-relaxed">
+                        <div className="text-sm text-ob-ink-2 whitespace-pre-wrap leading-relaxed">
                             {feedback.description}
                         </div>
                     </div>
 
                     {feedback.page_url && (
-                        <div className="text-xs text-dark-500 dark:text-dark-400">
+                        <div className="text-xs text-ob-ink-3">
                             <span className="font-semibold">{t('URL halaman:')}</span>{' '}
-                            <code className="px-2 py-0.5 rounded bg-secondary-100 dark:bg-dark-800 text-dark-700 dark:text-dark-300 font-mono">
+                            <code className="px-2 py-0.5 rounded bg-ob-chip text-ob-ink-2 font-mono">
                                 {feedback.page_url}
                             </code>
                         </div>
                     )}
 
                     {feedback.watchpost && (
-                        <div className="text-xs text-dark-500 dark:text-dark-400">
+                        <div className="text-xs text-ob-ink-3">
                             <span className="font-semibold">{t('Diteruskan ke Watchpost:')}</span>{' '}
                             {feedback.watchpost.url ? (
                                 <a
                                     href={feedback.watchpost.url}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="font-mono font-medium text-primary-600 dark:text-primary-400 hover:underline"
+                                    className="font-mono font-medium text-ob-act hover:underline"
                                 >
                                     {t('tiket {{number}}', { number: feedback.watchpost.number })}
                                 </a>
@@ -567,31 +568,31 @@ function ShowFeedbackDialog({
 
                     {feedback.attachment_url && (
                         <div>
-                            <h4 className="text-xs font-semibold uppercase tracking-wider text-dark-500 dark:text-dark-400 mb-2">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-ob-ink-3 mb-2">
                                 {t('Lampiran')}
                             </h4>
                             <AttachmentPreviewButton
                                 url={feedback.attachment_url}
                                 name={feedback.attachment_name}
                                 label={feedback.attachment_name ?? t('Lampiran')}
-                                className="inline-flex items-center gap-2 text-sm text-primary-600 dark:text-primary-400 hover:underline"
+                                className="inline-flex items-center gap-2 text-sm text-ob-act hover:underline"
                                 iconSize="w-4 h-4"
                             />
                         </div>
                     )}
 
                     {feedback.admin_response && (
-                        <div className="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-950/20 p-4">
+                        <div className="rounded-xl border border-ob-act/40 bg-ob-act/12 p-4">
                             <div className="flex items-center gap-2 mb-2">
-                                <Reply className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                                <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-100">
+                                <Reply className="w-4 h-4 text-ob-act" />
+                                <h4 className="text-sm font-semibold text-ob-act">
                                     {t('Tanggapan dari {{name}}', { name: feedback.responder?.name ?? 'Admin' })}
                                 </h4>
-                                <span className="text-xs text-blue-600 dark:text-blue-400">
+                                <span className="text-xs text-ob-act">
                                     {formatDateTime(feedback.responded_at)}
                                 </span>
                             </div>
-                            <div className="text-sm text-blue-900 dark:text-blue-100 whitespace-pre-wrap leading-relaxed">
+                            <div className="text-sm text-ob-act whitespace-pre-wrap leading-relaxed">
                                 {feedback.admin_response}
                             </div>
                         </div>
@@ -844,16 +845,12 @@ export default function FeedbacksIndex() {
                                 {activeFilterCount > 0 && (
                                     <>
                                         <Badge variant="blue">{t('{{count}} filter aktif', { count: activeFilterCount })}</Badge>
-                                        <button
-                                            type="button"
-                                            onClick={resetFilters}
-                                            className="text-xs text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-200 inline-flex items-center gap-1"
-                                        >
+                                        <Button variant="ghost" size="sm" onClick={resetFilters}>
                                             <X className="w-3 h-3" /> {t('Hapus filter')}
-                                        </button>
+                                        </Button>
                                     </>
                                 )}
-                                <div className="text-sm text-dark-500 dark:text-dark-400">
+                                <div className="text-sm text-ob-ink-3">
                                     <span className="sm:hidden">{rows.data.length}</span>
                                     <span className="hidden sm:inline">{t('Menampilkan {{shown}} dari {{total}}', { shown: rows.data.length, total: rows.total })}</span>
                                 </div>
@@ -864,7 +861,7 @@ export default function FeedbacksIndex() {
 
                 {/* Cards Grid (richer than table for feedback) */}
                 {rows.data.length === 0 ? (
-                    <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700">
+                    <div className="rounded-3xl border border-ob-line bg-ob-card">
                         <EmptyState
                             icon={<MessageSquare className="w-12 h-12" />}
                             title={t('Belum ada masukan')}
@@ -889,13 +886,13 @@ export default function FeedbacksIndex() {
                             const statusMeta = STATUS_META[item.status];
                             const priorityMeta = PRIORITY_META[item.priority];
                             return (
-                                <button
+                                <button /* desain-abaikan: kartu klik berisi tata letak kolom penuh lebar; Button (pil, satu baris) tidak cocok */
                                     key={item.id}
                                     type="button"
                                     onClick={() => openShow(item.id)}
-                                    className="text-left rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden bg-white dark:bg-dark-700 hover:shadow-md hover:border-primary-300 dark:hover:border-primary-700 transition-all cursor-pointer"
+                                    className="text-left rounded-3xl border border-ob-line overflow-hidden bg-ob-card hover:bg-ob-hover transition-colors cursor-pointer"
                                 >
-                                    <div className={cn('h-1', typeMeta.bg.replace('/20', ''))} />
+                                    <div className={cn('h-1', typeMeta.bg.replace('/12', ''))} />
                                     <div className="p-5 space-y-3">
                                         <div className="flex items-start justify-between gap-2">
                                             <div className={cn('h-10 w-10 rounded-xl flex items-center justify-center shrink-0', typeMeta.bg)}>
@@ -906,21 +903,21 @@ export default function FeedbacksIndex() {
                                             </Badge>
                                         </div>
                                         <div>
-                                            <h3 className="font-semibold text-dark-900 dark:text-dark-50 leading-snug line-clamp-2">
+                                            <h3 className="font-semibold text-ob-ink leading-snug line-clamp-2">
                                                 {item.title}
                                             </h3>
-                                            <p className="text-xs text-dark-500 dark:text-dark-400 mt-1 line-clamp-2">
+                                            <p className="text-xs text-ob-ink-3 mt-1 line-clamp-2">
                                                 {item.description}
                                             </p>
                                         </div>
-                                        <div className="flex items-center justify-between pt-2 border-t border-secondary-100 dark:border-dark-600">
+                                        <div className="flex items-center justify-between pt-2 border-t border-ob-line">
                                             <div className="flex items-center gap-2 min-w-0">
-                                                <div className="h-7 w-7 rounded-full bg-linear-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-semibold text-[10px] shrink-0">
+                                                <div className="h-7 w-7 rounded-full bg-ob-act-fill flex items-center justify-center text-white font-semibold text-[10px] shrink-0">
                                                     {item.user?.initials ?? '?'}
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <div className="text-xs text-dark-700 dark:text-dark-300 truncate">{item.user?.name ?? '—'}</div>
-                                                    <div className="text-[10px] text-dark-400 dark:text-dark-500">{tanggalAtauStrip(item.created_at)}</div>
+                                                    <div className="text-xs text-ob-ink-2 truncate">{item.user?.name ?? '—'}</div>
+                                                    <div className="text-[10px] text-ob-ink-3">{tanggalAtauStrip(item.created_at)}</div>
                                                 </div>
                                             </div>
                                             <Badge variant={priorityMeta.variant} size="sm">{t(priorityMeta.label)}</Badge>
