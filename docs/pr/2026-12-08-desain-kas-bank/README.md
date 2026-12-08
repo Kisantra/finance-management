@@ -8,9 +8,9 @@ Bagian dari migrasi desain Obsidian tahap 4 (lima PR paralel; urutan merge yang 
 - Kartu `rounded-3xl`, kartu-dalam `ob-inner rounded-2xl`, tile ikon `rounded-lg`, bilah mengambang `rounded-2xl`.
 - Tidak ada perubahan database, endpoint, atau izin.
 
-## Regresi diketahui
+## Perubahan nada yang disengaja
 
-- **Nada Pengeluaran bergeser dari merah ke oranye** di Kas & Bank: tile Pengeluaran, titik "Keluar" pada grafik, ringkasan total, dan tombol/dialog Pengeluaran (lihat `01-kas-bank-daftar`, `06-dialog-catat-pengeluaran`, `20-kas-bank-mobile` sesudah, terutama tema gelap). Pemasukan tetap hijau. Perlu dipastikan memang disengaja (satu hue satu makna: Pengeluaran = `ob-neg`/merah).
+- **Pengeluaran kini oranye (`ob-neg`), bukan merah** di Kas & Bank: tile Pengeluaran, titik "Keluar" pada grafik, ringkasan total, dan tombol/dialog Pengeluaran (lihat `01-kas-bank-daftar`, `06-dialog-catat-pengeluaran`, `20-kas-bank-mobile`). Ini aturan "satu hue satu makna" di `DESIGN.md`: `ob-neg` (oranye) = uang keluar, `ob-late` (merah) = lewat tempo/gagal/destruktif. Halaman yang sudah Obsidian (Pengeluaran, Laba Rugi, grafik arus kas dasbor) memakai oranye yang sama; aksi hapus tetap merah.
 
 ## Sebelum → sesudah
 
