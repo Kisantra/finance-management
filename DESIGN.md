@@ -322,6 +322,8 @@ Katalog lengkap (50 komponen: 24 `ui`, 16 `shared`, 10 domain; props, contoh, va
 
 ## Do's and Don'ts
 
+> Ditegakkan otomatis oleh `npm run design:check` (CI): tanpa `dark:` (`D1-dark`), tanpa palet mentah (`D2-palet`), tanpa hex/rgb (`D3-hex`), radius dari skala (`D4-radius`), elemen mentah yang sudah punya komponen (`D5-*`). Pelanggaran lama dibekukan di `tests/design-check-baseline.json` dan hanya boleh berkurang; pengecualian sah satu baris: `// desain-abaikan: <alasan>`. Aturan lain (gradient, bayangan kartu, ungu, spinner, lebar tombol, dst.) belum diperiksa mesin.
+
 **Do**
 - Pakai komponen katalog lebih dulu (Quick Decision di `.claude/CLAUDE.md`); cek `docs/design-system/komponen/<nama>.md` sebelum menulis markup.
 - Pakai kelas token (`bg-ob-card`, `text-ob-ink-2`, `border-ob-line`).

@@ -37,6 +37,7 @@ php artisan test                       # Run tests
 php artisan pail                       # View logs real-time
 npm run build                          # Build for production
 npm run i18n:check                     # Pemindai multi bahasa (teks tanpa t(), kunci kamus en/zh) — wajib 0 galat
+npm run design:check                   # Penjaga design system Obsidian (dark:, palet/hex, radius, elemen mentah) — lulus terhadap baseline
 npm run video                          # Remotion Studio (video tutorial, folder resources/video/)
 npm run video:render -- <Id> out/x.mp4 # Render video, mis. ReimbursementStaff
 ```
@@ -394,6 +395,10 @@ return back()->with('success', 'Layanan berhasil ditambahkan.');
 // Teks yang DISIMPAN (deskripsi transfer otomatis, dibaca ulang regex) TIDAK dibungkus __().
 ```
 
+### Penjaga design system (`npm run design:check`)
+
+`tests/design-check.mjs` (CI `tests.yml`) menolak kode **baru** di `resources/js/**` yang melanggar `DESIGN.md`: `D1-dark` (`dark:`), `D2-palet` (warna palet mentah; `white`/`black` hanya `text-white`, `bg-black/N`, `shadow-black/N`), `D3-hex` (hex/rgb di kelas arbitrer & prop `style`), `D4-radius` (di luar skala `rounded`/`-sm`/`-lg`/`-xl`/`-2xl`/`-3xl`/`-full`), `D5-<elemen>` (`<select>`, `<input>`, `<textarea>`, `<button>`, `<label>`, `<hr>`, `<table>`, atribut `title=` — pakai komponen katalog; tidak berlaku di `components/ui/**`). Pelanggaran lama dibekukan di `tests/design-check-baseline.json` (hitungan per berkas per aturan): angka **tidak boleh naik**; bila turun, ketatkan dengan `npm run design:check -- --perbarui-baseline` (menolak menaikkan). Pengecualian sah satu baris: `// desain-abaikan: <alasan>` (JSX: `{/* desain-abaikan: <alasan> */}`), alasan wajib. Menyentuh halaman lama = sekalian bersihkan pelanggarannya lalu perbarui baseline. Uji pemindai: `tests/Unit/PemindaiDesainTest.php` + `tests/Fixtures/design-pemindai`.
+
 ### Currency
 
 Di React: **SELALU gunakan komponen `CurrencyInput`** (`@/components/shared/currency-input`) untuk semua input mata uang — bukan `Input` biasa. Komponen ini menyimpan raw integer dan menampilkan `Rp 1.500.000`. Untuk display read-only, format dengan `Intl.NumberFormat('id-ID')` atau helper format rupiah yang ada.
@@ -440,6 +445,7 @@ Berlaku untuk: shadcn/ui components, library React (react-day-picker, cmdk, reac
 | `resources/js/i18n.ts` | Inti multi bahasa: `t`, `tk`, `Trans`, `initI18n`, helper tanggal; kamus `resources/js/locales/{en,zh}.json` |
 | `app/Http/Middleware/SetLocale.php` | Satu-satunya penentu bahasa per request; `SetDocumentLocale` = alias `locale.dokumen` |
 | `tests/i18n-check.mjs` | Pemindai teks multi bahasa frontend (`npm run i18n:check`) |
+| `tests/design-check.mjs` + `tests/design-check-baseline.json` | Penjaga design system Obsidian (`npm run design:check`); baseline pelanggaran lama hanya boleh turun |
 | `app/Services/Ai/AiGateway.php` | Satu-satunya pintu ke Claude API (sakelar, kuota, log biaya, jawaban JSON) — lihat `docs/module/ai.md` |
 | `resources/ai/pengetahuan-akuntansi.md` | Kebijakan pembukuan untuk AI (prompt sistem) & skill `akuntansi-kisantra`; WAJIB ikut diperbarui bila aturan Laba Rugi/Pendanaan/pajak berubah |
 | `database/seeders/MasterPermissionSeeder.php` | Permission structure |

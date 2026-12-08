@@ -15,6 +15,7 @@ Pintu masuk untuk agen atau model apa pun (Claude Code, Codex, Gemini, Cursor). 
 - Pakai komponen katalog lebih dulu; jangan menulis `<select>`, `<input type="date">`, `<input type="file">`, atau `<input>` mentah. Tidak ada komponen yang cocok → laporkan celahnya, jangan membuat UI sekali pakai.
 - Gaya hanya lewat token `ob-*`: tanpa `dark:`, tanpa hex atau warna palet mentah, tanpa gradient, tanpa bayangan di kartu, radius hanya dari skala, tanpa ungu.
 - Semua teks tampil lewat `t()` (React) atau `__()` (server); lalu `npm run i18n:check` harus 0 galat.
+- Sebelum selesai, jalankan `npm run design:check` (menolak `dark:`, warna palet/hex, radius di luar skala, elemen mentah; baseline pelanggaran lama tidak boleh dinaikkan).
 - Uang = integer Rupiah; masukan lewat `CurrencyInput`, tampilan format `id-ID`.
 - URL perusahaan lewat `companyUrl()` (`/c/{company}`), jangan literal path.
 - Permission baru wajib lewat migrasi dan `MasterPermissionSeeder`; perubahan perilaku modul wajib memperbarui `docs/module/<modul>.md` dan `resources/video/<slug>/guide.ts` di commit yang sama.
