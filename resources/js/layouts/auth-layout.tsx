@@ -142,11 +142,11 @@ function CashFlowCard() {
 
             <div className="mt-4 flex items-center gap-4 text-xs text-ob-ink-2">
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-3.5 rounded-[3px]" style={{ background: 'var(--ob-bar-now)' }} />
+                    <span className="h-2.5 w-3.5 rounded-sm" style={{ background: 'var(--ob-bar-now)' }} />
                     {t('Pemasukan')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="ob-hatch h-2.5 w-3.5 rounded-[3px]" />
+                    <span className="ob-hatch h-2.5 w-3.5 rounded-sm" />
                     {t('Pengeluaran')}
                 </span>
             </div>
@@ -161,14 +161,14 @@ function CashFlowCard() {
                     {BARS.map((bar, i) => (
                         <div key={bar.month} className="flex h-full items-end justify-center gap-[3px]">
                             <span
-                                className="w-[11px] rounded-t-[4px] xl:w-[14px]"
+                                className="w-[11px] rounded-t-sm xl:w-[14px]"
                                 style={{
                                     height: `${(bar.income / CHART_MAX) * 100}%`,
                                     background: i === last ? 'var(--ob-bar-now)' : 'var(--ob-bar-past)',
                                 }}
                             />
                             <span
-                                className="ob-hatch w-[11px] rounded-t-[4px] border-b-0 xl:w-[14px]"
+                                className="ob-hatch w-[11px] rounded-t-sm border-b-0 xl:w-[14px]"
                                 style={{ height: `${(bar.expense / CHART_MAX) * 100}%` }}
                             />
                         </div>
@@ -205,7 +205,7 @@ function PeriodCard() {
                 {WEEK.map((day, i) => (
                     <span
                         key={`d${i}`}
-                        className={cn('flex h-[30px] items-center justify-center rounded-[10px] border text-[13px] font-medium', DAY_STYLE[day.kind])}
+                        className={cn('flex h-[30px] items-center justify-center rounded-lg border text-[13px] font-medium', DAY_STYLE[day.kind])}
                     >
                         {day.label}
                     </span>

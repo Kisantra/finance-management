@@ -22,7 +22,7 @@ const Switch = React.forwardRef<
             lintasan terang hanya ±1,3:1). Aktif: kenop putih di atas ob-act-fill. Tanpa bayangan. */}
         <SwitchPrimitive.Thumb
             className={cn(
-                'pointer-events-none block h-4 w-4 rounded-full ring-0 data-[state=checked]:bg-white data-[state=unchecked]:bg-ob-ink-3',
+                'pointer-events-none block h-4 w-4 rounded-full ring-0 text-white data-[state=checked]:bg-current data-[state=unchecked]:bg-ob-ink-3',
                 'transition-transform duration-150 ease-out motion-reduce:transition-none',
                 'data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0',
             )}

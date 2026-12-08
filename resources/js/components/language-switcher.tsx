@@ -9,6 +9,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
 import { bahasaAktif, t, type Bahasa } from '@/i18n';
 import { cn } from '@/lib/utils';
 
@@ -50,12 +51,13 @@ export function LanguageSwitcher({ className, align = 'end', compact = false }: 
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <button
+                <Button
                     type="button"
+                    variant="ghost"
                     disabled={mengganti}
                     aria-label={t('Bahasa: {{language}}', { language: sekarang.nama })}
                     className={cn(
-                        'flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-ob-line text-xs font-semibold text-ob-ink transition-colors duration-150 ease-out hover:bg-ob-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill data-[state=open]:bg-ob-hover disabled:opacity-60',
+                        'h-auto shrink-0 gap-1.5 border border-ob-line p-0 text-xs text-ob-ink data-[state=open]:bg-ob-hover disabled:opacity-60',
                         className,
                     )}
                 >
@@ -65,7 +67,7 @@ export function LanguageSwitcher({ className, align = 'end', compact = false }: 
                         <Languages className={cn('h-3.5 w-3.5 text-ob-ink-2', compact && 'hidden sm:block')} aria-hidden="true" />
                     )}
                     {sekarang.singkat}
-                </button>
+                </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align={align} sideOffset={6} className="w-44">
                 <DropdownMenuLabel>{t('Bahasa')}</DropdownMenuLabel>

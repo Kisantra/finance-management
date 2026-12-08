@@ -66,10 +66,10 @@ export function TutorialButton({ slug, className }: { slug: string; className?: 
                     <DialogContent size="4xl" hideClose className={cn(SURFACE, 'max-w-5xl rounded-3xl p-4 sm:p-6')}>
                         <div className="mb-4 flex items-start justify-between gap-4">
                             <div className="min-w-0">
-                                <DialogTitle className="text-xl font-semibold text-ob-ink dark:text-ob-ink">
+                                <DialogTitle className="text-xl font-semibold text-ob-ink">
                                     {t('Tutorial {{module}}', { module: t(JUDUL_MODUL[guide.title] ?? guide.title, { context: 'menu' }).toLowerCase() })}
                                 </DialogTitle>
-                                <DialogDescription className="mt-1 text-[13px] leading-relaxed text-ob-ink-2 dark:text-ob-ink-2">
+                                <DialogDescription className="mt-1 text-[13px] leading-relaxed text-ob-ink-2">
                                     <Trans
                                         i18nKey="Alur dan contoh pengisian di setiap halaman. <tautan>Baca panduan lengkap</tautan>"
                                         components={{ tautan: <Link href={`/panduan/${slug}`} className="font-medium text-ob-act hover:underline" /> }}

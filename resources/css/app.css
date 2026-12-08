@@ -26,7 +26,7 @@
     --ob-hover: #e9e9ee;
     --ob-ink: #141416;
     --ob-ink-2: #52525c;
-    --ob-ink-3: #66666f;
+    --ob-ink-3: #65656e;
     --ob-line: rgba(0, 0, 0, 0.08);
     --ob-line-soft: rgba(0, 0, 0, 0.06);
     --ob-line-strong: rgba(0, 0, 0, 0.14);
@@ -56,7 +56,7 @@
     --ob-hover: #22222a;
     --ob-ink: #f2f2f3;
     --ob-ink-2: #a3a3ab;
-    --ob-ink-3: #8b8b95;
+    --ob-ink-3: #8c8c96;
     --ob-line: rgba(255, 255, 255, 0.07);
     --ob-line-soft: rgba(255, 255, 255, 0.06);
     --ob-line-strong: rgba(255, 255, 255, 0.14);
@@ -148,7 +148,7 @@
     --color-dark-200: #f2f2f3;  /* Heading/prominent text */
     --color-dark-300: #e4e4e7;  /* Body text / content text */
     --color-dark-400: #a3a3ab;  /* Icon, placeholder, muted text */
-    --color-dark-500: #8b8b95;  /* Divider, teks paling redup (5,4:1) */
+    --color-dark-500: #8c8c96;  /* Divider, teks paling redup (sama dengan --ob-ink-3) */
     --color-dark-600: #26262c;  /* Border, hover bg, disabled bg */
     --color-dark-700: #151518;  /* Card, modal, dropdown panel */
     --color-dark-800: #1c1c21;  /* Input field / kartu-dalam */

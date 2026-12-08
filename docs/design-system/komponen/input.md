@@ -67,5 +67,5 @@ Contoh minimal:
 - `label`, `hint`, `error`, `placeholder`, dan `aria-label` WAJIB lewat `t()`.
 - Bila tanpa `label` (mis. field baris tabel), beri `aria-label={t('...')}` (lihat `resources/js/pages/invoices/create.tsx:979`).
 - `className` mengenai `<input>`, bukan `div` pembungkus yang `w-full`.
-- Kode memanggil `React.useId()` secara kondisional (`id ?? React.useId()`); aman selama komponen tidak berpindah antara punya/tidak punya `id` di antara render.
+- `React.useId()` selalu dipanggil (tanpa syarat); `id` dari pemanggil menimpanya.
 - Tinggi tetap 42 px; field multibaris pakai `Textarea`.

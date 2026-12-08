@@ -118,6 +118,6 @@ const [status, setStatus] = React.useState<string | number | null>(null);
 - Membungkus `cmdk` (`Command`) di dalam `Popover` (Radix). Pemicu adalah `<button type="button">` dengan `aria-expanded`/`aria-haspopup` dari Radix; daftar diberi label `t('Daftar pilihan')`.
 - Multi bahasa: `placeholder`, `searchPlaceholder`, `emptyText`, "Daftar pilihan", dan "Hapus semua pilihan" diterjemahkan lewat `t()`; label opsi harus diterjemahkan pemanggil (nama kategori dan data pengguna tampil apa adanya).
 - Jebakan: `onChange` mode tunggal bertipe `string | number | null`, jadi konversi sendiri (`Number(v)`, `v as string`) dan tangani `null`.
-- Jebakan: tombol X adalah `<span role="button">` tanpa `aria-label` dan hanya merespons Enter (bukan Spasi) saat fokus keyboard.
+- Aksesibilitas: tombol X adalah `<span role="button">` berlabel `aria-label={t('Kosongkan pilihan')}` dan merespons Enter maupun Spasi saat fokus keyboard.
 - Jebakan: nilai item cmdk adalah `String(option.value)`; jangan memakai nilai `__create__` dan hindari nilai ganda (juga dipakai sebagai `key`).
 - Pencarian tidak memeriksa `value`, hanya `label` dan `description`.

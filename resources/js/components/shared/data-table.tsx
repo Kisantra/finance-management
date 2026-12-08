@@ -8,6 +8,7 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Pagination } from './pagination';
@@ -33,6 +34,47 @@ interface DataTableProps<TData> {
     onPageChange?: (page: number) => void;
     emptyMessage?: string;
     className?: string;
+    /** Kelas tambahan per baris (mis. menyorot baris terpilih). */
+    getRowClassName?: (row: TData) => string | undefined;
+}
+
+/**
+ * Isi kepala kolom yang bisa diurutkan: tombol (Enter/Spasi) berlabel isi kolom + ikon arah.
+ * Pasang di dalam `<th aria-sort=... className="p-0">`; dipakai juga oleh tabel kustom.
+ */
+export function SortHeaderButton({
+    sorted,
+    onClick,
+    children,
+}: {
+    sorted: false | 'asc' | 'desc';
+    onClick?: (event: unknown) => void;
+    children: React.ReactNode;
+}) {
+    return (
+        <Button
+            type="button"
+            variant="ghost"
+            onClick={onClick}
+            className={cn(
+                'h-auto w-full justify-start rounded-none px-3 py-2.5 text-left text-xs font-medium text-inherit hover:bg-transparent hover:text-inherit focus-visible:ring-inset focus-visible:ring-offset-0',
+                sorted && 'font-semibold',
+            )}
+        >
+            <span className="flex items-center gap-1">
+                {children}
+                <span className="shrink-0" aria-hidden="true">
+                    {sorted === 'asc' ? (
+                        <ArrowUp className="h-3 w-3" />
+                    ) : sorted === 'desc' ? (
+                        <ArrowDown className="h-3 w-3" />
+                    ) : (
+                        <ArrowUpDown className="h-3 w-3 opacity-40" />
+                    )}
+                </span>
+            </span>
+        </Button>
+    );
 }
 
 export function DataTable<TData>({
@@ -45,6 +87,7 @@ export function DataTable<TData>({
     onPageChange,
     emptyMessage = t('Tidak ada data.'),
     className,
+    getRowClassName,
 }: DataTableProps<TData>) {
     const table = useReactTable({
         data,
@@ -79,39 +122,26 @@ export function DataTable<TData>({
                                     const canSort = header.column.getCanSort();
                                     const sorted = header.column.getIsSorted();
 
+                                    const isiHeader = flexRender(header.column.columnDef.header, header.getContext());
+
                                     return (
                                         <th
                                             key={header.id}
                                             aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : canSort ? 'none' : undefined}
                                             className={cn(
-                                                'whitespace-nowrap px-3 py-2.5 font-medium select-none',
-                                                canSort && 'cursor-pointer transition-colors duration-150 ease-out hover:text-ob-ink',
+                                                'whitespace-nowrap font-medium select-none',
+                                                // Kolom yang bisa diurutkan: padding pindah ke tombol agar seluruh sel tetap bisa diklik.
+                                                canSort ? 'p-0' : 'px-3 py-2.5',
+                                                canSort && 'transition-colors duration-150 ease-out hover:text-ob-ink',
                                                 sorted && 'font-semibold text-ob-ink',
                                             )}
-                                            onClick={
-                                                canSort
-                                                    ? header.column.getToggleSortingHandler()
-                                                    : undefined
-                                            }
                                         >
-                                            {header.isPlaceholder ? null : (
-                                                <div className="flex items-center gap-1">
-                                                    {flexRender(
-                                                        header.column.columnDef.header,
-                                                        header.getContext(),
-                                                    )}
-                                                    {canSort && (
-                                                        <span className="shrink-0">
-                                                            {sorted === 'asc' ? (
-                                                                <ArrowUp className="h-3 w-3" />
-                                                            ) : sorted === 'desc' ? (
-                                                                <ArrowDown className="h-3 w-3" />
-                                                            ) : (
-                                                                <ArrowUpDown className="h-3 w-3 opacity-40" />
-                                                            )}
-                                                        </span>
-                                                    )}
-                                                </div>
+                                            {header.isPlaceholder ? null : canSort ? (
+                                                <SortHeaderButton sorted={sorted} onClick={header.column.getToggleSortingHandler()}>
+                                                    {isiHeader}
+                                                </SortHeaderButton>
+                                            ) : (
+                                                <div className="flex items-center gap-1">{isiHeader}</div>
                                             )}
                                         </th>
                                     );
@@ -143,7 +173,7 @@ export function DataTable<TData>({
                             table.getRowModel().rows.map((row) => (
                                 <tr
                                     key={row.id}
-                                    className="border-b border-ob-line-soft transition-colors duration-150 ease-out hover:bg-ob-hover"
+                                    className={cn('border-b border-ob-line-soft transition-colors duration-150 ease-out hover:bg-ob-hover', getRowClassName?.(row.original))}
                                 >
                                     {row.getVisibleCells().map((cell) => (
                                         <td

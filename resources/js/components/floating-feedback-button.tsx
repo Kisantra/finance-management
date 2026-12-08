@@ -98,13 +98,12 @@ export function FloatingFeedbackButton() {
 
     return (
         <>
-            <button
+            <Button
                 type="button"
                 onClick={() => setOpen(true)}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                className="fixed bottom-6 right-6 z-40 h-12 rounded-full bg-ob-act-fill text-white shadow-xl shadow-black/20 hover:bg-ob-act-fill/90 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-2 focus-visible:ring-offset-ob-page flex items-center justify-center pl-3.5 pr-4 gap-2 group"
-                title={t('Kirim Masukan')}
+                className="fixed bottom-6 right-6 z-40 h-12 shadow-xl shadow-black/20 pl-3.5 pr-4 gap-2 group"
                 aria-label={t('Kirim Masukan')}
             >
                 <MessageSquare className="w-5 h-5 shrink-0" />
@@ -116,7 +115,7 @@ export function FloatingFeedbackButton() {
                 >
                     {t('Masukan')}
                 </span>
-            </button>
+            </Button>
 
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent size="lg" className="p-0 overflow-hidden">

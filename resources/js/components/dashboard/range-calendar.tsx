@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { BarChart3, ChevronLeft, ChevronRight } from 'lucide-react';
 import * as React from 'react';
 import { DayPicker } from 'react-day-picker';
+import { Button } from '@/components/ui/button';
 import { bahasaAktif, dateLocale, polaTanggal, t } from '@/i18n';
 import { cn, toLocalIso } from '@/lib/utils';
 
@@ -17,7 +18,7 @@ const MAX_DAYS = 731; // sama dengan DashboardChartRequest::MAX_RANGE_DAYS
 const TODAY =
     "[&>button]:border-ob-act-fill/60 [&>button]:after:absolute [&>button]:after:bottom-[4px] [&>button]:after:h-1 [&>button]:after:w-1 [&>button]:after:rounded-full [&>button]:after:bg-ob-act [&>button]:after:content-['']";
 const RANGE_END =
-    '[&>button]:border-transparent [&>button]:bg-ob-act-fill [&>button]:font-semibold [&>button]:text-white [&>button]:hover:bg-ob-act-fill [&>button]:after:bg-white';
+    '[&>button]:border-transparent [&>button]:bg-ob-act-fill [&>button]:font-semibold [&>button]:text-white [&>button]:hover:bg-ob-act-fill [&>button]:after:bg-current';
 /*
  * react-day-picker baru menandai range_start bila from DAN to terisi, jadi tanggal yang baru diklik
  * sekali tidak punya tanda apa pun. Penanda klik pertama + pratinjau rentang dipasang sendiri lewat
@@ -129,15 +130,15 @@ export function RangeCalendar({ from, to, onApply, inactive, summary, summaryAct
                 className={cn('flex flex-col gap-3 transition-opacity duration-200', inactive && !draftFrom && 'opacity-55 hover:opacity-100 focus-within:opacity-100')}
             >
                 <div className="flex items-center justify-between">
-                    <button type="button" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label={t('Bulan sebelumnya')} className={navBtn}>
+                    <Button type="button" variant="ghost" size="icon-sm" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label={t('Bulan sebelumnya')} className={navBtn}>
                         <ChevronLeft className="h-4 w-4" />
-                    </button>
+                    </Button>
                     <span aria-live="polite" className="text-[15px] font-semibold capitalize text-ob-ink">
                         {format(month, polaTanggal('judulKalender'), { locale: dateLocale() })}
                     </span>
-                    <button type="button" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label={t('Bulan berikutnya')} className={navBtn}>
+                    <Button type="button" variant="ghost" size="icon-sm" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label={t('Bulan berikutnya')} className={navBtn}>
                         <ChevronRight className="h-4 w-4" />
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Ubin per tanggal seperti referensi: hari di luar bulan berarsir tanpa angka. */}
@@ -170,7 +171,7 @@ export function RangeCalendar({ from, to, onApply, inactive, summary, summaryAct
                         week: 'grid grid-cols-7 gap-1.5',
                         day: 'relative p-0 text-[13px]',
                         day_button:
-                            'relative flex h-[34px] w-full items-center justify-center rounded-[10px] border border-ob-line-soft bg-ob-inner font-medium text-ob-ink transition-colors hover:border-ob-line-strong hover:bg-ob-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
+                            'relative flex h-[34px] w-full items-center justify-center rounded-lg border border-ob-line-soft bg-ob-inner font-medium text-ob-ink transition-colors hover:border-ob-line-strong hover:bg-ob-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
                         today: TODAY,
                         outside: 'pointer-events-none [&>button]:border-transparent [&>button]:bg-transparent [&>button]:text-transparent [&>button]:[background-image:repeating-linear-gradient(135deg,var(--ob-hatch-edge)_0_1px,transparent_1px_6px)]',
                         range_middle: '[&>button]:border-ob-act-fill/35 [&>button]:bg-ob-act-fill/20 [&>button]:text-ob-ink',
@@ -193,13 +194,14 @@ export function RangeCalendar({ from, to, onApply, inactive, summary, summaryAct
                     </span>
                 </div>
                 {draftFrom ? (
-                    <button
+                    <Button
                         type="button"
+                        variant="ghost"
                         onClick={cancelDraft}
-                        className="shrink-0 rounded-full border border-ob-line px-3 py-1.5 text-xs font-semibold text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
+                        className="h-auto shrink-0 border border-ob-line px-3 py-1.5 text-xs"
                     >
                         {t('Batal')}
-                    </button>
+                    </Button>
                 ) : (
                     summaryAction
                 )}

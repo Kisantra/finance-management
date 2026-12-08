@@ -31,6 +31,7 @@ Menggantikan: `<table>` manual untuk data tabular biasa.
 | `onSortingChange` | `(sorting: SortingState) => void` | - | Dipanggil saat kepala kolom diklik; tanpa ini kolom tidak bisa diurutkan. |
 | `onPageChange` | `(page: number) => void` | - | Dipanggil saat halaman berganti. |
 | `emptyMessage` | `string` | `t('Tidak ada data.')` | Teks saat tidak ada baris. |
+| `getRowClassName` | `(row: TData) => string \| undefined` | - | Kelas tambahan per baris, mis. menyorot baris terpilih (`(u) => u.id === dipilih ? 'bg-ob-inner' : undefined`). |
 | `className` | `string` | - | Kelas tambahan pada pembungkus. |
 
 Bentuk `PaginationMeta` (tipe tidak diekspor): `{ current_page: number; last_page: number; per_page: number; total: number; from: number | null; to: number | null }`.
@@ -73,6 +74,6 @@ const columns: ColumnDef<Baris, unknown>[] = [
 
 - Membungkus `@tanstack/react-table` (`useReactTable`, `getCoreRowModel`, `flexRender`); opsi lain pustaka tidak diteruskan.
 - Pengurutan dan paginasi bersifat manual: komponen tidak mengurutkan atau memotong data; pemanggil mengambil data baru dari server.
-- Pengurutan memakai klik pada `th` (bukan tombol), jadi tidak bisa difokus lewat keyboard; berikan alternatif bila itu penting.
+- Aksesibilitas: kolom yang bisa diurutkan berisi tombol (`SortHeaderButton`) di dalam `th`, jadi bisa difokus dan diurutkan dengan Enter/Spasi; `th` membawa `aria-sort`. Tabel kustom bisa memakai `SortHeaderButton` yang sama (`import { SortHeaderButton } from '@/components/shared/data-table'`; props `sorted`, `onClick`, `children`) di dalam `<th aria-sort=... className="p-0">`.
 - Multi bahasa: `emptyMessage` bawaan dan "Memuat..." lewat `t()`; judul kolom (`header:`) ikut dipindai pemindai i18n, tulis dengan `t()`/`tk()`.
 - `colSpan` baris kosong/kerangka memakai `columns.length`.

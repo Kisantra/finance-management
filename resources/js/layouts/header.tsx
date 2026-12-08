@@ -2,6 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { Building2, Check, ChevronDown, ChevronRight, LayoutGrid, LogOut, Menu, Settings } from 'lucide-react';
 import * as React from 'react';
 import { AppLink } from '@/components/app-link';
+import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { NotificationBell } from '@/components/notifications/notification-bell';
 import { NotificationDrawer } from '@/components/notifications/notification-drawer';
@@ -109,17 +110,18 @@ function UserChip() {
         };
     }, []);
 
-    const item = 'flex h-[34px] items-center gap-2 rounded-[10px] px-2.5 text-[13px] font-medium text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink';
+    const item = 'flex h-[34px] items-center gap-2 rounded-lg px-2.5 text-[13px] font-medium text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink';
 
     return (
         <div ref={ref} className="relative">
-            <button
+            <Button
                 type="button"
+                variant="ghost"
                 onClick={() => setOpen((v) => !v)}
                 aria-haspopup="menu"
                 aria-expanded={open}
                 aria-label={t('Akun: {{name}}', { name: user?.name ?? t('Pengguna', { context: 'nama' }) })}
-                className={cn(PILL, 'h-11 gap-2.5 pl-1.5 pr-3.5')}
+                className={cn(PILL, 'h-11 gap-2.5 pl-1.5 pr-3.5 font-normal')}
             >
                 <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-ob-chip text-xs font-bold text-ob-ink">
                     {initials}
@@ -129,7 +131,7 @@ function UserChip() {
                     <span className="text-xs text-ob-ink-2">{auth.roles?.[0] ? roleLabel(auth.roles[0]) : ''}</span>
                 </span>
                 <ChevronDown className={cn('hidden h-4 w-4 text-ob-ink-3 transition-transform sm:block', open && 'rotate-180')} />
-            </button>
+            </Button>
             {open && (
                 <div
                     role="menu"
@@ -182,9 +184,9 @@ function UserChip() {
                         <Building2 className="h-4 w-4 opacity-70" /> {t('Profil perusahaan')}
                     </AppLink>
                     {/* Lewat klien Inertia agar token CSRF selalu segar (riwayat "419 PAGE EXPIRED"). */}
-                    <button type="button" role="menuitem" onClick={() => router.post('/logout')} className={cn(item, 'text-ob-late hover:text-ob-late')}>
+                    <Button type="button" variant="ghost" role="menuitem" onClick={() => router.post('/logout')} className={cn(item, 'w-full justify-start text-ob-late hover:text-ob-late')}>
                         <LogOut className="h-4 w-4 opacity-80" /> {t('Keluar')}
-                    </button>
+                    </Button>
                 </div>
             )}
         </div>
@@ -199,14 +201,15 @@ export function Header({ onMenuClick }: HeaderProps) {
     return (
         /* Tinggi 84 = padding rel 20 + tile logo 44 + 20: kontrol header sejajar dengan logo perusahaan. */
         <header className="flex h-[84px] shrink-0 items-center gap-3 bg-ob-page px-4 md:px-8">
-            <button
+            <Button
                 type="button"
+                variant="ghost"
                 onClick={onMenuClick}
                 aria-label={t('Buka navigasi')}
-                className={cn(PILL, 'lg:hidden h-11 w-11 shrink-0')}
+                className={cn(PILL, 'lg:hidden h-11 w-11 shrink-0 p-0')}
             >
                 <Menu className="h-5 w-5" />
-            </button>
+            </Button>
 
             <nav aria-label={t('Lokasi')} className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]">
                 {breadcrumbs.map((crumb, i) => {

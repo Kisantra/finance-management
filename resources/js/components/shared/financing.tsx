@@ -147,7 +147,7 @@ export function ManagedByNote({ managedBy, className }: { managedBy: ManagedBy; 
                 <Link
                     href={href}
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-0.5 rounded-md font-medium text-ob-act hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
+                    className="inline-flex items-center gap-0.5 rounded-sm font-medium text-ob-act hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
                 >
                     {t('kelola di {{module}}', { module: modul })}
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />

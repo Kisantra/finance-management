@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';
 import { AppLink } from '@/components/app-link';
 import { cn } from '@/lib/utils';
@@ -125,13 +126,9 @@ export function WidgetError({ title, description, onRetry }: { title: string; de
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ob-late/15 text-[13px] font-bold text-ob-late">!</span>
             <span className="text-[13px] font-semibold text-ob-ink">{title}</span>
             {description && <span className="max-w-[260px] text-xs leading-relaxed text-ob-ink-2">{description}</span>}
-            <button
-                type="button"
-                onClick={onRetry}
-                className="mt-1 h-8 rounded-xl border border-ob-line bg-ob-card px-3.5 text-xs font-semibold text-ob-ink hover:bg-ob-hover"
-            >
+            <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-1 rounded-xl px-3.5">
                 {t('Coba lagi')}
-            </button>
+            </Button>
         </div>
     );
 }

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 import { AppLink } from '@/components/app-link';
+import { Button } from '@/components/ui/button';
 import { t, tk } from '@/i18n';
 import { appPath } from '@/lib/company';
 import { cn } from '@/lib/utils';
@@ -303,14 +304,16 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
                     </span>
                 )}
                 {open && (
-                    <button
+                    <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={onClose}
                         aria-label={t('Tutup navigasi')}
-                        className="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg text-ob-ink-3 hover:bg-ob-hover hover:text-ob-ink"
+                        className="lg:hidden h-9 w-9 rounded-lg text-ob-ink-3"
                     >
                         <X className="h-4 w-4" />
-                    </button>
+                    </Button>
                 )}
             </div>
 
@@ -362,6 +365,7 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
 
                         return (
                             <li key={g.key}>
+                                {/* desain-abaikan: baris navigasi rel (ikon + label + lencana, gaya rowBase) bukan tombol aksi; Button memaksa tinggi/rata tengah */}
                                 <button
                                     type="button"
                                     onClick={onGroupClick}
@@ -404,7 +408,7 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
                                                         onClick={onClose}
                                                         aria-current={cur ? 'page' : undefined}
                                                         className={cn(
-                                                            'flex h-[34px] items-center justify-between gap-2 rounded-[10px] pl-3.5 pr-3 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
+                                                            'flex h-[34px] items-center justify-between gap-2 rounded-lg pl-3.5 pr-3 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
                                                             cur
                                                                 ? 'bg-ob-inner font-semibold text-ob-ink'
                                                                 : 'font-medium text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink',
@@ -447,7 +451,7 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
                                 role="menuitem"
                                 onClick={() => setFlyout(null)}
                                 className={cn(
-                                    'flex h-[34px] items-center justify-between rounded-[10px] px-2.5 text-[13px]',
+                                    'flex h-[34px] items-center justify-between rounded-lg px-2.5 text-[13px]',
                                     cur ? 'bg-ob-inner font-semibold text-ob-ink' : 'font-medium text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink',
                                 )}
                             >
@@ -462,15 +466,17 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
             {/* Pengalih tema (akun kini ada di header) */}
             <div className="mt-2 pl-[14px] pr-3 pb-2.5">
                 {isCollapsed ? (
-                    <button
+                    <Button
                         type="button"
+                        variant="ghost"
+                        size="icon"
                         onClick={onToggleDark}
                         aria-label={darkMode ? t('Ganti ke tema terang') : t('Ganti ke tema gelap')}
-                        className="group relative flex h-12 w-12 items-center justify-center rounded-xl text-ob-ink-3 hover:bg-ob-hover hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
+                        className="group relative h-12 w-12 rounded-xl text-ob-ink-3"
                     >
                         {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
                         <RailTooltip label={darkMode ? t('Tema terang') : t('Tema gelap')} />
-                    </button>
+                    </Button>
                 ) : (
                     <div role="group" aria-label={t('Tema')} className="flex gap-0.5 rounded-full border border-ob-line bg-ob-card p-[3px]">
                         {(
@@ -481,19 +487,20 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
                         ).map((opt) => {
                             const pressed = darkMode === opt.dark;
                             return (
-                                <button
+                                <Button
                                     key={opt.label}
                                     type="button"
+                                    variant="ghost"
                                     aria-pressed={pressed}
                                     onClick={() => !pressed && onToggleDark()}
                                     className={cn(
-                                        'flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
-                                        pressed ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:text-ob-ink',
+                                        'h-8 flex-1 gap-1.5 px-0 text-xs',
+                                        pressed ? 'bg-ob-invert font-semibold text-ob-invert-ink hover:bg-ob-invert hover:text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:bg-transparent hover:text-ob-ink',
                                     )}
                                 >
                                     {opt.icon}
                                     {opt.label}
-                                </button>
+                                </Button>
                             );
                         })}
                     </div>
@@ -502,23 +509,24 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
 
             {/* Ciut / lebar (desktop) */}
             <div className="hidden lg:block pl-[14px] pr-3 pb-5">
-                <button
+                <Button
                     type="button"
+                    variant="ghost"
                     onClick={onToggleCollapse}
                     aria-expanded={!isCollapsed}
                     aria-label={isCollapsed ? t('Perlebar navigasi, pintasan [') : t('Ciutkan navigasi, pintasan [')}
                     className={cn(
-                        'group relative flex h-9 items-center gap-2.5 rounded-xl border border-ob-line text-xs font-medium text-ob-ink-3 hover:bg-ob-hover hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
+                        'group relative h-9 gap-2.5 rounded-xl border border-ob-line px-0 text-xs font-medium text-ob-ink-3',
                         isCollapsed ? 'w-12 justify-center' : 'w-full px-3.5',
                     )}
                 >
                     {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
                     {!isCollapsed && <span className="flex-1 text-left">{t('Ciutkan')}</span>}
                     {!isCollapsed && (
-                        <kbd className="rounded-md border border-ob-line px-1.5 text-xs leading-[18px]">[</kbd>
+                        <kbd className="rounded-sm border border-ob-line px-1.5 text-xs leading-[18px]">[</kbd>
                     )}
                     {isCollapsed && <RailTooltip label={t('Perlebar')} hint="[" />}
-                </button>
+                </Button>
             </div>
         </aside>
     );
