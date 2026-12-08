@@ -1,5 +1,7 @@
 # ScrollArea
 
+![Pratinjau ScrollArea](../gambar/scroll-area.png)
+
 Area gulir Radix dengan bilah gulir bergaya Obsidian (thumb `ob-line-strong`).
 
 ## Impor

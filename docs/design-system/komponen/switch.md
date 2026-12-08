@@ -1,5 +1,7 @@
 # Switch
 
+![Pratinjau Switch](../gambar/switch.png)
+
 Sakelar on/off Radix: aktif `ob-act-fill`, mati `ob-chip`.
 
 ## Impor

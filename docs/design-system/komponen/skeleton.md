@@ -1,5 +1,7 @@
 # Skeleton
 
+![Pratinjau Skeleton](../gambar/skeleton.png)
+
 Blok placeholder berdenyut (`bg-ob-chip`, `rounded-xl`) yang menandai konten sedang dimuat.
 
 ## Impor

@@ -1,5 +1,7 @@
 # SegmentedControl
 
+![Pratinjau SegmentedControl](../gambar/segmented-control.png)
+
 Pilihan eksklusif (satu dari beberapa) berupa grup tombol berperan radio, dalam gaya kartu terpisah atau trek pil Obsidian.
 
 ## Impor

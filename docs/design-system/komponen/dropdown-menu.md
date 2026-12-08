@@ -1,5 +1,7 @@
 # DropdownMenu
 
+![Pratinjau DropdownMenu](../gambar/dropdown-menu.png)
+
 Menu aksi melayang bergaya Obsidian (panel `bg-ob-card`, hover `ob-hover`) dibangun dari Radix Dropdown Menu, lengkap dengan item, label, pemisah, submenu, checkbox, dan radio.
 
 ## Impor

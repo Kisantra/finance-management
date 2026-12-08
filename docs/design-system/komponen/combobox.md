@@ -1,5 +1,7 @@
 # Combobox
 
+![Pratinjau Combobox](../gambar/combobox.png)
+
 Dropdown pilihan yang bisa dicari (berbasis cmdk), mode tunggal atau banyak pilihan, dengan judul grup, bagian bergaris, penanda, dan aksi "buat baru".
 
 ## Impor

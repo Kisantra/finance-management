@@ -1,5 +1,7 @@
 # BankLogo
 
+![Pratinjau BankLogo](../gambar/bank-logo.png)
+
 Menampilkan logo bank di atas tile putih berdasarkan nama bank yang diketik bebas, dan jatuh ke `fallback` bila bank tidak dikenali katalog.
 
 ## Impor

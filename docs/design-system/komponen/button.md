@@ -1,5 +1,7 @@
 # Button
 
+![Pratinjau Button](../gambar/button.png)
+
 Tombol berbentuk pil dengan varian aksi (primer, nada status, outline, ghost, link), ukuran, ikon, dan keadaan memuat.
 
 ## Impor

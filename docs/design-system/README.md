@@ -70,3 +70,32 @@ Aturan pakai: **sebelum menulis JSX mentah, cari elemennya di tabel ini.** Kolom
 | `ReimbursementStatusPill` | `@/components/shared/status-pill-reimbursement` | `ReimbursementStatusPill` adalah pil status Reimbursement (Draft, Menunggu persetujuan, Disetujui, Ditolak, Lunas) dalam `pages/reimbursements/components/rb.tsx`, yang juga memuat `PersonAvatar`, helper `rbAction`, dan `STATUS_LABEL`; ini komponen domain (bukan di folder ui/shared) yang dipakai di 4 berkas modul Reimbursement (pil sendiri di 2 berkas). | `<span>` status manual dan `router.post` untuk aksi di dalam drawer. | [status-pill-reimbursement.md](komponen/status-pill-reimbursement.md) |
 | `TutorialButton` | `@/components/tutorial/tutorial-button` | `TutorialButton` adalah tombol "Tutorial" untuk header halaman modul yang membuka dialog video panduan per peran; ini komponen domain (bukan di folder ui/shared) yang dipakai di 20 berkas halaman, dan `TutorialVideosLazy` dipakai di 2 berkas (termasuk dirinya sendiri di dalam dialog). | tombol bantuan manual yang membuka modal sendiri. | [tutorial-button.md](komponen/tutorial-button.md) |
 | `Widget` | `@/components/dashboard/widget` | `Widget` adalah kartu dashboard Obsidian (judul, hitungan, aksi di kepala, isi), dilengkapi `WidgetLink`, `ScrollList`, `WidgetEmpty`, `WidgetError`, dan `StatusPill` untuk isi kartu; ini komponen domain (bukan di folder ui/shared) yang dipakai di 11 berkas lain (Widget di 3 berkas, StatusPill di 10). | `<div>` kartu manual dengan `rounded-3xl border bg-ob-card`, `<ul>` dengan `overflow-y-auto` manual, dan `<span>` status manual. | [widget.md](komponen/widget.md) |
+
+## Design System di Claude & sinkronisasi
+
+Katalog ini juga terbit sebagai artifact Claude bernama **"Kisantra Finance · Obsidian"** (tipe Design System): token tema terang/gelap, brand book (dari `DESIGN.md`), 50 komponen dengan pratinjau hidup (komponen React ASLI, bukan tiruan), bundel, dan aset (logo Kisantra + logo bank). Artifact adalah **salinan turunan**: sumber kebenaran tetap repo (`resources/css/app.css`, `DESIGN.md`, `docs/design-system/komponen/*.md`, `resources/js/components/**`). Jangan mengedit artifact lewat halamannya; ubah repo lalu sinkronkan ulang.
+
+Berkas di `resources/design-system/`:
+
+| Berkas | Fungsi |
+|---|---|
+| `build.mjs` | Menghasilkan `storage/design-system/project/**` (di luar git): `tokens.json` dari `app.css`, `README.md` dari `DESIGN.md`, README komponen dari dokumen di atas, bundel esbuild (`bundle.js`, `bundle.css` hasil Tailwind 4, `index.d.ts` dari tabel Props, React 19 di `components/lib/`), pratinjau, cover, indeks. |
+| `entry.tsx` | Daftar ekspor bundel (`window.KisantraObsidian`). Komponen baru WAJIB ditambahkan di sini. |
+| `previews/<Nama>.tsx`, `cover.html`, `previews/heights.json` | Sumber pratinjau (data contoh fiktif), cover, tinggi kartu hasil ukur. |
+| `stubs/inertia.tsx` | Pengganti `@inertiajs/react` (tautan jadi `<a>`, tanpa server). |
+| `tokens-meta.mjs` | Catatan pemakaian token dan pasangan kontras yang diperiksa. |
+| `assets-map.json` | Peta aset terunggah (id blob) milik artifact; ganti bila artifact diganti. |
+| `harness.mjs` | Meniru lingkungan pratinjau, memotret dengan Chrome headless, dan memeriksa galat konsol. |
+
+Menjalankan ulang (dari akar repo, tanpa `npm install`):
+
+```bash
+node resources/design-system/build.mjs                 # bangun semua (atau --only=tokens,bundle,css,previews,...)
+node resources/design-system/harness.mjs --measure     # hanya bila pratinjau baru/berubah: ukur tinggi kartu, lalu build ulang
+node resources/design-system/harness.mjs --check       # 0 galat konsol di tema terang & gelap; foto di storage/design-system/foto/
+node resources/design-system/harness.mjs --shoot       # simpan tangkapan layar terang ke docs/design-system/gambar/
+```
+
+Menerbitkan ulang ke artifact (oleh agen Claude Code dengan alat artifact): baca indeks `project/design-system.json` yang live, kirim hanya berkas yang berubah ke artifact "Kisantra Finance · Obsidian" dengan `publish_files` (`mode: patch`, `base_version` dari hasil terakhir), dan kirim indeks PALING AKHIR dengan `lastChange.by = "Claude"`. Aset gambar/SVG baru diunggah dulu lewat `upload_asset`, dicatat di `assetGroups` indeks dan `assets-map.json`.
+
+Catatan: komponen yang butuh server atau pustaka video (`BacaStruk`, `SaranKategori`, `TutorialButton`) hanya punya pratinjau statis. Semua contoh di pratinjau memakai data fiktif; stempel, tanda tangan, dan kop surat tidak pernah disertakan. Aturan pemeliharaan: komponen baru atau berubah → perbarui dokumennya, `entry.tsx`, pratinjaunya, lalu sinkronkan.

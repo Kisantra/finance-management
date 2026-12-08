@@ -1,5 +1,7 @@
 # Checkbox
 
+![Pratinjau Checkbox](../gambar/checkbox.png)
+
 Kotak centang Radix bergaya Obsidian; tercentang memakai `ob-act-fill`.
 
 ## Impor

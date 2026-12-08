@@ -1,5 +1,7 @@
 # Input
 
+![Pratinjau Input](../gambar/input.png)
+
 Field teks Obsidian lengkap dengan label, petunjuk, pesan galat, dan slot ikon kiri/kanan.
 
 ## Impor

@@ -1,5 +1,7 @@
 # PasswordInput
 
+![Pratinjau PasswordInput](../gambar/password-input.png)
+
 `PasswordInput` adalah `Input` katalog untuk kata sandi dengan tombol tampil/sembunyi, dan berkas yang sama memuat `AuthStatus`, `AuthIcon`, `AuthLink` untuk halaman autentikasi; ini komponen domain (bukan di folder ui/shared) yang dipakai di 3 sampai 4 berkas halaman per ekspor.
 
 ## Impor

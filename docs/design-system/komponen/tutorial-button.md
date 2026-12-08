@@ -1,5 +1,7 @@
 # TutorialButton
 
+![Pratinjau TutorialButton](../gambar/tutorial-button.png)
+
 `TutorialButton` adalah tombol "Tutorial" untuk header halaman modul yang membuka dialog video panduan per peran; ini komponen domain (bukan di folder ui/shared) yang dipakai di 20 berkas halaman, dan `TutorialVideosLazy` dipakai di 2 berkas (termasuk dirinya sendiri di dalam dialog).
 
 ## Impor

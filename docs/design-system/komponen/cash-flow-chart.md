@@ -1,5 +1,7 @@
 # CashFlowChart
 
+![Pratinjau CashFlowChart](../gambar/cash-flow-chart.png)
+
 `CashFlowChart` adalah grafik batang arus kas Obsidian (pemasukan solid, pengeluaran bergaris) tanpa pustaka grafik, dengan `CashFlowChartSkeleton` untuk keadaan memuat dan `compactRupiah` untuk angka ringkas; ini komponen domain (bukan di folder ui/shared) yang dipakai di 3 berkas (`CashFlowChart` dan `CashFlowChartSkeleton` di 1 berkas, `compactRupiah` di 3 berkas).
 
 ## Impor

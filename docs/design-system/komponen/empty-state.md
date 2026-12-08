@@ -1,5 +1,7 @@
 # EmptyState
 
+![Pratinjau EmptyState](../gambar/empty-state.png)
+
 Menampilkan keadaan kosong berbingkai putus-putus: ikon opsional, judul, satu kalimat penjelas, dan paling banyak satu aksi.
 
 ## Impor

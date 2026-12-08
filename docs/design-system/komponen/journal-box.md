@@ -1,5 +1,7 @@
 # JournalBox
 
+![Pratinjau JournalBox](../gambar/journal-box.png)
+
 Kotak "Jurnal" yang menampilkan baris debit/kredit hasil turunan dari rekening dan kategori, sebagai tabel semantik rata kanan, baik jurnal tersimpan dari server maupun pratinjau dari isian formulir.
 
 ## Impor

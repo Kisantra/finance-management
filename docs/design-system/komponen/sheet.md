@@ -1,5 +1,7 @@
 # Sheet
 
+![Pratinjau Sheet](../gambar/sheet.png)
+
 Panel samping yang menempel di tepi kanan layar (laci) bergaya Obsidian, dibangun dari Radix Dialog, dengan header, isi yang menggulir, dan footer tetap.
 
 ## Impor

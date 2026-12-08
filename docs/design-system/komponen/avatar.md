@@ -1,5 +1,7 @@
 # Avatar
 
+![Pratinjau Avatar](../gambar/avatar.png)
+
 Avatar bulat berbasis Radix yang menampilkan gambar pengguna, atau inisial bila gambar tidak ada atau gagal dimuat.
 
 ## Impor

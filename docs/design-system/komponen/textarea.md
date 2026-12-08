@@ -1,5 +1,7 @@
 # Textarea
 
+![Pratinjau Textarea](../gambar/textarea.png)
+
 Field teks multibaris Obsidian dengan label, petunjuk, dan pesan galat, tinggi mengikuti `rows`/isi dan bisa ditarik vertikal.
 
 ## Impor

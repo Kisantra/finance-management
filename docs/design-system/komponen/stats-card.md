@@ -1,5 +1,7 @@
 # StatsCard
 
+![Pratinjau StatsCard](../gambar/stats-card.png)
+
 Kartu statistik horizontal (label, angka besar, keterangan kecil opsional, ikon bernada di kanan) untuk ringkasan di halaman utama maupun di dalam dialog.
 
 ## Impor

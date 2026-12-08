@@ -76,3 +76,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Keluaran sinkronisasi Design System (resources/design-system/build.mjs): bukan sumber, dibangun ulang
+/storage/design-system/

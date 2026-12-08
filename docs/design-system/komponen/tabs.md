@@ -1,5 +1,7 @@
 # Tabs
 
+![Pratinjau Tabs](../gambar/tabs.png)
+
 Tab navigasi bergaya pil (segmen dengan thumb yang meregang) atau garis bawah, plus `TabsPanel` untuk isi tiap tab.
 
 ## Impor

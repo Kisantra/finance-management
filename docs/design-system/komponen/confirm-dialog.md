@@ -1,5 +1,7 @@
 # ConfirmDialog
 
+![Pratinjau ConfirmDialog](../gambar/confirm-dialog.png)
+
 Dialog konfirmasi kecil untuk aksi menghapus atau aksi berisiko, dengan tombol Batal dan Konfirmasi serta keadaan memuat.
 
 ## Impor

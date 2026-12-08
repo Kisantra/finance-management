@@ -1,5 +1,7 @@
 # Autocomplete
 
+![Pratinjau Autocomplete](../gambar/autocomplete.png)
+
 Field teks bebas dengan daftar saran: pengguna boleh mengetik nilai apa pun, opsi hanya membantu mengisi (beda dengan `Combobox` yang nilainya wajib salah satu opsi).
 
 ## Impor

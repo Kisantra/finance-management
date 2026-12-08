@@ -1,5 +1,7 @@
 # FileUpload
 
+![Pratinjau FileUpload](../gambar/file-upload.png)
+
 Area unggah satu berkas (seret-lepas, klik, atau tempel gambar dengan Ctrl+V) dengan validasi ukuran/format, chip berkas terpilih, dan pratinjau.
 
 ## Impor

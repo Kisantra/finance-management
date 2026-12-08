@@ -1,5 +1,7 @@
 # Tooltip
 
+![Pratinjau Tooltip](../gambar/tooltip.png)
+
 Tooltip Radix berlatar `ob-invert` untuk keterangan singkat saat hover/fokus.
 
 ## Impor

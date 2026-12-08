@@ -1,5 +1,7 @@
 # DatePicker
 
+![Pratinjau DatePicker](../gambar/date-picker.png)
+
 Pemilih tanggal dalam popover dengan tiga mode: satu tanggal, rentang tanggal (dengan tombol Terapkan), dan bulan ("YYYY-MM").
 
 ## Impor

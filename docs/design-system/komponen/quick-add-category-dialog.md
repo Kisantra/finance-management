@@ -1,5 +1,7 @@
 # QuickAddCategoryDialog
 
+![Pratinjau QuickAddCategoryDialog](../gambar/quick-add-category-dialog.png)
+
 Dialog kecil untuk menambah kategori transaksi (subkategori atau kelompok) langsung dari formulir Catat Pemasukan/Pengeluaran tanpa meninggalkan halaman.
 
 ## Impor

@@ -1,5 +1,7 @@
 # Badge
 
+![Pratinjau Badge](../gambar/badge.png)
+
 Lencana bulat kecil untuk label status atau kategori, dengan nada warna per makna (satu hue satu makna).
 
 ## Impor
