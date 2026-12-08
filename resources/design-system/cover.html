@@ -1,0 +1,54 @@
+<!-- @dsCard height=340 -->
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kisantra Finance · Obsidian</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--ob-page); color: var(--ob-ink); font-family: var(--font-sans); overflow: hidden; padding: 0; }
+  .cover { position: relative; width: 960px; height: 340px; overflow: hidden; }
+  .band { position: absolute; top: 0; left: 0; width: 960px; height: 104px; display: block; }
+  .blue { fill: var(--ob-act-fill); }
+  .ink { fill: var(--ob-invert); }
+  .chip { fill: var(--ob-chip); }
+  .pos { fill: var(--ob-pos); }
+  .amber { fill: var(--ob-badge); }
+  .cut { fill: var(--ob-page); }
+  .slab { rx: var(--radius-card); }
+  .pill { rx: var(--radius-tile); }
+  .words { position: absolute; left: 40px; right: 40px; bottom: 32px; }
+  .name { margin: 0; font-size: 64px; line-height: .95; font-weight: 600; letter-spacing: -.02em; color: var(--ob-ink); }
+  .tag { margin: 12px 0 0 2px; font-size: 14px; line-height: 20px; color: var(--ob-ink-2); }
+</style>
+</head>
+<body>
+<div class="cover">
+<svg class="band" viewBox="0 0 960 104" width="960" height="104" aria-hidden="true">
+<!--
+  blocks      ob-act-fill 304x128 bled off the top-left (the one accent, largest) · ob-invert 240x112 (black in light, white in dark) · ob-chip 128x88 (relief tint) · ob-pos 112x16 pill and ob-badge 16x16 disc (small: status hues only mean states) — about 45% of the 960x104 band
+  arrangement a strip of unequal slabs hanging from the top edge, bottoms at 80/72/64, gutters 16
+  pattern     pills and discs, from "soft, friendly, large radii" (radius-card slabs, radius-pill buttons): 16-tall pills cut out of the accent slab in the ground colour, thinning rightward, plus two pills on the ground
+  scales      sides in multiples of 8; slab corners radius-card (24); pills 16 tall with rx radius-tile (8, half the height); pitch 24
+-->
+<rect class="blue slab" x="0" y="-48" width="304" height="128" />
+<rect class="ink slab" x="320" y="-48" width="240" height="120" />
+<rect class="chip slab" x="576" y="-48" width="128" height="112" />
+<rect class="cut pill" x="24" y="24" width="96" height="16" />
+<rect class="cut pill" x="24" y="48" width="64" height="16" />
+<rect class="cut pill" x="136" y="48" width="32" height="16" />
+<rect class="cut pill" x="184" y="24" width="48" height="16" />
+<rect class="cut pill" x="248" y="48" width="24" height="16" />
+<rect class="cut pill" x="344" y="24" width="64" height="16" />
+<rect class="pos pill" x="720" y="24" width="112" height="16" />
+<rect class="pos pill" x="720" y="48" width="72" height="16" />
+<rect class="amber pill" x="848" y="24" width="16" height="16" />
+<rect class="chip pill" x="808" y="48" width="48" height="16" />
+</svg>
+<div class="words">
+<h1 class="name">Kisantra Finance<br>Obsidian</h1>
+<p class="tag">Permukaan berlapis, satu aksen biru, angka yang mudah dibaca.</p>
+</div>
+</div>
+</body>
+</html>

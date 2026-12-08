@@ -1,5 +1,7 @@
 # Popover
 
+![Pratinjau Popover](../gambar/popover.png)
+
 Panel melayang Radix (`bg-ob-card`, `rounded-2xl`, berbayang) yang dipicu klik, untuk isi interaktif kecil.
 
 ## Impor

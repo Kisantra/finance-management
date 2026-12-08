@@ -1,5 +1,7 @@
 # AppLink
 
+![Pratinjau AppLink](../gambar/app-link.png)
+
 `AppLink` adalah `<Link>` Inertia yang otomatis memberi prefiks `/c/{slug}` perusahaan aktif pada `href`; ini komponen domain (bukan di folder ui/shared) yang dipakai di 10 berkas.
 
 ## Impor

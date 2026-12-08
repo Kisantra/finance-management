@@ -1,5 +1,7 @@
 # FilePreviewDialog
 
+![Pratinjau FilePreviewDialog](../gambar/file-preview-dialog.png)
+
 Dialog pratinjau lampiran: gambar dengan zoom mengikuti kursor, PDF dalam iframe, atau tautan buka tab baru untuk jenis lain.
 
 ## Impor

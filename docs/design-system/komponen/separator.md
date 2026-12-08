@@ -1,5 +1,7 @@
 # Separator
 
+![Pratinjau Separator](../gambar/separator.png)
+
 Garis pemisah tipis (`bg-ob-line`) horizontal atau vertikal berbasis Radix.
 
 ## Impor

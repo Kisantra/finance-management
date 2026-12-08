@@ -1,5 +1,7 @@
 # Card
 
+![Pratinjau Card](../gambar/card.png)
+
 Kartu Obsidian (radius 24, tepi 1 px, tanpa bayangan) beserta sub-komponen header, judul, deskripsi, isi, dan footer.
 
 ## Impor

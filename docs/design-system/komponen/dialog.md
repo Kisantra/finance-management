@@ -1,5 +1,7 @@
 # Dialog
 
+![Pratinjau Dialog](../gambar/dialog.png)
+
 Modal Obsidian (kartu `rounded-3xl` di atas latar hitam 60%) dibangun dari Radix Dialog, dengan header, footer, judul, dan deskripsi bawaan.
 
 ## Impor

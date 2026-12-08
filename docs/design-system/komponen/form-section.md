@@ -1,5 +1,7 @@
 # FormSection
 
+![Pratinjau FormSection](../gambar/form-section.png)
+
 Judul bagian di dalam formulir (judul, deskripsi opsional, garis pemisah) yang membungkus field-nya.
 
 ## Impor

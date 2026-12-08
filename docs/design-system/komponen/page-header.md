@@ -1,5 +1,7 @@
 # PageHeader
 
+![Pratinjau PageHeader](../gambar/page-header.png)
+
 Header halaman Obsidian berisi judul 26/600 tanpa gradient, deskripsi opsional, dan slot aksi di kanan.
 
 ## Impor

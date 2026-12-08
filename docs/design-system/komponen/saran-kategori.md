@@ -1,5 +1,7 @@
 # SaranKategori
 
+![Pratinjau SaranKategori](../gambar/saran-kategori.png)
+
 Kartu saran kategori di bawah pemilih Kategori dialog Catat Pemasukan/Pengeluaran, memakai riwayat transaksi lama lebih dulu dan AI bila riwayat tidak cukup.
 
 ## Impor

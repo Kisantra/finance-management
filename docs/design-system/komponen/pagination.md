@@ -1,5 +1,7 @@
 # Pagination
 
+![Pratinjau Pagination](../gambar/pagination.png)
+
 Navigasi halaman dengan ringkasan "Menampilkan X–Y dari Z data", tombol halaman pertama/sebelumnya/berikutnya/terakhir, dan nomor halaman beringkas.
 
 ## Impor

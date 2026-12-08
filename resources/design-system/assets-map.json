@@ -1,0 +1,252 @@
+{
+  "Logo": {
+    "kisantra.png": {
+      "id": "ea180813b9e3fab6213875d33e03c63e",
+      "size": 283053,
+      "type": "image/png",
+      "source": "public/images/kisantra.png"
+    }
+  },
+  "Logo bank": {
+    "allo.svg": {
+      "id": "0c98a45f1c78471d2afdcadcab12730a",
+      "size": 4533,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/allo.svg"
+    },
+    "bank-jakarta.svg": {
+      "id": "0f465922dec2158d4ddcde59b19ce63c",
+      "size": 3038,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/bank-jakarta.svg"
+    },
+    "bank-jatim.svg": {
+      "id": "e410c82bb84aed2f557485046b5bcd54",
+      "size": 36933,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/bank-jatim.svg"
+    },
+    "bank-raya.svg": {
+      "id": "c2913ceea0d2538bf6100df0320b12d8",
+      "size": 11167,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/bank-raya.svg"
+    },
+    "bca-syariah.svg": {
+      "id": "10a3f70c7299514bb23f087ab4568de3",
+      "size": 15861,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/bca-syariah.svg"
+    },
+    "bca.svg": {
+      "id": "fa85a76b9cef2985094cbac699028d4c",
+      "size": 5952,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/bca.svg"
+    },
+    "blu.svg": {
+      "id": "3dee8584c249fd4ca1960cc289b6a996",
+      "size": 123,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/blu.svg"
+    },
+    "bni.svg": {
+      "id": "011f3dbfdb6dc13eae639c45a142c8a2",
+      "size": 2301,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/bni.svg"
+    },
+    "bri.svg": {
+      "id": "8f74a4cf3e88bf6a0f1ca6115df74c10",
+      "size": 1146,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/bri.svg"
+    },
+    "bsi.svg": {
+      "id": "f38a886e3177d80d28cb7eb3afa1da87",
+      "size": 9741,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/bsi.svg"
+    },
+    "bsn.svg": {
+      "id": "f449ab2605a89b55e52cf08ed06c406f",
+      "size": 2630,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/bsn.svg"
+    },
+    "btn.svg": {
+      "id": "39d8b1066ee865e79786b9bc236a864f",
+      "size": 1201,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/btn.svg"
+    },
+    "cimb-niaga.svg": {
+      "id": "de61f421c1be7e243b544bb0bcbda8fd",
+      "size": 4102,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/cimb-niaga.svg"
+    },
+    "citi.svg": {
+      "id": "a93d29821d3530a9485296acb2497da3",
+      "size": 1006,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/citi.svg"
+    },
+    "dana.svg": {
+      "id": "3a98effe480e766e0e846c730d8c554c",
+      "size": 1758,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/dana.svg"
+    },
+    "danamon.svg": {
+      "id": "5e976f6b88054d2aeaddb61346970f39",
+      "size": 4536,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/danamon.svg"
+    },
+    "dbs.svg": {
+      "id": "bf6f5411f78844dc84e8b702b14fbf99",
+      "size": 2977,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/dbs.svg"
+    },
+    "gopay.svg": {
+      "id": "dc234e319e5621a8844ebb0b9373c4d0",
+      "size": 3082,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/gopay.svg"
+    },
+    "hana.svg": {
+      "id": "b4b4926971617a27c87ef8e74616d63f",
+      "size": 5846,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/hana.svg"
+    },
+    "hsbc.svg": {
+      "id": "865292bfecafc9f208386c3d547fac64",
+      "size": 1299,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/hsbc.svg"
+    },
+    "jago.svg": {
+      "id": "0db60d5b70b346fd375e072b7812cc73",
+      "size": 3590,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/jago.svg"
+    },
+    "jenius.svg": {
+      "id": "d358a6fa070441da3f823f99dafcb349",
+      "size": 2774,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/jenius.svg"
+    },
+    "kb-bank.svg": {
+      "id": "174839566f1099fcc96c7376f431f98a",
+      "size": 123,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/kb-bank.svg"
+    },
+    "linkaja.svg": {
+      "id": "a3cb26581c7d732fe2d5cbdcd10b57f8",
+      "size": 3358,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/linkaja.svg"
+    },
+    "mandiri.svg": {
+      "id": "16cd2a4172a0b357f6a55dc2eb21730a",
+      "size": 3852,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/mandiri.svg"
+    },
+    "maybank.svg": {
+      "id": "981e89a39af6db606195aef96d745b95",
+      "size": 7469,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/maybank.svg"
+    },
+    "mega.svg": {
+      "id": "4083f83f41c310430d9f8ee001215434",
+      "size": 5219,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/mega.svg"
+    },
+    "muamalat.svg": {
+      "id": "2775fe4469b60df6f689bc7cfa6c94a0",
+      "size": 122,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/muamalat.svg"
+    },
+    "neobank.svg": {
+      "id": "fb6e38e896ce20cad9b204e443998f3f",
+      "size": 4669,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/neobank.svg"
+    },
+    "ocbc.svg": {
+      "id": "760e1f257aa77bc09e24256a83015d39",
+      "size": 1772,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/ocbc.svg"
+    },
+    "ovo.svg": {
+      "id": "063d56d3dafe8a27442257a515b7c1cf",
+      "size": 723,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/ovo.svg"
+    },
+    "panin.svg": {
+      "id": "28383ea9c406751edb5ba95f4038771c",
+      "size": 8130,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/panin.svg"
+    },
+    "permata.svg": {
+      "id": "f475162eaf64d7b59971c33a6368ceca",
+      "size": 3793,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/permata.svg"
+    },
+    "seabank.svg": {
+      "id": "4e820e28e4a7dfd5c31801df95cd449f",
+      "size": 8169,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/seabank.svg"
+    },
+    "shopeepay.svg": {
+      "id": "94ddd10fc28b03a4a85e9ca7522b2f70",
+      "size": 4831,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/shopeepay.svg"
+    },
+    "sinarmas.svg": {
+      "id": "a31d4d8c6a9b14cfd96a88bec008163b",
+      "size": 124,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/sinarmas.svg"
+    },
+    "smbc.svg": {
+      "id": "d1a9208c1b1ae83fa481c322311d262c",
+      "size": 19447,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/smbc.svg"
+    },
+    "stanchart.svg": {
+      "id": "ab4ae13e20ea46e24e4fdbf1afbcf3ad",
+      "size": 837,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/stanchart.svg"
+    },
+    "superbank.svg": {
+      "id": "3a9dc400b1bd50e99f0a69629f6998c3",
+      "size": 5773,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/superbank.svg"
+    },
+    "uob.svg": {
+      "id": "637f91ecbcf26d51f76c695eb7c49b01",
+      "size": 2215,
+      "type": "image/svg+xml",
+      "source": "public/images/banks/uob.svg"
+    }
+  }
+}

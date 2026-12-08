@@ -1,5 +1,7 @@
 # Label
 
+![Pratinjau Label](../gambar/label.png)
+
 Label lepas Radix (13 px, `text-ob-ink-2`) untuk disandingkan dengan kontrol seperti `Checkbox` atau `Switch`.
 
 ## Impor

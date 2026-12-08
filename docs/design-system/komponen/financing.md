@@ -1,5 +1,7 @@
 # FinancingBadge
 
+![Pratinjau FinancingBadge](../gambar/financing-badge.png)
+
 Penanda seragam untuk kategori Pendanaan (`financing`): uang yang menggeser saldo rekening tetapi tidak masuk Laba Rugi, terdiri dari `FinancingBadge`, `FinancingHint`, `ManagedByNote`, `withFinancingGroup()` dan beberapa helper pendamping dalam satu berkas.
 
 ## Impor

@@ -1,5 +1,7 @@
 # BacaStruk
 
+![Pratinjau BacaStruk](../gambar/baca-struk.png)
+
 Membaca foto/PDF struk yang baru dipilih di `FileUpload` dan menampilkan usulan isian formulir (tanggal, jumlah, penjual, keterangan, kategori) yang bisa diterapkan dengan satu tombol.
 
 ## Impor

@@ -1,5 +1,7 @@
 # LanguageSwitcher
 
+![Pratinjau LanguageSwitcher](../gambar/language-switcher.png)
+
 `LanguageSwitcher` adalah pemilih bahasa (Indonesia, English, Mandarin) berbentuk pil dropdown untuk header aplikasi dan halaman tamu; ini komponen domain (bukan di folder ui/shared) yang dipakai di 3 berkas (`layouts/header.tsx`, `layouts/auth-layout.tsx`, `pages/group/components/shell.tsx`).
 
 ## Impor

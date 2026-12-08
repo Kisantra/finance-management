@@ -1,5 +1,7 @@
 # Slider
 
+![Pratinjau Slider](../gambar/slider.png)
+
 Input rentang (range) bergaya Obsidian dengan lintasan `ob-chip`, isi `ob-act-fill` sampai nilai, kenop putih, dan label nilai opsional di kanan.
 
 ## Impor

@@ -1,5 +1,7 @@
 # DataTable
 
+![Pratinjau DataTable](../gambar/data-table.png)
+
 Tabel data berbasis `@tanstack/react-table` dengan pengurutan dan paginasi dari server, kerangka memuat, dan pesan kosong.
 
 ## Impor

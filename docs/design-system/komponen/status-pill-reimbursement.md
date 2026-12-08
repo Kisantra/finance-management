@@ -1,5 +1,7 @@
 # ReimbursementStatusPill
 
+![Pratinjau ReimbursementStatusPill](../gambar/reimbursement-status-pill.png)
+
 `ReimbursementStatusPill` adalah pil status Reimbursement (Draft, Menunggu persetujuan, Disetujui, Ditolak, Lunas) dalam `pages/reimbursements/components/rb.tsx`, yang juga memuat `PersonAvatar`, helper `rbAction`, dan `STATUS_LABEL`; ini komponen domain (bukan di folder ui/shared) yang dipakai di 4 berkas modul Reimbursement (pil sendiri di 2 berkas).
 
 ## Impor

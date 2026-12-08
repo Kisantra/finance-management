@@ -1,5 +1,7 @@
 # LoanStatusPill
 
+![Pratinjau LoanStatusPill](../gambar/loan-status-pill.png)
+
 `LoanStatusPill` adalah pil status Pinjaman (Aktif atau Lunas) dalam `pages/loans/components/pjm.tsx`, yang juga memuat `interestLabel` dan `totalInterest`; ini komponen domain (bukan di folder ui/shared) yang dipakai di 3 berkas modul Pinjaman (pil sendiri di 2 berkas).
 
 ## Impor

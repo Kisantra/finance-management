@@ -1,5 +1,7 @@
 # InvoiceStatusPill
 
+![Pratinjau InvoiceStatusPill](../gambar/invoice-status-pill.png)
+
 `InvoiceStatusPill` adalah pil status invoice Obsidian dalam kit bersama `pages/invoices/components/ob.tsx`, yang juga memuat penanda Debit Note/jatuh tempo, `Avatar`, `SumRow`, kelas gaya (`CARD`, `FIELD`, `FIELD_SM`, `BTN`, `SURFACE`), dan pembantu format tanggal/rupiah; ini komponen domain (bukan di folder ui/shared) yang diimpor di 28 berkas (modul Invoice, Reimbursement, Piutang, Pinjaman, tutorial, panduan).
 
 ## Impor

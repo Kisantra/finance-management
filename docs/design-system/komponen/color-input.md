@@ -1,5 +1,7 @@
 # ColorInput
 
+![Pratinjau ColorInput](../gambar/color-input.png)
+
 Pemilih warna ringkas berupa swatch warna plus kolom teks hex, bergaya Obsidian, untuk panel properti yang padat.
 
 ## Impor

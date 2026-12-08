@@ -1,5 +1,7 @@
 # Widget
 
+![Pratinjau Widget](../gambar/widget.png)
+
 `Widget` adalah kartu dashboard Obsidian (judul, hitungan, aksi di kepala, isi), dilengkapi `WidgetLink`, `ScrollList`, `WidgetEmpty`, `WidgetError`, dan `StatusPill` untuk isi kartu; ini komponen domain (bukan di folder ui/shared) yang dipakai di 11 berkas lain (Widget di 3 berkas, StatusPill di 10).
 
 ## Impor

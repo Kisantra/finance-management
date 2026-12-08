@@ -1,5 +1,7 @@
 # CurrencyInput
 
+![Pratinjau CurrencyInput](../gambar/currency-input.png)
+
 Input nominal uang berformat Indonesia (titik ribuan, koma desimal) yang menyimpan angka mentah dan menampilkan prefiks mata uang.
 
 ## Impor

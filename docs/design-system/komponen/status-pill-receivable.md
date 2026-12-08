@@ -1,5 +1,7 @@
 # ReceivableStatusPill
 
+![Pratinjau ReceivableStatusPill](../gambar/receivable-status-pill.png)
+
 `ReceivableStatusPill` adalah pil status Piutang (Draft, Menunggu persetujuan, Aktif, Lunas, Ditolak) dalam `pages/receivables/components/ptg.tsx`, yang juga memuat `STATUS_LABEL`, `TYPE_LABEL`, `totalInterest`, dan `interestLabel`; ini komponen domain (bukan di folder ui/shared) yang dipakai di 4 berkas modul Piutang (pil sendiri di 2 berkas).
 
 ## Impor
