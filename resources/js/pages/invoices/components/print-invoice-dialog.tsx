@@ -1,4 +1,5 @@
 import { Download, ExternalLink, X } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -129,8 +130,8 @@ export function PrintInvoiceDialog({ open, onOpenChange, invoiceId, invoiceNumbe
                     <div className="flex flex-col gap-5 p-6">
                         <div className="flex items-start justify-between gap-4">
                             <div className="min-w-0">
-                                <DialogTitle className="text-xl font-semibold text-ob-ink dark:text-ob-ink">{t('Cetak invoice')}</DialogTitle>
-                                <DialogDescription className="mt-1 font-mono text-[13px] text-ob-ink-2 dark:text-ob-ink-2">{invoiceNumber ?? t('Draft')}</DialogDescription>
+                                <DialogTitle className="text-xl font-semibold text-ob-ink">{t('Cetak invoice')}</DialogTitle>
+                                <DialogDescription className="mt-1 font-mono text-[13px] text-ob-ink-2">{invoiceNumber ?? t('Draft')}</DialogDescription>
                             </div>
                             <Button variant="outline" className={cn(BTN.icon, 'h-8 w-8 shrink-0')} onClick={() => onOpenChange(false)} aria-label={t('Tutup')}>
                                 <X className="h-4 w-4" />
@@ -143,7 +144,7 @@ export function PrintInvoiceDialog({ open, onOpenChange, invoiceId, invoiceNumbe
                             options={typeOptions}
                             value={printType}
                             onChange={setPrintType}
-                            className="[&>label]:text-[13px] [&>label]:text-ob-ink-2 dark:[&>label]:text-ob-ink-2"
+                            className="[&>label]:text-[13px] [&>label]:text-ob-ink-2"
                         />
 
                         <div className="flex flex-col gap-1.5 rounded-2xl border border-ob-line bg-ob-inner p-4">
@@ -171,27 +172,28 @@ export function PrintInvoiceDialog({ open, onOpenChange, invoiceId, invoiceNumbe
                                 {templates.map((tpl) => {
                                     const on = template === tpl.value;
                                     return (
-                                        <button
+                                        <Button variant="ghost" size={null}
                                             key={tpl.value}
                                             type="button"
                                             role="radio"
                                             aria-checked={on}
                                             onClick={() => setTemplate(tpl.value)}
-                                            className="group flex flex-col items-center gap-1.5 focus-visible:outline-none"
+                                            className="group flex flex-col items-center gap-1.5 focus-visible:outline-none rounded-none font-normal whitespace-normal hover:bg-transparent"
                                         >
                                             <span
                                                 className={cn(
+                                                    // desain-abaikan: miniatur kertas dokumen, permukaan putih fisik di kedua tema
                                                     'flex aspect-[3/4] w-full flex-col gap-1 rounded-xl border-2 bg-white p-1.5 transition-colors group-focus-visible:ring-2 group-focus-visible:ring-ob-act-fill',
                                                     on ? 'border-ob-act-fill' : 'border-ob-line hover:border-ob-line-strong',
                                                 )}
                                             >
                                                 <span className="h-1.5 rounded-sm" style={{ background: tpl.accent }} />
-                                                <span className="h-1 w-2/3 rounded-sm bg-slate-200" />
-                                                <span className="mt-1 flex-1 rounded-sm bg-slate-100" />
+                                                <span className="h-1 w-2/3 rounded-sm bg-ob-chip" />
+                                                <span className="mt-1 flex-1 rounded-sm bg-ob-chip" />
                                                 <span className="ml-auto h-1.5 w-1/2 rounded-sm" style={{ background: tpl.accent }} />
                                             </span>
                                             <span className={cn('max-w-full truncate text-xs', on ? 'font-semibold text-ob-ink' : 'text-ob-ink-2')}>{tpl.value === 'invoice' ? t(tpl.label) : tpl.label}</span>
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
@@ -271,9 +273,9 @@ function IncludeRow({ label, note, checked, disabled, onCheckedChange }: { label
     return (
         <div className="flex items-center justify-between gap-4 px-4 py-3">
             <div className="flex min-w-0 flex-col gap-0.5">
-                <label htmlFor={id} className={cn('text-sm font-medium', disabled ? 'text-ob-ink-3' : 'cursor-pointer text-ob-ink')}>
+                <Label htmlFor={id} className={cn('leading-normal', 'text-sm font-medium', disabled ? 'text-ob-ink-3' : 'cursor-pointer text-ob-ink')}>
                     {label}
-                </label>
+                </Label>
                 {note && (
                     <p id={`${id}-note`} className="text-xs text-ob-ink-3">
                         {note}

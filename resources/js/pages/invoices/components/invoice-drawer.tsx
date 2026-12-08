@@ -255,7 +255,7 @@ export function InvoiceDrawer({ invoiceId, onClose, onChanged }: DrawerProps) {
                                 <span className="font-mono text-[13px] text-ob-ink">{detail.invoice_number ?? t('belum bernomor')}</span>
                                 {detail.document_type === 'debit_note' && <DebitNoteChip />}
                                 <InvoiceStatusPill status={detail.status} />
-                                <Button variant="ghost" className="h-8 w-8 rounded-full p-0 text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink dark:hover:bg-ob-hover" onClick={copyLink} aria-label={t('Salin tautan invoice')}>
+                                <Button variant="ghost" className="h-8 w-8 rounded-full p-0 text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink" onClick={copyLink} aria-label={t('Salin tautan invoice')}>
                                     <Link2 className="h-4 w-4" />
                                 </Button>
                                 <div className="ml-auto flex items-center gap-2">
@@ -485,6 +485,7 @@ function DrawerBody({
             ) : (
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_272px]">
                     <div className="flex min-w-0 flex-col gap-5">
+                        {/* desain-abaikan: rincian item invoice read-only di drawer: kolom tetap dengan subtotal, bukan tabel data berpaginasi */}
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b border-ob-line text-left text-xs font-medium text-ob-ink-3">
@@ -604,10 +605,10 @@ function DrawerBody({
                                                     </p>
                                                 )}
                                             </div>
-                                            <Button variant="ghost" className="h-7 w-7 shrink-0 rounded-full p-0 text-ob-ink-3 hover:bg-ob-hover hover:text-ob-ink dark:hover:bg-ob-hover" aria-label={t('Ubah pembayaran {{amount}}', { amount: paymentLabel(p) })} onClick={() => onEditPayment(p)}>
+                                            <Button variant="ghost" className="h-7 w-7 shrink-0 rounded-full p-0 text-ob-ink-3 hover:bg-ob-hover hover:text-ob-ink" aria-label={t('Ubah pembayaran {{amount}}', { amount: paymentLabel(p) })} onClick={() => onEditPayment(p)}>
                                                 <Pencil className="h-3.5 w-3.5" />
                                             </Button>
-                                            <Button variant="ghost" className="h-7 w-7 shrink-0 rounded-full p-0 text-ob-ink-3 hover:bg-ob-late/10 hover:text-ob-late dark:hover:bg-ob-late/10" aria-label={t('Hapus pembayaran {{amount}}', { amount: paymentLabel(p) })} onClick={() => onDeletePayment(p)}>
+                                            <Button variant="ghost" className="h-7 w-7 shrink-0 rounded-full p-0 text-ob-ink-3 hover:bg-ob-late/10 hover:text-ob-late" aria-label={t('Hapus pembayaran {{amount}}', { amount: paymentLabel(p) })} onClick={() => onDeletePayment(p)}>
                                                 <Trash2 className="h-3.5 w-3.5" />
                                             </Button>
                                         </li>
@@ -650,15 +651,15 @@ function DrawerNotice({ title, text, action, alert }: { title: string; text: str
 function DrawerSkeleton() {
     return (
         <div className="flex flex-col gap-5 pt-2" aria-label={t('Memuat invoice')} aria-busy="true">
-            <Skeleton className="h-7 w-72 rounded-lg bg-ob-chip dark:bg-ob-chip" />
-            <Skeleton className="h-4 w-96 rounded-lg bg-ob-chip dark:bg-ob-chip" />
+            <Skeleton className="h-7 w-72 rounded-lg bg-ob-chip" />
+            <Skeleton className="h-4 w-96 rounded-lg bg-ob-chip" />
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 {[0, 1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-[92px] rounded-2xl bg-ob-inner dark:bg-ob-inner" />
+                    <Skeleton key={i} className="h-[92px] rounded-2xl bg-ob-inner" />
                 ))}
             </div>
             {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-11 rounded-xl bg-ob-inner dark:bg-ob-inner" />
+                <Skeleton key={i} className="h-11 rounded-xl bg-ob-inner" />
             ))}
         </div>
     );
@@ -909,17 +910,17 @@ function PaymentDialog({
     };
 
     const chip = (key: 'full' | 'half' | 'custom', label: string) => (
-        <button
+        <Button variant="ghost" size={null}
             type="button"
             aria-pressed={preset === key}
             onClick={() => choosePreset(key)}
-            className={cn(
+            className={cn('whitespace-normal', 
                 'h-8 rounded-full border px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
                 preset === key ? 'border-transparent bg-ob-invert text-ob-invert-ink' : 'border-ob-line text-ob-ink-2 hover:text-ob-ink',
             )}
         >
             {label}
-        </button>
+        </Button>
     );
 
     return (
@@ -1005,7 +1006,7 @@ function PaymentDialog({
                         value={form.payment_method}
                         onChange={(v) => set('payment_method', v)}
                         error={errors.payment_method}
-                        className="[&>label]:text-[13px] [&>label]:text-ob-ink-2 dark:[&>label]:text-ob-ink-2"
+                        className="[&>label]:text-[13px] [&>label]:text-ob-ink-2"
                     />
                     <JournalBox
                         mode="preview"

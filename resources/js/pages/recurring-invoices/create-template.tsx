@@ -15,8 +15,10 @@ import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { CurrencyInput } from '@/components/shared/currency-input';
 import { t, tk } from '@/i18n';
+import { PageHeader } from '@/components/shared/page-header';
 import { AppLayout } from '@/layouts/app-layout';
 import { companyUrl } from '@/lib/company';
 import { cn, formatCurrency, toastErrors } from '@/lib/utils';
@@ -80,7 +82,7 @@ const COMMON_UNITS = [
 
 /* ─────────────────────────────────── shared cell style ─── */
 
-const cellCls = 'h-8 text-xs px-2 rounded-md border-transparent hover:border-secondary-300 dark:hover:border-dark-600 bg-transparent dark:bg-transparent focus:bg-white dark:focus:bg-dark-800';
+const cellCls = 'h-8 text-xs px-2 rounded-lg border-transparent hover:border-ob-line-strong bg-transparent focus:bg-ob-card';
 
 function emptyItem(defaultClientId: number | null = null): TemplateItem {
     return { client_id: defaultClientId, service_name: '', quantity: 1, unit: '', unit_price: 0, cogs_amount: 0, is_tax_deposit: false };
@@ -207,14 +209,14 @@ export function TemplateForm({
                 <div className="xl:col-span-3 space-y-6">
 
                     {/* Card 1: Detail Template */}
-                    <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
-                        <div className="px-4 sm:px-6 py-4 border-b border-secondary-200 dark:border-dark-600 flex items-center gap-3">
-                            <div className="w-8 h-8 bg-primary-50 dark:bg-primary-900/20 rounded-lg flex items-center justify-center shrink-0">
-                                <FileText className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+                    <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
+                        <div className="px-4 sm:px-6 py-4 border-b border-ob-line flex items-center gap-3">
+                            <div className="w-8 h-8 bg-ob-act/12 rounded-lg flex items-center justify-center shrink-0">
+                                <FileText className="w-4 h-4 text-ob-act" />
                             </div>
                             <div>
-                                <h2 className="text-sm font-semibold text-dark-900 dark:text-dark-50">{t('Detail Template')}</h2>
-                                <p className="text-xs text-dark-500 dark:text-dark-400">{t('Nama, klien, periode, dan frekuensi tagihan')}</p>
+                                <h2 className="text-sm font-semibold text-ob-ink">{t('Detail Template')}</h2>
+                                <p className="text-xs text-ob-ink-2">{t('Nama, klien, periode, dan frekuensi tagihan')}</p>
                             </div>
                         </div>
                         <div className="p-4 sm:p-6 space-y-5">
@@ -256,42 +258,27 @@ export function TemplateForm({
                             </div>
 
                             {/* Frequency */}
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-dark-900 dark:text-dark-300">
-                                    {t('Frekuensi *')}
-                                </label>
-                                <div className="flex flex-wrap gap-2">
-                                    {FREQUENCY_OPTIONS.map((f) => (
-                                        <button
-                                            key={f.value}
-                                            type="button"
-                                            onClick={() => setData('frequency', f.value)}
-                                            className={cn(
-                                                'px-4 py-2 rounded-xl text-sm font-medium border transition-all',
-                                                data.frequency === f.value
-                                                    ? 'bg-primary-600 border-primary-600 text-white'
-                                                    : 'border-secondary-200 dark:border-dark-600 text-dark-700 dark:text-dark-300 hover:border-primary-400 dark:hover:border-primary-600',
-                                            )}
-                                        >
-                                            {t(f.label)}
-                                        </button>
-                                    ))}
-                                </div>
-                                {errors.frequency && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.frequency}</p>}
-                            </div>
+                            <SegmentedControl
+                                label={t('Frekuensi *')}
+                                value={data.frequency}
+                                onChange={(v) => setData('frequency', v)}
+                                options={FREQUENCY_OPTIONS.map((f) => ({ value: f.value, label: t(f.label), activeClassName: 'border-ob-act-fill bg-ob-act-fill text-white' }))}
+                                columns={2}
+                                error={errors.frequency}
+                            />
                         </div>
                     </div>
 
                     {/* Card 2: Invoice Items */}
-                    <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
-                        <div className="px-4 sm:px-6 py-4 border-b border-secondary-200 dark:border-dark-600 flex flex-wrap items-center justify-between gap-3">
+                    <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
+                        <div className="px-4 sm:px-6 py-4 border-b border-ob-line flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-8 h-8 bg-blue-50 dark:bg-blue-900/20 rounded-lg flex items-center justify-center shrink-0">
-                                    <List className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                                <div className="w-8 h-8 bg-ob-act/12 rounded-lg flex items-center justify-center shrink-0">
+                                    <List className="w-4 h-4 text-ob-act" />
                                 </div>
                                 <div className="min-w-0">
-                                    <h2 className="text-sm font-semibold text-dark-900 dark:text-dark-50">{t('Item Invoice')}</h2>
-                                    <p className="text-xs text-dark-500 dark:text-dark-400 flex items-center gap-1">
+                                    <h2 className="text-sm font-semibold text-ob-ink">{t('Item Invoice')}</h2>
+                                    <p className="text-xs text-ob-ink-2 flex items-center gap-1">
                                         <Info className="w-3 h-3 shrink-0" />
                                         <span className="hidden sm:inline">{t('Item dipakai setiap kali draft invoice dibuat')}</span>
                                         <span className="sm:hidden">{t('Item per draft')}</span>
@@ -299,14 +286,14 @@ export function TemplateForm({
                                 </div>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                                <button
+                                <TooltipProvider delayDuration={0}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size={null}
                                     type="button"
                                     onClick={resetWidths}
-                                    className="hidden sm:block text-xs text-dark-400 dark:text-dark-500 hover:text-dark-600 dark:hover:text-dark-300 transition-colors"
-                                    title={t('Kembalikan lebar kolom bawaan')}
+                                    className="hidden sm:block text-xs text-ob-ink-3 hover:text-ob-ink-2 transition-colors rounded-none font-normal whitespace-normal hover:bg-transparent"
+                                   
                                 >
                                     {t('Kembalikan Ukuran Kolom')}
-                                </button>
+                                </Button></TooltipTrigger><TooltipContent>{t('Kembalikan lebar kolom bawaan')}</TooltipContent></Tooltip></TooltipProvider>
                                 <Button type="button" variant="outline" size="sm" onClick={addItem}>
                                     <Plus className="w-3.5 h-3.5 mr-1" /> {t('Tambah Item')}
                                 </Button>
@@ -314,23 +301,24 @@ export function TemplateForm({
                         </div>
 
                         {errors.items && (
-                            <p className="px-4 sm:px-6 pt-3 text-xs text-red-600 dark:text-red-400">{errors.items}</p>
+                            <p className="px-4 sm:px-6 pt-3 text-xs text-ob-late">{errors.items}</p>
                         )}
 
                         <div className="overflow-x-auto">
+                            {/* desain-abaikan: editor item invoice: sel masukan, lebar kolom bisa diubah (ResizableTh), tidak cocok DataTable */}
                             <table className="table-fixed text-xs w-full" style={{ minWidth: Object.values(widths).reduce((a, b) => a + b, 0) }}>
                                 <thead>
-                                    <tr className="bg-secondary-50 dark:bg-dark-800 border-b border-secondary-200 dark:border-dark-600">
-                                        <ResizableTh width={widths.no} onResizeStart={(e) => onMouseDown('no', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-400 dark:text-dark-500 text-left">#</ResizableTh>
-                                        <ResizableTh width={widths.client} onResizeStart={(e) => onMouseDown('client', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Klien')}</ResizableTh>
-                                        <ResizableTh width={widths.service} onResizeStart={(e) => onMouseDown('service', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Nama Layanan')}</ResizableTh>
-                                        <ResizableTh width={widths.qty} onResizeStart={(e) => onMouseDown('qty', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">
+                                    <tr className="bg-ob-inner border-b border-ob-line">
+                                        <ResizableTh width={widths.no} onResizeStart={(e) => onMouseDown('no', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-3 text-left">#</ResizableTh>
+                                        <ResizableTh width={widths.client} onResizeStart={(e) => onMouseDown('client', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Klien')}</ResizableTh>
+                                        <ResizableTh width={widths.service} onResizeStart={(e) => onMouseDown('service', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Nama Layanan')}</ResizableTh>
+                                        <ResizableTh width={widths.qty} onResizeStart={(e) => onMouseDown('qty', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">
                                             <TooltipProvider delayDuration={0}>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
                                                         <span className="inline-flex items-center gap-1 cursor-default">
                                                             {t('Qty')}
-                                                            <Info className="w-3 h-3 text-primary-400 dark:text-primary-500" />
+                                                            <Info className="w-3 h-3 text-ob-act" />
                                                         </span>
                                                     </TooltipTrigger>
                                                     <TooltipContent side="top" className="max-w-48 text-center leading-relaxed">
@@ -340,19 +328,19 @@ export function TemplateForm({
                                                 </Tooltip>
                                             </TooltipProvider>
                                         </ResizableTh>
-                                        <ResizableTh width={widths.unit} onResizeStart={(e) => onMouseDown('unit', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Satuan')}</ResizableTh>
-                                        <ResizableTh width={widths.price} onResizeStart={(e) => onMouseDown('price', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Harga Sat.')}</ResizableTh>
-                                        <ResizableTh width={widths.hpp} onResizeStart={(e) => onMouseDown('hpp', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('HPP')}</ResizableTh>
-                                        <ResizableTh width={widths.pph} onResizeStart={(e) => onMouseDown('pph', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left" title={t('Titipan Pajak (PPh)')}>{t('PPh')}</ResizableTh>
-                                        <ResizableTh width={widths.subtotal} onResizeStart={(e) => onMouseDown('subtotal', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Subtotal')}</ResizableTh>
+                                        <ResizableTh width={widths.unit} onResizeStart={(e) => onMouseDown('unit', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Satuan')}</ResizableTh>
+                                        <ResizableTh width={widths.price} onResizeStart={(e) => onMouseDown('price', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Harga Sat.')}</ResizableTh>
+                                        <ResizableTh width={widths.hpp} onResizeStart={(e) => onMouseDown('hpp', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('HPP')}</ResizableTh>
+                                        <ResizableTh width={widths.pph} onResizeStart={(e) => onMouseDown('pph', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left" title={t('Titipan Pajak (PPh)')}>{t('PPh')}</ResizableTh>
+                                        <ResizableTh width={widths.subtotal} onResizeStart={(e) => onMouseDown('subtotal', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Subtotal')}</ResizableTh>
                                         <th style={{ width: widths.del, minWidth: widths.del }} />
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-secondary-200 dark:divide-dark-600">
+                                <tbody className="divide-y divide-ob-line">
                                     {data.items.map((item, idx) => (
-                                        <tr key={idx} className={cn('hover:bg-secondary-50/50 dark:hover:bg-dark-800/30 transition-colors group', item.is_tax_deposit && 'bg-amber-50/40 dark:bg-amber-900/5')}>
+                                        <tr key={idx} className={cn('hover:bg-ob-inner transition-colors group', item.is_tax_deposit && 'bg-ob-wait/12')}>
                                             <td className="px-1 py-1.5 text-center overflow-hidden">
-                                                <span className="font-mono text-dark-400 dark:text-dark-500">{idx + 1}</span>
+                                                <span className="font-mono text-ob-ink-3">{idx + 1}</span>
                                             </td>
                                             <td className="px-1 py-1.5 overflow-hidden">
                                                 <Combobox
@@ -362,7 +350,7 @@ export function TemplateForm({
                                                     placeholder={t('Pilih klien...')}
                                                     clearable
                                                     popoverWidth="w-56"
-                                                    className="w-full [&_button]:h-8 [&_button]:text-xs [&_button]:px-2 [&_button]:rounded-md [&_button]:ring-0 [&_button]:shadow-none"
+                                                    className="w-full [&_button]:h-8 [&_button]:text-xs [&_button]:px-2 [&_button]:rounded-lg [&_button]:ring-0 [&_button]:shadow-none"
                                                 />
                                             </td>
                                             <td className="px-1 py-1.5 overflow-hidden">
@@ -411,46 +399,46 @@ export function TemplateForm({
                                                 <CurrencyCell value={item.cogs_amount} onChange={(v) => updateItem(idx, 'cogs_amount', v)} />
                                             </td>
                                             <td className="px-1 py-1.5 text-center overflow-hidden">
-                                                <button
+                                                <TooltipProvider delayDuration={0}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size={null}
                                                     type="button"
                                                     onClick={() => updateItem(idx, 'is_tax_deposit', !item.is_tax_deposit)}
-                                                    title={item.is_tax_deposit ? t('Titipan pajak: aktif') : t('Titipan pajak: nonaktif')}
-                                                    className={cn(
+                                                   
+                                                    className={cn('whitespace-normal', 
                                                         'h-5 w-5 rounded inline-flex items-center justify-center border text-xs font-bold transition-colors',
                                                         item.is_tax_deposit
-                                                            ? 'bg-amber-500 border-amber-500 text-white'
-                                                            : 'border-secondary-300 dark:border-dark-600 text-transparent hover:border-amber-400',
+                                                            ? 'bg-ob-wait border-ob-wait/30 text-white'
+                                                            : 'border-ob-line-strong text-transparent hover:border-ob-wait/30',
                                                     )}
-                                                >✓</button>
+                                                >✓</Button></TooltipTrigger><TooltipContent>{item.is_tax_deposit ? t('Titipan pajak: aktif') : t('Titipan pajak: nonaktif')}</TooltipContent></Tooltip></TooltipProvider>
                                             </td>
                                             <td className="px-2 py-1.5 text-right overflow-hidden">
-                                                <span className="font-semibold text-dark-900 dark:text-dark-50 tabular-nums truncate block">
+                                                <span className="font-semibold text-ob-ink tabular-nums truncate block">
                                                     {formatCurrency(itemTotals[idx])}
                                                 </span>
                                             </td>
                                             <td className="px-1 py-1.5 text-center overflow-hidden">
                                                 {data.items.length > 1 && (
-                                                    <button
+                                                    <Button variant="ghost" size={null}
                                                         type="button"
                                                         onClick={() => removeItem(idx)}
-                                                        className="h-6 w-6 rounded inline-flex items-center justify-center text-dark-400 dark:text-dark-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                                                        className="h-6 w-6 rounded inline-flex items-center justify-center text-ob-ink-3 hover:text-ob-late hover:bg-ob-late/12 transition-colors font-normal whitespace-normal"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
-                                                    </button>
+                                                    </Button>
                                                 )}
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
                                 <tfoot>
-                                    <tr className="bg-secondary-50/60 dark:bg-dark-800/60 border-t border-secondary-200 dark:border-dark-600">
-                                        <td colSpan={8} className="px-3 py-2 text-xs text-dark-500 dark:text-dark-400 overflow-hidden">
-                                            <span className="font-medium text-dark-700 dark:text-dark-300">{t('{{count}} item', { count: data.items.length })}</span>
+                                    <tr className="bg-ob-inner border-t border-ob-line">
+                                        <td colSpan={8} className="px-3 py-2 text-xs text-ob-ink-2 overflow-hidden">
+                                            <span className="font-medium text-ob-ink">{t('{{count}} item', { count: data.items.length })}</span>
                                             <span className="mx-1">·</span>
                                             <span>{t('HPP total:')}</span>
-                                            <span className="font-medium text-dark-700 dark:text-dark-300 ml-1">{formatCurrency(totalCogs)}</span>
+                                            <span className="font-medium text-ob-ink ml-1">{formatCurrency(totalCogs)}</span>
                                         </td>
-                                        <td className="px-2 py-2 text-xs font-bold text-dark-900 dark:text-dark-50 text-right overflow-hidden">
+                                        <td className="px-2 py-2 text-xs font-bold text-ob-ink text-right overflow-hidden">
                                             <span className="tabular-nums truncate block">{formatCurrency(subtotal + totalTaxDeposits)}</span>
                                         </td>
                                         <td />
@@ -463,86 +451,78 @@ export function TemplateForm({
 
                 {/* ── RIGHT COLUMN — sticky summary (1/5) ── */}
                 <div className="xl:col-span-1 xl:self-start xl:sticky xl:top-6">
-                    <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
+                    <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
 
                         {/* Summary rows */}
-                        <div className="divide-y divide-secondary-100 dark:divide-dark-600">
+                        <div className="divide-y divide-ob-line-soft">
                             <div className="flex items-center justify-between px-4 py-3">
-                                <span className="text-xs text-dark-500 dark:text-dark-400">{t('Subtotal')}</span>
-                                <span className="text-xs font-semibold text-dark-900 dark:text-dark-50 tabular-nums">{formatCurrency(subtotal)}</span>
+                                <span className="text-xs text-ob-ink-2">{t('Subtotal')}</span>
+                                <span className="text-xs font-semibold text-ob-ink tabular-nums">{formatCurrency(subtotal)}</span>
                             </div>
 
                             {totalTaxDeposits > 0 && (
                                 <div className="flex items-center justify-between px-4 py-3">
-                                    <span className="text-xs text-dark-500 dark:text-dark-400">{t('Titipan Pajak')}</span>
-                                    <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 tabular-nums">{formatCurrency(totalTaxDeposits)}</span>
+                                    <span className="text-xs text-ob-ink-2">{t('Titipan Pajak')}</span>
+                                    <span className="text-xs font-semibold text-ob-wait tabular-nums">{formatCurrency(totalTaxDeposits)}</span>
                                 </div>
                             )}
 
                             {discountAmount > 0 && (
                                 <div className="flex items-center justify-between px-4 py-3">
-                                    <span className="text-xs text-dark-500 dark:text-dark-400">
+                                    <span className="text-xs text-ob-ink-2">
                                         {data.discount_type === 'percentage' ? t('Diskon ({{value}}%)', { value: data.discount_value }) : t('Diskon')}
                                     </span>
-                                    <span className="text-xs font-semibold text-red-500 tabular-nums">− {formatCurrency(discountAmount)}</span>
+                                    <span className="text-xs font-semibold text-ob-late tabular-nums">− {formatCurrency(discountAmount)}</span>
                                 </div>
                             )}
 
-                            <div className="px-4 py-4 bg-secondary-50 dark:bg-dark-900/40">
+                            <div className="px-4 py-4 bg-ob-inner">
                                 <div className="flex items-baseline justify-between gap-2">
-                                    <span className="text-xs font-semibold text-dark-600 dark:text-dark-400 uppercase tracking-wide">{t('Total')}</span>
-                                    <span className="text-2xl font-bold text-primary-600 dark:text-primary-400 tabular-nums">{formatCurrency(totalAmount)}</span>
+                                    <span className="text-xs font-semibold text-ob-ink-2 uppercase tracking-wide">{t('Total')}</span>
+                                    <span className="text-2xl font-bold text-ob-act tabular-nums">{formatCurrency(totalAmount)}</span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 divide-x divide-secondary-100 dark:divide-dark-600">
+                            <div className="grid grid-cols-2 divide-x divide-ob-line-soft">
                                 <div className="px-4 py-3">
-                                    <p className="text-[10px] text-dark-400 dark:text-dark-500 mb-0.5">{t('Laba Kotor')}</p>
-                                    <p className={cn('text-xs font-bold tabular-nums', grossProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400')}>
+                                    <p className="text-[10px] text-ob-ink-3 mb-0.5">{t('Laba Kotor')}</p>
+                                    <p className={cn('text-xs font-bold tabular-nums', grossProfit >= 0 ? 'text-ob-pos' : 'text-ob-late')}>
                                         {formatCurrency(grossProfit)}
                                     </p>
                                 </div>
                                 <div className="px-4 py-3">
-                                    <p className="text-[10px] text-dark-400 dark:text-dark-500 mb-0.5">{t('Est. PPh final 0,5%')}</p>
-                                    <p className="text-xs font-bold text-orange-600 dark:text-orange-400 tabular-nums">{formatCurrency(pph05)}</p>
+                                    <p className="text-[10px] text-ob-ink-3 mb-0.5">{t('Est. PPh final 0,5%')}</p>
+                                    <p className="text-xs font-bold text-ob-neg tabular-nums">{formatCurrency(pph05)}</p>
                                 </div>
                             </div>
                         </div>
 
                         {/* Discount accordion */}
                         <div>
-                            <button
+                            <Button variant="ghost" size={null}
                                 type="button"
                                 onClick={() => setDiscountOpen(!discountOpen)}
-                                className="w-full flex items-center justify-between px-4 py-3 border-t border-secondary-200 dark:border-dark-600 text-xs text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-200 hover:bg-secondary-50 dark:hover:bg-dark-700/40 transition-colors"
+                                className="w-full flex items-center justify-between px-4 py-3 border-t border-ob-line text-xs text-ob-ink-2 hover:text-ob-ink hover:bg-ob-inner transition-colors rounded-none font-normal whitespace-normal"
                             >
                                 <span className="font-medium">{t('Diskon')}</span>
                                 <div className="flex items-center gap-1.5">
                                     {discountAmount > 0 && (
-                                        <span className="text-[10px] font-semibold text-red-500">− {formatCurrency(discountAmount)}</span>
+                                        <span className="text-[10px] font-semibold text-ob-late">− {formatCurrency(discountAmount)}</span>
                                     )}
                                     <ChevronDown className={cn('w-3.5 h-3.5 transition-transform duration-200', discountOpen && 'rotate-180')} />
                                 </div>
-                            </button>
+                            </Button>
                             {discountOpen && (
-                                <div className="border-t border-secondary-100 dark:border-dark-700 px-4 pb-4 pt-3 space-y-2">
-                                    <div className="flex gap-2">
-                                        {(['fixed', 'percentage'] as const).map((type) => (
-                                            <button
-                                                key={type}
-                                                type="button"
-                                                onClick={() => setData('discount_type', type)}
-                                                className={cn(
-                                                    'flex-1 py-1.5 rounded-lg text-xs font-medium border transition-colors',
-                                                    data.discount_type === type
-                                                        ? 'bg-primary-600 text-white border-primary-600'
-                                                        : 'bg-white dark:bg-dark-800 text-dark-600 dark:text-dark-400 border-secondary-200 dark:border-dark-600 hover:bg-secondary-50 dark:hover:bg-dark-700',
-                                                )}
-                                            >
-                                                {type === 'fixed' ? t('Nominal') : '%'}
-                                            </button>
-                                        ))}
-                                    </div>
+                                <div className="border-t border-ob-line px-4 pb-4 pt-3 space-y-2">
+                                    <SegmentedControl
+                                        value={data.discount_type}
+                                        onChange={(type) => setData('discount_type', type)}
+                                        columns={2}
+                                        options={[
+                                            { value: 'fixed', label: t('Nominal'), activeClassName: 'border-ob-act-fill bg-ob-act-fill text-white' },
+                                            { value: 'percentage', label: '%', activeClassName: 'border-ob-act-fill bg-ob-act-fill text-white' },
+                                        ]}
+                                    />
                                     {data.discount_type === 'fixed' ? (
                                         <CurrencyInput
                                             value={data.discount_value}
@@ -560,7 +540,7 @@ export function TemplateForm({
                                                 step={0.01}
                                                 className="pr-8"
                                             />
-                                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-dark-500 dark:text-dark-400">%</span>
+                                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-ob-ink-2">%</span>
                                         </div>
                                     )}
                                     <Input
@@ -573,7 +553,7 @@ export function TemplateForm({
                         </div>
 
                         {/* Action buttons */}
-                        <div className="p-4 border-t border-secondary-200 dark:border-dark-600 space-y-2">
+                        <div className="p-4 border-t border-ob-line space-y-2">
                             <Button
                                 type="submit"
                                 variant="primary"
@@ -608,21 +588,14 @@ function CreateTemplatePage({ clients, services }: Props) {
         <>
             <Head title={t('Buat Template')} />
             <div className="space-y-6">
-                <div className="flex items-center gap-3">
+                <div className="flex items-start gap-3">
                     <Link
                         href={companyUrl('/recurring-invoices')}
-                        className="h-9 w-9 rounded-xl flex items-center justify-center border border-secondary-200 dark:border-dark-600 hover:bg-zinc-100 dark:hover:bg-dark-600 transition-colors"
+                        className="mt-0.5 h-9 w-9 shrink-0 rounded-full flex items-center justify-center border border-ob-line hover:bg-ob-hover transition-colors"
                     >
-                        <ArrowLeft className="w-4 h-4 text-dark-600 dark:text-dark-400" />
+                        <ArrowLeft className="w-4 h-4 text-ob-ink-2" />
                     </Link>
-                    <div>
-                        <h1 className="text-2xl sm:text-4xl font-bold bg-linear-to-r from-gray-900 via-blue-800 to-indigo-800 dark:from-white dark:via-blue-200 dark:to-indigo-200 bg-clip-text text-transparent">
-                            {t('Buat Template')}
-                        </h1>
-                        <p className="text-gray-600 dark:text-zinc-400 text-sm sm:text-lg">
-                            {t('Template invoice yang dibuat ulang secara berkala')}
-                        </p>
-                    </div>
+                    <PageHeader className="min-w-0 flex-1" title={t('Buat Template')} description={t('Template invoice yang dibuat ulang secara berkala')} />
                 </div>
 
                 <TemplateForm

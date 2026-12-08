@@ -4,6 +4,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { DatePicker } from '@/components/ui/date-picker';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -149,6 +150,9 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
     };
     const hasRange = !!f.date_from || !!f.date_to;
     const overdueTab = f.status === 'overdue';
+    const monthPicker = (
+        <DatePicker mode="month" value={hasRange ? null : f.month || null} onChange={(v) => navigate({ month: v ?? '', date_from: '', date_to: '' })} placeholder={hasRange ? t('Rentang aktif') : t('Semua bulan')} clearable />
+    );
 
     const [search, setSearch] = React.useState(f.search);
     const [printRow, setPrintRow] = React.useState<InvoiceRow | null>(null);
@@ -312,15 +316,15 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                                     {SEGMENTS.map((seg) => (
-                                        <button
+                                        <Button variant="ghost" size={null}
                                             key={seg.key}
                                             type="button"
                                             onClick={() => navigate({ status: seg.key })}
-                                            className="inline-flex items-center gap-1.5 rounded-full text-[13px] text-ob-ink-2 hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
+                                            className="inline-flex items-center gap-1.5 rounded-full text-[13px] text-ob-ink-2 hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill font-normal whitespace-normal hover:bg-transparent"
                                         >
                                             <span className={cn('h-2 w-2 rounded-full', seg.dot)} />
                                             {t(seg.label)} <b className="font-semibold text-ob-ink">{stats[seg.countKey] as number}</b>
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                                 <span className="text-xs text-ob-ink-3">{t('berdasarkan jumlah invoice')}</span>
@@ -338,31 +342,31 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
                                     const on = f.status === tab.value;
                                     const count = tab.countKey ? (stats[tab.countKey] as number) : segmentTotal;
                                     return (
-                                        <button
+                                        <Button variant="ghost" size={null}
                                             key={tab.value}
                                             type="button"
                                             aria-pressed={on}
                                             onClick={() => !on && navigate({ status: tab.value })}
-                                            className={cn(PILL, 'h-8 px-3', on ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:text-ob-ink')}
+                                            className={cn('rounded-none whitespace-normal', PILL, 'h-8 px-3', on ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:text-ob-ink')}
                                         >
                                             {t(tab.label)}
                                             <span className={cn('text-xs', on ? 'opacity-70' : 'text-ob-ink-3')}>{count}</span>
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
-                            <button
+                            <Button variant="ghost" size={null}
                                 type="button"
                                 aria-pressed={overdueTab}
                                 onClick={() => navigate({ status: overdueTab ? '' : 'overdue' })}
-                                className={cn(
+                                className={cn('rounded-none whitespace-normal', 
                                     PILL,
                                     'border font-semibold',
                                     overdueTab ? 'border-transparent bg-ob-late text-white' : 'border-ob-late/35 bg-ob-late/10 text-ob-late hover:bg-ob-late/15',
                                 )}
                             >
                                 <Clock className="h-4 w-4" /> {t('Perlu ditagih')} <span className="text-xs opacity-80">{stats.overdue_count}</span>
-                            </button>
+                            </Button>
                         </div>
                         <div className={cn(FIELD, 'flex flex-wrap items-center gap-2 [&_input]:h-10 [&_button]:h-10')}>
                             <form
@@ -377,9 +381,20 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
                             <div className="w-full sm:w-48">
                                 <Combobox multiple options={clients} value={f.client_ids} onChange={(v) => navigate({ client_ids: v })} placeholder={t('Semua klien')} searchPlaceholder={t('Cari klien...')} />
                             </div>
-                            <div className={cn('w-44', overdueTab && 'pointer-events-none opacity-50')} title={overdueTab ? t('Perlu ditagih mencakup semua bulan') : undefined}>
-                                <DatePicker mode="month" value={hasRange ? null : f.month || null} onChange={(v) => navigate({ month: v ?? '', date_from: '', date_to: '' })} placeholder={hasRange ? t('Rentang aktif') : t('Semua bulan')} clearable />
-                            </div>
+                            {overdueTab ? (
+                                <TooltipProvider delayDuration={0}>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <div className="w-44">
+                                                <div className="pointer-events-none opacity-50">{monthPicker}</div>
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>{t('Perlu ditagih mencakup semua bulan')}</TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            ) : (
+                                <div className="w-44">{monthPicker}</div>
+                            )}
                             <div className={cn('w-56', overdueTab && 'pointer-events-none opacity-50')}>
                                 <DatePicker
                                     mode="range"
@@ -395,6 +410,7 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
 
                     {/* relative: teks sr-only (absolut) di dalam tabel tetap terpotong wadah ini, tidak melebarkan halaman. */}
                     <div className="relative -mx-2 overflow-x-auto px-2">
+                        {/* desain-abaikan: daftar invoice: kepala SortTh, baris bisa dibuka (drawer), kolom sekunder responsif; pola halaman daftar Obsidian khusus */}
                         <table className="w-full min-w-[980px] text-sm">
                             <thead>
                                 <tr className="border-b border-ob-line text-left text-xs font-medium text-ob-ink-3">
@@ -414,7 +430,7 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
                                     ? Array.from({ length: 6 }, (_, i) => (
                                           <tr key={i} className="border-b border-ob-line-soft">
                                               <td colSpan={7} className="py-3">
-                                                  <Skeleton className="h-9 rounded-xl bg-ob-inner dark:bg-ob-inner" />
+                                                  <Skeleton className="h-9 rounded-xl bg-ob-inner" />
                                               </td>
                                           </tr>
                                       ))
@@ -496,9 +512,9 @@ function StatBlock({ label, value, sub, valueClass, onClick, className }: { labe
     );
     const cls = cn('flex min-w-0 flex-col gap-1 px-0 text-left lg:px-5 lg:first:pl-0 xl:px-6', className);
     return onClick ? (
-        <button type="button" onClick={onClick} className={cn(cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
+        <Button variant="ghost" size={null} type="button" onClick={onClick} className={cn('font-normal whitespace-normal hover:bg-transparent', cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
             {body}
-        </button>
+        </Button>
     ) : (
         <div className={cls}>{body}</div>
     );
@@ -522,10 +538,10 @@ function SortTh({
     const active = f.sort === sortKey;
     return (
         <th className={cn('py-2.5 font-medium', align === 'right' && 'text-right', className)} aria-sort={active ? (f.direction === 'asc' ? 'ascending' : 'descending') : undefined}>
-            <button type="button" onClick={() => onSort(sortKey)} className={cn('inline-flex items-center gap-1 rounded hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill', active && 'font-semibold text-ob-ink')}>
+            <Button variant="ghost" size={null} type="button" onClick={() => onSort(sortKey)} className={cn('whitespace-normal hover:bg-transparent', 'inline-flex items-center gap-1 rounded hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill', active && 'font-semibold text-ob-ink')}>
                 {label}
                 {active && (f.direction === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-            </button>
+            </Button>
         </th>
     );
 }
@@ -599,7 +615,7 @@ function InvoiceTableRow({ inv, selected, onOpen, onPrint, onDelete }: { inv: In
             <td className="py-3 pr-2 text-right" onClick={(e) => e.stopPropagation()}>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 rounded-full p-0 text-ob-ink-2 hover:bg-ob-chip hover:text-ob-ink dark:hover:bg-ob-chip" aria-label={t('Aksi untuk invoice {{name}}', { name: inv.client_name })}>
+                        <Button variant="ghost" className="h-8 w-8 rounded-full p-0 text-ob-ink-2 hover:bg-ob-chip hover:text-ob-ink" aria-label={t('Aksi untuk invoice {{name}}', { name: inv.client_name })}>
                             <MoreHorizontal className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>

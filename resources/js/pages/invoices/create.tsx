@@ -29,6 +29,7 @@ import { parseQty } from './components/item-table-helpers';
 import { QuickClientDialog } from './components/quick-client-dialog';
 import { QuickServiceDialog, type QuickServiceDraft } from './components/quick-service-dialog';
 import { BTN, CARD, FIELD, FIELD_SM, readPref, rp, rpSen, SumRow, SURFACE, usd, writePref } from './components/ob';
+import { Label } from '@/components/ui/label';
 
 /* ─────────────────────────────────── types ─── */
 
@@ -695,7 +696,7 @@ export function InvoiceEditor({ clients, services, serviceTypes, ppn, pph, forei
                                                 onChange={(v) => setData('document_type', v)}
                                                 disabled={documentLocked}
                                                 error={errors.document_type}
-                                                className="[&>label]:text-[13px] [&>label]:text-ob-ink-2 dark:[&>label]:text-ob-ink-2"
+                                                className="[&>label]:text-[13px] [&>label]:text-ob-ink-2"
                                             />
                                         )}
                                         {documents.code && (
@@ -729,7 +730,7 @@ export function InvoiceEditor({ clients, services, serviceTypes, ppn, pph, forei
                                                     value={data.is_pass_through ? 'talangan' : 'jasa'}
                                                     onChange={(v) => setData('is_pass_through', v === 'talangan')}
                                                     error={errors.is_pass_through}
-                                                    className="[&>label]:text-[13px] [&>label]:text-ob-ink-2 dark:[&>label]:text-ob-ink-2"
+                                                    className="[&>label]:text-[13px] [&>label]:text-ob-ink-2"
                                                 />
                                             </div>
                                             <p className="flex items-start gap-2 rounded-2xl border border-ob-line bg-ob-inner px-4 py-3 text-[13px] leading-relaxed text-ob-ink-2">
@@ -756,7 +757,7 @@ export function InvoiceEditor({ clients, services, serviceTypes, ppn, pph, forei
                                             onChange={(v) => setData('currency', v)}
                                             disabled={currencyLocked}
                                             error={errors.currency}
-                                            className="[&>label]:text-[13px] [&>label]:text-ob-ink-2 dark:[&>label]:text-ob-ink-2"
+                                            className="[&>label]:text-[13px] [&>label]:text-ob-ink-2"
                                         />
                                         {(isForeign || usesForeignPrice) && (
                                             <CurrencyInput
@@ -861,10 +862,10 @@ export function InvoiceEditor({ clients, services, serviceTypes, ppn, pph, forei
                                         ? [selectedClient.email, selectedClient.npwp && t('NPWP {{npwp}}', { npwp: selectedClient.npwp })].filter(Boolean).join(' · ') || t('Klien belum punya email atau NPWP')
                                         : t('Email dan NPWP klien tampil di sini.')}
                                 </span>
-                                <label className="inline-flex cursor-pointer items-center gap-2.5 text-ob-ink">
+                                <Label className="inline-flex cursor-pointer items-center gap-2.5 text-ob-ink leading-normal">
                                     <Switch checked={multiClient} onCheckedChange={toggleMultiClient} />
                                     {t('Tagih ke beberapa klien')}
-                                </label>
+                                </Label>
                             </div>
                         </section>
 
@@ -923,14 +924,14 @@ export function InvoiceEditor({ clients, services, serviceTypes, ppn, pph, forei
                                             />
                                         ))}
                                     </ol>
-                                    <button
+                                    <Button variant="ghost" size={null}
                                         type="button"
                                         onClick={() => addItem()}
-                                        className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-dashed border-ob-line-strong text-[13px] font-semibold text-ob-ink hover:bg-ob-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
+                                        className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-dashed border-ob-line-strong text-[13px] font-semibold text-ob-ink hover:bg-ob-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill whitespace-normal"
                                     >
                                         <Plus className="h-4 w-4" /> {t('Tambah baris')}
                                         <kbd className="font-sans text-xs font-medium text-ob-ink-3">Ctrl+Enter</kbd>
-                                    </button>
+                                    </Button>
                                 </>
                             )}
                         </section>
@@ -1076,7 +1077,7 @@ export function InvoiceEditor({ clients, services, serviceTypes, ppn, pph, forei
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                 <SheetContent size="3xl" hideClose className={cn(SURFACE, 'overflow-y-auto p-4 sm:p-6')}>
                     <div className="mb-3 flex items-center justify-between">
-                        <SheetTitle className="text-base font-semibold text-ob-ink dark:text-ob-ink">{t('Pratinjau cetak')}</SheetTitle>
+                        <SheetTitle className="text-base font-semibold text-ob-ink">{t('Pratinjau cetak')}</SheetTitle>
                         <Button type="button" variant="outline" className={BTN.icon} aria-label={t('Tutup pratinjau')} onClick={() => setSheetOpen(false)}>
                             <X className="h-4 w-4" />
                         </Button>
@@ -1155,9 +1156,9 @@ function AdjustmentRow({
         <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
             <div className="flex items-start justify-between gap-4">
                 <div className="flex min-w-0 flex-col gap-1">
-                    <label htmlFor={id} className="cursor-pointer text-sm font-semibold text-ob-ink">
+                    <Label htmlFor={id} className="cursor-pointer text-sm font-semibold text-ob-ink leading-normal">
                         {title}
-                    </label>
+                    </Label>
                     <p id={`${id}-desc`} className="text-[13px] leading-relaxed text-ob-ink-2">
                         {description}
                     </p>
@@ -1329,24 +1330,24 @@ function ItemEditorRow({
                             </Button>
                         )}
                         {!passThrough && (
-                            <label className="inline-flex h-8 cursor-pointer items-center gap-2 text-ob-ink">
+                            <Label className="inline-flex h-8 cursor-pointer items-center gap-2 text-ob-ink leading-normal">
                                 <Switch checked={item.is_tax_deposit} onCheckedChange={(on) => onChange({ is_tax_deposit: on, ...(on ? { cogs_amount: 0 } : {}) })} />
                                 {t('Titipan pajak')}
-                            </label>
+                            </Label>
                         )}
                         {(foreignAvailable || foreignPrice) && (
-                            <label className="inline-flex h-8 cursor-pointer items-center gap-2 text-ob-ink">
+                            <Label className="inline-flex h-8 cursor-pointer items-center gap-2 text-ob-ink leading-normal">
                                 <Switch checked={foreignPrice} onCheckedChange={(on) => onChange({ foreign_unit_price: on ? 0 : null })} />
                                 {t('Harga USD')}
-                            </label>
+                            </Label>
                         )}
                     </div>
                 )}
                 {!item.is_tax_deposit && !passThrough && (
-                    <label className={cn(FIELD_SM, ITEM_AT.cogs)} title={t('HPP untuk seluruh baris ini, bukan per unit')}>
+                    <Label className={cn('leading-normal', FIELD_SM, ITEM_AT.cogs)} title={t('HPP untuk seluruh baris ini, bukan per unit')}>
                         <span className="sr-only">{t('HPP baris {{n}}', { n: index + 1 })}</span>
                         <CurrencyInput prefix={t('HPP', { context: 'prefiks' })} value={item.cogs_amount} onChange={(v) => onChange({ cogs_amount: v })} className="w-full min-w-0 bg-ob-card" id={`cogs-${index}`} />
-                    </label>
+                    </Label>
                 )}
                 {canRemove && (
                     <Button
@@ -1354,7 +1355,7 @@ function ItemEditorRow({
                         variant="ghost"
                         onClick={onRemove}
                         aria-label={t('Hapus baris {{n}}', { n: index + 1 })}
-                        className={cn(ITEM_AT.remove, 'h-[34px] w-[34px] rounded-full p-0 text-ob-ink-3 hover:bg-ob-late/10 hover:text-ob-late dark:hover:bg-ob-late/10')}
+                        className={cn(ITEM_AT.remove, 'h-[34px] w-[34px] rounded-full p-0 text-ob-ink-3 hover:bg-ob-late/10 hover:text-ob-late')}
                     >
                         <Trash2 className="h-4 w-4" />
                     </Button>
@@ -1413,12 +1414,12 @@ function CatalogPicker({ services, label, onPick, onCreate }: { services: Servic
                     variant="outline"
                     aria-label={label}
                     title={t('Dari katalog')}
-                    className="w-[34px] shrink-0 rounded-xl p-0 text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink dark:hover:bg-ob-hover"
+                    className="w-[34px] shrink-0 rounded-xl p-0 text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink"
                 >
                     <Search className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-72 overflow-hidden rounded-2xl border-ob-line bg-ob-card p-0 dark:border-ob-line dark:bg-ob-card">
+            <PopoverContent align="end" className="w-72 overflow-hidden rounded-2xl border-ob-line bg-ob-card p-0">
                 <div className={cn(FIELD_SM, 'border-b border-ob-line p-2')}>
                     <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Cari layanan...')} icon={<Search className="h-3.5 w-3.5" />} aria-label={t('Cari layanan')} />
                 </div>
@@ -1427,7 +1428,7 @@ function CatalogPicker({ services, label, onPick, onCreate }: { services: Servic
                         <p className="py-6 text-center text-[13px] text-ob-ink-2">{t('Layanan tidak ditemukan')}</p>
                     ) : (
                         list.map((svc) => (
-                            <button
+                            <Button variant="ghost" size={null}
                                 key={svc.id}
                                 type="button"
                                 onClick={() => {
@@ -1435,17 +1436,17 @@ function CatalogPicker({ services, label, onPick, onCreate }: { services: Servic
                                     setOpen(false);
                                     setQ('');
                                 }}
-                                className="flex w-full items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left hover:bg-ob-hover focus-visible:bg-ob-hover focus-visible:outline-none"
+                                className="flex w-full items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left hover:bg-ob-hover focus-visible:bg-ob-hover focus-visible:outline-none font-normal whitespace-normal"
                             >
                                 <span className="truncate text-[13px] font-medium text-ob-ink">{svc.name}</span>
                                 <span className="shrink-0 text-xs text-ob-ink-2">{rp(svc.price)}</span>
-                            </button>
+                            </Button>
                         ))
                     )}
                     {onCreate && (
                         <>
                             <div role="presentation" className="mx-1 my-1.5 border-t border-ob-line" />
-                            <button
+                            <Button variant="ghost" size={null}
                                 type="button"
                                 onClick={() => {
                                     const search = q.trim();
@@ -1453,14 +1454,14 @@ function CatalogPicker({ services, label, onPick, onCreate }: { services: Servic
                                     setQ('');
                                     onCreate(search);
                                 }}
-                                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-ob-act transition-colors duration-150 ease-out hover:bg-ob-hover focus-visible:bg-ob-hover focus-visible:outline-none motion-reduce:transition-none"
+                                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-ob-act transition-colors duration-150 ease-out hover:bg-ob-hover focus-visible:bg-ob-hover focus-visible:outline-none motion-reduce:transition-none whitespace-normal"
                             >
                                 <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 <span className="min-w-0">
                                     <span className="block truncate">{t('Simpan sebagai layanan baru')}</span>
                                     {q.trim() && <span className="block truncate text-xs font-normal text-ob-ink-3">“{q.trim()}”</span>}
                                 </span>
-                            </button>
+                            </Button>
                         </>
                     )}
                 </div>
