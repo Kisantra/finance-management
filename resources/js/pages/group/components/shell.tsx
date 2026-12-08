@@ -33,7 +33,7 @@ function ThemeToggle() {
     }, [dark]);
 
     return (
-        <button
+        <button /* desain-abaikan: tombol tema = pil header bg-ob-rail yang sama dengan AppLayout */
             type="button"
             onClick={() => setDark((d) => !d)}
             aria-label={dark ? t('Ganti ke tema terang') : t('Ganti ke tema gelap')}
@@ -54,7 +54,7 @@ function AccountMenu({ companyCount }: { companyCount: number }) {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <button
+                <button /* desain-abaikan: pemicu menu akun = pil header bg-ob-rail yang sama dengan AppLayout; Button tidak cocok sebagai kontrol header */
                     type="button"
                     aria-label={t('Akun: {{name}}', { name: user?.name ?? t('Pengguna', { context: 'nama' }) })}
                     className={cn(PILL, 'gap-2.5 pl-1.5 pr-1.5 sm:pr-3.5')}

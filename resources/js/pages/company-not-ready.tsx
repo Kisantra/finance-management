@@ -15,18 +15,18 @@ export default function CompanyNotReady() {
     return (
         <>
             <Head title={t('Perusahaan belum disiapkan')} />
-            <div className="flex min-h-screen items-center justify-center bg-secondary-50 px-4 dark:bg-dark-950">
+            <div className="flex min-h-screen items-center justify-center bg-ob-inner px-4">
                 <div className="w-full max-w-md space-y-6">
                     <Card>
                         <CardContent className="space-y-4 p-6 text-center">
-                            <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-secondary-100 dark:bg-dark-600">
-                                <Building2 className="size-6 text-secondary-600 dark:text-dark-300" />
+                            <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-ob-chip">
+                                <Building2 className="size-6 text-ob-ink-2" />
                             </div>
                             <div className="space-y-2">
-                                <h1 className="text-lg font-semibold text-secondary-900 dark:text-dark-200">
+                                <h1 className="text-lg font-semibold text-ob-ink">
                                     {company?.name ? t('{{name}} belum disiapkan', { name: company.name }) : t('Perusahaan ini belum disiapkan')}
                                 </h1>
-                                <p className="text-sm text-secondary-600 dark:text-dark-400">
+                                <p className="text-sm text-ob-ink-2">
                                     {t('Admin perlu melengkapi profil perusahaan lebih dulu: nama, singkatan, alamat, kontak, dan penanggung jawab keuangan. Hubungi admin perusahaan Anda, lalu muat ulang halaman ini.')}
                                 </p>
                             </div>

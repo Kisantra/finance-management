@@ -238,6 +238,7 @@ export function GuideArticle({ guide }: { guide: ModuleGuide }) {
 
                     {guide.matrix && guide.matrixRoles && (
                         <div className="relative mt-6 overflow-x-auto rounded-3xl border border-ob-line bg-ob-card">
+                            {/* desain-abaikan: matriks statis isi panduan dengan caption sr-only; DataTable tidak cocok */}
                             <table className="w-full min-w-136 text-[14px]">
                                 <caption className="sr-only">Ringkasan hak akses {guide.title}</caption>
                                 <thead>
@@ -321,7 +322,7 @@ export function GuideArticle({ guide }: { guide: ModuleGuide }) {
                             {guide.impacts.map((impact) => (
                                 <div key={impact.title} className="grid gap-3 py-6 md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] md:gap-8">
                                     <p className="flex items-baseline gap-2.5 self-start font-bold leading-snug">
-                                        <span aria-hidden="true" className={cn('h-2 w-2 shrink-0 -translate-y-px rounded-xs', TONE_CLASS[impact.tone].dot)} />
+                                        <span aria-hidden="true" className={cn('h-2 w-2 shrink-0 -translate-y-px rounded-sm', TONE_CLASS[impact.tone].dot)} />
                                         {impact.title}
                                     </p>
                                     <ul className="flex flex-col gap-2.5 text-[15px] leading-relaxed text-ob-ink-2">
@@ -348,6 +349,7 @@ export function GuideArticle({ guide }: { guide: ModuleGuide }) {
                                     <h3 className="text-[17px] font-bold tracking-[-0.01em]">{record.title}</h3>
                                     {record.subtitle && <p className="mt-1 text-[14px] text-ob-ink-2">{record.subtitle}</p>}
                                     <div className="relative mt-4 overflow-x-auto rounded-3xl border border-ob-line bg-ob-card">
+                                        {/* desain-abaikan: matriks statis isi panduan dengan caption sr-only; DataTable tidak cocok */}
                                         <table className="w-full min-w-136 text-[14px]">
                                             <caption className="sr-only">{record.title}</caption>
                                             <thead>

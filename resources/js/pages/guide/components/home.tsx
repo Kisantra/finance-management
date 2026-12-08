@@ -64,14 +64,14 @@ export function GuideHome() {
                         </p>
                     </div>
 
-                    <figure className="ob-rise rounded-3xl bg-ob-ink p-1.5 lg:col-span-7 dark:bg-ob-card" style={rise(160)}>
+                    <figure className="ob-rise rounded-3xl bg-ob-ink p-1.5 lg:col-span-7" style={rise(160)}>
                         <ClipVideo minimal src={FEATURE.src} poster={FEATURE.poster} title={`Video: ${FEATURE.title}`} />
-                        <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pb-3 pt-3.5 text-[13px] text-ob-page/70 dark:text-ob-ink-2">
+                        <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pb-3 pt-3.5 text-[13px] text-ob-page/70">
                             <span>
-                                <b className="font-semibold text-ob-page dark:text-ob-ink">{FEATURE.title}</b> {FEATURE.line}
+                                <b className="font-semibold text-ob-page">{FEATURE.title}</b> {FEATURE.line}
                             </span>
                             {feature && (
-                                <Link href={`/panduan/${feature.slug}`} className="inline-flex items-center gap-1.5 font-semibold text-ob-page hover:underline dark:text-ob-ink">
+                                <Link href={`/panduan/${feature.slug}`} className="inline-flex items-center gap-1.5 font-semibold text-ob-page hover:underline">
                                     Baca panduannya <ArrowRight className="h-4 w-4" />
                                 </Link>
                             )}
@@ -107,7 +107,7 @@ function RolePaths() {
                             <li key={key} className="grid gap-4 py-7 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-8">
                                 <div>
                                     <p className="flex items-center gap-2.5 text-xl font-bold tracking-[-0.01em]">
-                                        <span aria-hidden="true" className={cn('h-2.5 w-2.5 rounded-xs', TONE_CLASS[role.tone].dot)} />
+                                        <span aria-hidden="true" className={cn('h-2.5 w-2.5 rounded-sm', TONE_CLASS[role.tone].dot)} />
                                         {role.label}
                                     </p>
                                     <p className="mt-2 text-[14px] leading-relaxed text-ob-ink-2">{ROLE_LINES[key]}</p>

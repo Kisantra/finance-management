@@ -70,15 +70,16 @@ function MiniChart({ chart }: { chart: CompanyFinance['chart'] }) {
                 <div key={label + i} aria-hidden="true" className="flex flex-1 flex-col items-center gap-1.5">
                     <div className="flex h-12 w-full items-end justify-center gap-0.5">
                         <span
-                            className="w-[9px] rounded-t-[3px] rounded-b-[1px]"
+                            className="w-[9px] rounded-t-sm rounded-b-none"
                             style={{ height: h(chart.income[i]), background: i === last ? 'var(--ob-bar-now)' : 'var(--ob-bar-past)' }}
                         />
-                        <span className="ob-hatch w-[9px] rounded-t-[3px] rounded-b-[1px]" style={{ height: h(chart.expenses[i]) }} />
+                        <span className="ob-hatch w-[9px] rounded-t-sm rounded-b-none" style={{ height: h(chart.expenses[i]) }} />
                     </div>
                     <span className={cn('text-xs leading-none', i === last ? 'font-semibold text-ob-ink' : 'text-ob-ink-3')}>{label}</span>
                 </div>
             ))}
             <div className="sr-only">
+                {/* desain-abaikan: tabel ringkas kartu perusahaan dalam kartu agregat; DataTable (pagination/sorting) berlebihan */}
                 <table>
                     <caption>{t('Pemasukan dan pengeluaran 6 bulan terakhir')}</caption>
                     <thead>
@@ -113,14 +114,14 @@ export function FlowFigures({ income, expenses, net, month, className }: { incom
         <dl className={cn('m-0 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4', className)}>
             <div className={item}>
                 <dt className={dt}>
-                    <span aria-hidden="true" className="h-2.5 w-3.5 rounded-[3px]" style={{ background: 'var(--ob-bar-now)' }} />
+                    <span aria-hidden="true" className="h-2.5 w-3.5 rounded-sm" style={{ background: 'var(--ob-bar-now)' }} />
                     {t('Pemasukan {{period}}', { period: month })}
                 </dt>
                 <dd className={dd}>{rp(income)}</dd>
             </div>
             <div className={item}>
                 <dt className={dt}>
-                    <span aria-hidden="true" className="ob-hatch h-2.5 w-3.5 rounded-[3px]" />
+                    <span aria-hidden="true" className="ob-hatch h-2.5 w-3.5 rounded-sm" />
                     {t('Pengeluaran {{period}}', { period: month })}
                 </dt>
                 <dd className={dd}>{rp(expenses)}</dd>

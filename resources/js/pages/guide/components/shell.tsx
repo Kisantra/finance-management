@@ -61,13 +61,13 @@ export function GuideShell({ children }: { children: React.ReactNode }) {
                     <Button
                         variant="outline"
                         onClick={() => setSearchOpen(true)}
-                        className="ml-auto hidden h-10 w-full max-w-[320px] justify-between rounded-full border-ob-line bg-ob-card px-4 text-[13px] font-medium text-ob-ink-3 hover:bg-ob-hover hover:text-ob-ink-2 md:flex dark:border-ob-line dark:bg-ob-card dark:hover:bg-ob-hover"
+                        className="ml-auto hidden h-10 w-full max-w-[320px] justify-between rounded-full border-ob-line bg-ob-card px-4 text-[13px] font-medium text-ob-ink-3 hover:bg-ob-hover hover:text-ob-ink-2 md:flex"
                     >
                         <span className="flex items-center gap-2">
                             <Search className="h-4 w-4" />
                             Cari modul atau tugas
                         </span>
-                        <kbd className="rounded-md border border-ob-line bg-ob-inner px-1.5 font-sans text-[11px] font-semibold text-ob-ink-2">/</kbd>
+                        <kbd className="rounded-lg border border-ob-line bg-ob-inner px-1.5 font-sans text-[11px] font-semibold text-ob-ink-2">/</kbd>
                     </Button>
                     <Button variant="outline" className={cn(BTN.icon, 'ml-auto md:hidden')} onClick={() => setSearchOpen(true)} aria-label="Cari modul atau tugas">
                         <Search className="h-4 w-4" />
@@ -102,7 +102,7 @@ export function GuideShell({ children }: { children: React.ReactNode }) {
 
             <GuideSearch open={searchOpen} onOpenChange={setSearchOpen} />
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                <SheetContent size="sm" className="overflow-y-auto border-ob-line bg-ob-page px-3 py-6 dark:border-ob-line dark:bg-ob-page">
+                <SheetContent size="sm" className="overflow-y-auto border-ob-line bg-ob-page px-3 py-6">
                     <SheetTitle className="px-3 pb-4 text-base font-bold text-ob-ink">Daftar modul</SheetTitle>
                     <SheetDescription className="sr-only">Pilih modul untuk membaca panduannya.</SheetDescription>
                     <ModuleNav current={slug} />

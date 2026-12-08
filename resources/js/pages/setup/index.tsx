@@ -60,19 +60,19 @@ export default function Setup({ unlocked, appUrl }: Props) {
     return (
         <>
             <Head title={t('Pemasangan')} />
-            <div className="flex min-h-screen items-center justify-center bg-secondary-50 px-4 py-10 dark:bg-dark-950">
+            <div className="flex min-h-screen items-center justify-center bg-ob-inner px-4 py-10">
                 <div className="w-full max-w-xl space-y-6">
                     <div className="space-y-1 text-center">
-                        <h1 className="text-xl font-semibold text-secondary-900 dark:text-dark-200">{t('Pemasangan aplikasi')}</h1>
-                        <p className="text-sm text-secondary-500 dark:text-dark-400">
+                        <h1 className="text-xl font-semibold text-ob-ink">{t('Pemasangan aplikasi')}</h1>
+                        <p className="text-sm text-ob-ink-3">
                             {t('Dua langkah: akun admin pertama, lalu perusahaan pertama. Sesudahnya Anda melengkapi profil perusahaan.')}
                         </p>
                     </div>
 
                     {!unlocked ? (
                         <Card>
-                            <CardContent className="space-y-2 p-6 text-sm text-secondary-700 dark:text-dark-300">
-                                <p className="font-semibold text-secondary-900 dark:text-dark-200">{t('Buka tautan pemasangan')}</p>
+                            <CardContent className="space-y-2 p-6 text-sm text-ob-ink-2">
+                                <p className="font-semibold text-ob-ink">{t('Buka tautan pemasangan')}</p>
                                 <p>
                                     <Trans
                                         i18nKey="Halaman ini hanya bisa dibuka lewat tautan sekali pakai yang dicetak <kode>deploy.sh</kode> di akhir instalasi (bentuknya <kode>{{url}}/setup/…</kode>)."
@@ -85,14 +85,14 @@ export default function Setup({ unlocked, appUrl }: Props) {
                     ) : (
                         <form onSubmit={submit} className="space-y-6">
                             {flash?.error && (
-                                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+                                <p role="alert" className="rounded-xl border border-ob-late/40 bg-ob-late/12 px-4 py-3 text-sm text-ob-late">
                                     {flash.error}
                                 </p>
                             )}
 
                             <Card>
                                 <CardContent className="space-y-4 p-6">
-                                    <h2 className="font-semibold text-secondary-900 dark:text-dark-200">{t('1. Akun admin')}</h2>
+                                    <h2 className="font-semibold text-ob-ink">{t('1. Akun admin')}</h2>
                                     <Input label={t('Nama lengkap *')} value={data.admin_name} onChange={(e) => setData('admin_name', e.target.value)} error={errors.admin_name} />
                                     <Input
                                         label={t('Email *')}
@@ -123,7 +123,7 @@ export default function Setup({ unlocked, appUrl }: Props) {
 
                             <Card>
                                 <CardContent className="space-y-4 p-6">
-                                    <h2 className="font-semibold text-secondary-900 dark:text-dark-200">{t('2. Perusahaan pertama')}</h2>
+                                    <h2 className="font-semibold text-ob-ink">{t('2. Perusahaan pertama')}</h2>
                                     <Input
                                         label={t('Nama perusahaan *')}
                                         value={data.company_name}
