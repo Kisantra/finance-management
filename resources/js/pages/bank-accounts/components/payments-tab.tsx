@@ -210,7 +210,7 @@ export function PaymentsTab({ accountId, refreshKey }: Props) {
             </div>
 
             {/* Table */}
-            <div className="bg-ob-card rounded-xl border border-ob-line overflow-hidden">
+            <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
                 {loading ? (
                     <TableSkeleton />
                 ) : rows.length === 0 ? (

@@ -429,7 +429,7 @@ function TransactionReadOnlyContent({ data, onClose }: { data: TransactionDialog
         <>
             <DialogHeader>
                 <div className="flex items-center gap-4 py-2">
-                    <div className={cn('h-12 w-12 rounded-xl flex items-center justify-center shrink-0', isIncome ? 'bg-ob-pos/12' : 'bg-ob-neg/12')}>
+                    <div className={cn('h-12 w-12 rounded-lg flex items-center justify-center shrink-0', isIncome ? 'bg-ob-pos/12' : 'bg-ob-neg/12')}>
                         {isIncome
                             ? <ArrowDownLeft className="w-6 h-6 text-ob-pos" />
                             : <ArrowUpRight className="w-6 h-6 text-ob-neg" />}
@@ -505,7 +505,7 @@ function PaymentDetailContent({ data, onClose }: PaymentDetailProps) {
         <>
             <DialogHeader>
                 <div className="flex items-center gap-4 py-2">
-                    <div className="h-12 w-12 rounded-xl flex items-center justify-center shrink-0 bg-ob-act/12">
+                    <div className="h-12 w-12 rounded-lg flex items-center justify-center shrink-0 bg-ob-act/12">
                         <FileText className="w-6 h-6 text-ob-act" />
                     </div>
                     <div>
@@ -603,7 +603,7 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
         <>
             <DialogHeader>
                 <div className="flex items-center gap-4 py-2">
-                    <div className="h-12 w-12 rounded-xl flex items-center justify-center shrink-0 bg-ob-chip">
+                    <div className="h-12 w-12 rounded-lg flex items-center justify-center shrink-0 bg-ob-chip">
                         <ArrowLeftRight className="w-6 h-6 text-ob-ink-2" />
                     </div>
                     <div>
@@ -664,7 +664,7 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
 
             {can('edit transfer') && (
             <form id="transfer-edit-form" onSubmit={onSubmit} className="px-6 pb-5">
-                <div className="rounded-xl border border-ob-line p-4 space-y-4">
+                <div className="rounded-2xl border border-ob-line bg-ob-inner p-4 space-y-4">
                     <p className="text-xs font-semibold text-ob-ink-3 uppercase tracking-wide">
                         {t('Ubah Transfer')}
                     </p>

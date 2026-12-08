@@ -141,7 +141,7 @@ export function TransferDialog({ open, onOpenChange, accounts, fromAccountId, pr
             <DialogContent size="3xl">
                 <DialogHeader>
                     <div className="flex items-center gap-4 py-2">
-                        <div className="h-12 w-12 rounded-xl bg-ob-chip flex items-center justify-center shrink-0">
+                        <div className="h-12 w-12 rounded-lg bg-ob-chip flex items-center justify-center shrink-0">
                             <ArrowLeftRight className="w-6 h-6 text-ob-ink-2" />
                         </div>
                         <div>
@@ -158,7 +158,7 @@ export function TransferDialog({ open, onOpenChange, accounts, fromAccountId, pr
                 <form id="transfer-form" onSubmit={handleSubmit} className="px-6 py-5 space-y-5">
                     {/* Flow visualization */}
                     {(fromAccount || toAccount) && (
-                        <div className="flex items-center gap-3 p-3 rounded-xl bg-ob-chip border border-ob-line">
+                        <div className="flex items-center gap-3 p-3 rounded-2xl bg-ob-inner border border-ob-line">
                             <FlowChip account={fromAccount} label={t('Dari')} tone="red" />
                             <ArrowLeftRight className="w-4 h-4 text-ob-ink-2 shrink-0" />
                             <FlowChip account={toAccount} label={t('Ke')} tone="green" />

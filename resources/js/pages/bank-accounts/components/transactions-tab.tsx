@@ -276,7 +276,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
             </div>
 
             {/* Table card */}
-            <div className="bg-ob-card rounded-xl border border-ob-line overflow-hidden">
+            <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
                 {loading ? (
                     <TableSkeleton />
                 ) : rows.length === 0 ? (
@@ -440,7 +440,7 @@ export function TransactionsTab({ accountId, refreshKey }: Props) {
             {/* Floating bulk-action bar */}
             {selected.length > 0 && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-bottom-4 duration-200">
-                    <div className="bg-ob-card rounded-xl shadow-xl border border-ob-line px-4 py-3 flex items-center gap-4 min-w-80">
+                    <div className="bg-ob-card rounded-2xl shadow-xl shadow-black/20 border border-ob-line px-4 py-3 flex items-center gap-4 min-w-80">
                         <div className="flex items-center gap-2">
                             <Badge variant="default">{selected.length}</Badge>
                             <span className="text-sm font-medium text-ob-ink">

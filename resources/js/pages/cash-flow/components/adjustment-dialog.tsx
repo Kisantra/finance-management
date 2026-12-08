@@ -169,7 +169,7 @@ export function AdjustmentDialog({ open, onOpenChange, accounts, row }: Props) {
                 <DialogContent size="lg">
                     <DialogHeader>
                         <div className="flex items-center gap-4 py-2">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ob-chip text-ob-ink-2">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-ob-chip text-ob-ink-2">
                                 <Scale className="h-6 w-6" aria-hidden="true" />
                             </div>
                             <div className="min-w-0">

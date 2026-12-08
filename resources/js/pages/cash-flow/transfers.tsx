@@ -344,7 +344,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                 {isAdjustments ? (
                     <AdjustmentsTable rows={adjustments} pagination={pagination} onOpen={openAdjustment} onPageChange={(page) => apply({ page })} />
                 ) : (
-                <div className="bg-ob-card rounded-xl border border-ob-line overflow-hidden">
+                <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
                     {rows.length === 0 ? (
                         <EmptyState
                             icon={<ArrowLeftRight className="w-7 h-7" />}
@@ -454,7 +454,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
 
             {selected.length > 0 && !isAdjustments && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-bottom-4 duration-200">
-                    <div className="bg-ob-card rounded-xl shadow-xl border border-ob-line px-4 py-3 flex items-center gap-4 min-w-80">
+                    <div className="bg-ob-card rounded-2xl shadow-xl shadow-black/20 border border-ob-line px-4 py-3 flex items-center gap-4 min-w-80">
                         <div className="flex items-center gap-2">
                             <Badge variant="default">{selected.length}</Badge>
                             <span className="text-sm font-medium text-ob-ink">

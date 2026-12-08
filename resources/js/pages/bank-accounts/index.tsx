@@ -176,7 +176,7 @@ export default function BankAccountsIndex({ accounts, overallSummary, detail, fi
                 />
 
                 {accounts.length === 0 ? (
-                    <div className="bg-ob-card border border-ob-line rounded-xl">
+                    <div className="bg-ob-card border border-ob-line rounded-3xl">
                         <EmptyState
                             icon={<Building2 className="w-7 h-7" />}
                             title={t('Belum ada akun')}
@@ -398,7 +398,7 @@ export default function BankAccountsIndex({ accounts, overallSummary, detail, fi
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="bg-ob-card border border-ob-line rounded-xl">
+                                    <div className="bg-ob-card border border-ob-line rounded-3xl">
                                         <EmptyState
                                             icon={<Building2 className="w-7 h-7" />}
                                             title={t('Pilih akun')}

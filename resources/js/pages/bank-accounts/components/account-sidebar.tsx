@@ -74,7 +74,7 @@ export function AccountSidebar({ accounts, selectedAccountId, overall, onSelect,
         <div className="hidden lg:block lg:col-span-3">
             <div className="lg:sticky lg:top-6 space-y-4">
                 {/* List */}
-                <div className="bg-ob-card rounded-xl border border-ob-line overflow-hidden">
+                <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
                     <div className="px-4 py-3 border-b border-ob-line flex items-center justify-between">
                         <h3 className="text-sm font-semibold text-ob-ink flex items-center gap-2">
                             <Building2 className="w-4 h-4 text-ob-act" />
@@ -109,7 +109,7 @@ export function AccountSidebar({ accounts, selectedAccountId, overall, onSelect,
                 </div>
 
                 {/* Overall summary */}
-                <div className="bg-ob-card rounded-xl border border-ob-line p-4 space-y-3">
+                <div className="bg-ob-card rounded-3xl border border-ob-line p-[22px] space-y-3">
                     <h4 className="text-[11px] font-semibold text-ob-ink-3 uppercase tracking-wider">
                         {t('Ringkasan Total')}
                     </h4>
@@ -393,7 +393,7 @@ function CompactStat({ label, value, tone, className }: { label: string; value: 
         red: 'text-ob-neg',
     };
     return (
-        <div className={cn('bg-ob-card rounded-xl border border-ob-line p-3 text-center', className)}>
+        <div className={cn('bg-ob-inner rounded-2xl p-3 text-center', className)}>
             <p className="text-[11px] text-ob-ink-3 mb-0.5">{label}</p>
             {/* Tanpa truncate: angka yang tidak muat turun baris di spasi setelah "Rp", tidak terpotong. */}
             <p className={cn('text-sm font-bold tabular-nums leading-tight', valueColor[tone])}>

@@ -203,10 +203,10 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
             {/* Charts grid */}
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
                 {/* Bar chart */}
-                <div className="lg:col-span-3 bg-ob-card rounded-xl border border-ob-line p-4 lg:p-5">
+                <div className="lg:col-span-3 bg-ob-card rounded-3xl border border-ob-line p-[22px]">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 bg-ob-act/12 rounded-xl flex items-center justify-center shrink-0">
+                            <div className="h-9 w-9 bg-ob-act/12 rounded-lg flex items-center justify-center shrink-0">
                                 <BarChart3 className="w-5 h-5 text-ob-act" />
                             </div>
                             <div>
@@ -231,9 +231,9 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
                 </div>
 
                 {/* Donut chart */}
-                <div className="lg:col-span-2 bg-ob-card rounded-xl border border-ob-line p-4 lg:p-5">
+                <div className="lg:col-span-2 bg-ob-card rounded-3xl border border-ob-line p-[22px]">
                     <div className="flex items-center gap-3 mb-4">
-                        <div className="h-9 w-9 bg-ob-chip rounded-xl flex items-center justify-center shrink-0">
+                        <div className="h-9 w-9 bg-ob-chip rounded-lg flex items-center justify-center shrink-0">
                             <PieChart className="w-5 h-5 text-ob-ink-2" />
                         </div>
                         <div>
@@ -347,7 +347,7 @@ function StatPill({ icon, label, value, tone, prefix }: StatPillProps) {
     const tones = toneMap[tone];
 
     return (
-        <div className={cn('flex items-center gap-3 p-3 rounded-xl border', tones.bg, tones.border)}>
+        <div className={cn('flex items-center gap-3 p-3 rounded-2xl border', tones.bg, tones.border)}>
             <div className={cn('h-8 w-8 rounded-lg flex items-center justify-center shrink-0', tones.iconBg, tones.iconText)}>
                 {icon}
             </div>
