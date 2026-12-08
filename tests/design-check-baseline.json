@@ -1,0 +1,419 @@
+{
+    "versi": 1,
+    "berkas": {
+        "components/dashboard/cash-flow-chart.tsx": {
+            "D5-table": 1
+        },
+        "components/dashboard/range-calendar.tsx": {
+            "D2-palet": 1,
+            "D4-radius": 1,
+            "D5-button": 3
+        },
+        "components/dashboard/widget.tsx": {
+            "D5-button": 1
+        },
+        "components/floating-feedback-button.tsx": {
+            "D5-button": 1,
+            "D5-title": 1
+        },
+        "components/jadwal-angsuran.tsx": {
+            "D1-dark": 1,
+            "D5-button": 1,
+            "D5-table": 1
+        },
+        "components/language-switcher.tsx": {
+            "D5-button": 1
+        },
+        "components/notifications/notification-bell.tsx": {
+            "D5-button": 4
+        },
+        "components/notifications/notification-drawer.tsx": {
+            "D5-button": 1
+        },
+        "components/shared/bank-logo.tsx": {
+            "D2-palet": 2
+        },
+        "components/shared/currency-input.tsx": {
+            "D5-input": 1,
+            "D5-label": 1
+        },
+        "components/shared/file-preview-dialog.tsx": {
+            "D5-button": 3,
+            "D5-title": 1
+        },
+        "components/shared/file-upload.tsx": {
+            "D5-button": 4,
+            "D5-label": 1
+        },
+        "components/shared/financing.tsx": {
+            "D4-radius": 1
+        },
+        "components/shared/pagination.tsx": {
+            "D5-button": 5
+        },
+        "components/shared/quick-add-category-dialog.tsx": {
+            "D5-button": 2
+        },
+        "components/tutorial/tutorial-button.tsx": {
+            "D1-dark": 2
+        },
+        "components/tutorial/tutorial-videos.tsx": {
+            "D5-button": 2
+        },
+        "components/ui/date-picker.tsx": {
+            "D2-palet": 2,
+            "D4-radius": 1
+        },
+        "components/ui/scroll-area.tsx": {
+            "D4-radius": 1
+        },
+        "components/ui/slider.tsx": {
+            "D2-palet": 2
+        },
+        "components/ui/switch.tsx": {
+            "D2-palet": 1
+        },
+        "layouts/auth-layout.tsx": {
+            "D4-radius": 5
+        },
+        "layouts/header.tsx": {
+            "D4-radius": 1,
+            "D5-button": 3
+        },
+        "layouts/sidebar.tsx": {
+            "D4-radius": 3,
+            "D5-button": 5
+        },
+        "pages/bank-accounts/components/account-charts.tsx": {
+            "D1-dark": 47,
+            "D2-palet": 60,
+            "D3-hex": 1,
+            "D4-radius": 1,
+            "D5-button": 1,
+            "D5-title": 1
+        },
+        "pages/bank-accounts/components/account-sidebar.tsx": {
+            "D1-dark": 51,
+            "D2-palet": 27,
+            "D5-button": 4
+        },
+        "pages/bank-accounts/components/payments-tab.tsx": {
+            "D1-dark": 21,
+            "D2-palet": 3,
+            "D4-radius": 2,
+            "D5-button": 2,
+            "D5-table": 1
+        },
+        "pages/bank-accounts/components/transaction-form-dialog.tsx": {
+            "D1-dark": 6,
+            "D2-palet": 8
+        },
+        "pages/bank-accounts/components/transactions-tab.tsx": {
+            "D1-dark": 31,
+            "D2-palet": 18,
+            "D4-radius": 1,
+            "D5-button": 3,
+            "D5-table": 1,
+            "D5-title": 1
+        },
+        "pages/bank-accounts/components/transfer-dialog.tsx": {
+            "D1-dark": 17,
+            "D2-palet": 19
+        },
+        "pages/bank-accounts/index.tsx": {
+            "D1-dark": 27,
+            "D2-palet": 39
+        },
+        "pages/cash-flow/all.tsx": {
+            "D4-radius": 1,
+            "D5-button": 1,
+            "D5-table": 1
+        },
+        "pages/cash-flow/components/cash-flow-stats.tsx": {
+            "D1-dark": 11,
+            "D2-palet": 16
+        },
+        "pages/cash-flow/components/table-parts.tsx": {
+            "D4-radius": 1,
+            "D5-button": 1
+        },
+        "pages/cash-flow/components/transaction-detail-dialog.tsx": {
+            "D1-dark": 45,
+            "D2-palet": 53,
+            "D4-radius": 1
+        },
+        "pages/cash-flow/expenses.tsx": {
+            "D5-table": 1
+        },
+        "pages/cash-flow/income.tsx": {
+            "D5-table": 1
+        },
+        "pages/cash-flow/transfers.tsx": {
+            "D1-dark": 30,
+            "D2-palet": 17,
+            "D4-radius": 1,
+            "D5-table": 2
+        },
+        "pages/clients/index.tsx": {
+            "D1-dark": 44,
+            "D2-palet": 17,
+            "D5-button": 4,
+            "D5-label": 2,
+            "D5-table": 1
+        },
+        "pages/company-not-ready.tsx": {
+            "D1-dark": 5
+        },
+        "pages/dashboard.tsx": {
+            "D4-radius": 4,
+            "D5-button": 3,
+            "D5-title": 1
+        },
+        "pages/error.tsx": {
+            "D1-dark": 41,
+            "D2-palet": 54,
+            "D4-radius": 3
+        },
+        "pages/feedbacks/index.tsx": {
+            "D1-dark": 67,
+            "D2-palet": 68,
+            "D5-button": 2,
+            "D5-label": 1
+        },
+        "pages/fund-requests/create.tsx": {
+            "D1-dark": 15,
+            "D2-palet": 6,
+            "D5-button": 1
+        },
+        "pages/fund-requests/edit.tsx": {
+            "D1-dark": 15,
+            "D2-palet": 6,
+            "D5-button": 1
+        },
+        "pages/fund-requests/index.tsx": {
+            "D1-dark": 73,
+            "D2-palet": 18,
+            "D5-button": 1,
+            "D5-table": 1
+        },
+        "pages/group/components/aggregate-card.tsx": {
+            "D4-radius": 1
+        },
+        "pages/group/components/company-card.tsx": {
+            "D4-radius": 6,
+            "D5-table": 1
+        },
+        "pages/group/components/shell.tsx": {
+            "D5-button": 2
+        },
+        "pages/guide/components/article.tsx": {
+            "D4-radius": 1,
+            "D5-table": 2
+        },
+        "pages/guide/components/home.tsx": {
+            "D1-dark": 4,
+            "D4-radius": 1
+        },
+        "pages/guide/components/parts.tsx": {
+            "D1-dark": 3,
+            "D4-radius": 1
+        },
+        "pages/guide/components/search.tsx": {
+            "D1-dark": 2
+        },
+        "pages/guide/components/shell.tsx": {
+            "D1-dark": 5,
+            "D4-radius": 1
+        },
+        "pages/invoices/components/invoice-drawer.tsx": {
+            "D1-dark": 8,
+            "D5-button": 1,
+            "D5-table": 1
+        },
+        "pages/invoices/components/invoice-number-dialog.tsx": {
+            "D1-dark": 2,
+            "D5-button": 1
+        },
+        "pages/invoices/components/invoice-paper.tsx": {
+            "D2-palet": 2,
+            "D4-radius": 2,
+            "D5-title": 1
+        },
+        "pages/invoices/components/item-table-helpers.tsx": {
+            "D1-dark": 11,
+            "D2-palet": 2,
+            "D4-radius": 1,
+            "D5-button": 1,
+            "D5-title": 1
+        },
+        "pages/invoices/components/ob.tsx": {
+            "D1-dark": 20
+        },
+        "pages/invoices/components/print-invoice-dialog.tsx": {
+            "D1-dark": 3,
+            "D2-palet": 3,
+            "D5-button": 1,
+            "D5-label": 1
+        },
+        "pages/invoices/create.tsx": {
+            "D1-dark": 8,
+            "D5-button": 3,
+            "D5-label": 5,
+            "D5-title": 1
+        },
+        "pages/invoices/index.tsx": {
+            "D1-dark": 2,
+            "D5-button": 5,
+            "D5-table": 1,
+            "D5-title": 1
+        },
+        "pages/loans/components/loan-drawer.tsx": {
+            "D1-dark": 2
+        },
+        "pages/loans/components/loan-form-sheet.tsx": {
+            "D1-dark": 2
+        },
+        "pages/loans/components/loan-pay-sheet.tsx": {
+            "D1-dark": 2
+        },
+        "pages/loans/index.tsx": {
+            "D1-dark": 2,
+            "D5-button": 4,
+            "D5-table": 1
+        },
+        "pages/permissions/index.tsx": {
+            "D1-dark": 52,
+            "D2-palet": 28,
+            "D5-button": 3,
+            "D5-label": 2,
+            "D5-title": 1
+        },
+        "pages/receivables/components/receivable-approve-sheet.tsx": {
+            "D1-dark": 5
+        },
+        "pages/receivables/components/receivable-drawer.tsx": {
+            "D1-dark": 2
+        },
+        "pages/receivables/components/receivable-form-sheet.tsx": {
+            "D1-dark": 2
+        },
+        "pages/receivables/components/receivable-pay-sheet.tsx": {
+            "D1-dark": 2
+        },
+        "pages/receivables/index.tsx": {
+            "D1-dark": 2,
+            "D5-button": 4,
+            "D5-table": 1
+        },
+        "pages/recurring-invoices/create-template.tsx": {
+            "D1-dark": 87,
+            "D2-palet": 41,
+            "D4-radius": 2,
+            "D5-button": 6,
+            "D5-label": 1,
+            "D5-table": 1,
+            "D5-title": 2
+        },
+        "pages/recurring-invoices/edit-template.tsx": {
+            "D1-dark": 7,
+            "D2-palet": 9
+        },
+        "pages/recurring-invoices/index.tsx": {
+            "D1-dark": 114,
+            "D2-palet": 45,
+            "D4-radius": 2,
+            "D5-button": 13,
+            "D5-table": 3,
+            "D5-title": 5
+        },
+        "pages/reimbursements/components/reimbursement-drawer.tsx": {
+            "D1-dark": 9,
+            "D5-button": 1
+        },
+        "pages/reimbursements/components/reimbursement-form-sheet.tsx": {
+            "D1-dark": 2
+        },
+        "pages/reimbursements/index.tsx": {
+            "D1-dark": 2,
+            "D5-button": 5,
+            "D5-table": 1
+        },
+        "pages/reports/profit-loss/index.tsx": {
+            "D1-dark": 1,
+            "D2-palet": 19,
+            "D5-title": 1
+        },
+        "pages/services/index.tsx": {
+            "D1-dark": 26,
+            "D2-palet": 14,
+            "D5-button": 1,
+            "D5-table": 1
+        },
+        "pages/settings/company.tsx": {
+            "D1-dark": 39,
+            "D2-palet": 34,
+            "D5-button": 2,
+            "D5-label": 5,
+            "D5-title": 1
+        },
+        "pages/settings/invoice-numbering.tsx": {
+            "D4-radius": 1,
+            "D5-button": 1
+        },
+        "pages/settings/password.tsx": {
+            "D1-dark": 6,
+            "D2-palet": 3,
+            "D5-button": 1
+        },
+        "pages/settings/pdf-templates/edit.tsx": {
+            "D1-dark": 224,
+            "D2-palet": 113,
+            "D3-hex": 26,
+            "D4-radius": 5,
+            "D5-button": 26,
+            "D5-checkbox": 5,
+            "D5-file": 2,
+            "D5-label": 1,
+            "D5-table": 2,
+            "D5-title": 17
+        },
+        "pages/settings/pdf-templates/index.tsx": {
+            "D1-dark": 8,
+            "D2-palet": 4
+        },
+        "pages/settings/profile.tsx": {
+            "D1-dark": 21,
+            "D2-palet": 36,
+            "D5-button": 1
+        },
+        "pages/setup/index.tsx": {
+            "D1-dark": 10,
+            "D2-palet": 6
+        },
+        "pages/template-builder-test.tsx": {
+            "D1-dark": 55,
+            "D2-palet": 18,
+            "D4-radius": 3,
+            "D5-button": 4,
+            "D5-color": 1,
+            "D5-file": 1,
+            "D5-input": 2,
+            "D5-textarea": 1,
+            "D5-title": 5
+        },
+        "pages/transaction-categories/index.tsx": {
+            "D1-dark": 40,
+            "D2-palet": 16,
+            "D5-button": 2,
+            "D5-label": 1,
+            "D5-table": 1
+        },
+        "pages/users/index.tsx": {
+            "D1-dark": 61,
+            "D2-palet": 32,
+            "D5-button": 4,
+            "D5-label": 6,
+            "D5-table": 1
+        }
+    }
+}
