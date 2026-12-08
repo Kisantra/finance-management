@@ -128,8 +128,8 @@ export function ReceivableFormSheet({ open, onOpenChange, row, nextReceivableNum
             <SheetContent hideClose className={cn(SURFACE, 'ob-motion max-w-[560px] rounded-l-3xl border-l')} onOpenAutoFocus={(e) => e.preventDefault()}>
                 <div className="flex shrink-0 items-start gap-3 px-6 pb-4 pt-5">
                     <div className="min-w-0 flex-1">
-                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink dark:text-ob-ink">{isEdit ? t('Ubah piutang') : t('Tambah piutang')}</SheetTitle>
-                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2 dark:text-ob-ink-2">
+                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink">{isEdit ? t('Ubah piutang') : t('Tambah piutang')}</SheetTitle>
+                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2">
                             {isEdit
                                 ? t('{{number}} · hanya draft dan yang ditolak yang bisa diubah.', { number: row!.receivable_number })
                                 : t('{{number}} · tersimpan sebagai draft dulu, pencairan baru terjadi setelah disetujui.', { number: nextReceivableNumber })}

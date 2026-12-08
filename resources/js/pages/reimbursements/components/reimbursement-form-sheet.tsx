@@ -140,8 +140,8 @@ export function ReimbursementFormSheet({ open, onOpenChange, categoryOptions, in
             <SheetContent hideClose className={cn(SURFACE, 'max-w-[560px] rounded-l-3xl border-l')} onOpenAutoFocus={(e) => e.preventDefault()}>
                 <div className="flex shrink-0 items-start gap-3 px-6 pb-4 pt-5">
                     <div className="min-w-0 flex-1">
-                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink dark:text-ob-ink">{isEdit ? t('Ubah pengajuan') : t('Buat pengajuan')}</SheetTitle>
-                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2 dark:text-ob-ink-2">
+                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink">{isEdit ? t('Ubah pengajuan') : t('Buat pengajuan')}</SheetTitle>
+                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2">
                             {resubmit
                                 ? t('Perbaiki sesuai catatan peninjau, lalu ajukan ulang.')
                                 : t('Catat biaya yang Anda bayar lebih dulu untuk keperluan kantor.')}

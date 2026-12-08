@@ -44,11 +44,11 @@ function Isi({ row, onClose, onEdit, onPay, onDelete }: { row: LoanRow; onClose:
         <>
             <div className="flex shrink-0 items-start gap-3 px-6 pb-4 pt-5">
                 <div className="min-w-0 flex-1">
-                    <SheetTitle className="flex flex-wrap items-center gap-2 pr-0 text-xl font-semibold text-ob-ink dark:text-ob-ink">
+                    <SheetTitle className="flex flex-wrap items-center gap-2 pr-0 text-xl font-semibold text-ob-ink">
                         <span className="truncate">{row.lender_name}</span>
                         <LoanStatusPill status={row.status} />
                     </SheetTitle>
-                    <SheetDescription className="mt-1 text-[13px] text-ob-ink-2 dark:text-ob-ink-2">
+                    <SheetDescription className="mt-1 text-[13px] text-ob-ink-2">
                         {t('{{number}} · {{start}} sampai {{end}}', { number: row.loan_number, start: longDate(row.start_date), end: longDate(row.maturity_date) })}
                     </SheetDescription>
                 </div>

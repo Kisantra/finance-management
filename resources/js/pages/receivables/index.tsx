@@ -63,7 +63,7 @@ const TIPE_OPTIONS: FilterOption[] = [
 ];
 
 const PILL =
-    'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill';
+    'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-0';
 
 export default function ReceivablesIndex({ rows, pagination, stats, statusCounts, filters, bankAccountOptions, employeeOptions, companyOptions, nextReceivableNumber }: Props) {
     const [search, setSearch] = React.useState(filters.search ?? '');
@@ -221,16 +221,16 @@ export default function ReceivablesIndex({ rows, pagination, stats, statusCounts
                                 const on = (filters.status ?? '') === tab.value;
                                 const hitungan = tab.value ? statusCounts[tab.value] : semuaHitungan;
                                 return (
-                                    <button
+                                    <Button variant="ghost"
                                         key={tab.value || 'all'}
                                         type="button"
                                         aria-pressed={on}
                                         onClick={() => !on && navigate({ status: tab.value || null })}
-                                        className={cn(PILL, on ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:text-ob-ink')}
+                                        className={cn(PILL, on ? 'bg-ob-invert font-semibold text-ob-invert-ink hover:bg-ob-invert hover:text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:bg-transparent hover:text-ob-ink')}
                                     >
                                         {t(tab.label)}
                                         <span className={cn('text-xs', on ? 'opacity-70' : 'text-ob-ink-3')}>{hitungan}</span>
-                                    </button>
+                                    </Button>
                                 );
                             })}
                         </div>
@@ -262,11 +262,12 @@ export default function ReceivablesIndex({ rows, pagination, stats, statusCounts
                         {loading
                             ? Array.from({ length: 4 }, (_, i) => (
                                   <li key={i} className="border-b border-ob-line-soft py-3">
-                                      <Skeleton className="h-12 rounded-xl bg-ob-inner dark:bg-ob-inner" />
+                                      <Skeleton className="h-12 rounded-xl bg-ob-inner" />
                                   </li>
                               ))
                             : rows.map((row) => (
                                   <li key={row.id} className="border-b border-ob-line-soft last:border-0">
+                                      {/* desain-abaikan: baris/kartu klik berisi tata letak kolom penuh lebar; Button (pil, satu baris) tidak cocok */}
                                       <button
                                           type="button"
                                           onClick={() => setDetailRow(row)}
@@ -294,6 +295,7 @@ export default function ReceivablesIndex({ rows, pagination, stats, statusCounts
 
                     {/* relative: teks sr-only di <th> berposisi absolut dan tanpa ini melebarkan halaman. */}
                     <div className="relative -mx-2 hidden overflow-x-auto px-2 md:block">
+                        {/* desain-abaikan: tabel baris-klik dengan tombol akses papan ketik; DataTable belum mendukung baris kustom ini */}
                         <table className="w-full min-w-[800px] text-sm">
                             <thead>
                                 <tr className="border-b border-ob-line text-left text-xs font-medium text-ob-ink-3">
@@ -313,7 +315,7 @@ export default function ReceivablesIndex({ rows, pagination, stats, statusCounts
                                     ? Array.from({ length: 5 }, (_, i) => (
                                           <tr key={i} className="border-b border-ob-line-soft">
                                               <td colSpan={7} className="py-3">
-                                                  <Skeleton className="h-9 rounded-xl bg-ob-inner dark:bg-ob-inner" />
+                                                  <Skeleton className="h-9 rounded-xl bg-ob-inner" />
                                               </td>
                                           </tr>
                                       ))
@@ -333,6 +335,7 @@ export default function ReceivablesIndex({ rows, pagination, stats, statusCounts
                                                   <td className="py-3 pl-3 pr-4">
                                                       {/* Baris <tr> yang bisa diklik tidak bisa dijangkau Tab; tombol asli di sel
                                                           pertama memberi pengguna papan ketik jalan masuk yang sama. */}
+                                                      {/* desain-abaikan: tombol judul di sel tabel baris-klik; Button (pil) tidak cocok */}
                                                       <button
                                                           type="button"
                                                           onClick={(e) => {
@@ -508,7 +511,7 @@ function StatBlock({ label, value, sub, valueClass, onClick }: { label: string; 
     );
     const cls = 'flex min-w-0 flex-col gap-1 px-0 text-left lg:px-6 lg:first:pl-0';
     return onClick ? (
-        <button type="button" onClick={onClick} className={cn(cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
+        <button /* desain-abaikan: kartu ringkasan klik dengan isi kolom; Button (pil) tidak cocok */ type="button" onClick={onClick} className={cn(cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
             {body}
         </button>
     ) : (

@@ -174,7 +174,7 @@ export function ReimbursementDrawer({ reimbursementId, onClose, onChanged }: Dra
                                 <ReimbursementStatusPill status={detail.status} />
                                 <Button
                                     variant="ghost"
-                                    className="h-8 w-8 rounded-full p-0 text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink dark:hover:bg-ob-hover"
+                                    className="h-8 w-8 rounded-full p-0 text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink"
                                     onClick={copyLink}
                                     aria-label={t('Salin tautan pengajuan')}
                                 >
@@ -390,7 +390,7 @@ function ReceiptCard({ detail }: { detail: ReimbursementDetail }) {
     return (
         <div className="flex flex-col gap-3 rounded-2xl border border-ob-line bg-ob-inner p-3">
             {detail.attachment_is_image && (
-                <button
+                <button /* desain-abaikan: pratinjau bukti = gambar penuh lebar sebagai tombol; Button (pil) tidak cocok */
                     type="button"
                     onClick={() => setPreview(true)}
                     aria-label={t('Perbesar bukti {{name}}', { name: detail.attachment_name })}
@@ -486,9 +486,9 @@ function DialogHead({ title, sub, onClose }: { title: string; sub?: React.ReactN
     return (
         <div className="mb-5 flex items-start justify-between gap-4">
             <div className="min-w-0">
-                <DialogTitle className="text-xl font-semibold text-ob-ink dark:text-ob-ink">{title}</DialogTitle>
+                <DialogTitle className="text-xl font-semibold text-ob-ink">{title}</DialogTitle>
                 {sub ? (
-                    <DialogDescription className="mt-1 text-[13px] leading-relaxed text-ob-ink-2 dark:text-ob-ink-2">{sub}</DialogDescription>
+                    <DialogDescription className="mt-1 text-[13px] leading-relaxed text-ob-ink-2">{sub}</DialogDescription>
                 ) : (
                     <DialogDescription className="sr-only">{title}</DialogDescription>
                 )}
@@ -612,7 +612,7 @@ function ReviewDialog({
                         </Button>
                         <Button
                             type="submit"
-                            className={approve ? BTN.primary : cn(BTN.primary, 'bg-ob-late hover:bg-ob-late/90 dark:bg-ob-late dark:hover:bg-ob-late/90')}
+                            className={approve ? BTN.primary : cn(BTN.primary, 'bg-ob-late hover:bg-ob-late/90')}
                             loading={saving}
                             disabled={approve && !categoryId}
                             icon={approve ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
@@ -746,15 +746,15 @@ function DrawerNotice({ title, text, action, alert }: { title: string; text: str
 function DrawerSkeleton() {
     return (
         <div className="flex flex-col gap-5 pt-2" aria-label={t('Memuat pengajuan')} aria-busy="true">
-            <Skeleton className="h-7 w-72 rounded-lg bg-ob-chip dark:bg-ob-chip" />
-            <Skeleton className="h-4 w-80 rounded-lg bg-ob-chip dark:bg-ob-chip" />
+            <Skeleton className="h-7 w-72 rounded-lg bg-ob-chip" />
+            <Skeleton className="h-4 w-80 rounded-lg bg-ob-chip" />
             <div className="grid grid-cols-3 gap-3">
                 {[0, 1, 2].map((i) => (
-                    <Skeleton key={i} className="h-[88px] rounded-2xl bg-ob-inner dark:bg-ob-inner" />
+                    <Skeleton key={i} className="h-[88px] rounded-2xl bg-ob-inner" />
                 ))}
             </div>
             {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-11 rounded-xl bg-ob-inner dark:bg-ob-inner" />
+                <Skeleton key={i} className="h-11 rounded-xl bg-ob-inner" />
             ))}
         </div>
     );
