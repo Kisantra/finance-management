@@ -72,7 +72,7 @@ Di React, gunakan komponen `CurrencyInput` (lihat React Component Catalog) yang 
 
 **CRITICAL: Semua page baru atau redesign HARUS mengikuti design system ini untuk konsistensi.**
 
-**Satu-satunya sumber kebenaran:** `.claude/design-systems/archipelago.md` — **baca file ini terlebih dahulu** sebelum membuat atau memodifikasi UI apa pun. Design system yang **aktif adalah Obsidian** (bagian akhir file itu: token `ob-*` sinkron dengan `resources/css/app.css`, aturan bentuk, dan gaya tiap komponen katalog). Bagian Archipelago di awal file hanya warisan untuk halaman yang belum dimigrasi; jangan dipakai di kode baru. Jangan menyalin nilai token ke dokumen lain; rujuk file itu.
+**Satu-satunya sumber kebenaran visual:** [`DESIGN.md`](../DESIGN.md) (root repo, format Google DESIGN.md) — **baca file ini terlebih dahulu** sebelum membuat atau memodifikasi UI apa pun: token `ob-*` (sinkron dengan `resources/css/app.css`; bila beda, `app.css` yang benar), aturan bentuk, **pola halaman** (daftar, rincian, formulir dialog, pengaturan, laporan, widget) dengan berkas rujukan, Do's and Don'ts, dan Iteration Guide. Design system yang aktif adalah **Obsidian**; dokumen warisan Archipelago diarsipkan di `docs/archive/design-system-archipelago.md` — jangan dipakai di kode baru. Jangan menyalin nilai token ke dokumen lain; rujuk `DESIGN.md`.
 
 ---
 
@@ -80,13 +80,15 @@ Di React, gunakan komponen `CurrencyInput` (lihat React Component Catalog) yang 
 
 **CRITICAL: Semua halaman React WAJIB menggunakan komponen yang ada sebelum menulis raw HTML/JSX. Jangan pernah menulis `<select>`, `<input type="date">`, `<input>` biasa, atau pola UI lainnya secara manual jika sudah ada komponen yang tersedia.**
 
-Semua komponen sudah bergaya **Obsidian** sebagai bawaan (spesifikasi per komponen: `archipelago.md` › Obsidian › "Komponen katalog — gaya bawaan Obsidian"); halaman cukup memakainya apa adanya. Token yang berlaku:
+Semua komponen sudah bergaya **Obsidian** sebagai bawaan (gaya bawaan: `DESIGN.md` › Components); halaman cukup memakainya apa adanya. Token yang berlaku:
 - `ob-page` / `ob-card` / `ob-inner` / `ob-chip` / `ob-hover` — permukaan berlapis (halaman → kartu → isi kartu → chip/tile → hover)
 - `ob-ink` / `ob-ink-2` / `ob-ink-3` — teks utama / sekunder / paling redup
 - `ob-line` / `ob-line-soft` / `ob-line-strong` — tepi 1 px
 - `ob-act-fill` — tombol primer & cincin fokus; `ob-pos` · `ob-neg` · `ob-wait` · `ob-late` · `ob-act` — nada status (satu hue satu makna)
 - Radius: kartu `rounded-3xl`, kartu-dalam `rounded-2xl`, kontrol `rounded-xl`, tombol & chip `rounded-full`
 - Tanpa awalan `dark:` — variabel `--ob-*` berganti sendiri per tema
+
+**Detail tiap komponen (props, contoh, larangan): `docs/design-system/komponen/<nama>.md`; indeks: [`docs/design-system/README.md`](../docs/design-system/README.md).** Tabel di bawah hanya ringkasan.
 
 ### Komponen UI Primitif (`@/components/ui/`)
 
@@ -106,6 +108,7 @@ Semua komponen sudah bergaya **Obsidian** sebagai bawaan (spesifikasi per kompon
 | `Autocomplete` | `@/components/ui/autocomplete` | **`<input>` + `<datalist>` / saran manual** | Teks bebas dengan daftar saran (nilai tidak wajib salah satu opsi — beda dengan `Combobox`). Props: `value` (string), `onChange`, `options` (`{value,label?,description?,icon?,keywords?}`), `icon` (slot kiri 24 px), `label`, `hint`, `error`. Panah/Enter/Esc; Enter tanpa saran tersorot tetap mengirim form. |
 | `DatePicker` | `@/components/ui/date-picker` | **`<input type="date">` — WAJIB** | Indonesian locale, hari terpilih `ob-act-fill`, react-day-picker v10. Single: `value`, `onChange`. Range: tambah `mode="range"`, `value={from,to}`, `placeholderTo`. |
 | `Dialog` | `@/components/ui/dialog` | Modal HTML manual | Sizes: `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `full`. Exports: `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`. |
+| `Sheet` | `@/components/ui/sheet` | Laci/drawer samping | Panel menempel di tepi layar (kanan) untuk rincian dan formulir panjang; header, isi menggulir, footer tetap. Exports: `Sheet`, `SheetContent`, `SheetTitle`, `SheetDescription`, dll. Dipakai Reimbursement, Piutang, Pinjaman. |
 | `Card` | `@/components/ui/card` | Div wrapper manual | `bg-ob-card`, `rounded-3xl`, tepi `ob-line`, tanpa bayangan. Exports: `Card`, `CardContent`, `CardHeader`, `CardTitle`, `CardDescription`, `CardFooter`. |
 | `Tabs` | `@/components/ui/tabs` | Tab custom HTML | Pill/segment style. Props: `items`, `value`, `onChange`. Export `TabsPanel` untuk content. |
 | `Popover` | `@/components/ui/popover` | Tooltip/flyout manual | Panel melayang `bg-ob-card`, `rounded-2xl`. Exports: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`. |
@@ -123,8 +126,8 @@ Semua komponen sudah bergaya **Obsidian** sebagai bawaan (spesifikasi per kompon
 | `PageHeader` | `@/components/shared/page-header` | Header halaman: judul 26/600 tanpa gradient. Props: `title`, `description`, `action`. WAJIB di semua halaman utama. |
 | `StatsCard` | `@/components/shared/stats-card` | Stats card horizontal. Props: `label`, `value`, `icon`, `color` (`blue`\|`green`\|`purple`\|`red`\|`emerald`\|`yellow`\|`orange`\|`indigo` — mewarnai ikon saja, ungu & indigo jadi netral), `inModal` (boolean), `hint` (keterangan kecil di bawah angka). |
 | `FormSection` | `@/components/shared/form-section` | Section header dalam form. Props: `title`, `description`. |
-| `DataTable` | `@/components/shared/data-table` | Tabel data dengan sorting. Props: `columns`, `data`, `loading`, `emptyState`. Berbasis `@tanstack/react-table`. |
-| `Pagination` | `@/components/shared/pagination` | Pagination navigasi. Props: `currentPage`, `lastPage`, `perPage`, `total`, `onPageChange`. |
+| `DataTable` | `@/components/shared/data-table` | Tabel data dengan sorting. Props: `columns`, `data`, `loading`, `emptyMessage`, `sorting`/`onSortingChange`, `pagination` (meta server) + `onPageChange`. Berbasis `@tanstack/react-table`. |
+| `Pagination` | `@/components/shared/pagination` | Pagination navigasi. Props: `meta` (`current_page`, `last_page`, `per_page`, `total`, `from`, `to` dari paginator Laravel), `onPageChange`. |
 | `EmptyState` | `@/components/shared/empty-state` | State kosong. Props: `icon`, `title`, `description`, `action`. |
 | `ConfirmDialog` | `@/components/shared/confirm-dialog` | Dialog konfirmasi. Props: `open`, `onOpenChange`, `onConfirm`, `title`, `description`, `variant` (`danger`\|`warning`). |
 | `CurrencyInput` | `@/components/shared/currency-input` | **Input Rupiah — WAJIB untuk semua input mata uang.** Props: `value`, `onChange`, `label`, `hint`, `error`, `prefix` (bawaan `Rp`), `decimals` (bawaan 0 = Rupiah bulat; harga satuan invoice bersen `decimals={2}`; valas mis. `prefix="USD" decimals={2}`; koma = desimal, pecahan tampil minimal 2 desimal). Display `Rp 1.500.000`. |
@@ -132,6 +135,21 @@ Semua komponen sudah bergaya **Obsidian** sebagai bawaan (spesifikasi per kompon
 | `JournalBox` | `@/components/shared/journal-box` | **Kotak Jurnal (debit/kredit) — WAJIB di mana pun jurnal transaksi/pembayaran tampil.** Props: `lines` (`JournalLine[]` dari `@/lib/journal`; null/kosong → `placeholder`), `mode` (`saved` = dari server \| `preview` = berpenanda "Pratinjau"), `placeholder`, `caption` (bawaan "Jurnal otomatis dari rekening & kategori · belum buku besar"). Jurnal tersimpan WAJIB dari server (`JournalService`); pratinjau formulir lewat cermin di `@/lib/journal` (`cashJournal`, `transferJournal`, `paymentJournal`). |
 | `FileUpload` | `@/components/shared/file-upload` | **Upload file/gambar — WAJIB, bukan `<input type="file">`.** Berbasis react-dropzone. Props: `value` (File|null), `onChange`, `label`, `hint`, `error`, `accept` (array ekstensi). Single file. |
 | `BankLogo` | `@/components/shared/bank-logo` | Logo bank di tile putih dari nama bank bebas (katalog `@/lib/banks`: `BANKS`, `findBank()`; berkas `public/images/banks/{slug}.svg`). Props: `bankName`, `className` (ukuran & radius), `fallback` (bila tidak dikenali). |
+| `FilePreviewDialog`, `AttachmentPreviewButton` | `@/components/shared/file-preview-dialog` | Pratinjau lampiran (`<a target="_blank">`) | Dialog pratinjau gambar (zoom) / PDF / tautan; `AttachmentPreviewButton` = tombol pemicunya. |
+| `QuickAddCategoryDialog` | `@/components/shared/quick-add-category-dialog` | Halaman kategori terpisah | Tambah subkategori/kelompok langsung dari formulir Catat Pemasukan/Pengeluaran. |
+| `SaranKategori` | `@/components/shared/saran-kategori` | Menebak kategori manual | Kartu saran kategori (riwayat dulu, AI bila perlu) di bawah pemilih Kategori. |
+| `BacaStruk` | `@/components/shared/baca-struk` | Isi manual dari struk | Membaca struk di `FileUpload` (AI) dan mengusulkan isian formulir; tersembunyi bila fitur AI mati. |
+
+### Komponen Domain (dipakai lintas halaman)
+
+| Komponen | Import | Keterangan |
+|----------|--------|------------|
+| `Widget`, `WidgetEmpty`, `WidgetError`, `ScrollList`, `WidgetLink`, `StatusPill` | `@/components/dashboard/widget` | Kartu widget dasbor + tiga keadaan wajib (kosong, gagal, memuat) dan pil status baris. |
+| `TutorialButton` | `@/components/tutorial/tutorial-button` | Tombol tutorial di header modul (`slug` = folder `resources/video/<slug>`). |
+| `AppLink` | `@/components/app-link` | Tautan Inertia yang sadar prefiks `/c/{company}`. |
+| `InvoiceStatusPill`, `BTN`, `FIELD`, `SURFACE`, `SumRow`, dll. | `@/pages/invoices/components/ob` | Kit gaya Obsidian bersama; pil status modul lain: `rb.tsx` (Reimbursement), `ptg.tsx` (Piutang), `pjm.tsx` (Pinjaman). |
+| `PasswordInput`, `AuthStatus`, `AuthIcon`, `AuthLink` | `@/components/auth/auth-form` | Elemen halaman autentikasi. |
+| `LanguageSwitcher`, `CashFlowChart` | `@/components/language-switcher`, `@/components/dashboard/cash-flow-chart` | Pengalih bahasa; grafik arus kas. |
 
 ### Quick Decision: "Mana yang harus saya pakai?"
 
@@ -167,6 +185,9 @@ Navigasi halaman                  → Pagination
 Tab navigasi                      → Tabs + TabsPanel
 Kartu container                   → Card + CardContent
 Modal/dialog                      → Dialog + DialogContent dll.
+Panel samping (rincian/form panjang) → Sheet
+Pratinjau lampiran                → FilePreviewDialog / AttachmentPreviewButton
+Widget dasbor                     → Widget (+ WidgetEmpty / WidgetError / ScrollList)
 Dropdown menu                     → DropdownMenu dll.
 Tooltip                           → TooltipProvider + Tooltip + TooltipTrigger + TooltipContent
 Popover/flyout                    → Popover + PopoverTrigger + PopoverContent
@@ -405,7 +426,10 @@ Berlaku untuk: shadcn/ui components, library React (react-day-picker, cmdk, reac
 |------|---------|
 | **`docs/module/README.md`** | **Indeks dokumentasi per modul + peta alur data lintas modul — WAJIB dibaca sebelum menyentuh modul apa pun** |
 | `docs/archive/MIGRATION_PLAN.md` | Status migrasi, fase & progress |
-| `.claude/design-systems/archipelago.md` | Design system tokens, typography, spacing, color palette |
+| **`DESIGN.md`** | **Design system aktif (Obsidian): token, pola halaman, Do's and Don'ts, Iteration Guide — WAJIB dibaca sebelum menyentuh UI** |
+| `docs/design-system/README.md` | Indeks katalog komponen + satu berkas per komponen (`komponen/<nama>.md`) |
+| `AGENTS.md` | Pintu masuk untuk agen/model apa pun (urutan baca) |
+| `docs/archive/design-system-archipelago.md` | Dokumen warisan Archipelago (arsip, jangan dipakai) |
 | `app/Services/InvoicePrintService.php` | PDF generation |
 | `app/Models/Invoice.php` | Status & profit calculations |
 | `app/Models/Reimbursement.php` | Workflow state machine |

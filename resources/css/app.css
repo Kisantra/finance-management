@@ -10,7 +10,7 @@
 
 /* =========================================================================
    Obsidian tokens (dark soft-surface) — satu set variabel, dua nilai per tema.
-   Sumber: .claude/design-systems/archipelago.md → "Obsidian".
+   Sumber: DESIGN.md (bagian Colors).
    Kelas Tailwind: bg-ob-page, bg-ob-rail, bg-ob-card, bg-ob-inner, bg-ob-chip,
    bg-ob-hover, text-ob-ink, text-ob-ink-2, text-ob-ink-3, border-ob-line,
    `.ob-light` memaksa token terang di dalam elemen (mis. pemutar video tutorial saat mode gelap).

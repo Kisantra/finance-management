@@ -148,7 +148,7 @@ skrip yang sama (dialog diisi lalu ditutup tanpa disimpan). Screenshot dialog Ca
 ### Dokumen & panduan
 
 - `docs/module/{cash-flow,bank-accounts,invoices,profit-loss,transaction-categories,README}.md`, katalog `CLAUDE.md`,
-  gaya `JournalBox` di `.claude/design-systems/archipelago.md`.
+  gaya `JournalBox` di `DESIGN.md`.
 - `/panduan`: Arus Kas — tugas **Membaca kotak Jurnal**, dampak, contoh titipan dulu, peringatan "Jurnal bukan buku besar";
   16 layar dialog diambil ulang + 4 layar baru (data contoh); teks Kas & Bank dan Invoice diperbarui.
 
@@ -166,7 +166,7 @@ skrip yang sama (dialog diisi lalu ditutup tanpa disimpan). Screenshot dialog Ca
 | `resources/js/pages/cash-flow/{all,income,expenses,transfers}.tsx`, `components/transaction-detail-dialog.tsx`, `types.ts` | Jurnal tersimpan/pratinjau; rincian hanya-lihat |
 | `resources/js/pages/invoices/components/invoice-drawer.tsx` | Pratinjau jurnal Catat pembayaran |
 | `tests/Feature/JurnalTest.php` (**baru**, 25 tes) | Semua aturan + invarian Laba Rugi |
-| `docs/module/*`, `CLAUDE.md`, `.claude/design-systems/archipelago.md` | Dokumentasi |
+| `docs/module/*`, `CLAUDE.md`, `DESIGN.md` | Dokumentasi |
 | `video/{cash-flow,bank-accounts,invoices}/guide.ts`, `video/cash-flow/{steps,shots}.ts`, `video/cash-flow/screens/*`, `video/capture/{cash-flow,invoices}.js` | Panduan & video |
 | `docs/qa/2026-11-09-jurnal/` | QA berbukti (16 case) |
 

@@ -63,7 +63,7 @@ Data contoh yang sama (perusahaan QA di lingkungan terisolasi). "Sebelum" diambi
 - **Frontend**: komponen katalog `JournalBox` + cermin pratinjau `lib/journal.ts`; pratinjau di Catat Pemasukan/Pengeluaran, Transfer, Catat pembayaran; jurnal tersimpan di rincian/ubah/Detail Transfer.
 - **Tata letak dialog Catat & Ubah satu kolom** (seperti Catat pembayaran invoice, tanpa ruang kosong di samping isian pendek): Jumlah → Tanggal | Rekening → Kategori → Jurnal → Deskripsi → Nomor Referensi → Lampiran; Dialog `lg`; di Ubah Rekening tampil nonaktif. Tanpa perubahan perilaku. Dialog Transfer & rincian hanya-lihat tidak berubah.
 - **Hanya-lihat**: baris pokok utang/piutang kini bisa dibuka (rincian + jurnal); pengguna tanpa izin ubah mendapat rincian hanya-lihat; Kas & Bank mendapat rincian per transaksi/pembayaran. Kunci server tidak berubah.
-- **Dokumen**: modul cash-flow, bank-accounts, invoices, profit-loss, transaction-categories, README; katalog `CLAUDE.md`; `archipelago.md`; panduan `/panduan` (Arus Kas: tugas baru, 16 layar diambil ulang + 4 baru).
+- **Dokumen**: modul cash-flow, bank-accounts, invoices, profit-loss, transaction-categories, README; katalog `CLAUDE.md`; `DESIGN.md`; panduan `/panduan` (Arus Kas: tugas baru, 16 layar diambil ulang + 4 baru).
 
 ## Cara mencoba
 

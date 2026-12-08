@@ -1,3 +1,5 @@
+> **Dokumen warisan (arsip).** Design system yang aktif adalah Obsidian dan ditulis di [`DESIGN.md`](../../DESIGN.md) (root repo); katalog komponennya di [`docs/design-system/README.md`](../design-system/README.md). Berkas ini dipertahankan hanya sebagai riwayat Archipelago dan bagian Obsidian awal. Bila berbeda dengan `DESIGN.md` atau `resources/css/app.css`, yang benar adalah keduanya.
+
 # Design System — Obsidian (aktif) · Archipelago (warisan)
 
 > **Status 5 Nov 2026: Obsidian adalah design system aktif untuk seluruh aplikasi.** Token `ob-*`, aturan bentuk, dan gaya tiap komponen katalog ada di bagian **Obsidian** di akhir dokumen ini. Semua komponen `components/ui` dan `components/shared` memakai gaya Obsidian sebagai bawaan. Bagian Archipelago di bawah (warna `primary-*`/`dark-*`, `PageHeader` bergradient, kartu `dark-700`) tinggal **warisan** untuk halaman yang belum dimigrasi: jangan dipakai di kode baru, dan saat menyentuh halaman lama, migrasikan sekalian ke Obsidian.
