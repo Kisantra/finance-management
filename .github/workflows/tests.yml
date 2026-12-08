@@ -103,5 +103,11 @@ jobs:
       - name: Periksa teks multi bahasa
         run: npm run i18n:check
 
+      # Design system Obsidian: kode baru tidak boleh memakai dark:, warna palet/hex, radius di luar skala,
+      # atau elemen mentah yang sudah punya komponen. Pelanggaran lama dibekukan di
+      # tests/design-check-baseline.json (hanya boleh turun). Lihat .claude/CLAUDE.md › Penjaga design system.
+      - name: Periksa design system
+        run: npm run design:check
+
       - name: Run Tests
         run: ./vendor/bin/phpunit

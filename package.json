@@ -6,6 +6,7 @@
         "dev": "vite",
         "types": "tsc --noEmit",
         "i18n:check": "node tests/i18n-check.mjs",
+        "design:check": "node tests/design-check.mjs",
         "video": "remotion studio --config=resources/video/remotion.config.ts",
         "video:render": "remotion render --config=resources/video/remotion.config.ts"
     },
