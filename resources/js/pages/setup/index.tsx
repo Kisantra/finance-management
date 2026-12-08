@@ -85,7 +85,7 @@ export default function Setup({ unlocked, appUrl }: Props) {
                     ) : (
                         <form onSubmit={submit} className="space-y-6">
                             {flash?.error && (
-                                <p role="alert" className="rounded-xl border border-ob-late/40 bg-ob-late/12 px-4 py-3 text-sm text-ob-late">
+                                <p role="alert" className="rounded-2xl border border-ob-late/40 bg-ob-late/12 px-4 py-3 text-sm text-ob-late">
                                     {flash.error}
                                 </p>
                             )}

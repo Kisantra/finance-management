@@ -254,7 +254,7 @@ function FeedbackFormDialog({
                     <DialogHeader className="px-6 pt-6 pb-2">
                         <div className="flex items-center gap-4">
                             <div className={cn(
-                                'h-12 w-12 rounded-xl flex items-center justify-center shrink-0',
+                                'h-12 w-12 rounded-lg flex items-center justify-center shrink-0',
                                 mode === 'create'
                                     ? 'bg-ob-act/12'
                                     : 'bg-ob-act/12',
@@ -391,7 +391,7 @@ function RespondDialog({
                 <form onSubmit={submit}>
                     <DialogHeader className="px-6 pt-6 pb-2">
                         <div className="flex items-center gap-4">
-                            <div className="h-12 w-12 rounded-xl bg-ob-act/12 flex items-center justify-center shrink-0">
+                            <div className="h-12 w-12 rounded-lg bg-ob-act/12 flex items-center justify-center shrink-0">
                                 <Reply className="w-6 h-6 text-ob-act" />
                             </div>
                             <div>
@@ -502,7 +502,7 @@ function ShowFeedbackDialog({
             <DialogContent size="2xl" className="p-0 overflow-hidden">
                 <DialogHeader className="px-6 pt-6 pb-4 border-b border-ob-line">
                     <div className="flex items-start gap-4">
-                        <div className={cn('h-12 w-12 rounded-xl flex items-center justify-center shrink-0', typeMeta.bg)}>
+                        <div className={cn('h-12 w-12 rounded-lg flex items-center justify-center shrink-0', typeMeta.bg)}>
                             <TypeIcon className={cn('w-6 h-6', typeMeta.text)} />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -582,7 +582,7 @@ function ShowFeedbackDialog({
                     )}
 
                     {feedback.admin_response && (
-                        <div className="rounded-xl border border-ob-act/40 bg-ob-act/12 p-4">
+                        <div className="rounded-2xl border border-ob-act/40 bg-ob-act/12 p-4">
                             <div className="flex items-center gap-2 mb-2">
                                 <Reply className="w-4 h-4 text-ob-act" />
                                 <h4 className="text-sm font-semibold text-ob-act">
@@ -895,7 +895,7 @@ export default function FeedbacksIndex() {
                                     <div className={cn('h-1', typeMeta.bg.replace('/12', ''))} />
                                     <div className="p-5 space-y-3">
                                         <div className="flex items-start justify-between gap-2">
-                                            <div className={cn('h-10 w-10 rounded-xl flex items-center justify-center shrink-0', typeMeta.bg)}>
+                                            <div className={cn('h-10 w-10 rounded-lg flex items-center justify-center shrink-0', typeMeta.bg)}>
                                                 <TypeIcon className={cn('w-5 h-5', typeMeta.text)} />
                                             </div>
                                             <Badge variant={statusMeta.variant} className="inline-flex items-center gap-1 shrink-0">

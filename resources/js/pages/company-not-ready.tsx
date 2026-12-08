@@ -19,7 +19,7 @@ export default function CompanyNotReady() {
                 <div className="w-full max-w-md space-y-6">
                     <Card>
                         <CardContent className="space-y-4 p-6 text-center">
-                            <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-ob-chip">
+                            <div className="mx-auto flex size-12 items-center justify-center rounded-lg bg-ob-chip">
                                 <Building2 className="size-6 text-ob-ink-2" />
                             </div>
                             <div className="space-y-2">

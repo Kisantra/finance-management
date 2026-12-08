@@ -115,7 +115,7 @@ export default function FundRequestsEdit({ fundRequest, categories }: Props) {
                     />
                 </div>
 
-                <div className="bg-ob-card rounded-xl border border-ob-line p-6 space-y-6">
+                <div className="bg-ob-card rounded-3xl border border-ob-line p-[22px] space-y-6">
                     <FormSection title={t('Informasi Pengajuan')} description={t('Data utama pengajuan dana.')} />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -166,7 +166,7 @@ export default function FundRequestsEdit({ fundRequest, categories }: Props) {
                 </div>
 
                 {/* Items */}
-                <div className="bg-ob-card rounded-xl border border-ob-line overflow-hidden">
+                <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
                     <div className="px-6 py-4 border-b border-ob-line flex items-center justify-between">
                         <div>
                             <h3 className="text-sm font-semibold text-ob-ink">{t('Item Biaya')}</h3>

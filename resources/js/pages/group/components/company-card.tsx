@@ -28,7 +28,7 @@ function CompanyHead({ m }: { m: Membership }) {
         <div className="flex items-center gap-3">
             <span
                 aria-hidden="true"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ob-line bg-ob-inner text-[13px] font-bold tracking-wide text-ob-ink-2"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ob-line bg-ob-inner text-[13px] font-bold tracking-wide text-ob-ink-2"
             >
                 {(m.abbreviation || m.name.slice(0, 3)).toUpperCase()}
             </span>

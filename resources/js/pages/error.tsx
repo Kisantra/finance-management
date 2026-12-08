@@ -147,7 +147,7 @@ export default function ErrorPage({ status, title, description, home_url, home_l
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between gap-3 rounded-xl border border-ob-line bg-ob-inner px-3 py-2">
+                            <div className="flex items-center justify-between gap-3 rounded-2xl border border-ob-line bg-ob-inner px-3 py-2">
                                 <span className="text-xs font-semibold uppercase tracking-wide text-ob-ink-3">{t('ID referensi')}</span>
                                 <code className="font-mono text-sm text-ob-ink select-all">{report.id}</code>
                             </div>
@@ -242,7 +242,7 @@ export default function ErrorPage({ status, title, description, home_url, home_l
                             </div>
 
                             {detailOpen && (
-                                <div className="space-y-4 rounded-xl border border-ob-line bg-ob-card p-4">
+                                <div className="space-y-4 rounded-2xl border border-ob-line bg-ob-card p-4">
                                     <dl className="grid grid-cols-1 sm:grid-cols-[8rem_1fr] gap-x-4 gap-y-2 text-sm">
                                         {report.fields.map((field) => (
                                             <React.Fragment key={field.label}>
@@ -258,11 +258,11 @@ export default function ErrorPage({ status, title, description, home_url, home_l
                                             <p className="font-mono text-xs text-ob-ink-2 break-words">
                                                 {report.technical.exception} · {report.technical.location}
                                             </p>
-                                            <pre className="max-h-40 overflow-auto rounded-xl bg-ob-inner p-3 font-mono text-xs text-ob-ink whitespace-pre-wrap break-words">
+                                            <pre className="max-h-40 overflow-auto rounded-2xl bg-ob-inner p-3 font-mono text-xs text-ob-ink whitespace-pre-wrap break-words">
                                                 {report.technical.message}
                                             </pre>
                                             {report.technical.trace.length > 0 && (
-                                                <pre className="max-h-48 overflow-auto rounded-xl bg-ob-inner p-3 font-mono text-xs text-ob-ink-2">
+                                                <pre className="max-h-48 overflow-auto rounded-2xl bg-ob-inner p-3 font-mono text-xs text-ob-ink-2">
                                                     {report.technical.trace.join('\n')}
                                                 </pre>
                                             )}

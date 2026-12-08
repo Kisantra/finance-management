@@ -419,7 +419,7 @@ export default function FundRequestsIndex({
                 </div>
 
                 {/* Table */}
-                <div className="bg-ob-card rounded-xl border border-ob-line overflow-hidden">
+                <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
                     {rows.length === 0 ? (
                         <EmptyState
                             icon={<FileText className="w-7 h-7" />}
@@ -652,7 +652,7 @@ export default function FundRequestsIndex({
                                     <p className="text-xs font-medium uppercase tracking-wide text-ob-ink-3 mb-2">
                                         {t('Item Biaya ({{count}})', { count: detailRow.items.length })}
                                     </p>
-                                    <div className="rounded-xl border border-ob-line divide-y divide-ob-line-soft overflow-hidden">
+                                    <div className="rounded-2xl border border-ob-line divide-y divide-ob-line-soft overflow-hidden">
                                         {detailRow.items.map((item) => (
                                             <div key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5 bg-ob-inner/50">
                                                 <div className="min-w-0">
@@ -682,7 +682,7 @@ export default function FundRequestsIndex({
                                     <p className="text-xs font-medium uppercase tracking-wide text-ob-ink-3 mb-2">
                                         {t('Pencairan')}
                                     </p>
-                                    <div className="rounded-xl border border-ob-pos/40 bg-ob-pos/12 p-3 space-y-3">
+                                    <div className="rounded-2xl border border-ob-pos/40 bg-ob-pos/12 p-4 space-y-3">
                                         <div className="grid grid-cols-2 gap-3 text-sm">
                                             <Field label={t('Rekening')} value={detailRow.disbursement_account_name ?? '—'} />
                                             <Field label={t('Tanggal')} value={formatDate(detailRow.disbursement_date ?? '')} />
@@ -756,7 +756,7 @@ export default function FundRequestsIndex({
                     </DialogHeader>
                     <div className="p-6 space-y-4">
                         {reviewRow && (
-                            <div className="rounded-xl border border-ob-line p-3 bg-ob-inner/50">
+                            <div className="rounded-2xl border border-ob-line p-4 bg-ob-inner">
                                 <p className="font-medium text-ob-ink">{reviewRow.title}</p>
                                 <p className="text-sm text-ob-ink-3 mt-0.5">
                                     {reviewRow.user_name} · {formatCurrency(reviewRow.total_amount)}
@@ -793,7 +793,7 @@ export default function FundRequestsIndex({
                     </DialogHeader>
                     <div className="p-6 space-y-4">
                         {disburseRow && (
-                            <div className="rounded-xl border border-ob-line p-3 bg-ob-inner/50">
+                            <div className="rounded-2xl border border-ob-line p-4 bg-ob-inner">
                                 <p className="font-medium text-ob-ink">{disburseRow.title}</p>
                                 <p className="text-sm text-ob-ink-3 mt-0.5">
                                     <Trans
@@ -960,7 +960,7 @@ function FundRequestForm({ mode, categories, nextNumber, fundRequest, onClose }:
         <>
             <SheetHeader>
                 <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-xl bg-ob-act/12 flex items-center justify-center shrink-0">
+                    <div className="h-9 w-9 rounded-lg bg-ob-act/12 flex items-center justify-center shrink-0">
                         <FileText className="w-4 h-4 text-ob-act" />
                     </div>
                     <div>
@@ -1040,7 +1040,7 @@ function FundRequestForm({ mode, categories, nextNumber, fundRequest, onClose }:
                 </div>
 
                 {/* Items section */}
-                <div className="rounded-xl border border-ob-line overflow-hidden">
+                <div className="rounded-2xl border border-ob-line overflow-hidden">
                     <div className="px-4 py-3 border-b border-ob-line bg-ob-inner/60 flex items-center justify-between">
                         <div>
                             <p className="text-xs font-semibold text-ob-ink">{t('Item Biaya')}</p>
@@ -1197,7 +1197,7 @@ function StatCard({ label, value, sub, color }: { label: string; value: string |
         purple: 'bg-ob-act',
     };
     return (
-        <div className="rounded-xl border border-ob-line overflow-hidden bg-ob-card hover:shadow-md transition-shadow">
+        <div className="rounded-2xl border border-ob-line overflow-hidden bg-ob-inner">
             <div className={cn('h-1', accentMap[color] ?? 'bg-ob-act')} />
             <div className="p-5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-ob-ink-3 leading-none mb-3">{label}</p>
