@@ -3,12 +3,13 @@ import { Player, type PlayerRef } from '@remotion/player';
 import type { Tutorial, Tutorials } from '@video/components/tutorial';
 import type { RoleKey } from '@video/roles';
 import * as React from 'react';
+import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';
 import { roleLabel } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { primaryRoleKey, visibleRoleKeys } from './access';
 
-const PILL = 'shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill';
+const PILL = 'h-auto shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill';
 
 export function duration(frames: number): string {
     const seconds = Math.round(frames / 30);
@@ -55,16 +56,17 @@ export default function TutorialVideos({ tutorials, autoPlay = false, fitViewpor
     const tabButton = (key: string, label: string, meta: string) => {
         const on = tab === key;
         return (
-            <button
+            <Button
                 key={key}
                 type="button"
+                variant="ghost"
                 role="tab"
                 aria-selected={on}
                 onClick={() => setTab(key)}
-                className={cn(PILL, on ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:text-ob-ink')}
+                className={cn(PILL, on ? 'bg-ob-invert font-semibold text-ob-invert-ink hover:bg-ob-invert hover:text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:bg-transparent hover:text-ob-ink')}
             >
                 {label} <span className={cn('tabular-nums', on ? 'opacity-70' : 'text-ob-ink-3')}>· {meta}</span>
-            </button>
+            </Button>
         );
     };
 
@@ -125,15 +127,16 @@ function TutorialPlayer({ tutorial, autoPlay, fitViewport }: { tutorial: Tutoria
 
             <nav aria-label={t('Bab tutorial')} className="ob-no-scrollbar mt-4 flex max-w-full gap-1.5 overflow-x-auto">
                 {tutorial.chapters.map((c, i) => (
-                    <button
+                    <Button
                         key={c.label}
                         type="button"
+                        variant="ghost"
                         aria-current={chapter === i ? 'step' : undefined}
                         onClick={() => jump(c.frame)}
-                        className={cn(PILL, chapter === i ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'bg-ob-inner font-medium text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink')}
+                        className={cn(PILL, chapter === i ? 'bg-ob-invert font-semibold text-ob-invert-ink hover:bg-ob-invert hover:text-ob-invert-ink' : 'bg-ob-inner font-medium text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink')}
                     >
                         {c.label}
-                    </button>
+                    </Button>
                 ))}
             </nav>
         </div>

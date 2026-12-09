@@ -13,7 +13,7 @@ colors:
     hover: "#e9e9ee"
     ink: "#141416"
     ink-2: "#52525c"
-    ink-3: "#66666f"
+    ink-3: "#65656e"
     line: "rgba(0, 0, 0, 0.08)"
     line-soft: "rgba(0, 0, 0, 0.06)"
     line-strong: "rgba(0, 0, 0, 0.14)"
@@ -41,7 +41,7 @@ colors:
     hover: "#22222a"
     ink: "#f2f2f3"
     ink-2: "#a3a3ab"
-    ink-3: "#8b8b95"
+    ink-3: "#8c8c96"
     line: "rgba(255, 255, 255, 0.07)"
     line-soft: "rgba(255, 255, 255, 0.06)"
     line-strong: "rgba(255, 255, 255, 0.14)"
@@ -199,7 +199,7 @@ Konvensi spesifikasi dua tema: `colors.primary` tidak bergantung tema; permukaan
 | Isi kartu | `bg-ob-inner` | Baris, input, kotak keterangan (`JournalBox`, `FinancingHint`). |
 | Chip / tile ikon | `bg-ob-chip` | Tile ikon, skeleton, avatar, jalur switch. |
 | Hover | `bg-ob-hover` | Hover baris dan item menu. |
-| Teks | `text-ob-ink` / `text-ob-ink-2` / `text-ob-ink-3` | Utama / sekunder / paling redup. Ketiganya lolos kontras ≥ 5:1 di kedua tema; jangan memakai opasitas untuk meredupkan teks. |
+| Teks | `text-ob-ink` / `text-ob-ink-2` / `text-ob-ink-3` | Utama / sekunder / paling redup. Ketiganya lolos kontras ≥ 4,5:1 (WCAG AA) di atas `page`, `card`, `inner`, dan `chip` di kedua tema (`ink-3` terang `#65656e` = 4,55:1 di atas chip; gelap `#8c8c96` = 4,52:1); jangan memakai opasitas untuk meredupkan teks. |
 | Tepi | `border-ob-line` (lazim), `-line-soft` (pemisah baris), `-line-strong` (kontrol, zona upload putus-putus) | Tepi 1 px. |
 | Terbalik | `bg-ob-invert` + `text-ob-invert-ink` | Pil aktif, tooltip. Hitam di terang, putih di gelap. |
 | Aksi | `bg-ob-act-fill` | Tombol primer, cincin fokus, hari terpilih. Nilai sama di kedua tema. |
@@ -377,9 +377,9 @@ Membuat halaman atau komponen baru tanpa bertanya, berurutan:
 - **Dua tema di spesifikasi**: spesifikasi DESIGN.md (alpha) menganjurkan sub-peta `light` dan `dark` di bawah `colors` untuk warna bergantung tema; berkas ini mengikutinya. Hanya `colors.primary` (biru aksi, sama di kedua tema) yang berada di tingkat atas.
 - **Komponen di front matter** memakai nilai terang sebagai rujukan (spesifikasi tidak memiliki varian tema untuk `components`). Nilai gelap = sub-peta `colors.dark` dengan nama token yang sama. Alat yang menghitung kontras otomatis hanya memeriksa pasangan terang.
 - **Palet warisan di `app.css`** (`--color-primary-*`, `--color-secondary-*`, `--color-dark-*`, `--color-background` dst.) masih ada untuk halaman yang belum dimigrasi; bukan bagian Obsidian dan sengaja tidak dimasukkan ke front matter. Jangan dipakai di kode baru.
-- **Halaman belum Obsidian** (memuat palet mentah dan/atau banyak `dark:`): `pages/reports/profit-loss/index.tsx`, `pages/settings/company.tsx`, `pages/settings/profile.tsx`, `pages/settings/password.tsx`, `pages/cash-flow/components/transaction-detail-dialog.tsx`, `pages/cash-flow/components/cash-flow-stats.tsx`, `pages/bank-accounts/components/transfer-dialog.tsx`, `pages/bank-accounts/components/transaction-form-dialog.tsx`. Jangan dijadikan rujukan.
+- **Halaman belum Obsidian**: editor template PDF (`pages/pdf-templates/edit.tsx`) dan `template-builder-test.tsx` belum dimigrasi; sisa pelanggaran lain terlihat di `tests/design-check-baseline.json` (`npm run design:check`). Jangan dijadikan rujukan.
 - **Sisa `dark:ob-*` redundan** (tanpa efek karena variabel sudah berganti) masih ada di beberapa halaman Obsidian, mis. `bg-ob-inner dark:bg-ob-inner` pada `Skeleton` di `pages/loans/index.tsx`, `pages/reimbursements/index.tsx`, `pages/receivables/index.tsx`, dan judul sheet. Jangan ditiru; boleh dibersihkan.
 - **Perbedaan kecil token vs dokumen lama**: tepi gelap `ob-line` = 7 % putih (app.css), bukan 8 % seperti tabel arsip Archipelago.
 - **Laporan**: belum ada halaman laporan Obsidian murni; `pages/group/index.tsx` dipakai sebagai rujukan sementara.
-- **Aksesibilitas komponen** yang diketahui kurang (didokumentasikan di README tiap komponen): `Tabs` tanpa `role="tab"`/navigasi panah, `DataTable` pengurutan lewat `th` yang tidak fokus keyboard, `Combobox` tombol hapus tanpa `aria-label`.
+- **Aksesibilitas komponen**: `Tabs`, `DataTable` (kepala urut), `Combobox` (tombol hapus), `Input`/`Textarea` sudah diperbaiki. Sisa yang diketahui: `Tooltip` hanya terjangkau keyboard bila pemicunya bisa difokus (pemanggil bertanggung jawab).
 - Tahap 3 akan menambahkan tangkapan layar tiap komponen ke artefak Design System; belum ada di repo.

@@ -191,11 +191,12 @@ export function NotificationDrawer({ open, onOpenChange }: Props) {
                                 const isUnread = !item.read_at;
                                 return (
                                     <li key={item.id}>
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
                                             onClick={() => openItem(item)}
                                             className={cn(
-                                                'w-full text-left flex items-start gap-3 px-6 py-4 transition-colors duration-150 ease-out hover:bg-ob-hover focus-visible:outline-none focus-visible:bg-ob-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ob-act-fill',
+                                                'h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-none px-6 py-4 text-left font-normal text-ob-ink focus-visible:bg-ob-hover focus-visible:ring-inset focus-visible:ring-offset-0',
                                                 isUnread && 'bg-ob-inner',
                                             )}
                                         >
@@ -223,7 +224,7 @@ export function NotificationDrawer({ open, onOpenChange }: Props) {
                                                     {timeAgo(item.created_at)}
                                                 </p>
                                             </div>
-                                        </button>
+                                        </Button>
                                     </li>
                                 );
                             })}

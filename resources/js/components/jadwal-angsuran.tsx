@@ -1,6 +1,7 @@
 import { Check, Clock } from 'lucide-react';
 import * as React from 'react';
 import { StatusPill } from '@/components/dashboard/widget';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatTanggal, t, tk } from '@/i18n';
 import { api } from '@/lib/api';
@@ -139,7 +140,7 @@ export function JadwalAngsuran({ path, label, tandaiBerikutnya = true }: Props) 
         return (
             <div className="flex flex-col gap-2" aria-busy="true" aria-label={t('Memuat {{label}}', { label })}>
                 {Array.from({ length: 4 }, (_, i) => (
-                    <Skeleton key={i} className="h-14 rounded-2xl bg-ob-inner dark:bg-ob-inner" />
+                    <Skeleton key={i} className="h-14 rounded-2xl bg-ob-inner" />
                 ))}
             </div>
         );
@@ -153,13 +154,9 @@ export function JadwalAngsuran({ path, label, tandaiBerikutnya = true }: Props) 
                 <span className="max-w-[320px] text-xs leading-relaxed text-ob-ink-2">
                     {t('Sisa data di panel ini tetap bisa dibaca. Angka jadwalnya saja yang belum sampai.')}
                 </span>
-                <button
-                    type="button"
-                    onClick={ambil}
-                    className="mt-1 h-8 rounded-xl border border-ob-line bg-ob-card px-3.5 text-xs font-semibold text-ob-ink hover:bg-ob-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
-                >
+                <Button type="button" variant="outline" size="sm" onClick={ambil} className="mt-1 rounded-xl px-3.5">
                     {t('Coba lagi')}
-                </button>
+                </Button>
             </div>
         );
     }
@@ -222,6 +219,7 @@ export function JadwalAngsuran({ path, label, tandaiBerikutnya = true }: Props) 
 
             {/* relative: teks sr-only di <th> berposisi absolut dan tanpa ini lolos dari pemotongan, lalu melebarkan halaman. */}
             <div className="relative -mx-1 hidden overflow-x-auto px-1 md:block">
+                {/* desain-abaikan: tabel jadwal punya baris total (tfoot) dan sorotan termin berikutnya, tidak didukung DataTable */}
                 <table aria-label={label} className="w-full min-w-[680px] text-sm">
                     <thead>
                         <tr className="border-b border-ob-line text-left text-xs font-medium text-ob-ink-3">

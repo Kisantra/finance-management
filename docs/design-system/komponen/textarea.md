@@ -59,5 +59,5 @@ Contoh minimal:
 ## Catatan
 
 - `label`, `hint`, `error`, `placeholder` lewat `t()`.
-- Sama seperti `Input`, `id ?? React.useId()` dipanggil kondisional; hindari berpindah antara ada/tidak ada `id` antar render.
+- Sama seperti `Input`: `React.useId()` selalu dipanggil; `id` dari pemanggil menimpanya.
 - `className` mengenai `<textarea>`, bukan pembungkusnya.

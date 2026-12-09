@@ -162,6 +162,7 @@ export function CashFlowChart({ labels, income, expenses, height = 200, classNam
             {/* Tabel tidak bisa dipaksa selebar 1 px oleh .sr-only (melebar sesuai isi dan menggeser
                 halaman di ponsel), jadi dibungkus div.sr-only. */}
             <div className="sr-only">
+            {/* desain-abaikan: tabel data khusus pembaca layar (sr-only) sebagai pengganti grafik, bukan tabel tampilan */}
             <table>
                 <caption>{t('Pemasukan dan pengeluaran per periode, dalam rupiah')}</caption>
                 <thead>

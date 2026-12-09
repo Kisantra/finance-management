@@ -2,6 +2,7 @@ import { ExternalLink, Paperclip, ZoomIn, ZoomOut } from 'lucide-react';
 import * as React from 'react';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -21,10 +22,6 @@ export function isPdfFilename(name: string): boolean {
 const FOCUS_RING =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-2 focus-visible:ring-offset-ob-page';
 
-const ZOOM_BUTTON = cn(
-    'inline-flex h-8 w-8 items-center justify-center rounded-full text-ob-ink-2 transition-colors duration-150 ease-out hover:bg-ob-hover hover:text-ob-ink disabled:pointer-events-none disabled:opacity-50',
-    FOCUS_RING,
-);
 
 const LINK = cn('rounded-lg text-ob-act underline-offset-4 hover:underline', FOCUS_RING);
 
@@ -97,27 +94,29 @@ function ImageViewer({ url }: { url: string }) {
 
             <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-1">
-                    <button
+                    <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={() => { setZoom((p) => Math.max(1, +(p - 0.5).toFixed(1))); if (zoom - 0.5 <= 1) setOrigin({ x: 50, y: 50 }); }}
                         disabled={zoom <= 1}
                         aria-label={t('Perkecil')}
-                        className={ZOOM_BUTTON}
                     >
                         <ZoomOut className="w-4 h-4" />
-                    </button>
+                    </Button>
                     <span className="text-xs tabular-nums text-ob-ink-2 w-12 text-center">
                         {Math.round(zoom * 100)}%
                     </span>
-                    <button
+                    <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={() => setZoom((p) => Math.min(5, +(p + 0.5).toFixed(1)))}
                         disabled={zoom >= 5}
                         aria-label={t('Perbesar')}
-                        className={ZOOM_BUTTON}
                     >
                         <ZoomIn className="w-4 h-4" />
-                    </button>
+                    </Button>
                 </div>
                 <p className="text-xs text-ob-ink-3">
                     {t('Gulir untuk memperbesar · Klik untuk beralih')}
@@ -133,6 +132,7 @@ function PdfViewer({ url }: { url: string }) {
             className="overflow-hidden rounded-2xl border border-ob-line"
             style={{ height: '70vh' }}
         >
+            {/* desain-abaikan: title pada iframe = nama aksesibel (bukan tooltip) */}
             <iframe src={url} className="w-full h-full" title={t('Pratinjau PDF')} />
         </div>
     );
@@ -217,14 +217,15 @@ export function AttachmentPreviewButton({
 
     return (
         <>
-            <button
+            <Button
                 type="button"
+                variant="link"
                 onClick={() => setOpen(true)}
-                className={className ?? cn('mt-1 inline-flex items-center gap-1 text-xs', LINK)}
+                className={cn('gap-1 font-normal', className ?? cn('mt-1 inline-flex items-center text-xs', LINK))}
             >
                 <Paperclip className={iconSize} />
                 {label}
-            </button>
+            </Button>
             <FilePreviewDialog
                 open={open}
                 onOpenChange={setOpen}

@@ -196,6 +196,7 @@ export function Combobox({
                                 <span
                                     role="button"
                                     tabIndex={0}
+                                    aria-label={t('Kosongkan pilihan')}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         if (multiple) {
@@ -205,7 +206,8 @@ export function Combobox({
                                         }
                                     }}
                                     onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
                                             e.stopPropagation();
                                             if (multiple) {
                                                 (onChange as (v: (string | number)[]) => void)([]);
@@ -216,7 +218,7 @@ export function Combobox({
                                     }}
                                     className="rounded-full p-1 text-ob-ink-3 transition-colors duration-150 ease-out hover:bg-ob-hover hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill motion-reduce:transition-none"
                                 >
-                                    <X className="h-3 w-3" />
+                                    <X className="h-3 w-3" aria-hidden="true" />
                                 </span>
                             )}
                             <ChevronDown

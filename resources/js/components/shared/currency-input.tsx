@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
 interface CurrencyInputProps {
@@ -62,7 +63,8 @@ export function CurrencyInput({
     className,
     id,
 }: CurrencyInputProps) {
-    const inputId = id ?? React.useId();
+    const generatedId = React.useId();
+    const inputId = id ?? generatedId;
 
     const [displayValue, setDisplayValue] = React.useState<string>(() => formatValue(value, decimals));
 
@@ -86,9 +88,9 @@ export function CurrencyInput({
     return (
         <div className="w-full min-w-0">
             {label && (
-                <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-medium text-ob-ink-2">
+                <Label htmlFor={inputId} className="mb-1.5 block leading-normal">
                     {label}
-                </label>
+                </Label>
             )}
             {/* Cincin fokus di pembungkus agar melingkari prefiks + input, bukan menimpa tepi prefiks. */}
             <div className="relative flex rounded-xl focus-within:ring-2 focus-within:ring-ob-act-fill focus-within:ring-offset-2 focus-within:ring-offset-ob-page">
@@ -102,6 +104,7 @@ export function CurrencyInput({
                 >
                     {prefix}
                 </span>
+                {/* desain-abaikan: ini primitif input Rupiah (prefiks + angka berformat), tidak bisa memakai Input */}
                 <input
                     id={inputId}
                     type="text"

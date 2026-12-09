@@ -2,6 +2,8 @@ import { ClipboardPaste, Paperclip, Upload, X } from 'lucide-react';
 import * as React from 'react';
 import { t, Trans } from '@/i18n';
 import { useDropzone } from 'react-dropzone';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { FilePreviewDialog } from './file-preview-dialog';
 
@@ -145,46 +147,48 @@ export function FileUpload({
 
     const fileRow = 'flex items-center gap-2.5 rounded-xl border border-ob-line bg-ob-inner px-3 py-2.5';
     const fileLink =
-        'flex-1 truncate rounded-lg text-left text-sm text-ob-act underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill';
+        'block flex-1 truncate font-normal rounded-lg text-left text-sm text-ob-act underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill';
     const removeBtn =
-        'shrink-0 rounded-full p-0.5 text-ob-ink-3 transition-colors duration-150 ease-out hover:bg-ob-late/10 hover:text-ob-late focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill motion-reduce:transition-none';
+        'h-auto w-auto shrink-0 rounded-full p-0.5 text-ob-ink-3 transition-colors duration-150 ease-out hover:bg-ob-late/10 hover:text-ob-late focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill motion-reduce:transition-none';
 
     return (
         <div ref={containerRef} className={cn('w-full', className)}>
-            {label && <label className="mb-1.5 block text-[13px] font-medium text-ob-ink-2">{label}</label>}
+            {label && <Label className="mb-1.5 block leading-normal">{label}</Label>}
 
             {showExisting ? (
                 /* Existing file chip */
                 <div className={fileRow}>
                     <Paperclip className="h-4 w-4 shrink-0 text-ob-ink-3" />
                     {existingFileUrl ? (
-                        <button type="button" onClick={() => openPreview(existingFileUrl, existingFileName!)} className={fileLink}>
+                        <Button type="button" variant="link" onClick={() => openPreview(existingFileUrl, existingFileName!)} className={fileLink}>
                             {existingFileName}
-                        </button>
+                        </Button>
                     ) : (
                         <span className="flex-1 truncate text-sm text-ob-ink">{existingFileName}</span>
                     )}
                     {onRemoveExisting && (
-                        <button type="button" onClick={onRemoveExisting} className={removeBtn} aria-label={t('Hapus lampiran')}>
+                        <Button type="button" variant="ghost" size="icon-sm" onClick={onRemoveExisting} className={removeBtn} aria-label={t('Hapus lampiran')}>
                             <X className="h-3.5 w-3.5" />
-                        </button>
+                        </Button>
                     )}
                 </div>
             ) : value ? (
                 /* Newly-selected file chip */
                 <div className={fileRow}>
                     <Paperclip className="h-4 w-4 shrink-0 text-ob-ink-3" />
-                    <button type="button" onClick={() => openPreview(URL.createObjectURL(value), value.name, true)} className={fileLink}>
+                    <Button type="button" variant="link" onClick={() => openPreview(URL.createObjectURL(value), value.name, true)} className={fileLink}>
                         {value.name}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={() => { setSizeError(null); onChange?.(null); }}
                         className={removeBtn}
                         aria-label={t('Hapus pilihan')}
                     >
                         <X className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                 </div>
             ) : (
                 /* Dropzone */

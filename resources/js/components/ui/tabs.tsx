@@ -17,6 +17,13 @@ interface TabsProps {
     variant?: 'pill' | 'underline';
     /** Pill variant only: stretch the bar to full width with equal-width tabs. */
     fullWidth?: boolean;
+    /**
+     * Awalan id tab. Isi bersama `tabsId` di `TabsPanel` agar `aria-controls`/`aria-labelledby`
+     * terhubung; tanpa ini tab tetap `role="tab"` tetapi tidak menunjuk panel.
+     */
+    id?: string;
+    /** Label aksesibel untuk daftar tab (mis. nama bagian halaman). */
+    'aria-label'?: string;
 }
 
 interface Indicator {
@@ -110,7 +117,7 @@ function Badge({ active, children, variant }: { active: boolean; children: React
     );
 }
 
-function Tabs({ items, value, onChange, className, variant = 'pill', fullWidth = false }: TabsProps) {
+function Tabs({ items, value, onChange, className, variant = 'pill', fullWidth = false, id, 'aria-label': ariaLabel }: TabsProps) {
     const activeIndex = Math.max(0, items.findIndex((i) => i.value === value));
     // Re-measure whenever any item's label/badge changes (not just the count),
     // since a badge appearing/disappearing changes button widths without
@@ -118,11 +125,38 @@ function Tabs({ items, value, onChange, className, variant = 'pill', fullWidth =
     const itemsKey = items.map((i) => `${i.value} ${i.label} ${i.badge ?? ''}`).join('');
     const { containerRef, btnRefs, indicator } = useTabIndicator(activeIndex, [value, itemsKey]);
 
+    const tabProps = (item: TabItem, i: number) => ({
+        role: 'tab' as const,
+        id: id ? `${id}-tab-${item.value}` : undefined,
+        'aria-selected': i === activeIndex,
+        'aria-controls': id ? `${id}-panel-${item.value}` : undefined,
+        // Roving tabindex: hanya tab aktif yang masuk urutan Tab; panah memindahkan fokus.
+        tabIndex: i === activeIndex ? 0 : -1,
+    });
+
+    /** Navigasi panah Kiri/Kanan (melingkar) + Home/End; memilih sekaligus memfokuskan tab tujuan. */
+    const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        const count = items.length;
+        if (count === 0) return;
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (activeIndex + 1) % count;
+        else if (e.key === 'ArrowLeft') next = (activeIndex - 1 + count) % count;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = count - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        onChange(items[next].value);
+        btnRefs.current[next]?.focus();
+    };
+
     /* ── Underline variant ── */
     if (variant === 'underline') {
         return (
             <div
                 ref={containerRef}
+                role="tablist"
+                aria-label={ariaLabel}
+                onKeyDown={onKeyDown}
                 className={cn('relative flex items-center border-b border-ob-line', className)}
             >
                 {/* sliding underline (liquid stretch) */}
@@ -145,6 +179,7 @@ function Tabs({ items, value, onChange, className, variant = 'pill', fullWidth =
                             key={item.value}
                             ref={(el) => { btnRefs.current[i] = el; }}
                             type="button"
+                            {...tabProps(item, i)}
                             onClick={() => onChange(item.value)}
                             className={cn(
                                 'relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
@@ -165,6 +200,9 @@ function Tabs({ items, value, onChange, className, variant = 'pill', fullWidth =
     return (
         <div
             ref={containerRef}
+            role="tablist"
+            aria-label={ariaLabel}
+            onKeyDown={onKeyDown}
             className={cn(
                 // ring-inset (bukan border) menjaga offsetLeft tombol & indikator sejajar; tampilannya
                 // sama dengan trek pil Obsidian `border border-ob-line bg-ob-rail p-[3px]`.
@@ -193,6 +231,7 @@ function Tabs({ items, value, onChange, className, variant = 'pill', fullWidth =
                         key={item.value}
                         ref={(el) => { btnRefs.current[i] = el; }}
                         type="button"
+                        {...tabProps(item, i)}
                         onClick={() => onChange(item.value)}
                         className={cn(
                             'relative z-10 flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
@@ -215,12 +254,19 @@ interface TabsPanelProps {
     activeValue: string;
     children: React.ReactNode;
     className?: string;
+    /** Sama dengan `id` pada `Tabs` pemilik panel ini (menghubungkan `aria-labelledby`). */
+    tabsId?: string;
 }
 
-function TabsPanel({ value, activeValue, children, className }: TabsPanelProps) {
+function TabsPanel({ value, activeValue, children, className, tabsId }: TabsPanelProps) {
     if (value !== activeValue) return null;
     return (
-        <div className={cn('ob-fade-in', className)}>
+        <div
+            role="tabpanel"
+            id={tabsId ? `${tabsId}-panel-${value}` : undefined}
+            aria-labelledby={tabsId ? `${tabsId}-tab-${value}` : undefined}
+            className={cn('ob-fade-in', className)}
+        >
             {children}
         </div>
     );

@@ -78,7 +78,7 @@ const NAV_BUTTON = cn(
 
 /** Day / month tile. */
 const TILE = cn(
-    'relative flex h-[34px] w-9 items-center justify-center rounded-[10px] border border-ob-line-soft bg-ob-inner p-0 text-[13px] font-medium text-ob-ink transition-colors duration-150 ease-out hover:border-ob-line-strong hover:bg-ob-hover',
+    'relative flex h-[34px] w-9 items-center justify-center rounded-lg border border-ob-line-soft bg-ob-inner p-0 text-[13px] font-medium text-ob-ink transition-colors duration-150 ease-out hover:border-ob-line-strong hover:bg-ob-hover',
     FOCUS_RING,
 );
 
@@ -87,7 +87,7 @@ const TILE_TODAY =
     "border-ob-act-fill/60 hover:border-ob-act-fill/60 after:absolute after:bottom-[4px] after:h-1 after:w-1 after:rounded-full after:bg-ob-act after:content-['']";
 
 const TILE_SELECTED =
-    'border-transparent bg-ob-act-fill font-semibold text-white hover:border-transparent hover:bg-ob-act-fill after:bg-white';
+    'border-transparent bg-ob-act-fill font-semibold text-white hover:border-transparent hover:bg-ob-act-fill after:bg-current';
 
 /*
  * react-day-picker puts modifier classes on the day <td>, so they style its button through
@@ -96,7 +96,7 @@ const TILE_SELECTED =
  * so the selection always wins (white dot on the blue fill).
  */
 const DAY_SELECTED =
-    '[&>button]:border-transparent [&>button]:bg-ob-act-fill [&>button]:font-semibold [&>button]:text-white [&>button]:hover:border-transparent [&>button]:hover:bg-ob-act-fill [&>button]:after:bg-white';
+    '[&>button]:border-transparent [&>button]:bg-ob-act-fill [&>button]:font-semibold [&>button]:text-white [&>button]:hover:border-transparent [&>button]:hover:bg-ob-act-fill [&>button]:after:bg-current';
 
 const DAY_RANGE_MIDDLE =
     '[&[aria-selected]>button]:border-ob-act-fill/35 [&[aria-selected]>button]:bg-ob-act-fill/15 [&[aria-selected]>button]:font-medium [&[aria-selected]>button]:text-ob-ink [&[aria-selected]>button]:hover:border-ob-act-fill/50 [&[aria-selected]>button]:hover:bg-ob-act-fill/25 [&[aria-selected]>button]:after:bg-ob-act';

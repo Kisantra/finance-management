@@ -10,7 +10,8 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 /** Field Obsidian tanpa tinggi tetap: tinggi mengikuti `rows` / isi (minimal 80 px), bisa ditarik vertikal. */
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     ({ className, label, hint, error, id, ...props }, ref) => {
-        const inputId = id ?? React.useId();
+        const generatedId = React.useId();
+        const inputId = id ?? generatedId;
         return (
             <div className="w-full">
                 {label && (

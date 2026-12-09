@@ -30,6 +30,8 @@ Menggantikan: tab HTML buatan sendiri.
 | `className` | `string` | - | Diterapkan ke wadah tab. |
 | `variant` | `'pill' \| 'underline'` | `'pill'` | Gaya pil segmen atau garis bawah. |
 | `fullWidth` | `boolean` | `false` | Hanya varian pil: bentangkan ke lebar penuh dengan tab sama lebar. |
+| `id` | `string` | - | Awalan id tab; isi bersama `tabsId` di `TabsPanel` agar `aria-controls`/`aria-labelledby` terhubung. |
+| `aria-label` | `string` | - | Nama aksesibel daftar tab. |
 | `storageKey` | `string` | - | Dideklarasikan di tipe tetapi tidak dipakai kode (tidak ada penyimpanan tab). |
 
 `TabItem`:
@@ -49,6 +51,7 @@ Menggantikan: tab HTML buatan sendiri.
 | `activeValue` | `string` | - | Nilai tab aktif saat ini. |
 | `children` | `React.ReactNode` | - | Isi panel. |
 | `className` | `string` | - | Kelas pembungkus (dengan `ob-fade-in`). |
+| `tabsId` | `string` | - | Sama dengan `id` pada `Tabs` pemilik panel. |
 
 `TabsPanel` mengembalikan `null` bila `value !== activeValue`, jadi isi tab tak aktif tidak dirender.
 
@@ -92,7 +95,7 @@ const [tab, setTab] = React.useState('ringkasan');
 
 ## Catatan
 
-- Aksesibilitas: tombol-tombol adalah `<button type="button">` biasa tanpa `role="tab"`/`aria-selected` dan tanpa navigasi panah; hanya cincin fokus yang tersedia. `TabsPanel` tidak memberi `role="tabpanel"`. Bila tab menggantikan navigasi halaman, pertimbangkan teks/aria dari pemanggil.
+- Aksesibilitas: wadah `role="tablist"`, tombol `role="tab"` dengan `aria-selected` dan roving `tabIndex` (hanya tab aktif di urutan Tab); panah Kiri/Kanan (melingkar), Home, End memilih sekaligus memfokuskan tab. Props opsional `id` (awalan) pada `Tabs` dan `tabsId` pada `TabsPanel` (nilai sama) menghubungkan `aria-controls`/`aria-labelledby`; `aria-label` pada `Tabs` memberi nama daftar tab. `TabsPanel` ber-`role="tabpanel"`.
 - Multi bahasa: tidak ada teks bawaan; `label` tiap tab wajib `t()` (gunakan `tk()` untuk daftar di level modul lalu `t(label)` saat render, seperti di `cash-flow-tabs.tsx`).
 - Jebakan: di layar sempit bungkus `Tabs` dalam wadah `overflow-x-auto` (dilakukan `cash-flow-tabs.tsx`), karena wadah pil `inline-flex` tidak menggulir sendiri.
 - Jebakan: `value` yang tidak cocok dengan item apa pun menyorot tab pertama, bukan tidak ada yang aktif.

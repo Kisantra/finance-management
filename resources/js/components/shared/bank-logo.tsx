@@ -24,6 +24,7 @@ export function BankLogo({ bankName, className, fallback = null }: BankLogoProps
     return (
         <span
             aria-hidden="true"
+            // desain-abaikan: tile putih sengaja agar logo bank (warna merek) terbaca di kedua tema
             className={cn('flex shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-inset ring-black/10', className)}
         >
             <img

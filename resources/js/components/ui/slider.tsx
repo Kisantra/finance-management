@@ -53,16 +53,16 @@ function Slider({
                     onChange={(e) => onChange(+e.target.value)}
                     style={{ '--slider-fill': `${fill}%` } as React.CSSProperties}
                     className={cn(
-                        'h-1.5 flex-1 cursor-pointer appearance-none rounded-full',
+                        'h-1.5 flex-1 cursor-pointer appearance-none rounded-full text-white',
                         'bg-[linear-gradient(to_right,var(--ob-act-fill)_var(--slider-fill),var(--ob-chip)_var(--slider-fill))]',
                         // WebKit thumb
                         '[&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none',
-                        '[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-ob-line-strong [&::-webkit-slider-thumb]:bg-white',
+                        '[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-ob-line-strong [&::-webkit-slider-thumb]:bg-current',
                         // Firefox track, fill, thumb
                         '[&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:border-0 [&::-moz-range-track]:bg-ob-chip',
                         '[&::-moz-range-progress]:h-1.5 [&::-moz-range-progress]:rounded-full [&::-moz-range-progress]:bg-ob-act-fill',
                         '[&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:cursor-pointer',
-                        '[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-ob-line-strong [&::-moz-range-thumb]:bg-white',
+                        '[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-ob-line-strong [&::-moz-range-thumb]:bg-current',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-2 focus-visible:ring-offset-ob-page',
                         'disabled:pointer-events-none disabled:opacity-50',
                     )}

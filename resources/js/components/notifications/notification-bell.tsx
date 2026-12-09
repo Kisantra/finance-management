@@ -17,6 +17,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
 import { formatTanggal, t } from '@/i18n';
 import { companyUrl } from '@/lib/company';
 import { cn } from '@/lib/utils';
@@ -45,9 +46,6 @@ const COLOR_MAP: Record<string, { bg: string; text: string }> = {
     red: { bg: 'bg-ob-chip', text: 'text-ob-late' },
     gray: { bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
 };
-
-const FOCUS_RING =
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-2 focus-visible:ring-offset-ob-page';
 
 function timeAgo(iso: string): string {
     const date = new Date(iso);
@@ -108,11 +106,11 @@ export function NotificationBell({ onOpenDrawer }: Props) {
             {/* Header membungkus tombol ini dengan pil bg-ob-rail (tepi, latar, hover); tombol
                 mengisi pil itu penuh dan hanya membawa cincin fokus serta state terbuka. */}
             <PopoverTrigger asChild>
-                <button
-                    className={cn(
-                        'relative flex h-full w-full items-center justify-center rounded-full text-ob-ink transition-colors duration-150 ease-out data-[state=open]:bg-ob-hover',
-                        FOCUS_RING,
-                    )}
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="relative h-full w-full text-ob-ink hover:bg-transparent data-[state=open]:bg-ob-hover"
                     aria-label={t('Notifikasi')}
                 >
                     <Bell className="h-5 w-5" />
@@ -121,7 +119,7 @@ export function NotificationBell({ onOpenDrawer }: Props) {
                             {unreadCount > 99 ? '99+' : unreadCount}
                         </span>
                     )}
-                </button>
+                </Button>
             </PopoverTrigger>
             <PopoverContent align="end" sideOffset={8} className="w-88 p-0 overflow-hidden">
                 <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-ob-line">
@@ -132,16 +130,15 @@ export function NotificationBell({ onOpenDrawer }: Props) {
                         )}
                     </div>
                     {unreadCount > 0 && (
-                        <button
+                        <Button
+                            type="button"
+                            variant="link"
                             onClick={markAllRead}
-                            className={cn(
-                                'flex items-center gap-1 rounded-lg text-xs font-semibold text-ob-act underline-offset-4 hover:underline',
-                                FOCUS_RING,
-                            )}
+                            className="gap-1 rounded-lg text-xs"
                         >
                             <CheckCheck className="w-3.5 h-3.5" />
                             {t('Tandai semua')}
-                        </button>
+                        </Button>
                     )}
                 </div>
 
@@ -164,11 +161,12 @@ export function NotificationBell({ onOpenDrawer }: Props) {
                                 const isUnread = !item.read_at;
                                 return (
                                     <li key={item.id}>
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
                                             onClick={() => openNotification(item)}
                                             className={cn(
-                                                'w-full text-left flex items-start gap-3 px-4 py-3 transition-colors duration-150 ease-out hover:bg-ob-hover focus-visible:outline-none focus-visible:bg-ob-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ob-act-fill',
+                                                'h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-none px-4 py-3 text-left font-normal text-ob-ink focus-visible:bg-ob-hover focus-visible:ring-inset focus-visible:ring-offset-0',
                                                 isUnread && 'bg-ob-inner',
                                             )}
                                         >
@@ -196,7 +194,7 @@ export function NotificationBell({ onOpenDrawer }: Props) {
                                                     {timeAgo(item.created_at)}
                                                 </p>
                                             </div>
-                                        </button>
+                                        </Button>
                                     </li>
                                 );
                             })}
@@ -205,20 +203,18 @@ export function NotificationBell({ onOpenDrawer }: Props) {
                 </div>
 
                 <div className="border-t border-ob-line p-2">
-                    <button
+                    <Button
                         type="button"
+                        variant="ghost"
                         onClick={() => {
                             setOpen(false);
                             onOpenDrawer();
                         }}
-                        className={cn(
-                            'w-full flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-[13px] font-medium text-ob-ink-2 transition-colors duration-150 ease-out hover:bg-ob-hover hover:text-ob-ink',
-                            FOCUS_RING,
-                        )}
+                        className="h-auto w-full gap-1 rounded-xl px-3 py-2 text-[13px] font-medium"
                     >
                         {t('Lihat semua notifikasi')}
                         <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
+                    </Button>
                 </div>
             </PopoverContent>
         </Popover>

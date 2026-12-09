@@ -10,6 +10,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { t } from '@/i18n';
 import { companyUrl } from '@/lib/company';
 
@@ -30,11 +31,6 @@ interface Props {
 }
 
 type Mode = 'child' | 'group';
-
-const MODE_BUTTON =
-    'flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-xs transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-2 focus-visible:ring-offset-ob-page';
-const MODE_ACTIVE = 'bg-ob-invert font-semibold text-ob-invert-ink';
-const MODE_IDLE = 'font-medium text-ob-ink-2 hover:text-ob-ink';
 
 export function QuickAddCategoryDialog({ open, onOpenChange, type, parentOptions, onAdded }: Props) {
     const [mode, setMode] = React.useState<Mode>('child');
@@ -117,30 +113,15 @@ export function QuickAddCategoryDialog({ open, onOpenChange, type, parentOptions
 
                 <div className="px-6 py-4 space-y-4">
                     {/* Mode toggle — trek pil Obsidian, sama dengan SegmentedControl variant="pill". */}
-                    <div className="flex items-center gap-0.5 rounded-full border border-ob-line bg-ob-rail p-[3px]">
-                        <button
-                            type="button"
-                            onClick={() => switchMode('child')}
-                            className={[
-                                MODE_BUTTON,
-                                mode === 'child' ? MODE_ACTIVE : MODE_IDLE,
-                            ].join(' ')}
-                        >
-                            <Tag className="w-3 h-3 shrink-0" />
-                            {t('Subkategori')}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => switchMode('group')}
-                            className={[
-                                MODE_BUTTON,
-                                mode === 'group' ? MODE_ACTIVE : MODE_IDLE,
-                            ].join(' ')}
-                        >
-                            <FolderOpen className="w-3 h-3 shrink-0" />
-                            {t('Kelompok')}
-                        </button>
-                    </div>
+                    <SegmentedControl<Mode>
+                        variant="pill"
+                        value={mode}
+                        onChange={switchMode}
+                        options={[
+                            { value: 'child', label: t('Subkategori'), icon: <Tag className="w-3 h-3 shrink-0" /> },
+                            { value: 'group', label: t('Kelompok'), icon: <FolderOpen className="w-3 h-3 shrink-0" /> },
+                        ]}
+                    />
 
                     {mode === 'child' && (
                         <Combobox
