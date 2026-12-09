@@ -25,6 +25,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { CurrencyInput } from '@/components/shared/currency-input';
+import { DataTable, type ColumnDef } from '@/components/shared/data-table';
+import { PageHeader } from '@/components/shared/page-header';
 import { StatsCard } from '@/components/shared/stats-card';
 import { TutorialButton } from '@/components/tutorial/tutorial-button';
 import { t, tk } from '@/i18n';
@@ -112,12 +114,12 @@ function ServiceForm({ form, types, onCancel, title, submitLabel }: ServiceFormP
         <>
             <DialogHeader>
                 <div className="flex items-center gap-4 py-2">
-                    <div className="h-12 w-12 bg-green-50 dark:bg-green-900/20 rounded-xl flex items-center justify-center shrink-0">
-                        <Tag className="w-6 h-6 text-green-600 dark:text-green-400" />
+                    <div className="h-12 w-12 bg-ob-pos/12 rounded-xl flex items-center justify-center shrink-0">
+                        <Tag className="w-6 h-6 text-ob-pos" />
                     </div>
                     <div>
-                        <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">{title}</DialogTitle>
-                        <p className="text-sm text-dark-500 dark:text-dark-400">{t('Nama, kategori, dan harga layanan')}</p>
+                        <DialogTitle className="text-xl font-bold text-ob-ink">{title}</DialogTitle>
+                        <p className="text-sm text-ob-ink-2">{t('Nama, kategori, dan harga layanan')}</p>
                     </div>
                 </div>
             </DialogHeader>
@@ -229,28 +231,45 @@ export default function ServicesIndex() {
 
     const activeFilters = [search, typeFilter].filter(Boolean).length;
 
+    const columns: ColumnDef<Service, unknown>[] = [
+        { id: 'name', header: t('Nama Layanan'), cell: ({ row }) => <span className="font-medium text-ob-ink">{row.original.name}</span> },
+        {
+            id: 'type',
+            header: t('Kategori'),
+            cell: ({ row }) => <Badge variant={TYPE_COLORS[row.original.type] ?? 'blue'}>{t(row.original.type)}</Badge>,
+        },
+        { id: 'price', header: t('Harga'), cell: ({ row }) => <span className="font-medium text-ob-ink">{formatCurrency(row.original.price)}</span> },
+        { id: 'created_at', header: t('Dibuat'), cell: ({ row }) => <span className="text-xs text-ob-ink-2">{row.original.created_at}</span> },
+        {
+            id: 'actions',
+            header: t('Aksi'),
+            cell: ({ row }) => (
+                <div className="flex items-center justify-end gap-1">
+                    <Button variant="ghost" size="icon-sm" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(row.original)} aria-label={t('Ubah Layanan')} />
+                    <Button variant="ghost" size="icon-sm" icon={<Trash2 className="h-3.5 w-3.5 text-ob-late" />} onClick={() => setDeleteTarget(row.original)} aria-label={t('Hapus Layanan')} />
+                </div>
+            ),
+        },
+    ];
+
     return (
         <>
             <Head title={t('Layanan', { context: 'menu' })} />
 
             <div className="space-y-6">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div className="space-y-1">
-                        <h1 className="text-4xl font-bold bg-linear-to-r from-gray-900 via-blue-800 to-indigo-800 dark:from-white dark:via-blue-200 dark:to-indigo-200 bg-clip-text text-transparent">
-                            {t('Layanan', { context: 'menu' })}
-                        </h1>
-                        <p className="text-gray-600 dark:text-zinc-400 text-lg">
-                            {t('Katalog layanan dan harga')}
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <TutorialButton slug="services" />
-                        <Button variant="primary" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setCreateOpen(true)}>
-                            {t('Tambah Layanan')}
-                        </Button>
-                    </div>
-                </div>
+                <PageHeader
+                    title={t('Layanan', { context: 'menu' })}
+                    description={t('Katalog layanan dan harga')}
+                    action={
+                        <div className="flex items-center gap-2">
+                            <TutorialButton slug="services" />
+                            <Button variant="primary" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setCreateOpen(true)}>
+                                {t('Tambah Layanan')}
+                            </Button>
+                        </div>
+                    }
+                />
 
                 {/* Stats */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -268,9 +287,9 @@ export default function ServicesIndex() {
                             placeholder={t('Cari layanan...')}
                             icon={<Search className="h-4 w-4" />}
                             iconRight={search ? (
-                                <button type="button" onClick={() => setSearch('')} aria-label={t('Hapus pencarian')}>
+                                <Button type="button" variant="ghost" size={null} className="h-auto rounded p-0 hover:bg-transparent" onClick={() => setSearch('')} aria-label={t('Hapus pencarian')}>
                                     <X className="h-3.5 w-3.5" />
-                                </button>
+                                </Button>
                             ) : undefined}
                         />
                     </div>
@@ -284,59 +303,18 @@ export default function ServicesIndex() {
                         />
                     </div>
 
-                    <span className="text-sm text-dark-500 dark:text-dark-400 shrink-0 pb-0.5">
+                    <span className="text-sm text-ob-ink-2 shrink-0 pb-0.5">
                         {t('{{from}}–{{to}} dari {{total}}', { from: services.from ?? 0, to: services.to ?? 0, total: services.total })}
                     </span>
                 </div>
 
                 {/* Table */}
-                <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 overflow-hidden">
-                    <table className="w-full text-sm">
-                        <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
-                            <tr>
-                                <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Nama Layanan')}</th>
-                                <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Kategori')}</th>
-                                <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Harga')}</th>
-                                <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Dibuat')}</th>
-                                <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Aksi')}</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
-                            {services.data.length === 0 ? (
-                                <tr>
-                                    <td colSpan={5} className="px-4 py-12 text-center text-dark-400 dark:text-dark-500">
-                                        <Tag className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                                        <p>{t('Belum ada layanan')}</p>
-                                    </td>
-                                </tr>
-                            ) : (
-                                services.data.map((s) => (
-                                    <tr key={s.id} className="hover:bg-secondary-50/80 dark:hover:bg-dark-800/50 transition-colors">
-                                        <td className="px-3 py-3 align-middle font-medium text-dark-900 dark:text-dark-50">{s.name}</td>
-                                        <td className="px-3 py-3 align-middle">
-                                            <Badge variant={TYPE_COLORS[s.type] ?? 'blue'}>{t(s.type)}</Badge>
-                                        </td>
-                                        <td className="px-3 py-3 align-middle text-dark-900 dark:text-dark-50 font-medium">
-                                            {formatCurrency(s.price)}
-                                        </td>
-                                        <td className="px-3 py-3 align-middle text-dark-500 dark:text-dark-400 text-xs">
-                                            {s.created_at}
-                                        </td>
-                                        <td className="px-3 py-3 align-middle">
-                                            <div className="flex items-center justify-end gap-1">
-                                                <Button variant="ghost" size="icon-sm" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(s)} aria-label={t('Ubah Layanan')} />
-                                                <Button variant="ghost" size="icon-sm" icon={<Trash2 className="h-3.5 w-3.5 text-red-500" />} onClick={() => setDeleteTarget(s)} aria-label={t('Hapus Layanan')} />
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
+                <div className="rounded-3xl border border-ob-line bg-ob-card overflow-hidden">
+                    <DataTable columns={columns} data={services.data} emptyMessage={t('Belum ada layanan')} className="space-y-0 px-2" />
 
                     {services.last_page > 1 && (
-                        <div className="flex items-center justify-between px-4 py-3 border-t border-secondary-200 dark:border-dark-600">
-                            <span className="text-sm text-dark-500 dark:text-dark-400">
+                        <div className="flex items-center justify-between px-4 py-3 border-t border-ob-line">
+                            <span className="text-sm text-ob-ink-2">
                                 {t('Halaman {{page}} dari {{pages}}', { page: services.current_page, pages: services.last_page })}
                             </span>
                             <div className="flex gap-2">

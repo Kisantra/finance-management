@@ -1,3 +1,4 @@
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Search } from 'lucide-react';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
@@ -20,7 +21,7 @@ export interface ServiceOption {
 
 /* ─────────────────────────────────── shared cell style ─── */
 
-const cellCls = 'h-8 text-xs px-2 rounded-md border-transparent hover:border-secondary-300 dark:hover:border-dark-600 bg-transparent dark:bg-transparent focus:bg-white dark:focus:bg-dark-800';
+const cellCls = 'h-8 text-xs px-2 rounded-lg border-transparent hover:border-ob-line-strong bg-transparent focus:bg-ob-card';
 
 /** Parse quantity string — supports both dot and comma as decimal separator, dot-as-thousands ignored.
  *  "5.000,25" → 5000.25 | "5000.25" → 5000.25 | "1,5" → 1.5 | "3" → 3 */
@@ -122,14 +123,24 @@ export function ResizableTh({
         <th
             style={{ width, minWidth: width }}
             className={cn('relative select-none', className)}
-            title={title}
         >
-            {children}
+            {title ? (
+                <TooltipProvider delayDuration={0}>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <span>{children}</span>
+                        </TooltipTrigger>
+                        <TooltipContent>{title}</TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            ) : (
+                children
+            )}
             <div
                 onMouseDown={onResizeStart}
                 className="absolute right-0 top-0 h-full w-3 cursor-col-resize flex items-center justify-center group/handle z-10"
             >
-                <div className="w-px h-3/5 bg-secondary-300 dark:bg-dark-500 group-hover/handle:bg-primary-400 dark:group-hover/handle:bg-primary-500 group-hover/handle:w-0.5 transition-all" />
+                <div className="w-px h-3/5 bg-ob-chip group-hover/handle:bg-ob-act-fill group-hover/handle:w-0.5 transition-all" />
             </div>
         </th>
     );
@@ -188,14 +199,14 @@ export function ServiceLookup({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 shrink-0 text-dark-400 hover:text-primary-600 dark:hover:text-primary-400"
+                    className="h-7 w-7 shrink-0 text-ob-ink-3 hover:text-ob-act"
                     title={t('Pilih dari katalog layanan')}
                 >
                     <Search className="h-3.5 w-3.5" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-64 p-0 overflow-hidden" align="start">
-                <div className="px-2 pt-2 pb-1.5 border-b border-secondary-100 dark:border-dark-600">
+                <div className="px-2 pt-2 pb-1.5 border-b border-ob-line">
                     <Input
                         autoFocus
                         value={search}
@@ -207,20 +218,20 @@ export function ServiceLookup({
                 </div>
                 <div className="max-h-52 overflow-y-auto p-1.5">
                     {filtered.length === 0 ? (
-                        <p className="py-6 text-center text-sm text-dark-400 dark:text-dark-500">
+                        <p className="py-6 text-center text-sm text-ob-ink-3">
                             {t('Layanan tidak ditemukan')}
                         </p>
                     ) : (
                         filtered.map((svc) => (
-                            <button
+                            <Button variant="ghost" size={null}
                                 key={svc.id}
                                 type="button"
                                 onClick={() => { onSelect(svc); setOpen(false); setSearch(''); }}
-                                className="w-full text-left px-2.5 py-2 rounded-lg transition-colors hover:bg-zinc-50 dark:hover:bg-dark-600"
+                                className="w-full text-left px-2.5 py-2 rounded-lg transition-colors hover:bg-ob-inner font-normal whitespace-normal"
                             >
-                                <div className="text-sm font-medium text-dark-700 dark:text-dark-300 truncate">{svc.name}</div>
-                                <div className="text-xs text-dark-400 dark:text-dark-500">{formatCurrency(svc.price)}</div>
-                            </button>
+                                <div className="text-sm font-medium text-ob-ink truncate">{svc.name}</div>
+                                <div className="text-xs text-ob-ink-3">{formatCurrency(svc.price)}</div>
+                            </Button>
                         ))
                     )}
                 </div>

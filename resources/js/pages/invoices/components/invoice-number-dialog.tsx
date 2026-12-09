@@ -13,8 +13,8 @@ export function DialogHead({ title, sub, onClose }: { title: string; sub?: React
     return (
         <div className="mb-5 flex items-start justify-between gap-4">
             <div className="min-w-0">
-                <DialogTitle className="text-xl font-semibold text-ob-ink dark:text-ob-ink">{title}</DialogTitle>
-                {sub ? <DialogDescription className="mt-1 text-[13px] leading-relaxed text-ob-ink-2 dark:text-ob-ink-2">{sub}</DialogDescription> : <DialogDescription className="sr-only">{title}</DialogDescription>}
+                <DialogTitle className="text-xl font-semibold text-ob-ink">{title}</DialogTitle>
+                {sub ? <DialogDescription className="mt-1 text-[13px] leading-relaxed text-ob-ink-2">{sub}</DialogDescription> : <DialogDescription className="sr-only">{title}</DialogDescription>}
             </div>
             <Button variant="outline" className={cn(BTN.icon, 'h-8 w-8 shrink-0')} onClick={onClose} aria-label={t('Tutup')}>
                 <X className="h-4 w-4" />
@@ -111,16 +111,16 @@ export function InvoiceNumberDialog({
                         />
                     </div>
                     {error && number !== suggested && suggested && (
-                        <button
+                        <Button variant="ghost" size={null}
                             type="button"
                             onClick={() => {
                                 setNumber(suggested);
                                 onClearError();
                             }}
-                            className="-mt-2 self-start text-[13px] font-semibold text-ob-act hover:underline"
+                            className="-mt-2 self-start text-[13px] font-semibold text-ob-act hover:underline rounded-none whitespace-normal hover:bg-transparent"
                         >
                             {resetLabel ?? t('Pakai nomor yang disarankan')}
-                        </button>
+                        </Button>
                     )}
                     <div className="flex items-center justify-between gap-3 rounded-2xl border border-ob-line bg-ob-inner px-4 py-3 text-sm">
                         <span className="truncate text-ob-ink-2">{clientName}</span>

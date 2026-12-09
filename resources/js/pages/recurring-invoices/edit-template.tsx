@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import * as React from 'react';
 import { TemplateForm } from './create-template';
 import { t } from '@/i18n';
+import { PageHeader } from '@/components/shared/page-header';
 import { AppLayout } from '@/layouts/app-layout';
 import { companyUrl } from '@/lib/company';
 import type { SharedProps } from '@/types';
@@ -62,21 +63,14 @@ function EditTemplatePage() {
         <>
             <Head title={t('Ubah Template — {{name}}', { name: template.template_name })} />
             <div className="space-y-6">
-                <div className="flex items-center gap-3">
+                <div className="flex items-start gap-3">
                     <Link
                         href={companyUrl('/recurring-invoices')}
-                        className="h-9 w-9 rounded-xl flex items-center justify-center border border-secondary-200 dark:border-dark-600 hover:bg-zinc-100 dark:hover:bg-dark-600 transition-colors"
+                        className="mt-0.5 h-9 w-9 shrink-0 rounded-full flex items-center justify-center border border-ob-line hover:bg-ob-hover transition-colors"
                     >
-                        <ArrowLeft className="w-4 h-4 text-dark-600 dark:text-dark-400" />
+                        <ArrowLeft className="w-4 h-4 text-ob-ink-2" />
                     </Link>
-                    <div>
-                        <h1 className="text-2xl sm:text-4xl font-bold bg-linear-to-r from-gray-900 via-blue-800 to-indigo-800 dark:from-white dark:via-blue-200 dark:to-indigo-200 bg-clip-text text-transparent">
-                            {t('Ubah Template')}
-                        </h1>
-                        <p className="text-gray-600 dark:text-zinc-400 text-sm sm:text-lg">
-                            {template.template_name}
-                        </p>
-                    </div>
+                    <PageHeader className="min-w-0 flex-1" title={t('Ubah Template')} description={template.template_name} />
                 </div>
 
                 <TemplateForm

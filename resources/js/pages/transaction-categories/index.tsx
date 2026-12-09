@@ -25,8 +25,10 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { DataTable, type ColumnDef } from '@/components/shared/data-table';
 import { PageHeader } from '@/components/shared/page-header';
 import { StatsCard } from '@/components/shared/stats-card';
 import { TutorialButton } from '@/components/tutorial/tutorial-button';
@@ -132,38 +134,29 @@ function CategoryForm({ form, parentOptions, onCancel, title, submitLabel }: Cat
         <>
             <DialogHeader>
                 <div className="flex items-center gap-4 py-2">
-                    <div className="h-12 w-12 bg-blue-50 dark:bg-blue-900/20 rounded-xl flex items-center justify-center shrink-0">
-                        <FolderTree className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                    <div className="h-12 w-12 bg-ob-act/12 rounded-xl flex items-center justify-center shrink-0">
+                        <FolderTree className="w-6 h-6 text-ob-act" />
                     </div>
                     <div>
-                        <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">{title}</DialogTitle>
-                        <p className="text-sm text-dark-500 dark:text-dark-400">{t('Tipe, nama, dan induk kategori')}</p>
+                        <DialogTitle className="text-xl font-bold text-ob-ink">{title}</DialogTitle>
+                        <p className="text-sm text-ob-ink-2">{t('Tipe, nama, dan induk kategori')}</p>
                     </div>
                 </div>
             </DialogHeader>
 
             <div className="px-6 py-4 space-y-4">
-                <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">{t('Tipe *')}</label>
-                    <div className="grid grid-cols-2 gap-2">
-                        {Object.entries(TYPE_CONFIG).map(([val, cfg]) => (
-                            <button
-                                key={val}
-                                type="button"
-                                onClick={() => { form.setData('type', val); form.setData('parent_id', ''); form.setData('pl_group', ''); }}
-                                className={cn(
-                                    'h-9 rounded-lg border text-sm font-medium transition-colors',
-                                    form.data.type === val
-                                        ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-500 text-primary-700 dark:text-primary-300'
-                                        : 'border-secondary-300 dark:border-dark-600 text-dark-600 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700',
-                                )}
-                            >
-                                {t(cfg.label)}
-                            </button>
-                        ))}
-                    </div>
-                    {form.errors.type && <p className="text-xs text-red-600 dark:text-red-400">{form.errors.type}</p>}
-                </div>
+                <SegmentedControl
+                    label={t('Tipe *')}
+                    value={form.data.type}
+                    onChange={(val) => { form.setData('type', val); form.setData('parent_id', ''); form.setData('pl_group', ''); }}
+                    columns={2}
+                    error={form.errors.type}
+                    options={Object.entries(TYPE_CONFIG).map(([val, cfg]) => ({
+                        value: val,
+                        label: t(cfg.label),
+                        activeClassName: 'border-ob-act-fill bg-ob-act/12 text-ob-act',
+                    }))}
+                />
 
                 <Input
                     label={t('Nama Kategori *')}
@@ -309,6 +302,93 @@ export default function TransactionCategoriesIndex() {
         });
     }
 
+    const columns: ColumnDef<Category, unknown>[] = [
+        {
+            id: 'type',
+            header: t('Tipe'),
+            cell: ({ row }) => {
+                const cat = row.original;
+                const cfg = TYPE_CONFIG[cat.type];
+                return <Badge variant={cfg?.color ?? 'blue'}>{cfg ? t(cfg.label) : cat.type}</Badge>;
+            },
+        },
+        {
+            id: 'label',
+            header: t('Nama'),
+            cell: ({ row }) => {
+                const cat = row.original;
+                return (
+                    <span className="font-medium text-ob-ink">
+                        {cat.parent_label && <span className="text-ob-ink-3 font-normal mr-1">↳</span>}
+                        {cat.label}
+                        {cat.children_count > 0 && (
+                            <span className="ml-2 text-xs text-ob-ink-3">{t('({{count}} sub)', { count: cat.children_count })}</span>
+                        )}
+                    </span>
+                );
+            },
+        },
+        {
+            id: 'parent',
+            header: t('Induk'),
+            cell: ({ row }) => <span className="text-ob-ink-2">{row.original.parent_label ?? <span className="text-xs text-ob-ink-3">—</span>}</span>,
+        },
+        {
+            id: 'pl_group',
+            header: t('Grup L/R'),
+            cell: ({ row }) => {
+                const cat = row.original;
+                if (cat.pl_group) {
+                    return <Badge variant="zinc">{PL_GROUP_CONFIG[cat.pl_group] ? t(PL_GROUP_CONFIG[cat.pl_group].label) : cat.pl_group}</Badge>;
+                }
+                return cat.type === 'financing'
+                    ? <span className="text-xs text-ob-ink-3">{t('Tidak masuk Laba Rugi')}</span>
+                    : <span className="text-xs text-ob-ink-3">—</span>;
+            },
+        },
+        {
+            id: 'usage',
+            header: t('Digunakan'),
+            cell: ({ row }) => {
+                const cat = row.original;
+                const usage = cat.transactions_count + cat.fund_request_items_count + cat.reimbursements_count;
+                return usage > 0 ? (
+                    <Badge variant="green">{t('{{count}} pemakaian', { count: usage })}</Badge>
+                ) : (
+                    <span className="text-xs text-ob-ink-3">{t('Belum digunakan')}</span>
+                );
+            },
+        },
+        {
+            id: 'actions',
+            header: t('Aksi'),
+            cell: ({ row }) => {
+                const cat = row.original;
+                return (
+                    <div className="flex items-center justify-end gap-1">
+                        <Button variant="ghost" size="icon-sm" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(cat)} />
+                        {cat.children_count > 0 ? (
+                            <TooltipProvider delayDuration={0}>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <span tabIndex={0}>
+                                            <Button variant="ghost" size="icon-sm" icon={<Trash2 className="h-3.5 w-3.5 text-ob-late" />} disabled />
+                                        </span>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        {t('Hapus atau pindahkan {{count}} subkategori terlebih dahulu', { count: cat.children_count })}
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        ) : (
+                            <Button variant="ghost" size="icon-sm" icon={<Trash2 className="h-3.5 w-3.5 text-ob-late" />} onClick={() => openDelete(cat)} />
+                        )}
+                    </div>
+                );
+            },
+        },
+    ];
+
     return (
         <>
             <Head title={t('Kategori Transaksi', { context: 'menu' })} />
@@ -349,9 +429,9 @@ export default function TransactionCategoriesIndex() {
                             placeholder={t('Cari kategori...')}
                             icon={<Search className="h-4 w-4" />}
                             iconRight={search ? (
-                                <button onClick={() => setSearch('')}>
+                                <Button type="button" variant="ghost" size={null} className="h-auto rounded p-0 hover:bg-transparent" onClick={() => setSearch('')}>
                                     <X className="h-3.5 w-3.5" />
-                                </button>
+                                </Button>
                             ) : undefined}
                         />
                     </div>
@@ -375,112 +455,18 @@ export default function TransactionCategoriesIndex() {
                         {t('Belum diklasifikasi')}
                     </Button>
 
-                    <span className="text-sm text-dark-500 dark:text-dark-400 shrink-0 pb-0.5">
+                    <span className="text-sm text-ob-ink-2 shrink-0 pb-0.5">
                         {t('{{from}}–{{to}} dari {{total}}', { from: categories.from ?? 0, to: categories.to ?? 0, total: categories.total })}
                     </span>
                 </div>
 
                 {/* Table */}
-                <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 overflow-hidden">
-                    <table className="w-full text-sm">
-                        <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
-                            <tr>
-                                <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Tipe')}</th>
-                                <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Nama')}</th>
-                                <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Induk')}</th>
-                                <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Grup L/R')}</th>
-                                <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Digunakan')}</th>
-                                <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Aksi')}</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
-                            {categories.data.length === 0 ? (
-                                <tr>
-                                    <td colSpan={6} className="px-4 py-12 text-center text-dark-400 dark:text-dark-500">
-                                        <FolderTree className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                                        <p>{t('Belum ada kategori')}</p>
-                                    </td>
-                                </tr>
-                            ) : (
-                                categories.data.map((cat) => {
-                                    const cfg = TYPE_CONFIG[cat.type];
-                                    return (
-                                        <tr key={cat.id} className="hover:bg-secondary-50/80 dark:hover:bg-dark-800/50 transition-colors">
-                                            <td className="px-3 py-3 align-middle">
-                                                <Badge variant={cfg?.color ?? 'blue'}>{cfg ? t(cfg.label) : cat.type}</Badge>
-                                            </td>
-                                            <td className="px-3 py-3 align-middle font-medium text-dark-900 dark:text-dark-50">
-                                                {cat.parent_label && (
-                                                    <span className="text-dark-400 dark:text-dark-500 font-normal mr-1">↳</span>
-                                                )}
-                                                {cat.label}
-                                                {cat.children_count > 0 && (
-                                                    <span className="ml-2 text-xs text-dark-400 dark:text-dark-500">{t('({{count}} sub)', { count: cat.children_count })}</span>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-3 align-middle text-dark-500 dark:text-dark-400">
-                                                {cat.parent_label ?? <span className="text-xs text-dark-300 dark:text-dark-600">—</span>}
-                                            </td>
-                                            <td className="px-3 py-3 align-middle">
-                                                {cat.pl_group ? (
-                                                    <Badge variant="zinc">{PL_GROUP_CONFIG[cat.pl_group] ? t(PL_GROUP_CONFIG[cat.pl_group].label) : cat.pl_group}</Badge>
-                                                ) : cat.type === 'financing' ? (
-                                                    <span className="text-xs text-ob-ink-3">{t('Tidak masuk Laba Rugi')}</span>
-                                                ) : (
-                                                    <span className="text-xs text-dark-300 dark:text-dark-600">—</span>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-3 align-middle text-dark-600 dark:text-dark-400">
-                                                {(() => {
-                                                    const usage = cat.transactions_count + cat.fund_request_items_count + cat.reimbursements_count;
-                                                    return usage > 0 ? (
-                                                        <Badge variant="green">{t('{{count}} pemakaian', { count: usage })}</Badge>
-                                                    ) : (
-                                                        <span className="text-xs text-dark-300 dark:text-dark-600">{t('Belum digunakan')}</span>
-                                                    );
-                                                })()}
-                                            </td>
-                                            <td className="px-3 py-3 align-middle">
-                                                <div className="flex items-center justify-end gap-1">
-                                                    <Button variant="ghost" size="icon-sm" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(cat)} />
-                                                    {cat.children_count > 0 ? (
-                                                        <TooltipProvider delayDuration={0}>
-                                                        <Tooltip>
-                                                            <TooltipTrigger asChild>
-                                                                <span tabIndex={0}>
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon-sm"
-                                                                        icon={<Trash2 className="h-3.5 w-3.5 text-red-500" />}
-                                                                        disabled
-                                                                    />
-                                                                </span>
-                                                            </TooltipTrigger>
-                                                            <TooltipContent>
-                                                                {t('Hapus atau pindahkan {{count}} subkategori terlebih dahulu', { count: cat.children_count })}
-                                                            </TooltipContent>
-                                                        </Tooltip>
-                                                        </TooltipProvider>
-                                                    ) : (
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon-sm"
-                                                            icon={<Trash2 className="h-3.5 w-3.5 text-red-500" />}
-                                                            onClick={() => openDelete(cat)}
-                                                        />
-                                                    )}
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })
-                            )}
-                        </tbody>
-                    </table>
+                <div className="rounded-3xl border border-ob-line bg-ob-card overflow-hidden">
+                    <DataTable columns={columns} data={categories.data} emptyMessage={t('Belum ada kategori')} className="space-y-0 px-2" />
 
                     {categories.last_page > 1 && (
-                        <div className="flex items-center justify-between px-4 py-3 border-t border-secondary-200 dark:border-dark-600">
-                            <span className="text-sm text-dark-500 dark:text-dark-400">
+                        <div className="flex items-center justify-between px-4 py-3 border-t border-ob-line">
+                            <span className="text-sm text-ob-ink-2">
                                 {t('Halaman {{current}} dari {{last}}', { current: categories.current_page, last: categories.last_page })}
                             </span>
                             <div className="flex gap-2">
@@ -538,9 +524,9 @@ export default function TransactionCategoriesIndex() {
                     </DialogHeader>
                     {deleteTarget && (
                         <div className="p-6 space-y-4">
-                            <div className="flex gap-3 rounded-xl border border-yellow-200 dark:border-yellow-900 bg-yellow-50/50 dark:bg-yellow-900/10 p-3">
-                                <TriangleAlert className="w-5 h-5 shrink-0 text-yellow-600 dark:text-yellow-500 mt-0.5" />
-                                <div className="text-sm text-dark-700 dark:text-dark-300">
+                            <div className="flex gap-3 rounded-2xl border border-ob-wait/30 bg-ob-wait/12 p-3">
+                                <TriangleAlert className="w-5 h-5 shrink-0 text-ob-wait mt-0.5" />
+                                <div className="text-sm text-ob-ink">
                                     <p>
                                         <Trans
                                             i18nKey='Kategori <b>"{{name}}"</b> masih digunakan oleh:'
@@ -548,7 +534,7 @@ export default function TransactionCategoriesIndex() {
                                             components={{ b: <span className="font-medium" /> }}
                                         />
                                     </p>
-                                    <ul className="mt-1 list-disc list-inside text-dark-600 dark:text-dark-400">
+                                    <ul className="mt-1 list-disc list-inside text-ob-ink-2">
                                         {deleteTarget.transactions_count > 0 && (
                                             <li>{t('{{count}} transaksi', { count: deleteTarget.transactions_count })}</li>
                                         )}

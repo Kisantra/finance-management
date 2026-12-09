@@ -155,23 +155,23 @@ export const FIELD_SM = cn(
 );
 
 const BTN_BASE =
-    'h-11 rounded-full px-5 text-sm font-semibold ring-offset-ob-page focus-visible:ring-ob-act-fill dark:ring-offset-ob-page';
+    'h-11 rounded-full px-5 text-sm font-semibold ring-offset-ob-page focus-visible:ring-ob-act-fill';
 
 export const BTN = {
-    primary: cn(BTN_BASE, 'bg-ob-act-fill text-white hover:bg-ob-act-fill/90 dark:bg-ob-act-fill dark:hover:bg-ob-act-fill/90'),
+    primary: cn(BTN_BASE, 'bg-ob-act-fill text-white hover:bg-ob-act-fill/90'),
     secondary: cn(
         BTN_BASE,
-        'border border-ob-line bg-ob-card text-ob-ink hover:bg-ob-hover dark:border-ob-line dark:bg-ob-card dark:text-ob-ink dark:hover:bg-ob-hover',
+        'border border-ob-line bg-ob-card text-ob-ink hover:bg-ob-hover',
     ),
-    ghost: cn(BTN_BASE, 'px-4 text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink dark:text-ob-ink-2 dark:hover:bg-ob-hover dark:hover:text-ob-ink'),
-    icon: 'h-10 w-10 rounded-full border border-ob-line bg-ob-card p-0 text-ob-ink hover:bg-ob-hover focus-visible:ring-ob-act-fill dark:border-ob-line dark:bg-ob-card dark:text-ob-ink dark:hover:bg-ob-hover',
-    small: 'h-8 rounded-full border border-ob-line bg-ob-card px-3 text-xs font-semibold text-ob-ink hover:bg-ob-hover dark:border-ob-line dark:bg-ob-card dark:text-ob-ink dark:hover:bg-ob-hover',
+    ghost: cn(BTN_BASE, 'px-4 text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink'),
+    icon: 'h-10 w-10 rounded-full border border-ob-line bg-ob-card p-0 text-ob-ink hover:bg-ob-hover focus-visible:ring-ob-act-fill',
+    small: 'h-8 rounded-full border border-ob-line bg-ob-card px-3 text-xs font-semibold text-ob-ink hover:bg-ob-hover',
 };
 
 export const CARD = 'rounded-3xl border border-ob-line bg-ob-card p-[22px]';
 
 /** Dialog/Sheet Obsidian: timpa latar & tepi komponen lama. */
-export const SURFACE = 'border-ob-line bg-ob-card text-ob-ink dark:border-ob-line dark:bg-ob-card';
+export const SURFACE = 'border-ob-line bg-ob-card text-ob-ink';
 
 /** Baris label–nilai dalam ringkasan angka. */
 export function SumRow({ label, value, strong, className }: { label: React.ReactNode; value: React.ReactNode; strong?: boolean; className?: string }) {

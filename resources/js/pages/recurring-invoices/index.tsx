@@ -197,7 +197,7 @@ const COMMON_UNITS = [
     'pcs', 'unit', 'lembar', 'kg', 'ton', 'm²', 'm³',
 ];
 
-const itemCellCls = 'h-8 text-xs px-2 rounded-md border-transparent hover:border-secondary-300 dark:hover:border-dark-600 bg-transparent dark:bg-transparent focus:bg-white dark:focus:bg-dark-800';
+const itemCellCls = 'h-8 text-xs px-2 rounded-lg border-transparent hover:border-ob-line-strong bg-transparent focus:bg-ob-card';
 
 // ─── Items Repeater ─────────────────────────────────────────────────────────
 
@@ -249,40 +249,41 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-dark-500 dark:text-dark-400 uppercase tracking-wide">{t('{{count}} item', { count: items.length })}</span>
+                <span className="text-xs font-semibold text-ob-ink-2 uppercase tracking-wide">{t('{{count}} item', { count: items.length })}</span>
                 <div className="flex items-center gap-2">
-                    <button
+                    <TooltipProvider delayDuration={0}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size={null}
                         type="button"
                         onClick={resetWidths}
-                        className="hidden sm:block text-xs text-dark-400 dark:text-dark-500 hover:text-dark-600 dark:hover:text-dark-300 transition-colors"
-                        title={t('Kembalikan lebar kolom bawaan')}
+                        className="hidden sm:block text-xs text-ob-ink-3 hover:text-ob-ink-2 transition-colors rounded-none font-normal whitespace-normal hover:bg-transparent"
+                       
                     >
                         {t('Kembalikan Ukuran Kolom')}
-                    </button>
-                    <button
+                    </Button></TooltipTrigger><TooltipContent>{t('Kembalikan lebar kolom bawaan')}</TooltipContent></Tooltip></TooltipProvider>
+                    <Button variant="ghost" size={null}
                         type="button"
                         onClick={addItem}
-                        className="flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium transition-colors"
+                        className="flex items-center gap-1 text-xs text-ob-act hover:text-ob-act font-medium transition-colors rounded-none whitespace-normal hover:bg-transparent"
                     >
                         <Plus className="w-3.5 h-3.5" /> {t('Tambah Item')}
-                    </button>
+                    </Button>
                 </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-secondary-200 dark:border-dark-600">
+            <div className="overflow-x-auto rounded-2xl border border-ob-line">
+                {/* desain-abaikan: editor item invoice di dialog: sel masukan + lebar kolom bisa diubah */}
                 <table className="table-fixed text-xs w-full" style={{ minWidth: Object.values(widths).reduce((a, b) => a + b, 0) }}>
                     <thead>
-                        <tr className="bg-secondary-50 dark:bg-dark-800 border-b border-secondary-200 dark:border-dark-600">
-                            <ResizableTh width={widths.no} onResizeStart={(e) => onMouseDown('no', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-400 dark:text-dark-500 text-left">#</ResizableTh>
-                            <ResizableTh width={widths.client} onResizeStart={(e) => onMouseDown('client', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Klien')}</ResizableTh>
-                            <ResizableTh width={widths.service} onResizeStart={(e) => onMouseDown('service', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Nama Layanan')}</ResizableTh>
-                            <ResizableTh width={widths.qty} onResizeStart={(e) => onMouseDown('qty', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">
+                        <tr className="bg-ob-inner border-b border-ob-line">
+                            <ResizableTh width={widths.no} onResizeStart={(e) => onMouseDown('no', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-3 text-left">#</ResizableTh>
+                            <ResizableTh width={widths.client} onResizeStart={(e) => onMouseDown('client', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Klien')}</ResizableTh>
+                            <ResizableTh width={widths.service} onResizeStart={(e) => onMouseDown('service', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Nama Layanan')}</ResizableTh>
+                            <ResizableTh width={widths.qty} onResizeStart={(e) => onMouseDown('qty', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">
                                 <TooltipProvider delayDuration={0}>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <span className="inline-flex items-center gap-1 cursor-default">
                                                 {t('Qty')}
-                                                <Info className="w-3 h-3 text-primary-400 dark:text-primary-500" />
+                                                <Info className="w-3 h-3 text-ob-act" />
                                             </span>
                                         </TooltipTrigger>
                                         <TooltipContent side="top" className="max-w-48 text-center leading-relaxed">
@@ -292,19 +293,19 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                     </Tooltip>
                                 </TooltipProvider>
                             </ResizableTh>
-                            <ResizableTh width={widths.unit} onResizeStart={(e) => onMouseDown('unit', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Satuan')}</ResizableTh>
-                            <ResizableTh width={widths.price} onResizeStart={(e) => onMouseDown('price', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Harga Sat.')}</ResizableTh>
-                            <ResizableTh width={widths.hpp} onResizeStart={(e) => onMouseDown('hpp', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('HPP')}</ResizableTh>
-                            <ResizableTh width={widths.pph} onResizeStart={(e) => onMouseDown('pph', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left" title={t('Titipan Pajak (PPh)')}>{t('PPh')}</ResizableTh>
-                            <ResizableTh width={widths.subtotal} onResizeStart={(e) => onMouseDown('subtotal', e)} className="px-2 py-2.5 text-xs font-semibold text-dark-600 dark:text-dark-400 text-left">{t('Subtotal')}</ResizableTh>
+                            <ResizableTh width={widths.unit} onResizeStart={(e) => onMouseDown('unit', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Satuan')}</ResizableTh>
+                            <ResizableTh width={widths.price} onResizeStart={(e) => onMouseDown('price', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Harga Sat.')}</ResizableTh>
+                            <ResizableTh width={widths.hpp} onResizeStart={(e) => onMouseDown('hpp', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('HPP')}</ResizableTh>
+                            <ResizableTh width={widths.pph} onResizeStart={(e) => onMouseDown('pph', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left" title={t('Titipan Pajak (PPh)')}>{t('PPh')}</ResizableTh>
+                            <ResizableTh width={widths.subtotal} onResizeStart={(e) => onMouseDown('subtotal', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-2 text-left">{t('Subtotal')}</ResizableTh>
                             <th style={{ width: widths.del, minWidth: widths.del }} />
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-secondary-200 dark:divide-dark-600">
+                    <tbody className="divide-y divide-ob-line">
                         {items.map((item, idx) => (
-                            <tr key={idx} className={cn('hover:bg-secondary-50/50 dark:hover:bg-dark-800/30 transition-colors group', item.is_tax_deposit && 'bg-amber-50/40 dark:bg-amber-900/5')}>
+                            <tr key={idx} className={cn('hover:bg-ob-inner transition-colors group', item.is_tax_deposit && 'bg-ob-wait/12')}>
                                 <td className="px-1 py-1.5 text-center overflow-hidden">
-                                    <span className="font-mono text-dark-400 dark:text-dark-500">{idx + 1}</span>
+                                    <span className="font-mono text-ob-ink-3">{idx + 1}</span>
                                 </td>
                                 <td className="px-1 py-1.5 overflow-hidden">
                                     <Combobox
@@ -314,7 +315,7 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                         placeholder={t('Pilih klien...')}
                                         clearable
                                         popoverWidth="w-56"
-                                        className="w-full [&_button]:h-8 [&_button]:text-xs [&_button]:px-2 [&_button]:rounded-md [&_button]:ring-0 [&_button]:shadow-none"
+                                        className="w-full [&_button]:h-8 [&_button]:text-xs [&_button]:px-2 [&_button]:rounded-lg [&_button]:ring-0 [&_button]:shadow-none"
                                     />
                                 </td>
                                 <td className="px-1 py-1.5 overflow-hidden">
@@ -359,32 +360,32 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                     <CurrencyCell value={item.cogs_amount} onChange={(v) => updateItem(idx, 'cogs_amount', v)} />
                                 </td>
                                 <td className="px-1 py-1.5 text-center overflow-hidden">
-                                    <button
+                                    <TooltipProvider delayDuration={0}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size={null}
                                         type="button"
                                         onClick={() => updateItem(idx, 'is_tax_deposit', !item.is_tax_deposit)}
-                                        title={item.is_tax_deposit ? t('Titipan pajak: aktif') : t('Titipan pajak: nonaktif')}
-                                        className={cn(
+                                       
+                                        className={cn('whitespace-normal', 
                                             'h-5 w-5 rounded inline-flex items-center justify-center border text-xs font-bold transition-colors',
                                             item.is_tax_deposit
-                                                ? 'bg-amber-500 border-amber-500 text-white'
-                                                : 'border-secondary-300 dark:border-dark-600 text-transparent hover:border-amber-400',
+                                                ? 'bg-ob-wait border-ob-wait/30 text-white'
+                                                : 'border-ob-line-strong text-transparent hover:border-ob-wait/30',
                                         )}
-                                    >✓</button>
+                                    >✓</Button></TooltipTrigger><TooltipContent>{item.is_tax_deposit ? t('Titipan pajak: aktif') : t('Titipan pajak: nonaktif')}</TooltipContent></Tooltip></TooltipProvider>
                                 </td>
                                 <td className="px-2 py-1.5 text-right overflow-hidden">
-                                    <span className="font-semibold text-dark-900 dark:text-dark-50 tabular-nums truncate block">
+                                    <span className="font-semibold text-ob-ink tabular-nums truncate block">
                                         {formatCurrency(itemTotals[idx])}
                                     </span>
                                 </td>
                                 <td className="px-1 py-1.5 text-center overflow-hidden">
                                     {items.length > 1 && (
-                                        <button
+                                        <Button variant="ghost" size={null}
                                             type="button"
                                             onClick={() => removeItem(idx)}
-                                            className="h-6 w-6 rounded inline-flex items-center justify-center text-dark-400 dark:text-dark-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                                            className="h-6 w-6 rounded inline-flex items-center justify-center text-ob-ink-3 hover:text-ob-late hover:bg-ob-late/12 transition-colors font-normal whitespace-normal"
                                         >
                                             <Trash2 className="w-3.5 h-3.5" />
-                                        </button>
+                                        </Button>
                                     )}
                                 </td>
                             </tr>
@@ -419,12 +420,12 @@ function InvoiceSummary({ items, summary, onSummaryChange }: InvoiceSummaryProps
     const total = Math.max(0, subtotal - discountAmount) + taxDeposit;
 
     return (
-        <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-secondary-50 dark:bg-dark-800 p-4 space-y-4">
-            <h4 className="text-sm font-semibold text-dark-900 dark:text-dark-50">{t('Ringkasan')}</h4>
+        <div className="rounded-2xl border border-ob-line bg-ob-inner p-4 space-y-4">
+            <h4 className="text-sm font-semibold text-ob-ink">{t('Ringkasan')}</h4>
 
             {/* Discount */}
             <div className="space-y-2">
-                <Label className="text-xs text-dark-500 dark:text-dark-400">{t('Diskon')}</Label>
+                <Label className="text-xs text-ob-ink-2">{t('Diskon')}</Label>
                 <div className="flex gap-2">
                     <Tabs
                         items={[
@@ -448,7 +449,7 @@ function InvoiceSummary({ items, summary, onSummaryChange }: InvoiceSummaryProps
                             onChange={(e) => onSummaryChange({ ...summary, discount_value: parseFloat(e.target.value.replace(',', '.')) || 0 })}
                             placeholder="0"
                             className="flex-1"
-                            iconRight={<span className="text-xs text-dark-400">%</span>}
+                            iconRight={<span className="text-xs text-ob-ink-3">%</span>}
                         />
                     )}
                 </div>
@@ -465,26 +466,26 @@ function InvoiceSummary({ items, summary, onSummaryChange }: InvoiceSummaryProps
 
             {/* Totals */}
             <div className="space-y-1.5 text-sm">
-                <div className="flex justify-between text-dark-600 dark:text-dark-400">
+                <div className="flex justify-between text-ob-ink-2">
                     <span>{t('Subtotal')}</span>
                     <span>{formatCurrency(subtotal)}</span>
                 </div>
                 {taxDeposit > 0 && (
-                    <div className="flex justify-between text-dark-600 dark:text-dark-400">
+                    <div className="flex justify-between text-ob-ink-2">
                         <span>{t('Titipan Pajak')}</span>
                         <span>{formatCurrency(taxDeposit)}</span>
                     </div>
                 )}
                 {discountAmount > 0 && (
-                    <div className="flex justify-between text-red-600 dark:text-red-400">
+                    <div className="flex justify-between text-ob-late">
                         <span>{summary.discount_type === 'percentage' && summary.discount_value > 0 ? t('Diskon ({{value}}%)', { value: summary.discount_value }) : t('Diskon')}</span>
                         <span>- {formatCurrency(discountAmount)}</span>
                     </div>
                 )}
                 <Separator />
-                <div className="flex justify-between font-semibold text-dark-900 dark:text-dark-50">
+                <div className="flex justify-between font-semibold text-ob-ink">
                     <span>{t('Total')}</span>
-                    <span className="text-primary-600 dark:text-primary-400">{formatCurrency(total)}</span>
+                    <span className="text-ob-act">{formatCurrency(total)}</span>
                 </div>
             </div>
         </div>
@@ -643,12 +644,12 @@ function MonthlyFormModal({ open, onClose, onSuccess, editTarget, clients, servi
             <DialogContent size="4xl" className="max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <div className="flex items-center gap-4 my-3">
-                        <div className="h-12 w-12 bg-green-50 dark:bg-green-900/20 rounded-xl flex items-center justify-center">
-                            <FileText className="w-6 h-6 text-green-600 dark:text-green-400" />
+                        <div className="h-12 w-12 bg-ob-pos/12 rounded-xl flex items-center justify-center">
+                            <FileText className="w-6 h-6 text-ob-pos" />
                         </div>
                         <div>
                             <DialogTitle>{isEdit ? t('Ubah Invoice Berulang') : t('Buat Invoice Berulang')}</DialogTitle>
-                            <p className="text-sm text-dark-600 dark:text-dark-400 mt-0.5">{t('Invoice draft untuk bulan ini')}</p>
+                            <p className="text-sm text-ob-ink-2 mt-0.5">{t('Invoice draft untuk bulan ini')}</p>
                         </div>
                     </div>
                 </DialogHeader>
@@ -691,7 +692,7 @@ function MonthlyFormModal({ open, onClose, onSuccess, editTarget, clients, servi
                     <Separator />
 
                     <div>
-                        <h4 className="text-sm font-semibold text-dark-900 dark:text-dark-50 mb-3">{t('Item Invoice')}</h4>
+                        <h4 className="text-sm font-semibold text-ob-ink mb-3">{t('Item Invoice')}</h4>
                         <ItemsRepeater
                             items={form.items}
                             onChange={(items) => setForm({ ...form, items })}
@@ -778,12 +779,12 @@ function GenerateModal({ open, onClose, onSuccess, month, year }: GenerateModalP
             <DialogContent size="md">
                 <DialogHeader>
                     <div className="flex items-center gap-4 my-3">
-                        <div className="h-12 w-12 bg-blue-50 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
-                            <Zap className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                        <div className="h-12 w-12 bg-ob-act/12 rounded-xl flex items-center justify-center">
+                            <Zap className="w-6 h-6 text-ob-act" />
                         </div>
                         <div>
                             <DialogTitle>{t('Buat Draft Invoice Otomatis')}</DialogTitle>
-                            <p className="text-sm text-dark-600 dark:text-dark-400 mt-0.5">
+                            <p className="text-sm text-ob-ink-2 mt-0.5">
                                 {monthYear(month, year)}
                             </p>
                         </div>
@@ -791,7 +792,7 @@ function GenerateModal({ open, onClose, onSuccess, month, year }: GenerateModalP
                 </DialogHeader>
 
                 <div className="px-6 pb-2 space-y-4">
-                    <p className="text-sm text-dark-600 dark:text-dark-400">
+                    <p className="text-sm text-ob-ink-2">
                         {t('Sistem akan membuat invoice draft dari semua template aktif yang sesuai dengan jadwal bulan ini.')}
                     </p>
                     <div className="grid grid-cols-2 gap-4">
@@ -869,12 +870,12 @@ function PublishModal({ open, onClose, onSuccess, invoice }: PublishModalProps) 
             <DialogContent size="sm">
                 <DialogHeader>
                     <div className="flex items-center gap-4 my-3">
-                        <div className="h-12 w-12 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl flex items-center justify-center">
-                            <Send className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                        <div className="h-12 w-12 bg-ob-pos/12 rounded-xl flex items-center justify-center">
+                            <Send className="w-6 h-6 text-ob-pos" />
                         </div>
                         <div>
                             <DialogTitle>{t('Jadikan Invoice')}</DialogTitle>
-                            <p className="text-sm text-dark-600 dark:text-dark-400 mt-0.5">
+                            <p className="text-sm text-ob-ink-2 mt-0.5">
                                 {invoice?.client_name} · {invoice?.template_name}
                             </p>
                         </div>
@@ -882,7 +883,7 @@ function PublishModal({ open, onClose, onSuccess, invoice }: PublishModalProps) 
                 </DialogHeader>
 
                 <div className="px-6 pb-2 space-y-4">
-                    <p className="text-sm text-dark-600 dark:text-dark-400">
+                    <p className="text-sm text-ob-ink-2">
                         {t('Draft ini akan dijadikan invoice di menu Invoice dan tidak bisa diubah lagi di sini.')}
                     </p>
                     <div className="grid grid-cols-2 gap-4">
@@ -948,8 +949,8 @@ function BulkPublishModal({ open, onClose, onSuccess, selectedIds }: BulkPublish
             <DialogContent size="sm">
                 <DialogHeader>
                     <div className="flex items-center gap-4 my-3">
-                        <div className="h-12 w-12 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl flex items-center justify-center">
-                            <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                        <div className="h-12 w-12 bg-ob-pos/12 rounded-xl flex items-center justify-center">
+                            <CheckCircle2 className="w-6 h-6 text-ob-pos" />
                         </div>
                         <div>
                             <DialogTitle>{t('Jadikan {{count}} Invoice', { count: selectedIds.length })}</DialogTitle>
@@ -1227,7 +1228,7 @@ export default function RecurringInvoicesIndex({
                                 placeholder={t('Cari template atau klien...')}
                                 value={templateSearch}
                                 onChange={(e) => setTemplateSearch(e.target.value)}
-                                icon={<span className="text-dark-400">🔍</span>}
+                                icon={<span className="text-ob-ink-3">🔍</span>}
                                 className="w-full sm:w-72"
                             />
                             <Tabs
@@ -1252,8 +1253,8 @@ export default function RecurringInvoicesIndex({
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                                 {filteredTemplates.map((tpl) => (
-                                    <Card key={tpl.id} className={`hover:shadow-md transition-shadow ${tpl.status === 'archived' ? 'opacity-60' : ''}`}>
-                                        <CardContent className="p-5 space-y-4">
+                                    <Card key={tpl.id} className={tpl.status === 'archived' ? 'opacity-60' : ''}>
+                                        <CardContent className="p-[22px] space-y-4">
                                             {/* Header */}
                                             <div className="flex items-start justify-between gap-2">
                                                 <div className="flex-1 min-w-0">
@@ -1263,53 +1264,53 @@ export default function RecurringInvoicesIndex({
                                                         </Badge>
                                                         {tpl.status === 'archived' && <Badge variant="zinc" className="text-xs">{t('Arsip')}</Badge>}
                                                     </div>
-                                                    <h3 className="mt-1.5 font-semibold text-dark-900 dark:text-dark-50 truncate">{tpl.template_name}</h3>
-                                                    <p className="text-sm text-dark-500 dark:text-dark-400">{tpl.client_name}</p>
+                                                    <h3 className="mt-1.5 font-semibold text-ob-ink truncate">{tpl.template_name}</h3>
+                                                    <p className="text-sm text-ob-ink-2">{tpl.client_name}</p>
                                                 </div>
                                                 <div className="flex items-center gap-1 shrink-0">
                                                     {tpl.status === 'active' && (
-                                                        <button onClick={() => router.get(companyUrl(`/recurring-invoices/templates/${tpl.id}/edit`))} className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-dark-600 text-dark-400 hover:text-dark-700 dark:hover:text-dark-200 transition-colors">
+                                                        <Button variant="ghost" size={null} onClick={() => router.get(companyUrl(`/recurring-invoices/templates/${tpl.id}/edit`))} className="p-1.5 rounded-lg hover:bg-ob-chip text-ob-ink-3 hover:text-ob-ink transition-colors font-normal whitespace-normal">
                                                             <Edit2 className="w-3.5 h-3.5" />
-                                                        </button>
+                                                        </Button>
                                                     )}
                                                     {tpl.status === 'archived' ? (
-                                                        <button onClick={() => handleRestoreTemplate(tpl)} className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-dark-600 text-dark-400 hover:text-emerald-600 transition-colors">
+                                                        <Button variant="ghost" size={null} onClick={() => handleRestoreTemplate(tpl)} className="p-1.5 rounded-lg hover:bg-ob-chip text-ob-ink-3 hover:text-ob-pos transition-colors font-normal whitespace-normal">
                                                             <RotateCcw className="w-3.5 h-3.5" />
-                                                        </button>
+                                                        </Button>
                                                     ) : (
-                                                        <button onClick={() => setDeleteTemplateTarget(tpl)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-dark-400 hover:text-red-500 transition-colors">
+                                                        <Button variant="ghost" size={null} onClick={() => setDeleteTemplateTarget(tpl)} className="p-1.5 rounded-lg hover:bg-ob-late/12 text-ob-ink-3 hover:text-ob-late transition-colors font-normal whitespace-normal">
                                                             <Trash2 className="w-3.5 h-3.5" />
-                                                        </button>
+                                                        </Button>
                                                     )}
                                                 </div>
                                             </div>
 
                                             {/* Amount */}
-                                            <div className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                                            <div className="text-xl font-bold text-ob-ink">
                                                 {formatCurrency(tpl.total_amount)}
                                             </div>
 
                                             {/* Date range */}
-                                            <div className="text-xs text-dark-500 dark:text-dark-400 flex items-center gap-1">
+                                            <div className="text-xs text-ob-ink-2 flex items-center gap-1">
                                                 <Calendar className="w-3.5 h-3.5" />
                                                 {tpl.start_date} — {tpl.end_date}
                                             </div>
 
                                             {/* Progress */}
                                             <div className="space-y-1.5">
-                                                <div className="flex justify-between text-xs text-dark-500 dark:text-dark-400">
+                                                <div className="flex justify-between text-xs text-ob-ink-2">
                                                     <span>{t('{{generated}}/{{count}} invoice', { generated: tpl.generated_count, count: tpl.total_invoices_count })}</span>
                                                     <span>{tpl.progress_pct}%</span>
                                                 </div>
-                                                <div className="h-1.5 bg-secondary-200 dark:bg-dark-600 rounded-full overflow-hidden">
+                                                <div className="h-1.5 bg-ob-chip rounded-full overflow-hidden">
                                                     <div
-                                                        className="h-full bg-primary-500 rounded-full transition-all"
+                                                        className="h-full bg-ob-act-fill rounded-full transition-all"
                                                         style={{ width: `${tpl.progress_pct}%` }}
                                                     />
                                                 </div>
                                                 <div className="flex gap-3 text-xs">
-                                                    <span className="text-emerald-600 dark:text-emerald-400">{t('{{count}} dijadikan invoice', { count: tpl.published_count })}</span>
-                                                    <span className="text-dark-400">{t('{{count}} tersisa', { count: tpl.remaining_count })}</span>
+                                                    <span className="text-ob-pos">{t('{{count}} dijadikan invoice', { count: tpl.published_count })}</span>
+                                                    <span className="text-ob-ink-3">{t('{{count}} tersisa', { count: tpl.remaining_count })}</span>
                                                 </div>
                                             </div>
                                         </CardContent>
@@ -1328,15 +1329,15 @@ export default function RecurringInvoicesIndex({
                         {/* Month navigator */}
                         <div className="flex items-center justify-between gap-4 flex-wrap">
                             <div className="flex items-center gap-2">
-                                <button onClick={prevMonth} className="p-2 rounded-xl border border-secondary-200 dark:border-dark-600 hover:bg-secondary-100 dark:hover:bg-dark-700 text-dark-500 transition-colors">
+                                <Button variant="ghost" size={null} onClick={prevMonth} className="p-2 rounded-full border border-ob-line hover:bg-ob-hover text-ob-ink-2 transition-colors font-normal whitespace-normal">
                                     <ChevronLeft className="w-4 h-4" />
-                                </button>
-                                <div className="min-w-[160px] text-center font-semibold text-dark-900 dark:text-dark-50">
+                                </Button>
+                                <div className="min-w-[160px] text-center font-semibold text-ob-ink">
                                     {monthYear(monthly.month, monthly.year)}
                                 </div>
-                                <button onClick={nextMonth} className="p-2 rounded-xl border border-secondary-200 dark:border-dark-600 hover:bg-secondary-100 dark:hover:bg-dark-700 text-dark-500 transition-colors">
+                                <Button variant="ghost" size={null} onClick={nextMonth} className="p-2 rounded-full border border-ob-line hover:bg-ob-hover text-ob-ink-2 transition-colors font-normal whitespace-normal">
                                     <ChevronRight className="w-4 h-4" />
-                                </button>
+                                </Button>
                             </div>
 
                             {/* Filters */}
@@ -1382,9 +1383,10 @@ export default function RecurringInvoicesIndex({
                                 }
                             />
                         ) : (
-                            <div className="rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
+                            <div className="rounded-3xl border border-ob-line overflow-hidden">
+                                {/* desain-abaikan: baris bisa dipilih/dikelompokkan, tabel khusus bulanan */}
                                 <table className="w-full text-sm">
-                                    <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
+                                    <thead className="bg-ob-inner border-b border-ob-line">
                                         <tr>
                                             <th className="w-10 px-4 py-3">
                                                 <Checkbox
@@ -1392,16 +1394,16 @@ export default function RecurringInvoicesIndex({
                                                     onCheckedChange={toggleSelectAll}
                                                 />
                                             </th>
-                                            <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Klien / Template')}</th>
-                                            <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400 hidden sm:table-cell">{t('Tanggal')}</th>
-                                            <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Total')}</th>
-                                            <th className="px-3 py-3 text-center text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Status')}</th>
-                                            <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Aksi')}</th>
+                                            <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-2">{t('Klien / Template')}</th>
+                                            <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-2 hidden sm:table-cell">{t('Tanggal')}</th>
+                                            <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2">{t('Total')}</th>
+                                            <th className="px-3 py-3 text-center text-xs font-semibold text-ob-ink-2">{t('Status')}</th>
+                                            <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2">{t('Aksi')}</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
+                                    <tbody className="divide-y divide-ob-line-soft">
                                         {monthly.invoices.map((inv) => (
-                                            <tr key={inv.id} className="hover:bg-secondary-50/80 dark:hover:bg-dark-800/50 transition-colors">
+                                            <tr key={inv.id} className="hover:bg-ob-inner transition-colors">
                                                 <td className="px-4 py-3">
                                                     {inv.status === 'draft' && (
                                                         <Checkbox
@@ -1411,8 +1413,8 @@ export default function RecurringInvoicesIndex({
                                                     )}
                                                 </td>
                                                 <td className="px-4 py-3">
-                                                    <div className="font-medium text-dark-900 dark:text-dark-50">{inv.client_name}</div>
-                                                    <div className="text-xs text-dark-500 dark:text-dark-400 flex items-center gap-1">
+                                                    <div className="font-medium text-ob-ink">{inv.client_name}</div>
+                                                    <div className="text-xs text-ob-ink-2 flex items-center gap-1">
                                                         <Repeat2 className="w-3 h-3" />
                                                         {inv.template_name}
                                                         {inv.frequency && (
@@ -1422,16 +1424,16 @@ export default function RecurringInvoicesIndex({
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-3 hidden sm:table-cell text-dark-600 dark:text-dark-400 text-xs">
+                                                <td className="px-4 py-3 hidden sm:table-cell text-ob-ink-2 text-xs">
                                                     <div>{inv.scheduled_date}</div>
                                                     {inv.published_invoice_id && (
-                                                        <a href={resourceHref('invoice', inv.published_invoice_id)} className="text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1 mt-0.5">
+                                                        <a href={resourceHref('invoice', inv.published_invoice_id)} className="text-ob-act hover:underline flex items-center gap-1 mt-0.5">
                                                             <ExternalLink className="w-3 h-3" />
                                                             {inv.published_invoice_number ?? t('Draft · belum terbit')}
                                                         </a>
                                                     )}
                                                 </td>
-                                                <td className="px-4 py-3 text-right font-medium text-dark-900 dark:text-dark-50">
+                                                <td className="px-4 py-3 text-right font-medium text-ob-ink">
                                                     {formatCurrency(inv.total_amount)}
                                                 </td>
                                                 <td className="px-4 py-3 text-center">
@@ -1443,15 +1445,15 @@ export default function RecurringInvoicesIndex({
                                                     <div className="flex items-center justify-end gap-1">
                                                         {inv.status === 'draft' && (
                                                             <>
-                                                                <button onClick={() => setPublishTarget(inv)} className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/20 text-dark-400 hover:text-emerald-600 transition-colors" title={t('Jadikan Invoice')}>
+                                                                <TooltipProvider delayDuration={0}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size={null} onClick={() => setPublishTarget(inv)} className="p-1.5 rounded-lg hover:bg-ob-pos/12 text-ob-ink-3 hover:text-ob-pos transition-colors font-normal whitespace-normal">
                                                                     <Send className="w-3.5 h-3.5" />
-                                                                </button>
-                                                                <button onClick={() => { setEditMonthly(inv); setMonthlyFormOpen(true); }} className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-dark-600 text-dark-400 hover:text-dark-700 transition-colors" title={t('Ubah')}>
+                                                                </Button></TooltipTrigger><TooltipContent>{t('Jadikan Invoice')}</TooltipContent></Tooltip></TooltipProvider>
+                                                                <TooltipProvider delayDuration={0}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size={null} onClick={() => { setEditMonthly(inv); setMonthlyFormOpen(true); }} className="p-1.5 rounded-lg hover:bg-ob-chip text-ob-ink-3 hover:text-ob-ink transition-colors font-normal whitespace-normal">
                                                                     <PenLine className="w-3.5 h-3.5" />
-                                                                </button>
-                                                                <button onClick={() => setDeleteMonthlyTarget(inv)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-dark-400 hover:text-red-500 transition-colors" title={t('Hapus')}>
+                                                                </Button></TooltipTrigger><TooltipContent>{t('Ubah')}</TooltipContent></Tooltip></TooltipProvider>
+                                                                <TooltipProvider delayDuration={0}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size={null} onClick={() => setDeleteMonthlyTarget(inv)} className="p-1.5 rounded-lg hover:bg-ob-late/12 text-ob-ink-3 hover:text-ob-late transition-colors font-normal whitespace-normal">
                                                                     <Trash2 className="w-3.5 h-3.5" />
-                                                                </button>
+                                                                </Button></TooltipTrigger><TooltipContent>{t('Hapus')}</TooltipContent></Tooltip></TooltipProvider>
                                                             </>
                                                         )}
                                                     </div>
@@ -1466,8 +1468,8 @@ export default function RecurringInvoicesIndex({
                         {/* Bulk actions */}
                         {selectedIds.length > 0 && (
                             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-                                <div className="bg-white dark:bg-dark-700 rounded-xl shadow-lg border border-secondary-200 dark:border-dark-600 px-4 py-3 flex items-center gap-3 min-w-80">
-                                    <span className="text-sm font-medium text-dark-700 dark:text-dark-200 flex-1">
+                                <div className="bg-ob-card rounded-2xl shadow-xl shadow-black/20 border border-ob-line px-4 py-3 flex items-center gap-3 min-w-80">
+                                    <span className="text-sm font-medium text-ob-ink flex-1">
                                         {t('{{count}} invoice dipilih', { count: selectedIds.length })}
                                     </span>
                                     <Button variant="outline" size="sm" onClick={() => setBulkPublishOpen(true)}>
@@ -1476,7 +1478,7 @@ export default function RecurringInvoicesIndex({
                                     <Button variant="red" size="sm" onClick={handleBulkDelete} disabled={bulkDeleteLoading}>
                                         {bulkDeleteLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Trash2 className="w-3.5 h-3.5 mr-1.5" />} {t('Hapus')}
                                     </Button>
-                                    <button onClick={() => setSelectedIds([])} className="text-dark-400 hover:text-dark-600 ml-1">✕</button>
+                                    <Button variant="ghost" size={null} onClick={() => setSelectedIds([])} className="text-ob-ink-3 hover:text-ob-ink-2 ml-1 rounded-none font-normal whitespace-normal hover:bg-transparent">✕</Button>
                                 </div>
                             </div>
                         )}
@@ -1522,8 +1524,8 @@ export default function RecurringInvoicesIndex({
 
                         {/* Revenue chart */}
                         <Card>
-                            <CardContent className="p-6">
-                                <h3 className="text-sm font-semibold text-dark-900 dark:text-dark-50 mb-4">
+                            <CardContent className="p-[22px]">
+                                <h3 className="text-sm font-semibold text-ob-ink mb-4">
                                     {analyticsPeriod === 'monthly' ? t('Pendapatan Bulanan {{year}}', { year: analyticsYear }) : t('Pendapatan Triwulanan {{year}}', { year: analyticsYear })}
                                 </h3>
                                 <ReactApexChart
@@ -1549,38 +1551,39 @@ export default function RecurringInvoicesIndex({
                             {/* Template performance */}
                             <div className="xl:col-span-2">
                                 <Card>
-                                    <CardContent className="p-6">
-                                        <h3 className="text-sm font-semibold text-dark-900 dark:text-dark-50 mb-4">{t('Performa Template')}</h3>
+                                    <CardContent className="p-[22px]">
+                                        <h3 className="text-sm font-semibold text-ob-ink mb-4">{t('Performa Template')}</h3>
                                         {analytics.template_stats.length === 0 ? (
-                                            <p className="text-sm text-dark-500 dark:text-dark-400 text-center py-6">{t('Belum ada data')}</p>
+                                            <p className="text-sm text-ob-ink-2 text-center py-6">{t('Belum ada data')}</p>
                                         ) : (
                                             <div className="overflow-x-auto">
+                                                {/* desain-abaikan: tabel statistik ringkas dengan batang inline, bukan data berpaginasi */}
                                                 <table className="w-full text-sm">
-                                                    <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
+                                                    <thead className="bg-ob-inner border-b border-ob-line">
                                                         <tr>
-                                                            <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Template')}</th>
-                                                            <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Pendapatan')}</th>
-                                                            <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400 hidden sm:table-cell">{t('Inv')}</th>
-                                                            <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400 hidden md:table-cell">{t('Jadi invoice')}</th>
-                                                            <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400 hidden md:table-cell">{t('Margin')}</th>
+                                                            <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-2">{t('Template')}</th>
+                                                            <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2">{t('Pendapatan')}</th>
+                                                            <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2 hidden sm:table-cell">{t('Inv')}</th>
+                                                            <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2 hidden md:table-cell">{t('Jadi invoice')}</th>
+                                                            <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2 hidden md:table-cell">{t('Margin')}</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
+                                                    <tbody className="divide-y divide-ob-line-soft">
                                                         {analytics.template_stats.map((ts, i) => (
-                                                            <tr key={i} className="hover:bg-secondary-50/80 dark:hover:bg-dark-800/50">
+                                                            <tr key={i} className="hover:bg-ob-inner">
                                                                 <td className="py-2.5">
-                                                                    <div className="font-medium text-dark-900 dark:text-dark-50 truncate max-w-[180px]">{ts.name}</div>
-                                                                    <div className="text-xs text-dark-500 dark:text-dark-400">{ts.client}</div>
+                                                                    <div className="font-medium text-ob-ink truncate max-w-[180px]">{ts.name}</div>
+                                                                    <div className="text-xs text-ob-ink-2">{ts.client}</div>
                                                                 </td>
-                                                                <td className="py-2.5 text-right font-medium text-dark-900 dark:text-dark-50">{formatCurrency(ts.revenue)}</td>
-                                                                <td className="py-2.5 text-right text-dark-600 dark:text-dark-400 hidden sm:table-cell">{ts.published}/{ts.count}</td>
+                                                                <td className="py-2.5 text-right font-medium text-ob-ink">{formatCurrency(ts.revenue)}</td>
+                                                                <td className="py-2.5 text-right text-ob-ink-2 hidden sm:table-cell">{ts.published}/{ts.count}</td>
                                                                 <td className="py-2.5 text-right hidden md:table-cell">
                                                                     <Badge variant={ts.success_rate >= 80 ? 'emerald' : ts.success_rate >= 50 ? 'yellow' : 'red'} className="text-xs">
                                                                         {ts.success_rate}%
                                                                     </Badge>
                                                                 </td>
                                                                 <td className="py-2.5 text-right hidden md:table-cell">
-                                                                    <span className={ts.profit_margin >= 30 ? 'text-emerald-600 dark:text-emerald-400' : 'text-dark-600 dark:text-dark-400'}>
+                                                                    <span className={ts.profit_margin >= 30 ? 'text-ob-pos' : 'text-ob-ink-2'}>
                                                                         {ts.profit_margin}%
                                                                     </span>
                                                                 </td>
@@ -1596,29 +1599,29 @@ export default function RecurringInvoicesIndex({
 
                             {/* Status breakdown */}
                             <Card>
-                                <CardContent className="p-6 space-y-4">
-                                    <h3 className="text-sm font-semibold text-dark-900 dark:text-dark-50">{t('Rincian Status')}</h3>
+                                <CardContent className="p-[22px] space-y-4">
+                                    <h3 className="text-sm font-semibold text-ob-ink">{t('Rincian Status')}</h3>
                                     <div className="space-y-3">
                                         {[
-                                            { key: 'published', label: t('Dijadikan invoice'), color: 'bg-emerald-500' },
-                                            { key: 'draft', label: t('Draft'), color: 'bg-yellow-400' },
+                                            { key: 'published', label: t('Dijadikan invoice'), color: 'bg-ob-pos' },
+                                            { key: 'draft', label: t('Draft'), color: 'bg-ob-wait' },
                                         ].map(({ key, label, color }) => {
                                             const data = analytics.status_breakdown[key as 'draft' | 'published'];
                                             return (
                                                 <div key={key} className="space-y-1.5">
                                                     <div className="flex justify-between text-sm">
-                                                        <span className="text-dark-700 dark:text-dark-300">{label}</span>
-                                                        <span className="font-medium text-dark-900 dark:text-dark-50">{data.count} ({data.percentage}%)</span>
+                                                        <span className="text-ob-ink">{label}</span>
+                                                        <span className="font-medium text-ob-ink">{data.count} ({data.percentage}%)</span>
                                                     </div>
-                                                    <div className="h-1.5 bg-secondary-200 dark:bg-dark-600 rounded-full overflow-hidden">
+                                                    <div className="h-1.5 bg-ob-chip rounded-full overflow-hidden">
                                                         <div className={`h-full ${color} rounded-full`} style={{ width: `${data.percentage}%` }} />
                                                     </div>
-                                                    <div className="text-xs text-dark-500 dark:text-dark-400">{formatCurrency(data.revenue)}</div>
+                                                    <div className="text-xs text-ob-ink-2">{formatCurrency(data.revenue)}</div>
                                                 </div>
                                             );
                                         })}
                                         <Separator />
-                                        <div className="flex justify-between text-sm font-semibold text-dark-900 dark:text-dark-50">
+                                        <div className="flex justify-between text-sm font-semibold text-ob-ink">
                                             <span>{t('Total')}</span>
                                             <span>{t('{{count}} invoice', { count: analytics.status_breakdown.total.count })}</span>
                                         </div>

@@ -25,7 +25,9 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { DataTable, type ColumnDef } from '@/components/shared/data-table';
 import { FormSection } from '@/components/shared/form-section';
 import { PageHeader } from '@/components/shared/page-header';
 import { Pagination } from '@/components/shared/pagination';
@@ -132,14 +134,14 @@ function ClientForm({
         <>
             <DialogHeader>
                 <div className="flex items-center gap-4 py-2">
-                    <div className="h-12 w-12 bg-primary-50 dark:bg-primary-900/20 rounded-xl flex items-center justify-center shrink-0">
-                        <Users className="w-6 h-6 text-primary-600 dark:text-primary-400" />
+                    <div className="h-12 w-12 bg-ob-act/12 rounded-xl flex items-center justify-center shrink-0">
+                        <Users className="w-6 h-6 text-ob-act" />
                     </div>
                     <div>
-                        <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                        <DialogTitle className="text-xl font-bold text-ob-ink">
                             {title}
                         </DialogTitle>
-                        <p className="text-sm text-dark-500 dark:text-dark-400">
+                        <p className="text-sm text-ob-ink-2">
                             {t('Informasi klien dan kontak')}
                         </p>
                     </div>
@@ -168,55 +170,29 @@ function ClientForm({
                             hint={t('Kode klien di nomor invoice, mis. 001/INV/KSN-SMA/I/2026. Huruf dan angka, maks. 10. Kosongkan untuk memakai inisial nama.')}
                         />
 
-                        <div className="space-y-1.5">
-                            <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">
-                                {t('Tipe Klien *')}
-                            </label>
-                            <div className="flex gap-3">
-                                {(['individual', 'company'] as const).map((kind) => (
-                                    <button
-                                        key={kind}
-                                        type="button"
-                                        onClick={() => setData('type', kind)}
-                                        className={cn(
-                                            'flex-1 flex items-center justify-center gap-2 h-9 rounded-lg border text-sm font-medium transition-colors',
-                                            data.type === kind
-                                                ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-500 text-primary-700 dark:text-primary-300'
-                                                : 'border-secondary-300 dark:border-dark-600 text-dark-600 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700',
-                                        )}
-                                    >
-                                        {kind === 'individual' ? <User className="h-4 w-4" /> : <Building2 className="h-4 w-4" />}
-                                        {kind === 'individual' ? t('Individu') : t('Perusahaan')}
-                                    </button>
-                                ))}
-                            </div>
-                            {errors.type && <p className="text-xs text-red-600 dark:text-red-400">{errors.type}</p>}
-                        </div>
+                        <SegmentedControl
+                            label={t('Tipe Klien *')}
+                            value={data.type}
+                            onChange={(kind) => setData('type', kind)}
+                            columns={2}
+                            error={errors.type}
+                            options={[
+                                { value: 'individual', label: t('Individu'), icon: <User className="h-4 w-4" />, activeClassName: 'border-ob-act-fill bg-ob-act/12 text-ob-act' },
+                                { value: 'company', label: t('Perusahaan'), icon: <Building2 className="h-4 w-4" />, activeClassName: 'border-ob-act-fill bg-ob-act/12 text-ob-act' },
+                            ]}
+                        />
 
-                        <div className="space-y-1.5">
-                            <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">
-                                {t('Status *')}
-                            </label>
-                            <div className="flex gap-3">
-                                {(['Active', 'Inactive'] as const).map((s) => (
-                                    <button
-                                        key={s}
-                                        type="button"
-                                        onClick={() => setData('status', s)}
-                                        className={cn(
-                                            'flex-1 h-9 rounded-lg border text-sm font-medium transition-colors',
-                                            data.status === s
-                                                ? s === 'Active'
-                                                    ? 'bg-green-50 dark:bg-green-900/20 border-green-500 text-green-700 dark:text-green-300'
-                                                    : 'bg-red-50 dark:bg-red-900/20 border-red-500 text-red-700 dark:text-red-300'
-                                                : 'border-secondary-300 dark:border-dark-600 text-dark-600 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700',
-                                        )}
-                                    >
-                                        {s === 'Active' ? t('Aktif') : t('Tidak Aktif')}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
+                        <SegmentedControl
+                            label={t('Status *')}
+                            value={data.status}
+                            onChange={(status) => setData('status', status)}
+                            columns={2}
+                            error={errors.status}
+                            options={[
+                                { value: 'Active', label: t('Aktif'), activeClassName: 'border-ob-pos/30 bg-ob-pos/12 text-ob-pos' },
+                                { value: 'Inactive', label: t('Tidak Aktif'), activeClassName: 'border-ob-late/30 bg-ob-late/12 text-ob-late' },
+                            ]}
+                        />
 
                         <Input
                             label={t('Email')}
@@ -398,6 +374,87 @@ export default function ClientsIndex() {
 
     const activeFilters = [search, typeFilter, statusFilter].filter(Boolean).length;
 
+    const columns: ColumnDef<Client, unknown>[] = [
+        {
+            id: 'name',
+            header: t('Nama'),
+            cell: ({ row }) => {
+                const client = row.original;
+                return (
+                    /* max-w + wrap-break-word: nama tanpa spasi (uji batas 255 karakter)
+                       melebarkan tabel sampai kolom lain terdorong keluar layar. */
+                    <div className="max-w-xs">
+                        <div className="font-medium text-ob-ink wrap-break-word">
+                            {client.name}
+                            <span className="ml-2 rounded bg-ob-chip px-1.5 py-0.5 align-middle font-mono text-[11px] font-normal text-ob-ink-2">
+                                <span className="sr-only">{client.alias ? t('Alias di nomor invoice:') : t('Inisial di nomor invoice:')}{' '}</span>
+                                {client.invoice_code}
+                            </span>
+                        </div>
+                        {client.NPWP && <div className="text-xs text-ob-ink-3 wrap-break-word">{client.NPWP}</div>}
+                    </div>
+                );
+            },
+        },
+        {
+            id: 'type',
+            header: t('Tipe'),
+            cell: ({ row }) => (
+                <Badge variant={row.original.type === 'company' ? 'purple' : 'blue'}>
+                    {row.original.type === 'company' ? t('Perusahaan') : t('Individu')}
+                </Badge>
+            ),
+        },
+        {
+            id: 'contact',
+            header: t('Kontak'),
+            cell: ({ row }) => (
+                <div className="text-ob-ink-2">
+                    {row.original.person_in_charge && <div>{row.original.person_in_charge}</div>}
+                    {row.original.email && <div className="text-xs">{row.original.email}</div>}
+                </div>
+            ),
+        },
+        {
+            id: 'status',
+            header: t('Status'),
+            cell: ({ row }) => (
+                <Badge variant={row.original.status === 'Active' ? 'green' : 'zinc'}>
+                    {row.original.status === 'Active' ? t('Aktif') : t('Tidak Aktif')}
+                </Badge>
+            ),
+        },
+        {
+            id: 'invoices',
+            header: t('Invoice'),
+            cell: ({ row }) => <span className="text-ob-ink-2">{row.original.invoices_count}</span>,
+        },
+        {
+            id: 'financial',
+            header: t('Finansial'),
+            cell: ({ row }) => {
+                const client = row.original;
+                return (
+                    <div>
+                        <div className="text-xs text-ob-ink-3">{t('Total')}</div>
+                        <div className="font-medium text-ob-ink text-xs">{formatCurrency(client.total_invoice_amount)}</div>
+                        <div className="text-xs text-ob-late">{t('Sisa tagihan {{amount}}', { amount: formatCurrency(client.total_invoice_amount - client.paid_invoice_amount) })}</div>
+                    </div>
+                );
+            },
+        },
+        {
+            id: 'actions',
+            header: t('Aksi'),
+            cell: ({ row }) => (
+                <div className="flex items-center justify-end gap-1">
+                    <Button variant="ghost" size="icon-sm" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(row.original)} />
+                    <Button variant="ghost" size="icon-sm" icon={<Trash2 className="h-3.5 w-3.5 text-ob-late" />} onClick={() => setDeleteTarget(row.original)} />
+                </div>
+            ),
+        },
+    ];
+
     return (
         <>
             <Head title={t('Klien', { context: 'menu' })} />
@@ -437,13 +494,15 @@ export default function ClientsIndex() {
                                 className={search ? 'pr-8' : ''}
                             />
                             {search && (
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size={null}
                                     onClick={() => { setSearch(''); applyFilters({ search: '' }); }}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-400 hover:text-dark-600"
+                                    className="absolute right-3 top-1/2 h-auto -translate-y-1/2 rounded p-0 text-ob-ink-3 hover:bg-transparent hover:text-ob-ink-2"
                                 >
                                     <X className="h-3.5 w-3.5" />
-                                </button>
+                                </Button>
                             )}
                         </div>
 
@@ -472,95 +531,28 @@ export default function ClientsIndex() {
                         {activeFilters > 0 && (
                             <Badge variant="blue">{t('{{count}} filter aktif', { count: activeFilters })}</Badge>
                         )}
-                        <span className="text-sm text-dark-500 dark:text-dark-400">
+                        <span className="text-sm text-ob-ink-2">
                             {t('{{from}}–{{to}} dari {{count}} klien', { from: clients.from ?? 0, to: clients.to ?? 0, count: clients.total })}
                         </span>
                         {activeFilters > 0 && (
-                            <button
+                            <Button
+                                variant="link"
+                                size={null}
                                 onClick={() => { setSearch(''); setTypeFilter(''); setStatusFilter(''); applyFilters({ search: '', type: '', status: '' }); }}
-                                className="text-xs text-primary-600 hover:text-primary-700 dark:text-primary-400"
+                                className="text-xs"
                             >
                                 {t('Hapus filter')}
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </div>
 
                 {/* Table */}
-                <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
-                                <tr>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Nama')}</th>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Tipe')}</th>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Kontak')}</th>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Status')}</th>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Invoice')}</th>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Finansial')}</th>
-                                    <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Aksi')}</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
-                                {clients.data.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={7} className="px-4 py-12 text-center text-dark-400 dark:text-dark-500">
-                                            <Users className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                                            <p>{t('Belum ada klien')}</p>
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    clients.data.map((client) => (
-                                        <tr key={client.id} className="hover:bg-secondary-50/80 dark:hover:bg-dark-800/50 transition-colors cursor-pointer">
-                                            {/* max-w + wrap-break-word: nama tanpa spasi (uji batas 255 karakter)
-                                                melebarkan tabel sampai kolom lain terdorong keluar layar. */}
-                                            <td className="px-3 py-3 align-middle max-w-xs">
-                                                <div className="font-medium text-dark-900 dark:text-dark-50 wrap-break-word">
-                                                    {client.name}
-                                                    <span className="ml-2 rounded bg-secondary-100 px-1.5 py-0.5 align-middle font-mono text-[11px] font-normal text-dark-500 dark:bg-dark-700 dark:text-dark-300">
-                                                        <span className="sr-only">{client.alias ? t('Alias di nomor invoice:') : t('Inisial di nomor invoice:')}{' '}</span>
-                                                        {client.invoice_code}
-                                                    </span>
-                                                </div>
-                                                {client.NPWP && <div className="text-xs text-dark-400 dark:text-dark-500 wrap-break-word">{client.NPWP}</div>}
-                                            </td>
-                                            <td className="px-3 py-3 align-middle">
-                                                <Badge variant={client.type === 'company' ? 'purple' : 'blue'}>
-                                                    {client.type === 'company' ? t('Perusahaan') : t('Individu')}
-                                                </Badge>
-                                            </td>
-                                            <td className="px-3 py-3 align-middle text-dark-600 dark:text-dark-400">
-                                                {client.person_in_charge && <div>{client.person_in_charge}</div>}
-                                                {client.email && <div className="text-xs">{client.email}</div>}
-                                            </td>
-                                            <td className="px-3 py-3 align-middle">
-                                                <Badge variant={client.status === 'Active' ? 'green' : 'zinc'}>
-                                                    {client.status === 'Active' ? t('Aktif') : t('Tidak Aktif')}
-                                                </Badge>
-                                            </td>
-                                            <td className="px-3 py-3 align-middle text-dark-600 dark:text-dark-400">
-                                                {client.invoices_count}
-                                            </td>
-                                            <td className="px-3 py-3 align-middle">
-                                                <div className="text-xs text-dark-400 dark:text-dark-500">{t('Total')}</div>
-                                                <div className="font-medium text-dark-900 dark:text-dark-50 text-xs">{formatCurrency(client.total_invoice_amount)}</div>
-                                                <div className="text-xs text-red-500">{t('Sisa tagihan {{amount}}', { amount: formatCurrency(client.total_invoice_amount - client.paid_invoice_amount) })}</div>
-                                            </td>
-                                            <td className="px-3 py-3 align-middle">
-                                                <div className="flex items-center justify-end gap-1">
-                                                    <Button variant="ghost" size="icon-sm" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(client)} />
-                                                    <Button variant="ghost" size="icon-sm" icon={<Trash2 className="h-3.5 w-3.5 text-red-500" />} onClick={() => setDeleteTarget(client)} />
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                <div className="rounded-3xl border border-ob-line bg-ob-card overflow-hidden">
+                    <DataTable columns={columns} data={clients.data} emptyMessage={t('Belum ada klien')} className="space-y-0 px-2" />
 
                     {/* Pagination */}
-                    <div className="px-4 py-3 border-t border-secondary-200 dark:border-dark-600">
+                    <div className="px-4 py-3 border-t border-ob-line">
                         <Pagination
                             meta={{
                                 current_page: clients.current_page,

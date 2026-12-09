@@ -64,8 +64,9 @@ export function InvoicePaper({ src, zoom = 'fit', stale, title, className }: Inv
 
     return (
         <div ref={boxRef} className={cn('relative w-full min-w-0', className)} style={{ height }}>
-            {layers.length === 0 && <div className="absolute inset-0 animate-pulse rounded-md bg-white/80" />}
+            {layers.length === 0 && <div className="absolute inset-0 animate-pulse rounded-lg bg-ob-chip" />}
             {layers.map((layer, i) => (
+                // desain-abaikan: title pada iframe = nama aksesibel bingkai, bukan tooltip
                 <iframe
                     key={`${layer.src}${hash}`}
                     title={title ?? t('Pratinjau invoice')}
@@ -74,7 +75,7 @@ export function InvoicePaper({ src, zoom = 'fit', stale, title, className }: Inv
                     tabIndex={i === layers.length - 1 ? 0 : -1}
                     aria-hidden={!layer.ready && i !== 0}
                     className={cn(
-                        'absolute inset-0 h-full w-full rounded-md border-0 bg-white transition-opacity duration-200',
+                        'absolute inset-0 h-full w-full rounded-lg border-0 bg-ob-card transition-opacity duration-200',
                         layer.ready ? 'opacity-100' : i === 0 ? 'opacity-100' : 'pointer-events-none opacity-0',
                         stale && layer.ready && 'opacity-60',
                     )}
