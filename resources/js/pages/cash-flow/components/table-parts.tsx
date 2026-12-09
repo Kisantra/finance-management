@@ -1,5 +1,6 @@
 import { ArrowUpDown } from 'lucide-react';
 import * as React from 'react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 
@@ -39,17 +40,19 @@ export function SortableTh({ label, column, current, direction, onSort, align = 
             aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}
             className={cn(TH, align === 'right' ? 'text-right' : 'text-left', className)}
         >
-            <button
+            <Button
+                variant={null}
+                size={null}
                 type="button"
                 onClick={() => onSort(column)}
                 className={cn(
-                    'inline-flex items-center gap-1 rounded-md transition-colors duration-150 hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
+                    'gap-1 rounded-lg text-xs font-medium transition-colors duration-150 hover:text-ob-ink',
                     active && 'text-ob-ink',
                 )}
             >
                 {label}
                 <ArrowUpDown className={cn('h-3 w-3', active ? 'opacity-100' : 'opacity-40')} aria-hidden="true" />
-            </button>
+            </Button>
         </th>
     );
 }

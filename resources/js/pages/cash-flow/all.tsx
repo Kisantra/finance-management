@@ -323,6 +323,7 @@ export default function CashFlowAll({
                         />
                     ) : (
                         <div className={TABLE_SCROLL}>
+                            {/* desain-abaikan: tabel kustom (kepala terurut berfokus papan ketik, baris dapat dibuka); DataTable belum mendukung */}
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className={HEAD_ROW}>
@@ -371,16 +372,18 @@ export default function CashFlowAll({
                                                 </td>
                                                 <td className="px-3 py-3 align-top">
                                                     {/* Baris <tr> tidak terjangkau Tab; tombol ini jalan masuk papan ketik ke rincian. */}
-                                                    <button
+                                                    <Button
+                                                        variant={null}
+                                                        size={null}
                                                         type="button"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             open();
                                                         }}
-                                                        className="block max-w-72 truncate rounded-md text-left font-medium text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
+                                                        className="block max-w-72 truncate rounded-lg text-left font-medium text-ob-ink"
                                                     >
                                                         {(isPayment ? row.client_name : row.description) || '—'}
-                                                    </button>
+                                                    </Button>
                                                     <span className="flex min-w-0 items-center gap-1 text-xs text-ob-ink-3">
                                                         <span className="shrink-0 sm:hidden">{formatDate(row.date)} ·</span>
                                                         {isPayment && <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />}

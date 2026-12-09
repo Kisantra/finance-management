@@ -281,11 +281,11 @@ function TransactionEditContent({ data, form, setData, errors, processing, categ
 
     const isIncome = data.kind === 'income';
     const accentRing = isIncome
-        ? 'bg-green-50 dark:bg-green-900/20'
-        : 'bg-red-50 dark:bg-red-900/20';
+        ? 'bg-ob-pos/12'
+        : 'bg-ob-neg/12';
     const accentIcon = isIncome
-        ? 'text-green-600 dark:text-green-400'
-        : 'text-red-600 dark:text-red-400';
+        ? 'text-ob-pos'
+        : 'text-ob-neg';
 
     const handleCategoryAdded = (result: QuickAddCategoryResult) => {
         onCategoryAdded(result);
@@ -314,10 +314,10 @@ function TransactionEditContent({ data, form, setData, errors, processing, categ
                             : <ArrowUpRight className={cn('w-6 h-6', accentIcon)} />}
                     </div>
                     <div>
-                        <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                        <DialogTitle className="text-xl font-bold text-ob-ink">
                             {isIncome ? t('Ubah Pemasukan') : t('Ubah Pengeluaran')}
                         </DialogTitle>
-                        <p className="text-sm text-dark-500 dark:text-dark-400 mt-0.5">
+                        <p className="text-sm text-ob-ink-3 mt-0.5">
                             ID #{data.id}
                         </p>
                     </div>
@@ -429,18 +429,18 @@ function TransactionReadOnlyContent({ data, onClose }: { data: TransactionDialog
         <>
             <DialogHeader>
                 <div className="flex items-center gap-4 py-2">
-                    <div className={cn('h-12 w-12 rounded-xl flex items-center justify-center shrink-0', isIncome ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20')}>
+                    <div className={cn('h-12 w-12 rounded-lg flex items-center justify-center shrink-0', isIncome ? 'bg-ob-pos/12' : 'bg-ob-neg/12')}>
                         {isIncome
-                            ? <ArrowDownLeft className="w-6 h-6 text-green-600 dark:text-green-400" />
-                            : <ArrowUpRight className="w-6 h-6 text-red-600 dark:text-red-400" />}
+                            ? <ArrowDownLeft className="w-6 h-6 text-ob-pos" />
+                            : <ArrowUpRight className="w-6 h-6 text-ob-neg" />}
                     </div>
                     <div>
-                        <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                        <DialogTitle className="text-xl font-bold text-ob-ink">
                             {data.is_adjustment
                                 ? t('Rincian Penyesuaian Saldo')
                                 : isIncome ? t('Rincian Pemasukan') : t('Rincian Pengeluaran')}
                         </DialogTitle>
-                        <p className="text-sm text-dark-500 dark:text-dark-400 mt-0.5">ID #{data.id}</p>
+                        <p className="text-sm text-ob-ink-3 mt-0.5">ID #{data.id}</p>
                     </div>
                 </div>
             </DialogHeader>
@@ -448,7 +448,7 @@ function TransactionReadOnlyContent({ data, onClose }: { data: TransactionDialog
             <div className="px-6 py-5 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                     <DetailField label={t('Jumlah')}>
-                        <span className={cn('text-lg font-bold', isIncome ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
+                        <span className={cn('text-lg font-bold', isIncome ? 'text-ob-pos' : 'text-ob-neg')}>
                             {isIncome ? '+' : '−'}{formatCurrency(data.amount)}
                         </span>
                     </DetailField>
@@ -474,7 +474,7 @@ function TransactionReadOnlyContent({ data, onClose }: { data: TransactionDialog
                         href={data.attachment_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm text-primary-600 dark:text-primary-400 hover:underline"
+                        className="inline-flex items-center gap-1.5 text-sm text-ob-act hover:underline"
                     >
                         <Paperclip className="w-3.5 h-3.5" />
                         {data.attachment_name ?? t('Lihat Lampiran')}
@@ -505,15 +505,15 @@ function PaymentDetailContent({ data, onClose }: PaymentDetailProps) {
         <>
             <DialogHeader>
                 <div className="flex items-center gap-4 py-2">
-                    <div className="h-12 w-12 rounded-xl flex items-center justify-center shrink-0 bg-blue-50 dark:bg-blue-900/20">
-                        <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                    <div className="h-12 w-12 rounded-lg flex items-center justify-center shrink-0 bg-ob-act/12">
+                        <FileText className="w-6 h-6 text-ob-act" />
                     </div>
                     <div>
-                        <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                        <DialogTitle className="text-xl font-bold text-ob-ink">
                             {t('Detail Pembayaran Invoice')}
                         </DialogTitle>
                         {data.invoice_number && (
-                            <p className="text-sm font-mono text-dark-500 dark:text-dark-400 mt-0.5">
+                            <p className="text-sm font-mono text-ob-ink-3 mt-0.5">
                                 {data.invoice_number}
                             </p>
                         )}
@@ -524,7 +524,7 @@ function PaymentDetailContent({ data, onClose }: PaymentDetailProps) {
             <div className="px-6 py-5 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                     <DetailField label={t('Jumlah')}>
-                        <span className="text-lg font-bold text-green-600 dark:text-green-400">
+                        <span className="text-lg font-bold text-ob-pos">
                             +{formatCurrency(data.amount)}
                         </span>
                     </DetailField>
@@ -546,7 +546,7 @@ function PaymentDetailContent({ data, onClose }: PaymentDetailProps) {
                             href={data.attachment_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sm text-primary-600 dark:text-primary-400 hover:underline"
+                            className="inline-flex items-center gap-1.5 text-sm text-ob-act hover:underline"
                         >
                             <Paperclip className="w-3.5 h-3.5" />
                             {data.attachment_name ?? t('Lihat Lampiran')}
@@ -559,8 +559,8 @@ function PaymentDetailContent({ data, onClose }: PaymentDetailProps) {
                     caption={t('Jurnal otomatis dari rekening & invoice (titipan pajak dulu, lalu PPN) · belum buku besar')}
                 />
 
-                <div className="rounded-lg bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-900/30 px-4 py-3">
-                    <p className="text-xs text-blue-700 dark:text-blue-300">
+                <div className="rounded-lg bg-ob-act/12 border border-ob-act/30 px-4 py-3">
+                    <p className="text-xs text-ob-act">
                         {t('Pembayaran ini terhubung dengan invoice. Untuk mengubahnya, buka halaman Invoice.')}
                     </p>
                 </div>
@@ -603,15 +603,15 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
         <>
             <DialogHeader>
                 <div className="flex items-center gap-4 py-2">
-                    <div className="h-12 w-12 rounded-xl flex items-center justify-center shrink-0 bg-purple-50 dark:bg-purple-900/20">
-                        <ArrowLeftRight className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                    <div className="h-12 w-12 rounded-lg flex items-center justify-center shrink-0 bg-ob-chip">
+                        <ArrowLeftRight className="w-6 h-6 text-ob-ink-2" />
                     </div>
                     <div>
-                        <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                        <DialogTitle className="text-xl font-bold text-ob-ink">
                             {t('Detail Transfer')}
                         </DialogTitle>
                         {data.reference_number && (
-                            <p className="text-xs font-mono text-dark-400 dark:text-dark-500 mt-0.5">
+                            <p className="text-xs font-mono text-ob-ink-3 mt-0.5">
                                 {data.reference_number}
                             </p>
                         )}
@@ -626,7 +626,7 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
                         account={data.from_account}
                         tone="red"
                     />
-                    <ArrowRight className="w-4 h-4 text-purple-400 shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-ob-ink-2 shrink-0" />
                     <AccountChip
                         account={data.to_account}
                         tone="green"
@@ -654,7 +654,7 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
                         href={data.attachment_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm text-primary-600 dark:text-primary-400 hover:underline"
+                        className="inline-flex items-center gap-1.5 text-sm text-ob-act hover:underline"
                     >
                         <Paperclip className="w-3.5 h-3.5" />
                         {data.attachment_name ?? t('Lihat Lampiran')}
@@ -664,8 +664,8 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
 
             {can('edit transfer') && (
             <form id="transfer-edit-form" onSubmit={onSubmit} className="px-6 pb-5">
-                <div className="rounded-xl border border-secondary-200 dark:border-dark-600 p-4 space-y-4">
-                    <p className="text-xs font-semibold text-dark-500 dark:text-dark-400 uppercase tracking-wide">
+                <div className="rounded-2xl border border-ob-line bg-ob-inner p-4 space-y-4">
+                    <p className="text-xs font-semibold text-ob-ink-3 uppercase tracking-wide">
                         {t('Ubah Transfer')}
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -700,7 +700,7 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
                             error={errors.description}
                         />
                     </div>
-                    <p className="text-xs text-dark-500 dark:text-dark-400">
+                    <p className="text-xs text-ob-ink-3">
                         {paired
                             ? t('Rekening asal dan tujuan tidak bisa diubah. Salah rekening? Hapus transfer ini lalu catat ulang.')
                             : t('Pasangan transfer ini tidak lengkap, jadi jumlah dan biaya admin tidak bisa diubah. Tanggal dan deskripsi tetap bisa. Salah rekening? Hapus transfer ini lalu catat ulang.')}
@@ -734,21 +734,21 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
 function DetailField({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <div>
-            <p className="text-xs text-dark-500 dark:text-dark-400 mb-1">{label}</p>
-            <div className="text-sm font-medium text-dark-900 dark:text-dark-50">{children}</div>
+            <p className="text-xs text-ob-ink-3 mb-1">{label}</p>
+            <div className="text-sm font-medium text-ob-ink">{children}</div>
         </div>
     );
 }
 
 function SumStat({ label, value, color }: { label: string; value: number; color: 'purple' | 'red' | 'zinc' }) {
     const colorMap = {
-        purple: 'text-purple-600 dark:text-purple-400',
-        red: 'text-red-600 dark:text-red-400',
-        zinc: 'text-dark-600 dark:text-dark-400',
+        purple: 'text-ob-ink-2',
+        red: 'text-ob-neg',
+        zinc: 'text-ob-ink-2',
     };
     return (
-        <div className="rounded-lg bg-secondary-50 dark:bg-dark-800 px-3 py-2.5">
-            <p className="text-xs text-dark-400 dark:text-dark-500 mb-1">{label}</p>
+        <div className="rounded-lg bg-ob-inner px-3 py-2.5">
+            <p className="text-xs text-ob-ink-3 mb-1">{label}</p>
             <p className={cn('text-sm font-bold tabular-nums', colorMap[color])}>
                 {formatCurrency(value)}
             </p>
@@ -758,14 +758,14 @@ function SumStat({ label, value, color }: { label: string; value: number; color:
 
 function AccountChip({ account, tone }: { account: { account_name: string; bank_name: string } | null; tone: 'red' | 'green' }) {
     const toneMap = {
-        red: 'border-red-200 dark:border-red-900/40 bg-red-50/60 dark:bg-red-900/10 text-red-700 dark:text-red-300',
-        green: 'border-green-200 dark:border-green-900/40 bg-green-50/60 dark:bg-green-900/10 text-green-700 dark:text-green-300',
+        red: 'border-ob-neg/30 bg-ob-neg/12 text-ob-neg',
+        green: 'border-ob-pos/30 bg-ob-pos/12 text-ob-pos',
     };
     if (!account) {
-        return <span className="text-xs text-dark-400 italic">{t('tidak diketahui')}</span>;
+        return <span className="text-xs text-ob-ink-3 italic">{t('tidak diketahui')}</span>;
     }
     return (
-        <div className={cn('inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs min-w-0 max-w-48', toneMap[tone])}>
+        <div className={cn('inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs min-w-0 max-w-48', toneMap[tone])}>
             <Building2 className="w-3 h-3 shrink-0" />
             <span className="truncate font-medium">{account.account_name}</span>
         </div>

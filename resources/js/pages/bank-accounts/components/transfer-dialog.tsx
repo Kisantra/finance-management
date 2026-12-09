@@ -141,14 +141,14 @@ export function TransferDialog({ open, onOpenChange, accounts, fromAccountId, pr
             <DialogContent size="3xl">
                 <DialogHeader>
                     <div className="flex items-center gap-4 py-2">
-                        <div className="h-12 w-12 rounded-xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center shrink-0">
-                            <ArrowLeftRight className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                        <div className="h-12 w-12 rounded-lg bg-ob-chip flex items-center justify-center shrink-0">
+                            <ArrowLeftRight className="w-6 h-6 text-ob-ink-2" />
                         </div>
                         <div>
-                            <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                            <DialogTitle className="text-xl font-bold text-ob-ink">
                                 {t('Transfer Antar Rekening')}
                             </DialogTitle>
-                            <p className="text-sm text-dark-600 dark:text-dark-400 mt-0.5">
+                            <p className="text-sm text-ob-ink-2 mt-0.5">
                                 {t('Pindahkan dana antar rekening Anda.')}
                             </p>
                         </div>
@@ -158,9 +158,9 @@ export function TransferDialog({ open, onOpenChange, accounts, fromAccountId, pr
                 <form id="transfer-form" onSubmit={handleSubmit} className="px-6 py-5 space-y-5">
                     {/* Flow visualization */}
                     {(fromAccount || toAccount) && (
-                        <div className="flex items-center gap-3 p-3 rounded-xl bg-purple-50/50 dark:bg-purple-900/10 border border-purple-100 dark:border-purple-900/30">
+                        <div className="flex items-center gap-3 p-3 rounded-2xl bg-ob-inner border border-ob-line">
                             <FlowChip account={fromAccount} label={t('Dari')} tone="red" />
-                            <ArrowLeftRight className="w-4 h-4 text-purple-500 shrink-0" />
+                            <ArrowLeftRight className="w-4 h-4 text-ob-ink-2 shrink-0" />
                             <FlowChip account={toAccount} label={t('Ke')} tone="green" />
                         </div>
                     )}
@@ -245,7 +245,7 @@ export function TransferDialog({ open, onOpenChange, accounts, fromAccountId, pr
                     </div>
 
                     {/* Summary */}
-                    <div className="pt-4 border-t border-secondary-200 dark:border-dark-600">
+                    <div className="pt-4 border-t border-ob-line">
                         <div className="grid grid-cols-3 gap-3 text-center text-xs">
                             <SumStat label={t('Jumlah')} value={data.amount} />
                             <SumStat label={t('Biaya Admin')} value={data.admin_fee} />
@@ -276,7 +276,7 @@ export function TransferDialog({ open, onOpenChange, accounts, fromAccountId, pr
                         form="transfer-form"
                         loading={processing}
                         variant="primary"
-                        className="w-full sm:w-auto order-1 sm:order-2 bg-purple-600 hover:bg-purple-700"
+                        className="w-full sm:w-auto order-1 sm:order-2"
                     >
                         {t('Lakukan Transfer')}
                     </Button>
@@ -288,17 +288,17 @@ export function TransferDialog({ open, onOpenChange, accounts, fromAccountId, pr
 
 function FlowChip({ account, label, tone }: { account?: AccountPickerItem; label: string; tone: 'red' | 'green' }) {
     const toneMap = {
-        red: 'border-red-200 dark:border-red-900/40 bg-red-50/60 dark:bg-red-900/10',
-        green: 'border-green-200 dark:border-green-900/40 bg-green-50/60 dark:bg-green-900/10',
+        red: 'border-ob-neg/30 bg-ob-neg/12',
+        green: 'border-ob-pos/30 bg-ob-pos/12',
     };
     return (
         <div className={`flex-1 min-w-0 px-3 py-2 rounded-lg border ${toneMap[tone]}`}>
-            <p className="text-[10px] uppercase tracking-wide text-dark-500 dark:text-dark-400 font-semibold">{label}</p>
-            <p className="text-sm font-semibold text-dark-900 dark:text-dark-50 truncate">
+            <p className="text-[10px] uppercase tracking-wide text-ob-ink-3 font-semibold">{label}</p>
+            <p className="text-sm font-semibold text-ob-ink truncate">
                 {account ? account.account_name : t('Belum dipilih')}
             </p>
             {account && (
-                <p className="text-xs text-dark-500 dark:text-dark-400 truncate">{bankNameLabel(account.bank_name, account.type)}</p>
+                <p className="text-xs text-ob-ink-3 truncate">{bankNameLabel(account.bank_name, account.type)}</p>
             )}
         </div>
     );
@@ -307,8 +307,8 @@ function FlowChip({ account, label, tone }: { account?: AccountPickerItem; label
 function SumStat({ label, value, bold }: { label: string; value: number; bold?: boolean }) {
     return (
         <div>
-            <p className="text-dark-500 dark:text-dark-400">{label}</p>
-            <p className={`tabular-nums mt-1 ${bold ? 'text-sm font-bold text-dark-900 dark:text-dark-50' : 'text-sm text-dark-700 dark:text-dark-300'}`}>
+            <p className="text-ob-ink-3">{label}</p>
+            <p className={`tabular-nums mt-1 ${bold ? 'text-sm font-bold text-ob-ink' : 'text-sm text-ob-ink-2'}`}>
                 Rp {value.toLocaleString('id-ID')}
             </p>
         </div>
