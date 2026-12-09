@@ -262,19 +262,20 @@ export default function InvoiceNumberingSettings({ settings, defaults, tokens, p
                                 {tokens.map(({ token, label }) => {
                                     const used = usedTokens.includes(token);
                                     return (
-                                        <button
+                                        <Button
+                                            variant="outline"
                                             key={token}
                                             type="button"
                                             onClick={() => insertToken(token)}
                                             aria-label={t('Sisipkan {{token}}: {{label}}', { token: `{${token}}`, label })}
                                             className={cn(
-                                                'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
-                                                used ? 'border-ob-act-fill/40 bg-ob-act-fill/10' : 'border-ob-line bg-ob-inner hover:bg-ob-hover',
+                                                'h-auto gap-2 px-3 py-1.5 text-[13px] font-normal',
+                                                used ? 'border-ob-act-fill/40 bg-ob-act-fill/10 hover:bg-ob-act-fill/15' : 'bg-ob-inner',
                                             )}
                                         >
                                             <code className="font-mono text-xs font-semibold text-ob-ink">{`{${token}}`}</code>
                                             <span className="text-ob-ink-2">{label}</span>
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
@@ -345,7 +346,7 @@ export default function InvoiceNumberingSettings({ settings, defaults, tokens, p
                                         ? '—'
                                         : segments.map((segment, i) =>
                                               segment.token ? (
-                                                  <span key={i} className="rounded-md bg-ob-act-fill/12 px-0.5 text-ob-act">
+                                                  <span key={i} className="rounded-lg bg-ob-act-fill/12 px-0.5 text-ob-act">
                                                       {segment.text}
                                                   </span>
                                               ) : (

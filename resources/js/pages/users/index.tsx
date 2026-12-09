@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -30,7 +31,12 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { DataTable, type ColumnDef } from '@/components/shared/data-table';
 import { EmptyState } from '@/components/shared/empty-state';
 import { FormSection } from '@/components/shared/form-section';
 import { PageHeader } from '@/components/shared/page-header';
@@ -227,21 +233,21 @@ function UserFormDialog({
                                 className={cn(
                                     'h-12 w-12 rounded-xl flex items-center justify-center shrink-0',
                                     mode === 'create'
-                                        ? 'bg-green-50 dark:bg-green-900/20'
-                                        : 'bg-blue-50 dark:bg-blue-900/20',
+                                        ? 'bg-ob-pos/12'
+                                        : 'bg-ob-act/12',
                                 )}
                             >
                                 {mode === 'create' ? (
-                                    <UserPlus className="w-6 h-6 text-green-600 dark:text-green-400" />
+                                    <UserPlus className="w-6 h-6 text-ob-pos" />
                                 ) : (
-                                    <Pencil className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                                    <Pencil className="w-6 h-6 text-ob-act" />
                                 )}
                             </div>
                             <div>
-                                <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                                <DialogTitle className="text-xl font-bold text-ob-ink">
                                     {mode === 'create' ? t('Tambah Pengguna') : t('Ubah Pengguna')}
                                 </DialogTitle>
-                                <p className="text-sm text-dark-500 dark:text-dark-400">
+                                <p className="text-sm text-ob-ink-3">
                                     {mode === 'create'
                                         ? t('Buat akun pengguna baru dengan peran tertentu')
                                         : t('Perbarui informasi pengguna dan peran akses')}
@@ -282,31 +288,16 @@ function UserFormDialog({
                                     placeholder="08xx-xxxx-xxxx"
                                 />
 
-                                <div className="space-y-1.5">
-                                    <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">
-                                        {t('Status *')}
-                                    </label>
-                                    <div className="flex gap-3">
-                                        {(['active', 'inactive'] as const).map((s) => (
-                                            <button
-                                                key={s}
-                                                type="button"
-                                                onClick={() => setData('status', s)}
-                                                className={cn(
-                                                    'flex-1 h-9 rounded-lg border text-sm font-medium transition-colors',
-                                                    data.status === s
-                                                        ? s === 'active'
-                                                            ? 'bg-green-50 dark:bg-green-900/20 border-green-500 text-green-700 dark:text-green-300'
-                                                            : 'bg-red-50 dark:bg-red-900/20 border-red-500 text-red-700 dark:text-red-300'
-                                                        : 'border-secondary-300 dark:border-dark-600 text-dark-600 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700',
-                                                )}
-                                            >
-                                                {s === 'active' ? t('Aktif') : t('Tidak Aktif')}
-                                            </button>
-                                        ))}
-                                    </div>
-                                    {errors.status && <p className="text-xs text-red-600 dark:text-red-400">{errors.status}</p>}
-                                </div>
+                                <SegmentedControl
+                                    label={t('Status *')}
+                                    value={data.status}
+                                    onChange={(s) => setData('status', s)}
+                                    options={[
+                                        { value: 'active' as const, label: t('Aktif'), activeClassName: 'bg-ob-pos/12 font-semibold text-ob-pos' },
+                                        { value: 'inactive' as const, label: t('Tidak Aktif'), activeClassName: 'bg-ob-late/12 font-semibold text-ob-late' },
+                                    ]}
+                                    error={errors.status}
+                                />
                             </FormSection>
 
                             {/* Right column */}
@@ -319,9 +310,9 @@ function UserFormDialog({
                                 }
                             >
                                 <div className="space-y-1.5">
-                                    <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">
+                                    <Label className="mb-1.5 block">
                                         {t('Peran *')}
-                                    </label>
+                                    </Label>
                                     <Combobox
                                         options={roleOptionsLabeled}
                                         value={data.role || null}
@@ -329,7 +320,7 @@ function UserFormDialog({
                                         placeholder={t('Pilih peran pengguna')}
                                         emptyText={t('Peran tidak ditemukan')}
                                     />
-                                    {errors.role && <p className="text-xs text-red-600 dark:text-red-400">{errors.role}</p>}
+                                    {errors.role && <p className="text-xs text-ob-late">{errors.role}</p>}
                                 </div>
 
                                 {/*
@@ -344,20 +335,20 @@ function UserFormDialog({
                                  */}
                                 {companyOptions.length > 1 && (
                                     <div className="space-y-1.5">
-                                        <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">
+                                        <Label className="mb-1.5 block">
                                             {t('Perusahaan *')}
-                                        </label>
-                                        <p className="text-xs text-dark-500 dark:text-dark-400">
+                                        </Label>
+                                        <p className="text-xs text-ob-ink-2">
                                             {t('Peran di atas berlaku di setiap perusahaan yang dipilih.')}
                                         </p>
-                                        <div className="space-y-1 rounded-xl border border-secondary-200 p-3 dark:border-dark-600">
+                                        <div className="space-y-1 rounded-xl border border-ob-line p-3">
                                             {companyOptions.map((c) => {
                                                 const dipilih = data.companies.includes(c.value);
 
                                                 return (
-                                                    <label
+                                                    <Label
                                                         key={c.value}
-                                                        className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 hover:bg-secondary-50 dark:hover:bg-dark-600"
+                                                        className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 leading-normal hover:bg-ob-hover"
                                                     >
                                                         <Checkbox
                                                             checked={dipilih}
@@ -370,21 +361,21 @@ function UserFormDialog({
                                                                 )
                                                             }
                                                         />
-                                                        <span className="text-sm text-dark-900 dark:text-dark-300">{c.label}</span>
-                                                    </label>
+                                                        <span className="text-sm text-ob-ink">{c.label}</span>
+                                                    </Label>
                                                 );
                                             })}
                                         </div>
                                         {errors.companies && (
-                                            <p className="text-xs text-red-600 dark:text-red-400">{errors.companies}</p>
+                                            <p className="text-xs text-ob-late">{errors.companies}</p>
                                         )}
                                     </div>
                                 )}
 
                                 <div className="space-y-1.5">
-                                    <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">
+                                    <Label className="mb-1.5 block">
                                         {mode === 'create' ? t('Kata Sandi *') : t('Kata Sandi')}
-                                    </label>
+                                    </Label>
                                     <div className="relative">
                                         <Input
                                             type={showPassword ? 'text' : 'password'}
@@ -394,21 +385,22 @@ function UserFormDialog({
                                             placeholder={mode === 'create' ? t('Minimal 8 karakter') : t('Kosongkan jika tidak diubah')}
                                             autoComplete="new-password"
                                         />
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
                                             onClick={() => setShowPassword(!showPassword)}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-400 hover:text-dark-600 dark:hover:text-dark-200"
+                                            className="absolute right-2 top-1/2 h-7 w-7 -translate-y-1/2 p-0 text-ob-ink-3 hover:text-ob-ink"
                                             tabIndex={-1}
                                         >
                                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">
+                                    <Label className="mb-1.5 block">
                                         {mode === 'create' ? t('Konfirmasi Kata Sandi *') : t('Konfirmasi Kata Sandi')}
-                                    </label>
+                                    </Label>
                                     <div className="relative">
                                         <Input
                                             type={showPasswordConfirm ? 'text' : 'password'}
@@ -417,19 +409,20 @@ function UserFormDialog({
                                             placeholder={t('Ulangi kata sandi')}
                                             autoComplete="new-password"
                                         />
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
                                             onClick={() => setShowPasswordConfirm(!showPasswordConfirm)}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-400 hover:text-dark-600 dark:hover:text-dark-200"
+                                            className="absolute right-2 top-1/2 h-7 w-7 -translate-y-1/2 p-0 text-ob-ink-3 hover:text-ob-ink"
                                             tabIndex={-1}
                                         >
                                             {showPasswordConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
 
-                                <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-zinc-50 dark:bg-dark-800/50 p-3">
-                                    <p className="text-xs text-dark-500 dark:text-dark-400 leading-relaxed">
+                                <div className="rounded-2xl border border-ob-line bg-ob-inner p-3">
+                                    <p className="text-xs text-ob-ink-2 leading-relaxed">
                                         {t('Pengguna baru otomatis terverifikasi email-nya dan dapat langsung masuk ke sistem.')}
                                     </p>
                                 </div>
@@ -471,14 +464,9 @@ function UserAvatar({ initials, size = 'md' }: { initials: string; size?: 'sm' |
         lg: 'h-12 w-12 text-base',
     };
     return (
-        <div
-            className={cn(
-                'rounded-full bg-linear-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-semibold shrink-0',
-                sizeMap[size],
-            )}
-        >
-            {initials}
-        </div>
+        <Avatar className={sizeMap[size]}>
+            <AvatarFallback className="text-[length:inherit] font-semibold">{initials}</AvatarFallback>
+        </Avatar>
     );
 }
 
@@ -591,6 +579,155 @@ export default function UsersIndex() {
     const selectableCount = users.data.filter((u) => !u.is_current).length;
     const allSelected = selectableCount > 0 && selected.length === selectableCount;
 
+    const columns: ColumnDef<UserRow, unknown>[] = [
+        ...(canManage
+            ? [
+                  {
+                      id: 'select',
+                      header: () => (
+                          <Checkbox
+                              checked={allSelected}
+                              onCheckedChange={toggleAll}
+                              disabled={selectableCount === 0}
+                              aria-label={t('Pilih semua baris')}
+                          />
+                      ),
+                      cell: ({ row }: { row: { original: UserRow } }) => (
+                          <Checkbox
+                              checked={selected.includes(row.original.id)}
+                              onCheckedChange={() => toggleOne(row.original.id)}
+                              disabled={row.original.is_current}
+                              aria-label={t('Pilih baris')}
+                          />
+                      ),
+                  } as ColumnDef<UserRow, unknown>,
+              ]
+            : []),
+        {
+            id: 'user',
+            header: t('Pengguna'),
+            cell: ({ row }) => {
+                const user = row.original;
+                return (
+                    <div className="flex items-center gap-3">
+                        <UserAvatar initials={user.initials} />
+                        <div className="min-w-0">
+                            <div className="font-medium text-ob-ink flex items-center gap-2">
+                                {user.name}
+                                {user.is_current && (
+                                    <Badge variant="zinc" className="text-[10px] px-1.5 py-0.5">{t('Anda')}</Badge>
+                                )}
+                            </div>
+                            <div className="text-xs text-ob-ink-2 truncate">{user.email}</div>
+                            {/* Hanya ditampilkan bila orang ini memang bekerja di lebih
+                                dari satu perusahaan — selain itu cuma menambah bising. */}
+                            {user.companies.length > 1 && (
+                                <div className="mt-1 flex flex-wrap gap-1">
+                                    {user.companies.map((c) => (
+                                        <Badge key={c.slug} variant="outline" className="text-[10px] px-1.5 py-0.5">
+                                            {c.name}
+                                        </Badge>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            },
+        },
+        {
+            id: 'contact',
+            header: t('Kontak'),
+            cell: ({ row }) =>
+                row.original.phone_number ? (
+                    <div className="flex items-center gap-1.5 text-ob-ink-2">
+                        <Phone className="w-3.5 h-3.5 text-ob-ink-3" />
+                        <span className="tabular-nums">{row.original.phone_number}</span>
+                    </div>
+                ) : (
+                    <span className="text-ob-ink-3 italic text-xs">—</span>
+                ),
+        },
+        {
+            id: 'role',
+            header: t('Peran'),
+            cell: ({ row }) => {
+                const meta = roleMeta(row.original.role);
+                return meta ? (
+                    <Badge variant={meta.variant} className="inline-flex items-center gap-1">
+                        {meta.icon}
+                        {meta.label}
+                    </Badge>
+                ) : (
+                    <span className="text-ob-ink-3 italic text-xs">{t('Tanpa peran')}</span>
+                );
+            },
+        },
+        {
+            id: 'status',
+            header: t('Status'),
+            cell: ({ row }) => (
+                <Badge variant={row.original.status === 'active' ? 'green' : 'red'}>
+                    {row.original.status === 'active' ? t('Aktif') : t('Tidak Aktif')}
+                </Badge>
+            ),
+        },
+        {
+            id: 'joined',
+            header: t('Bergabung'),
+            cell: ({ row }) => (
+                <span className="text-ob-ink-2 tabular-nums">
+                    {row.original.created_at ? formatDate(row.original.created_at) : '—'}
+                </span>
+            ),
+        },
+        ...(canManage
+            ? [
+                  {
+                      id: 'actions',
+                      header: t('Aksi'),
+                      cell: ({ row }: { row: { original: UserRow } }) => {
+                          const user = row.original;
+                          return (
+                              <TooltipProvider delayDuration={300}>
+                                  <div className="flex items-center justify-end gap-1">
+                                      <Tooltip>
+                                          <TooltipTrigger asChild>
+                                              <Button
+                                                  variant="ghost"
+                                                  size="icon"
+                                                  onClick={() => setEditingUser(user)}
+                                                  aria-label={t('Ubah pengguna')}
+                                              >
+                                                  <Pencil className="w-4 h-4 text-ob-act" />
+                                              </Button>
+                                          </TooltipTrigger>
+                                          <TooltipContent>{t('Ubah pengguna')}</TooltipContent>
+                                      </Tooltip>
+                                      {!user.is_current && (
+                                          <Tooltip>
+                                              <TooltipTrigger asChild>
+                                                  <Button
+                                                      variant="ghost"
+                                                      size="icon"
+                                                      onClick={() => setDeletingUser(user)}
+                                                      aria-label={t('Hapus pengguna')}
+                                                  >
+                                                      <Trash2 className="w-4 h-4 text-ob-late" />
+                                                  </Button>
+                                              </TooltipTrigger>
+                                              <TooltipContent>{t('Hapus pengguna')}</TooltipContent>
+                                          </Tooltip>
+                                      )}
+                                  </div>
+                              </TooltipProvider>
+                          );
+                      },
+                  } as ColumnDef<UserRow, unknown>,
+              ]
+            : []),
+    ];
+
     return (
         <>
             <Head title={t('Manajemen Pengguna', { context: 'menu' })} />
@@ -690,17 +827,19 @@ export default function UsersIndex() {
                                 {activeFilterCount > 0 && (
                                     <>
                                         <Badge variant="blue">{t('{{count}} filter aktif', { count: activeFilterCount })}</Badge>
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="sm"
                                             onClick={resetFilters}
-                                            className="text-xs text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-200 inline-flex items-center gap-1"
+                                            className="text-xs"
                                         >
                                             <X className="w-3 h-3" />
                                             {t('Hapus filter')}
-                                        </button>
+                                        </Button>
                                     </>
                                 )}
-                                <div className="text-sm text-dark-500 dark:text-dark-400">
+                                <div className="text-sm text-ob-ink-3">
                                     <span className="sm:hidden">{users.data.length}</span>
                                     <span className="hidden sm:inline">{t('Menampilkan {{shown}} dari {{total}}', { shown: users.data.length, total: users.total })}</span>
                                 </div>
@@ -710,165 +849,19 @@ export default function UsersIndex() {
                 </div>
 
                 {/* Table */}
-                <div className="rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden bg-white dark:bg-dark-700">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
-                                <tr>
-                                    {canManage && (
-                                        <th className="px-4 py-3 w-10">
-                                            <Checkbox
-                                                checked={allSelected}
-                                                onCheckedChange={toggleAll}
-                                                disabled={selectableCount === 0}
-                                            />
-                                        </th>
-                                    )}
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
-                                        {t('Pengguna')}
-                                    </th>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
-                                        {t('Kontak')}
-                                    </th>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
-                                        {t('Peran')}
-                                    </th>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
-                                        {t('Status')}
-                                    </th>
-                                    <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
-                                        {t('Bergabung')}
-                                    </th>
-                                    {canManage && (
-                                        <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400 w-32">
-                                            {t('Aksi')}
-                                        </th>
-                                    )}
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
-                                {users.data.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={canManage ? 7 : 5} className="p-0">
-                                            <EmptyState
-                                                icon={<UsersIcon className="w-12 h-12" />}
-                                                title={t('Belum ada pengguna')}
-                                                description={t('Tambahkan pengguna baru atau ubah filter pencarian.')}
-                                            />
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    users.data.map((user) => {
-                                        const isSelected = selected.includes(user.id);
-                                        const meta = roleMeta(user.role);
-                                        return (
-                                            <tr
-                                                key={user.id}
-                                                className={cn(
-                                                    'hover:bg-secondary-50/80 dark:hover:bg-dark-800/50 transition-colors',
-                                                    isSelected && 'bg-primary-50/40 dark:bg-primary-900/10',
-                                                )}
-                                            >
-                                                {canManage && (
-                                                    <td className="px-4 py-3 align-middle">
-                                                        <Checkbox
-                                                            checked={isSelected}
-                                                            onCheckedChange={() => toggleOne(user.id)}
-                                                            disabled={user.is_current}
-                                                        />
-                                                    </td>
-                                                )}
-                                                <td className="px-3 py-3 align-middle">
-                                                    <div className="flex items-center gap-3">
-                                                        <UserAvatar initials={user.initials} />
-                                                        <div className="min-w-0">
-                                                            <div className="font-medium text-dark-900 dark:text-dark-50 flex items-center gap-2">
-                                                                {user.name}
-                                                                {user.is_current && (
-                                                                    <Badge variant="zinc" className="text-[10px] px-1.5 py-0.5">{t('Anda')}</Badge>
-                                                                )}
-                                                            </div>
-                                                            <div className="text-xs text-dark-500 dark:text-dark-400 truncate">
-                                                                {user.email}
-                                                            </div>
-                                                            {/* Hanya ditampilkan bila orang ini memang bekerja di lebih
-                                                                dari satu perusahaan — selain itu cuma menambah bising. */}
-                                                            {user.companies.length > 1 && (
-                                                                <div className="mt-1 flex flex-wrap gap-1">
-                                                                    {user.companies.map((c) => (
-                                                                        <Badge key={c.slug} variant="outline" className="text-[10px] px-1.5 py-0.5">
-                                                                            {c.name}
-                                                                        </Badge>
-                                                                    ))}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td className="px-3 py-3 align-middle">
-                                                    {user.phone_number ? (
-                                                        <div className="flex items-center gap-1.5 text-dark-700 dark:text-dark-300">
-                                                            <Phone className="w-3.5 h-3.5 text-dark-400" />
-                                                            <span className="tabular-nums">{user.phone_number}</span>
-                                                        </div>
-                                                    ) : (
-                                                        <span className="text-dark-400 dark:text-dark-500 italic text-xs">—</span>
-                                                    )}
-                                                </td>
-                                                <td className="px-3 py-3 align-middle">
-                                                    {meta ? (
-                                                        <Badge variant={meta.variant} className="inline-flex items-center gap-1">
-                                                            {meta.icon}
-                                                            {meta.label}
-                                                        </Badge>
-                                                    ) : (
-                                                        <span className="text-dark-400 dark:text-dark-500 italic text-xs">{t('Tanpa peran')}</span>
-                                                    )}
-                                                </td>
-                                                <td className="px-3 py-3 align-middle">
-                                                    <Badge variant={user.status === 'active' ? 'green' : 'red'}>
-                                                        {user.status === 'active' ? t('Aktif') : t('Tidak Aktif')}
-                                                    </Badge>
-                                                </td>
-                                                <td className="px-3 py-3 align-middle text-dark-700 dark:text-dark-300 tabular-nums">
-                                                    {user.created_at ? formatDate(user.created_at) : '—'}
-                                                </td>
-                                                {canManage && (
-                                                    <td className="px-3 py-3 align-middle">
-                                                        <div className="flex items-center justify-end gap-1">
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                onClick={() => setEditingUser(user)}
-                                                                title={t('Ubah pengguna')}
-                                                            >
-                                                                <Pencil className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                                                            </Button>
-                                                            {!user.is_current && (
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    onClick={() => setDeletingUser(user)}
-                                                                    title={t('Hapus pengguna')}
-                                                                >
-                                                                    <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
-                                                                </Button>
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                )}
-                                            </tr>
-                                        );
-                                    })
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {users.data.length > 0 && (
-                        <div className="border-t border-secondary-200 dark:border-dark-600 px-4 py-3">
-                            <Pagination
-                                meta={{
+                <Card>
+                    <CardContent className="p-[22px]">
+                        {users.data.length === 0 ? (
+                            <EmptyState
+                                icon={<UsersIcon className="w-12 h-12" />}
+                                title={t('Belum ada pengguna')}
+                                description={t('Tambahkan pengguna baru atau ubah filter pencarian.')}
+                            />
+                        ) : (
+                            <DataTable
+                                columns={columns}
+                                data={users.data}
+                                pagination={{
                                     current_page: users.current_page,
                                     last_page: users.last_page,
                                     per_page: users.per_page,
@@ -878,25 +871,25 @@ export default function UsersIndex() {
                                 }}
                                 onPageChange={(p) => apply({ page: p })}
                             />
-                        </div>
-                    )}
-                </div>
+                        )}
+                    </CardContent>
+                </Card>
             </div>
 
             {/* Floating Bulk Action Bar */}
             {canManage && selected.length > 0 && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-                    <div className="bg-white dark:bg-dark-700 rounded-xl shadow-lg border border-secondary-200 dark:border-dark-600 p-4 min-w-[20rem]">
+                    <div className="bg-ob-card rounded-2xl shadow-xl shadow-black/20 border border-ob-line p-4 min-w-[20rem]">
                         <div className="flex items-center justify-between gap-4">
                             <div className="flex items-center gap-3">
-                                <div className="h-10 w-10 bg-primary-50 dark:bg-primary-900/20 rounded-xl flex items-center justify-center">
-                                    <CheckCircle className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                                <div className="h-10 w-10 bg-ob-act/12 rounded-xl flex items-center justify-center">
+                                    <CheckCircle className="w-5 h-5 text-ob-act" />
                                 </div>
                                 <div>
-                                    <div className="font-semibold text-dark-900 dark:text-dark-50">
+                                    <div className="font-semibold text-ob-ink">
                                         {t('{{count}} dipilih', { count: selected.length })}
                                     </div>
-                                    <div className="text-xs text-dark-500 dark:text-dark-400">
+                                    <div className="text-xs text-ob-ink-2">
                                         {t('Pilih aksi untuk pengguna terpilih')}
                                     </div>
                                 </div>

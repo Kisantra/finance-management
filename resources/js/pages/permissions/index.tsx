@@ -57,6 +57,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
@@ -232,21 +234,21 @@ function RoleFormDialog({
                                 className={cn(
                                     'h-12 w-12 rounded-xl flex items-center justify-center shrink-0',
                                     mode === 'create'
-                                        ? 'bg-green-50 dark:bg-green-900/20'
-                                        : 'bg-blue-50 dark:bg-blue-900/20',
+                                        ? 'bg-ob-pos/12'
+                                        : 'bg-ob-act/12',
                                 )}
                             >
                                 {mode === 'create' ? (
-                                    <Plus className="w-6 h-6 text-green-600 dark:text-green-400" />
+                                    <Plus className="w-6 h-6 text-ob-pos" />
                                 ) : (
-                                    <Pencil className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                                    <Pencil className="w-6 h-6 text-ob-act" />
                                 )}
                             </div>
                             <div>
-                                <DialogTitle className="text-xl font-bold text-dark-900 dark:text-dark-50">
+                                <DialogTitle className="text-xl font-bold text-ob-ink">
                                     {mode === 'create' ? t('Tambah Peran') : t('Ubah Peran')}
                                 </DialogTitle>
-                                <p className="text-sm text-dark-500 dark:text-dark-400">
+                                <p className="text-sm text-ob-ink-3">
                                     {t('Pilih nama dan ikon yang merepresentasikan peran ini')}
                                 </p>
                             </div>
@@ -265,31 +267,31 @@ function RoleFormDialog({
                         />
 
                         <div className="space-y-2">
-                            <label className="block text-sm font-medium text-dark-900 dark:text-dark-300">
+                            <Label className="mb-1.5 block">
                                 {t('Ikon Peran *')}
-                            </label>
-                            <div className="grid grid-cols-6 sm:grid-cols-9 gap-2 max-h-64 overflow-y-auto p-2 rounded-xl border border-secondary-200 dark:border-dark-600 bg-zinc-50/50 dark:bg-dark-800/30">
+                            </Label>
+                            <div className="grid grid-cols-6 sm:grid-cols-9 gap-2 max-h-64 overflow-y-auto p-2 rounded-2xl border border-ob-line bg-ob-inner">
                                 {AVAILABLE_ICONS.map((iconName) => {
                                     const selected = data.icon === iconName;
                                     return (
-                                        <button
+                                        <Button
                                             key={iconName}
                                             type="button"
+                                            variant="outline"
+                                            size="icon"
                                             onClick={() => setData('icon', iconName)}
                                             className={cn(
-                                                'h-10 w-10 flex items-center justify-center rounded-lg border transition-all',
-                                                selected
-                                                    ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-500 text-primary-600 dark:text-primary-400 scale-105'
-                                                    : 'border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-dark-500 dark:text-dark-400 hover:border-primary-300 dark:hover:border-primary-600',
+                                                'rounded-xl',
+                                                selected && 'border-ob-act-fill bg-ob-act/12 text-ob-act hover:bg-ob-act/12',
                                             )}
                                             aria-pressed={selected}
                                         >
                                             <RoleIcon name={iconName} className="w-4 h-4" />
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
-                            {errors.icon && <p className="text-xs text-red-600 dark:text-red-400">{errors.icon}</p>}
+                            {errors.icon && <p className="text-xs text-ob-late">{errors.icon}</p>}
                         </div>
                     </div>
 
@@ -429,7 +431,7 @@ export default function PermissionsIndex() {
     };
 
     return (
-        <>
+        <TooltipProvider delayDuration={300}>
             <Head title={t('Izin & Peran', { context: 'menu' })} />
 
             <div className="space-y-6">
@@ -460,10 +462,10 @@ export default function PermissionsIndex() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     {/* Role Sidebar */}
                     <div className="lg:col-span-3">
-                        <div className="rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden bg-white dark:bg-dark-700 lg:sticky lg:top-6">
-                            <div className="px-4 py-3 border-b border-secondary-200 dark:border-dark-600 bg-secondary-50/60 dark:bg-dark-800/60">
-                                <h3 className="font-semibold text-dark-900 dark:text-dark-50 flex items-center gap-2 text-sm">
-                                    <UsersIcon className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+                        <div className="rounded-3xl border border-ob-line overflow-hidden bg-ob-card lg:sticky lg:top-6">
+                            <div className="px-4 py-3 border-b border-ob-line bg-ob-inner">
+                                <h3 className="font-semibold text-ob-ink flex items-center gap-2 text-sm">
+                                    <UsersIcon className="w-4 h-4 text-ob-act" />
                                     {t('Daftar Peran')}
                                 </h3>
                             </div>
@@ -473,31 +475,32 @@ export default function PermissionsIndex() {
                                     const active = role.id === selectedRoleId;
                                     return (
                                         <div key={role.id} className="group relative">
-                                            <button
+                                            <Button
                                                 type="button"
+                                                variant="ghost"
                                                 onClick={() => setSelectedRoleId(role.id)}
                                                 className={cn(
-                                                    'w-full text-left px-3 py-3 rounded-lg transition-colors cursor-pointer',
+                                                    'h-auto w-full justify-start whitespace-normal rounded-2xl border px-3 py-3 text-left font-normal',
                                                     active
-                                                        ? 'bg-primary-50 dark:bg-primary-900/20 border border-primary-300 dark:border-primary-600'
-                                                        : 'border border-transparent hover:bg-secondary-50 dark:hover:bg-dark-800',
+                                                        ? 'border-ob-act-fill/40 bg-ob-act/12'
+                                                        : 'border-transparent',
                                                 )}
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className="h-10 w-10 rounded-xl bg-linear-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-sm shrink-0">
+                                                    <div className="h-10 w-10 rounded-xl bg-ob-act-fill flex items-center justify-center shrink-0">
                                                         <RoleIcon name={role.icon} className="w-5 h-5 text-white" />
                                                     </div>
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="font-semibold text-sm text-dark-900 dark:text-dark-50 capitalize truncate">
+                                                        <div className="font-semibold text-sm text-ob-ink capitalize truncate">
                                                             {roleLabel(role.name)}
                                                         </div>
-                                                        <div className="text-xs text-dark-500 dark:text-dark-400 tabular-nums">
+                                                        <div className="text-xs text-ob-ink-3 tabular-nums">
                                                             {t('{{count}} izin', { count: role.permissions_count })}
                                                             {role.users_count > 0 && ` • ${t('{{count}} pengguna', { count: role.users_count })}`}
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </button>
+                                            </Button>
 
                                             {canManagePermissions && (
                                                 <div className="absolute top-2 right-2 flex items-center gap-1">
@@ -510,7 +513,7 @@ export default function PermissionsIndex() {
                                                         }}
                                                         title={t('Ubah peran')}
                                                     >
-                                                        <Pencil className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                                        <Pencil className="w-3.5 h-3.5 text-ob-act" />
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
@@ -521,7 +524,7 @@ export default function PermissionsIndex() {
                                                         }}
                                                         title={t('Hapus peran')}
                                                     >
-                                                        <Trash2 className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                                                        <Trash2 className="w-3.5 h-3.5 text-ob-late" />
                                                     </Button>
                                                 </div>
                                             )}
@@ -535,19 +538,19 @@ export default function PermissionsIndex() {
                     {/* Permission Panel */}
                     <div className="lg:col-span-9">
                         {selectedRole ? (
-                            <div className="rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden bg-white dark:bg-dark-700 flex flex-col">
+                            <div className="rounded-3xl border border-ob-line overflow-hidden bg-ob-card flex flex-col">
                                 {/* Panel Header */}
-                                <div className="px-5 py-4 border-b border-secondary-200 dark:border-dark-600 bg-secondary-50/60 dark:bg-dark-800/60">
+                                <div className="px-5 py-4 border-b border-ob-line bg-ob-inner">
                                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="h-12 w-12 rounded-xl bg-linear-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-sm">
+                                            <div className="h-12 w-12 rounded-xl bg-ob-act-fill flex items-center justify-center">
                                                 <RoleIcon name={selectedRole.icon} className="w-6 h-6 text-white" />
                                             </div>
                                             <div>
-                                                <h3 className="text-lg font-bold text-dark-900 dark:text-dark-50 capitalize">
+                                                <h3 className="text-lg font-bold text-ob-ink capitalize">
                                                     {roleLabel(selectedRole.name)}
                                                 </h3>
-                                                <p className="text-xs text-dark-500 dark:text-dark-400">
+                                                <p className="text-xs text-ob-ink-3">
                                                     {isAdminRole
                                                         ? t('Selalu memiliki semua izin; izin baru otomatis diberikan tiap pembaruan.')
                                                         : t('{{granted}} dari {{count}} izin diberikan', { granted: selectedRole.permission_ids.length, count: totalPermissions })}
@@ -567,7 +570,7 @@ export default function PermissionsIndex() {
                                             {canEditRole && (
                                                 <>
                                                     <Button variant="outline" size="sm" onClick={() => setConfirmRevokeAll(true)}>
-                                                        <X className="w-4 h-4 text-red-500" />
+                                                        <X className="w-4 h-4 text-ob-late" />
                                                         {t('Cabut Semua')}
                                                     </Button>
                                                     <Button variant="green" size="sm" onClick={() => setConfirmGrantAll(true)}>
@@ -589,24 +592,24 @@ export default function PermissionsIndex() {
                                             description={t('Coba ubah kata kunci pencarian Anda.')}
                                         />
                                     ) : (
-                                        <div className="divide-y divide-secondary-100 dark:divide-dark-600">
+                                        <div className="divide-y divide-ob-line-soft">
                                             {Object.entries(filteredGroups).map(([module, perms]) => (
                                                 <div key={module}>
-                                                    <div className="bg-zinc-50 dark:bg-dark-800 px-5 py-3 flex items-center justify-between sticky top-0 z-10 border-b border-secondary-200 dark:border-dark-600">
+                                                    <div className="bg-ob-inner px-5 py-3 flex items-center justify-between sticky top-0 z-10 border-b border-ob-line">
                                                         <div className="flex items-center gap-2">
-                                                            <FolderOpen className="w-4 h-4 text-primary-600 dark:text-primary-400" />
-                                                            <h4 className="font-semibold text-sm text-dark-900 dark:text-dark-50">{modulIzinLabel(module)}</h4>
+                                                            <FolderOpen className="w-4 h-4 text-ob-act" />
+                                                            <h4 className="font-semibold text-sm text-ob-ink">{modulIzinLabel(module)}</h4>
                                                             <Badge variant="zinc" size="sm">{perms.length}</Badge>
                                                         </div>
 
                                                         {canEditRole && (
                                                             <div className="flex gap-1.5">
                                                                 <Button variant="ghost" size="sm" onClick={() => syncModule(module, 'grant')}>
-                                                                    <Check className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
+                                                                    <Check className="w-3.5 h-3.5 text-ob-pos" />
                                                                     {t('Semua')}
                                                                 </Button>
                                                                 <Button variant="ghost" size="sm" onClick={() => syncModule(module, 'revoke')}>
-                                                                    <X className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                                                                    <X className="w-3.5 h-3.5 text-ob-late" />
                                                                     {t('Tidak ada')}
                                                                 </Button>
                                                             </div>
@@ -618,12 +621,12 @@ export default function PermissionsIndex() {
                                                             const checked = selectedRole.permission_ids.includes(permission.id);
                                                             return (
                                                                 <div key={permission.id} className="group relative">
-                                                                    <label
+                                                                    <Label
                                                                         className={cn(
-                                                                            'flex items-center justify-between gap-3 p-3 rounded-lg border transition-colors',
+                                                                            'flex items-center justify-between gap-3 p-3 rounded-xl border leading-normal transition-colors',
                                                                             checked
-                                                                                ? 'border-primary-300 dark:border-primary-700 bg-primary-50/60 dark:bg-primary-900/20'
-                                                                                : 'border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 hover:border-primary-300 dark:hover:border-primary-700',
+                                                                                ? 'border-ob-act-fill/40 bg-ob-act/10'
+                                                                                : 'border-ob-line bg-ob-inner hover:bg-ob-hover',
                                                                             !canEditRole ? 'cursor-not-allowed opacity-70' : 'cursor-pointer',
                                                                         )}
                                                                     >
@@ -632,13 +635,13 @@ export default function PermissionsIndex() {
                                                                                 className={cn(
                                                                                     'block text-xs',
                                                                                     checked
-                                                                                        ? 'text-primary-700 dark:text-primary-200 font-medium'
-                                                                                        : 'text-dark-700 dark:text-dark-300',
+                                                                                        ? 'text-ob-act font-medium'
+                                                                                        : 'text-ob-ink-2',
                                                                                 )}
                                                                             >
                                                                                 {izinLabel(permission.name)}
                                                                             </span>
-                                                                            <span className="block font-mono text-[10px] text-dark-500 dark:text-dark-400">
+                                                                            <span className="block font-mono text-[10px] text-ob-ink-3">
                                                                                 {permission.name}
                                                                             </span>
                                                                         </span>
@@ -647,17 +650,24 @@ export default function PermissionsIndex() {
                                                                             disabled={!canEditRole}
                                                                             onCheckedChange={() => togglePermission(permission.id)}
                                                                         />
-                                                                    </label>
+                                                                    </Label>
 
                                                                     {canManagePermissions && (
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => setDeletingPermission(permission)}
-                                                                            className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-red-500 text-white flex items-center justify-center shadow-md hover:bg-red-600 transition-colors"
-                                                                            title={t('Hapus izin')}
-                                                                        >
-                                                                            <X className="w-3 h-3" />
-                                                                        </button>
+                                                                        <Tooltip>
+                                                                            <TooltipTrigger asChild>
+                                                                                <Button
+                                                                                    type="button"
+                                                                                    variant="red"
+                                                                                    size="icon-sm"
+                                                                                    onClick={() => setDeletingPermission(permission)}
+                                                                                    className="absolute -top-2 -right-2 h-6 w-6 bg-ob-late text-white hover:bg-ob-late/90"
+                                                                                    aria-label={t('Hapus izin')}
+                                                                                >
+                                                                                    <X className="w-3 h-3" />
+                                                                                </Button>
+                                                                            </TooltipTrigger>
+                                                                            <TooltipContent>{t('Hapus izin')}</TooltipContent>
+                                                                        </Tooltip>
                                                                     )}
                                                                 </div>
                                                             );
@@ -670,7 +680,7 @@ export default function PermissionsIndex() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 py-20">
+                            <div className="rounded-3xl border border-ob-line bg-ob-card py-20">
                                 <EmptyState
                                     icon={<Shield className="w-12 h-12" />}
                                     title={t('Pilih peran')}
@@ -750,7 +760,7 @@ export default function PermissionsIndex() {
                 variant="danger"
                 confirmLabel={t('Cabut Semua')}
             />
-        </>
+        </TooltipProvider>
     );
 }
 

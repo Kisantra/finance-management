@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCan } from '@/hooks/use-can';
 import { formatTanggal, t, tk, Trans } from '@/i18n';
 import { AppLayout } from '@/layouts/app-layout';
@@ -133,15 +134,15 @@ function DocRow({ label, amount, indent = false, weight = 'normal', rule = 'none
             className={cn(
                 'flex justify-between items-baseline gap-6',
                 rule === 'none' && 'py-1',
-                rule === 'top' && 'border-t border-zinc-300 pt-2 mt-1 py-1',
-                rule === 'top-double' && 'border-t-2 border-zinc-900 pt-3 mt-3 pb-3 mb-1 border-b-[3px] border-double border-b-zinc-900',
+                rule === 'top' && 'border-t border-ob-line-strong pt-2 mt-1 py-1',
+                rule === 'top-double' && 'border-t-2 border-ob-ink pt-3 mt-3 pb-3 mb-1 border-b-[3px] border-double border-b-ob-ink',
                 weight === 'medium' && 'font-medium',
-                weight === 'bold' && 'font-bold uppercase tracking-wider text-zinc-900',
-                muted && 'text-zinc-400 italic',
+                weight === 'bold' && 'font-bold uppercase tracking-wider text-ob-ink',
+                muted && 'text-ob-ink-3 italic',
             )}
         >
-            <span className={cn(indent && 'pl-5', !muted && 'text-zinc-700', weight === 'bold' && 'text-zinc-900')}>{label}</span>
-            <span className={cn('tabular-nums shrink-0', isLoss && 'text-red-700')}>
+            <span className={cn(indent && 'pl-5', !muted && 'text-ob-ink-2', weight === 'bold' && 'text-ob-ink')}>{label}</span>
+            <span className={cn('tabular-nums shrink-0', isLoss && 'text-ob-late')}>
                 {parens ? `(${formatCurrency(Math.abs(amount))})` : formatCurrency(amount)}
             </span>
         </div>
@@ -150,7 +151,7 @@ function DocRow({ label, amount, indent = false, weight = 'normal', rule = 'none
 
 function DocSectionTitle({ children }: { children: React.ReactNode }) {
     return (
-        <h3 className="mt-7 mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-500 border-b border-zinc-200 pb-1.5">
+        <h3 className="mt-7 mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-ob-ink-3 border-b border-ob-line pb-1.5">
             {children}
         </h3>
     );
@@ -163,8 +164,8 @@ function PdfDocument({ report, company }: { report: Report; company: Props['comp
     return (
         <article
             className={cn(
-                // paper feel: always white regardless of theme, generous padding, A4 max-width
-                'mx-auto bg-white text-zinc-900 shadow-2xl shadow-black/10',
+                // paper feel: .ob-light memaksa token terang di kedua tema, generous padding, A4 max-width
+                'ob-light mx-auto bg-ob-card text-ob-ink shadow-2xl shadow-black/10',
                 'w-full max-w-[840px]',
                 'px-10 sm:px-14 lg:px-16 py-12 lg:py-14',
                 'print:shadow-none print:max-w-none print:px-0 print:py-0',
@@ -172,12 +173,12 @@ function PdfDocument({ report, company }: { report: Report; company: Props['comp
             style={{ fontFamily: '"Inter", "Helvetica", Arial, sans-serif' }}
         >
             {/* Document header */}
-            <header className="text-center pb-5 mb-7 border-b-2 border-zinc-900">
-                <div className="text-base font-bold uppercase tracking-[0.18em] text-zinc-900">
+            <header className="text-center pb-5 mb-7 border-b-2 border-ob-ink">
+                <div className="text-base font-bold uppercase tracking-[0.18em] text-ob-ink">
                     {company?.name ?? t('Perusahaan')}
                 </div>
                 {company && (company.address || company.npwp) && (
-                    <div className="mt-1.5 text-[11px] text-zinc-500">
+                    <div className="mt-1.5 text-[11px] text-ob-ink-3">
                         {company.address}
                         {company.address && company.npwp ? <span className="mx-2">·</span> : null}
                         {company.npwp ? <>{t('NPWP: {{npwp}}', { npwp: company.npwp })}</> : null}
@@ -187,10 +188,10 @@ function PdfDocument({ report, company }: { report: Report; company: Props['comp
 
             {/* Title block */}
             <div className="text-center mb-8">
-                <h1 className="text-base font-bold uppercase tracking-[0.35em] text-zinc-900">
+                <h1 className="text-base font-bold uppercase tracking-[0.35em] text-ob-ink">
                     {t('Laporan Laba Rugi')}
                 </h1>
-                <div className="mt-1.5 text-xs italic text-zinc-600">
+                <div className="mt-1.5 text-xs italic text-ob-ink-2">
                     {t('Periode: {{period}}', { period: fmtPeriod(report.period.start, report.period.end) })}
                 </div>
             </div>
@@ -272,7 +273,7 @@ function PdfDocument({ report, company }: { report: Report; company: Props['comp
             </div>
 
             {/* Document footer */}
-            <footer className="mt-10 pt-3 border-t border-zinc-200 flex justify-between text-[10px] text-zinc-400">
+            <footer className="mt-10 pt-3 border-t border-ob-line flex justify-between text-[10px] text-ob-ink-3">
                 <span>{t('Dicetak: {{time}}', { time: stempelWaktu(new Date(), timezone) })}</span>
                 <span>{t('Basis: kas · HPP pemulihan biaya')}</span>
             </footer>
@@ -313,9 +314,14 @@ function UncatRow({ row, type, onSelect, processing }: UncatRowProps) {
     return (
         <li className="flex flex-col gap-2 border-t border-ob-line-soft py-3 first:border-t-0 first:pt-0">
             <div className="flex items-start justify-between gap-3">
-                <span className="min-w-0 truncate text-[13px] font-semibold text-ob-ink" title={row.category_label}>
-                    {row.category_label}
-                </span>
+                <TooltipProvider delayDuration={300}>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <span className="min-w-0 truncate text-[13px] font-semibold text-ob-ink">{row.category_label}</span>
+                        </TooltipTrigger>
+                        <TooltipContent>{row.category_label}</TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
                 <span className="shrink-0 text-[13px] font-semibold tabular-nums text-ob-ink">{formatCurrency(row.amount)}</span>
             </div>
             {/* Satu hue satu makna: pemasukan = ob-pos, pengeluaran = ob-neg (merah = lewat tempo). */}
@@ -514,7 +520,7 @@ export default function ProfitLossIndex() {
                             )}
                         </div>
 
-                        <div className="hidden lg:block w-px h-6 bg-secondary-200 dark:bg-dark-600" />
+                        <div className="hidden lg:block w-px h-6 bg-ob-line" />
 
                         <div className="flex items-end gap-2 flex-1">
                             <div className="flex-1 min-w-0 sm:max-w-xs">

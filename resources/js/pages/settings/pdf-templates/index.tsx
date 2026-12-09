@@ -165,13 +165,13 @@ export default function PdfTemplatesIndex() {
             accessorKey: 'name',
             cell: ({ row }) => (
                 <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-lg bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center shrink-0">
-                        <FileText className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+                    <div className="h-8 w-8 rounded-lg bg-ob-act/12 flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4 text-ob-act" />
                     </div>
                     <div className="min-w-0">
-                        <div className="font-medium text-dark-900 dark:text-dark-50 truncate">{row.original.name}</div>
+                        <div className="font-medium text-ob-ink truncate">{row.original.name}</div>
                         {row.original.description && (
-                            <div className="text-xs text-dark-400 dark:text-dark-500 truncate">{row.original.description}</div>
+                            <div className="text-xs text-ob-ink-3 truncate">{row.original.description}</div>
                         )}
                     </div>
                 </div>
@@ -187,14 +187,14 @@ export default function PdfTemplatesIndex() {
                         {t('Bawaan')}
                     </Badge>
                 ) : (
-                    <span className="text-xs text-dark-400 dark:text-dark-500">—</span>
+                    <span className="text-xs text-ob-ink-3">—</span>
                 ),
         },
         {
             id: 'updated_at',
             header: t('Diperbarui'),
             cell: ({ row }) => (
-                <span className="text-sm text-dark-500 dark:text-dark-400">{formatDate(row.original.updated_at)}</span>
+                <span className="text-sm text-ob-ink-2">{formatDate(row.original.updated_at)}</span>
             ),
         },
         {
@@ -241,7 +241,7 @@ export default function PdfTemplatesIndex() {
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                    className="text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
+                                    className="text-ob-late focus:text-ob-late"
                                     onClick={() => setDeleteTemplate(tpl)}
                                 >
                                     <Trash2 className="w-4 h-4" />
