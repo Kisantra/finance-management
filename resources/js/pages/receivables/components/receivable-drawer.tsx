@@ -65,11 +65,11 @@ function Isi({
         <>
             <div className="flex shrink-0 items-start gap-3 px-6 pb-4 pt-5">
                 <div className="min-w-0 flex-1">
-                    <SheetTitle className="flex flex-wrap items-center gap-2 pr-0 text-xl font-semibold text-ob-ink dark:text-ob-ink">
+                    <SheetTitle className="flex flex-wrap items-center gap-2 pr-0 text-xl font-semibold text-ob-ink">
                         <span className="truncate">{row.debtor_name ?? t('Peminjam tidak diketahui')}</span>
                         <ReceivableStatusPill status={row.status} />
                     </SheetTitle>
-                    <SheetDescription className="mt-1 text-[13px] text-ob-ink-2 dark:text-ob-ink-2">
+                    <SheetDescription className="mt-1 text-[13px] text-ob-ink-2">
                         {t('{{number}} · {{type}} · {{from}} sampai {{to}}', { number: row.receivable_number, type: t(TYPE_LABEL[row.type]), from: longDate(row.loan_date), to: longDate(row.due_date) })}
                     </SheetDescription>
                 </div>

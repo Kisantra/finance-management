@@ -122,8 +122,8 @@ export function LoanFormSheet({ open, onOpenChange, row, nextLoanNumber, bankAcc
             <SheetContent hideClose className={cn(SURFACE, 'ob-motion max-w-[560px] rounded-l-3xl border-l')} onOpenAutoFocus={(e) => e.preventDefault()}>
                 <div className="flex shrink-0 items-start gap-3 px-6 pb-4 pt-5">
                     <div className="min-w-0 flex-1">
-                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink dark:text-ob-ink">{isEdit ? t('Ubah utang') : t('Tambah utang')}</SheetTitle>
-                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2 dark:text-ob-ink-2">
+                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink">{isEdit ? t('Ubah utang') : t('Tambah utang')}</SheetTitle>
+                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2">
                             {isEdit ? t('{{number}} · nomor dan rekening pencairan tidak bisa diubah.', { number: row!.loan_number }) : t('Pencairannya langsung dicatat sebagai pemasukan di rekening yang dipilih.')}
                         </SheetDescription>
                     </div>

@@ -69,8 +69,8 @@ export function LoanPaySheet({ row, onOpenChange, bankAccountOptions }: Props) {
             <SheetContent hideClose className={cn(SURFACE, 'ob-motion max-w-[480px] rounded-l-3xl border-l')} onOpenAutoFocus={(e) => e.preventDefault()}>
                 <div className="flex shrink-0 items-start gap-3 px-6 pb-4 pt-5">
                     <div className="min-w-0 flex-1">
-                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink dark:text-ob-ink">{t('Catat pembayaran')}</SheetTitle>
-                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2 dark:text-ob-ink-2">
+                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink">{t('Catat pembayaran')}</SheetTitle>
+                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2">
                             {row?.loan_number} · {row?.lender_name}
                         </SheetDescription>
                     </div>

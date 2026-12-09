@@ -42,7 +42,7 @@ export function centerChecked(container: HTMLElement | null, selector: string) {
 
 /** Penanda posisi aktif: ubin biru 8 px. Saat tidak aktif tetap memakan tempat agar teks tidak bergeser. */
 export function Tile({ on = true, className }: { on?: boolean; className?: string }) {
-    return <span aria-hidden="true" className={cn('inline-block h-2 w-2 shrink-0 rounded-xs bg-ob-act-fill transition-opacity', on ? 'opacity-100' : 'opacity-0', className)} />;
+    return <span aria-hidden="true" className={cn('inline-block h-2 w-2 shrink-0 rounded-sm bg-ob-act-fill transition-opacity', on ? 'opacity-100' : 'opacity-0', className)} />;
 }
 
 export function RoleTag({ role, className }: { role: Role; className?: string }) {
@@ -159,7 +159,7 @@ export function ClipVideo({ src, poster, title, minimal = false, className }: { 
 function ClipControls({ playing, muted, onToggle, onMute }: { playing: boolean; muted: boolean; onToggle: () => void; onMute: () => void }) {
     // Menempel di atas video (yang selalu terang), jadi tetap gelap di kedua tema.
     const btn =
-        'flex h-9 items-center gap-2 rounded-full bg-black/70 px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-black/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill dark:bg-black/70 dark:text-white dark:hover:bg-black/85';
+        'flex h-9 items-center gap-2 rounded-full bg-black/70 px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-black/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill';
     return (
         <div className="absolute bottom-3 left-3 flex gap-1.5 sm:bottom-4 sm:left-4">
             <Button type="button" variant="ghost" onClick={onToggle} className={btn} aria-label={playing ? 'Jeda video' : 'Putar video'}>

@@ -147,7 +147,7 @@ export function AggregateCard({
                             <ul className="m-0 flex list-none flex-col p-0" aria-label={t('Komposisi saldo per perusahaan')}>
                                 {shares.map((s, i) => (
                                     <li key={s.name} className="grid h-[34px] grid-cols-[10px_minmax(0,1fr)_auto_auto] items-center gap-2.5 text-[13px]">
-                                        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px]" style={{ background: color(i) }} />
+                                        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ background: color(i) }} />
                                         <span className="truncate font-medium text-ob-ink">{s.name}</span>
                                         <span className="w-9 text-right text-xs text-ob-ink-3">{Math.round((s.value / shareTotal) * 100)}%</span>
                                         <span className="text-right font-semibold text-ob-ink">{rp(s.value)}</span>

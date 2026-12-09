@@ -38,7 +38,7 @@ export function GuideSearch({ open, onOpenChange }: { open: boolean; onOpenChang
             <DialogContent
                 size="xl"
                 hideClose
-                className="top-[12vh] translate-y-0 overflow-hidden rounded-3xl border-ob-line bg-ob-card p-0 text-ob-ink dark:border-ob-line dark:bg-ob-card"
+                className="top-[12vh] translate-y-0 overflow-hidden rounded-3xl border-ob-line bg-ob-card p-0 text-ob-ink"
             >
                 <DialogTitle className="sr-only">Cari panduan</DialogTitle>
                 <DialogDescription className="sr-only">Ketik nama modul atau tugas, pilih dengan panah, lalu tekan Enter.</DialogDescription>

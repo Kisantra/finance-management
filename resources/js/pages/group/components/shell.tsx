@@ -33,7 +33,7 @@ function ThemeToggle() {
     }, [dark]);
 
     return (
-        <button
+        <button /* desain-abaikan: tombol tema = pil header bg-ob-rail yang sama dengan AppLayout */
             type="button"
             onClick={() => setDark((d) => !d)}
             aria-label={dark ? t('Ganti ke tema terang') : t('Ganti ke tema gelap')}
@@ -54,7 +54,7 @@ function AccountMenu({ companyCount }: { companyCount: number }) {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <button
+                <button /* desain-abaikan: pemicu menu akun = pil header bg-ob-rail yang sama dengan AppLayout; Button tidak cocok sebagai kontrol header */
                     type="button"
                     aria-label={t('Akun: {{name}}', { name: user?.name ?? t('Pengguna', { context: 'nama' }) })}
                     className={cn(PILL, 'gap-2.5 pl-1.5 pr-1.5 sm:pr-3.5')}
@@ -95,7 +95,7 @@ export function GroupShell({ companyCount, children }: { companyCount: number; c
             <header>
                 <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center gap-2 px-4 sm:gap-3 md:h-[84px] md:px-8">
                     <a href="/grup" className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ob-line bg-ob-inner">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ob-line bg-ob-inner">
                             <img src="/images/kisantra.png" alt="" className="h-6 w-6 object-contain" />
                         </span>
                         <span className="hidden min-w-0 flex-col leading-tight sm:flex">

@@ -115,7 +115,7 @@ export default function FundRequestsEdit({ fundRequest, categories }: Props) {
                     />
                 </div>
 
-                <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 p-6 space-y-6">
+                <div className="bg-ob-card rounded-3xl border border-ob-line p-[22px] space-y-6">
                     <FormSection title={t('Informasi Pengajuan')} description={t('Data utama pengajuan dana.')} />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -166,11 +166,11 @@ export default function FundRequestsEdit({ fundRequest, categories }: Props) {
                 </div>
 
                 {/* Items */}
-                <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
-                    <div className="px-6 py-4 border-b border-secondary-200 dark:border-dark-600 flex items-center justify-between">
+                <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
+                    <div className="px-6 py-4 border-b border-ob-line flex items-center justify-between">
                         <div>
-                            <h3 className="text-sm font-semibold text-dark-900 dark:text-dark-50">{t('Item Biaya')}</h3>
-                            <p className="text-xs text-dark-500 dark:text-dark-400 mt-0.5">{t('Rincian pengeluaran yang diajukan')}</p>
+                            <h3 className="text-sm font-semibold text-ob-ink">{t('Item Biaya')}</h3>
+                            <p className="text-xs text-ob-ink-3 mt-0.5">{t('Rincian pengeluaran yang diajukan')}</p>
                         </div>
                         <div className="flex items-center gap-3">
                             <Badge variant="blue" className="tabular-nums">
@@ -184,10 +184,10 @@ export default function FundRequestsEdit({ fundRequest, categories }: Props) {
                     </div>
 
                     {errors.items && (
-                        <p className="px-6 py-2 text-xs text-red-500 bg-red-50 dark:bg-red-900/10">{errors.items}</p>
+                        <p className="px-6 py-2 text-xs text-ob-late bg-ob-late/12">{errors.items}</p>
                     )}
 
-                    <div className="divide-y divide-secondary-100 dark:divide-dark-600">
+                    <div className="divide-y divide-ob-line-soft">
                         {data.items.map((item, index) => (
                             <ItemRow
                                 key={index}
@@ -201,9 +201,9 @@ export default function FundRequestsEdit({ fundRequest, categories }: Props) {
                         ))}
                     </div>
 
-                    <div className="px-6 py-3 bg-secondary-50/50 dark:bg-dark-800/50 border-t border-secondary-200 dark:border-dark-600 text-right">
-                        <span className="text-sm text-dark-500 dark:text-dark-400">{t('Total Pengajuan:')} </span>
-                        <span className="text-base font-bold text-dark-900 dark:text-dark-50 tabular-nums">
+                    <div className="px-6 py-3 bg-ob-inner/50 border-t border-ob-line text-right">
+                        <span className="text-sm text-ob-ink-3">{t('Total Pengajuan:')} </span>
+                        <span className="text-base font-bold text-ob-ink tabular-nums">
                             {formatCurrency(totalAmount)}
                         </span>
                     </div>
@@ -244,15 +244,15 @@ function ItemRow({ index, item, categories, errors, onChange, onRemove }: ItemRo
     return (
         <div className="px-6 py-4 space-y-3">
             <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Item #{{n}}', { n: index + 1 })}</span>
+                <span className="text-xs font-semibold text-ob-ink-3">{t('Item #{{n}}', { n: index + 1 })}</span>
                 <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-dark-900 dark:text-dark-50 tabular-nums">
+                    <span className="text-sm font-semibold text-ob-ink tabular-nums">
                         {formatCurrency(itemTotal)}
                     </span>
                     {onRemove && (
-                        <button type="button" onClick={onRemove} className="text-dark-400 hover:text-red-500 transition-colors">
+                        <Button variant="ghost" size="icon-sm" type="button" onClick={onRemove} className="text-ob-ink-3 hover:text-ob-late transition-colors">
                             <Trash2 className="w-4 h-4" />
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>

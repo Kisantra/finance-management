@@ -70,8 +70,8 @@ export function ReceivableApproveSheet({ row, onOpenChange, bankAccountOptions }
             <SheetContent hideClose className={cn(SURFACE, 'ob-motion max-w-[520px] rounded-l-3xl border-l')} onOpenAutoFocus={(e) => e.preventDefault()}>
                 <div className="flex shrink-0 items-start gap-3 px-6 pb-4 pt-5">
                     <div className="min-w-0 flex-1">
-                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink dark:text-ob-ink">{t('Proses pengajuan')}</SheetTitle>
-                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2 dark:text-ob-ink-2">
+                        <SheetTitle className="pr-0 text-xl font-semibold text-ob-ink">{t('Proses pengajuan')}</SheetTitle>
+                        <SheetDescription className="mt-1 text-[13px] text-ob-ink-2">
                             {t('{{number}} · diajukan {{date}}', { number: row?.receivable_number, date: row?.loan_date ? longDate(row.loan_date) : '—' })}
                         </SheetDescription>
                     </div>
@@ -137,7 +137,7 @@ export function ReceivableApproveSheet({ row, onOpenChange, bankAccountOptions }
                     <Button
                         type="submit"
                         form="approve-form"
-                        className={menolak ? cn(BTN.primary, 'bg-ob-late text-white hover:bg-ob-late/90 dark:bg-ob-late dark:text-ob-page dark:hover:bg-ob-late/90') : BTN.primary}
+                        className={menolak ? cn(BTN.primary, 'bg-ob-late text-white hover:bg-ob-late/90') : BTN.primary}
                         loading={processing}
                         disabled={processing}
                     >

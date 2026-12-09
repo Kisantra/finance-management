@@ -45,7 +45,7 @@ const STATUS_TABS: { value: '' | ReimbursementStatus; label: string }[] = [
     { value: 'draft', label: STATUS_LABEL.draft },
 ];
 
-const PILL = 'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill';
+const PILL = 'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-0';
 
 const parseIso = (s: string | null) => (s ? new Date(s + 'T00:00:00') : null);
 
@@ -131,15 +131,15 @@ export default function ReimbursementsIndex({ rows, pagination, stats, statusCou
                                 ].map((opt) => {
                                     const on = filters.tab === opt.value;
                                     return (
-                                        <button
+                                        <Button variant="ghost"
                                             key={opt.value}
                                             type="button"
                                             aria-pressed={on}
                                             onClick={() => !on && navigate({ tab: opt.value, status: null })}
-                                            className={cn(PILL, on ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:text-ob-ink')}
+                                            className={cn(PILL, on ? 'bg-ob-invert font-semibold text-ob-invert-ink hover:bg-ob-invert hover:text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:bg-transparent hover:text-ob-ink')}
                                         >
                                             {opt.label}
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
@@ -179,16 +179,16 @@ export default function ReimbursementsIndex({ rows, pagination, stats, statusCou
                                 const on = (filters.status ?? '') === tab.value;
                                 const count = tab.value ? statusCounts[tab.value] : allCount;
                                 return (
-                                    <button
+                                    <Button variant="ghost"
                                         key={tab.value || 'all'}
                                         type="button"
                                         aria-pressed={on}
                                         onClick={() => !on && navigate({ status: tab.value || null })}
-                                        className={cn(PILL, on ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:text-ob-ink')}
+                                        className={cn(PILL, on ? 'bg-ob-invert font-semibold text-ob-invert-ink hover:bg-ob-invert hover:text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:bg-transparent hover:text-ob-ink')}
                                     >
                                         {t(tab.label)}
                                         <span className={cn('text-xs', on ? 'opacity-70' : 'text-ob-ink-3')}>{count}</span>
-                                    </button>
+                                    </Button>
                                 );
                             })}
                         </div>
@@ -218,11 +218,12 @@ export default function ReimbursementsIndex({ rows, pagination, stats, statusCou
                         {loading
                             ? Array.from({ length: 4 }, (_, i) => (
                                   <li key={i} className="border-b border-ob-line-soft py-3">
-                                      <Skeleton className="h-12 rounded-xl bg-ob-inner dark:bg-ob-inner" />
+                                      <Skeleton className="h-12 rounded-xl bg-ob-inner" />
                                   </li>
                               ))
                             : rows.map((row) => (
                                   <li key={row.id} className="border-b border-ob-line-soft last:border-0">
+                                      {/* desain-abaikan: baris/kartu klik berisi tata letak kolom penuh lebar; Button (pil, satu baris) tidak cocok */}
                                       <button
                                           type="button"
                                           onClick={() => openResource('reimbursement', row.id)}
@@ -251,6 +252,7 @@ export default function ReimbursementsIndex({ rows, pagination, stats, statusCou
                     </ul>
 
                     <div className="relative -mx-2 hidden overflow-x-auto px-2 md:block">
+                        {/* desain-abaikan: tabel baris-klik dengan tombol akses papan ketik; DataTable belum mendukung baris kustom ini */}
                         <table className="w-full min-w-[760px] text-sm">
                             <thead>
                                 <tr className="border-b border-ob-line text-left text-xs font-medium text-ob-ink-3">
@@ -269,7 +271,7 @@ export default function ReimbursementsIndex({ rows, pagination, stats, statusCou
                                     ? Array.from({ length: 5 }, (_, i) => (
                                           <tr key={i} className="border-b border-ob-line-soft">
                                               <td colSpan={showRequester ? 6 : 5} className="py-3">
-                                                  <Skeleton className="h-9 rounded-xl bg-ob-inner dark:bg-ob-inner" />
+                                                  <Skeleton className="h-9 rounded-xl bg-ob-inner" />
                                               </td>
                                           </tr>
                                       ))
@@ -280,6 +282,7 @@ export default function ReimbursementsIndex({ rows, pagination, stats, statusCou
                                               className={cn('group cursor-pointer border-b border-ob-line-soft transition-colors hover:bg-ob-hover', row.id === openId && 'bg-ob-hover')}
                                           >
                                               <td className="py-3 pl-3 pr-4">
+                                                  {/* desain-abaikan: tombol judul di sel tabel baris-klik; Button (pil) tidak cocok */}
                                                   <button
                                                       type="button"
                                                       onClick={(e) => {
@@ -364,7 +367,7 @@ function StatBlock({ label, value, sub, valueClass, onClick }: { label: string; 
     );
     const cls = 'flex min-w-0 flex-col gap-1 px-0 text-left lg:px-6 lg:first:pl-0';
     return onClick ? (
-        <button type="button" onClick={onClick} className={cn(cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
+        <button /* desain-abaikan: kartu ringkasan klik dengan isi kolom; Button (pil) tidak cocok */ type="button" onClick={onClick} className={cn(cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
             {body}
         </button>
     ) : (

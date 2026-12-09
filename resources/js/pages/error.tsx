@@ -60,10 +60,10 @@ interface Props {
 type Tone = 'red' | 'yellow' | 'orange' | 'zinc';
 
 const TONE_CLASS: Record<Tone, string> = {
-    red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400',
-    yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400',
-    orange: 'bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400',
-    zinc: 'bg-zinc-100 dark:bg-dark-800 text-zinc-600 dark:text-dark-400',
+    red: 'bg-ob-late/12 text-ob-late',
+    yellow: 'bg-ob-wait/12 text-ob-wait',
+    orange: 'bg-ob-neg/12 text-ob-neg',
+    zinc: 'bg-ob-chip text-ob-ink-2',
 };
 
 function appearance(status: number): { tone: Tone; icon: React.ReactNode } {
@@ -132,24 +132,24 @@ export default function ErrorPage({ status, title, description, home_url, home_l
         <>
             <Head title={`${status} — ${title}`} />
 
-            <div className="min-h-screen bg-gray-50 dark:bg-dark-950 flex items-center justify-center px-4 py-12">
+            <div className="min-h-screen bg-ob-page text-ob-ink flex items-center justify-center px-4 py-12">
                 <div className="w-full max-w-xl space-y-4">
-                    <section className="rounded-xl border border-zinc-200 dark:border-white/8 bg-white dark:bg-dark-700 shadow-sm overflow-hidden">
+                    <section className="rounded-3xl border border-ob-line bg-ob-card overflow-hidden">
                         <div className="p-6 sm:p-8 space-y-6">
                             <div className="flex items-start gap-4">
                                 <div className={cn('h-12 w-12 shrink-0 rounded-xl flex items-center justify-center', TONE_CLASS[tone])}>{icon}</div>
                                 <div className="space-y-2 min-w-0">
                                     <Badge variant={tone}>{t('Kode {{status}}', { status })}</Badge>
-                                    <h1 className="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 via-blue-800 to-indigo-800 dark:from-white dark:via-blue-200 dark:to-indigo-200">
+                                    <h1 className="text-2xl sm:text-3xl font-bold text-ob-ink">
                                         {title}
                                     </h1>
-                                    <p className="text-base text-gray-600 dark:text-dark-400">{description}</p>
+                                    <p className="text-base text-ob-ink-2">{description}</p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between gap-3 rounded-md border border-zinc-200 dark:border-dark-600 bg-zinc-50 dark:bg-dark-800 px-3 py-2">
-                                <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-400">{t('ID referensi')}</span>
-                                <code className="font-mono text-sm text-gray-900 dark:text-dark-200 select-all">{report.id}</code>
+                            <div className="flex items-center justify-between gap-3 rounded-2xl border border-ob-line bg-ob-inner px-3 py-2">
+                                <span className="text-xs font-semibold uppercase tracking-wide text-ob-ink-3">{t('ID referensi')}</span>
+                                <code className="font-mono text-sm text-ob-ink select-all">{report.id}</code>
                             </div>
 
                             <div className="flex flex-wrap gap-2">
@@ -180,12 +180,12 @@ export default function ErrorPage({ status, title, description, home_url, home_l
                             </div>
                         </div>
 
-                        <div className="border-t border-zinc-200 dark:border-dark-600 bg-zinc-50/50 dark:bg-dark-800/30 p-6 sm:px-8 space-y-4">
+                        <div className="border-t border-ob-line bg-ob-inner p-6 sm:px-8 space-y-4">
                             <div className="flex items-start gap-3">
-                                <LifeBuoy className="h-5 w-5 mt-0.5 shrink-0 text-gray-400 dark:text-dark-400" />
+                                <LifeBuoy className="h-5 w-5 mt-0.5 shrink-0 text-ob-ink-3" />
                                 <div className="space-y-0.5">
-                                    <h2 className="text-sm font-semibold text-gray-900 dark:text-dark-200">{t('Butuh bantuan tim IT?')}</h2>
-                                    <p className="text-sm text-gray-600 dark:text-dark-400">
+                                    <h2 className="text-sm font-semibold text-ob-ink">{t('Butuh bantuan tim IT?')}</h2>
+                                    <p className="text-sm text-ob-ink-2">
                                         {can_report
                                             ? t('Kirim laporan langsung dari sini, atau salin detailnya untuk ditempel ke chat tim IT maupun asisten AI.')
                                             : t('Salin detailnya, lalu kirim ke tim IT lewat chat atau email beserta ID referensi di atas.')}
@@ -222,12 +222,12 @@ export default function ErrorPage({ status, title, description, home_url, home_l
 
                             <div aria-live="polite" className="text-sm">
                                 {sentId !== null && (
-                                    <p className="text-green-700 dark:text-green-400">
+                                    <p className="text-ob-pos">
                                         {t('Laporan #{{id}} sudah diterima tim IT. Anda akan mendapat notifikasi saat ditanggapi.', { id: sentId })}
                                     </p>
                                 )}
                                 {sendFailed && (
-                                    <p className="text-red-600 dark:text-red-400">
+                                    <p className="text-ob-late">
                                         <Trans
                                             i18nKey="Laporan gagal dikirim. Gunakan <b>Salin Markdown</b> lalu kirim ke tim IT secara manual."
                                             components={{ b: <strong /> }}
@@ -235,41 +235,41 @@ export default function ErrorPage({ status, title, description, home_url, home_l
                                     </p>
                                 )}
                                 {copyState === 'failed' && (
-                                    <p className="text-red-600 dark:text-red-400">
+                                    <p className="text-ob-late">
                                         {t('Browser menolak akses clipboard. Buka detail di bawah, lalu salin teksnya secara manual.')}
                                     </p>
                                 )}
                             </div>
 
                             {detailOpen && (
-                                <div className="space-y-4 rounded-xl border border-zinc-200 dark:border-dark-600 bg-white dark:bg-dark-800 p-4">
+                                <div className="space-y-4 rounded-2xl border border-ob-line bg-ob-card p-4">
                                     <dl className="grid grid-cols-1 sm:grid-cols-[8rem_1fr] gap-x-4 gap-y-2 text-sm">
                                         {report.fields.map((field) => (
                                             <React.Fragment key={field.label}>
-                                                <dt className="font-semibold text-gray-600 dark:text-dark-400">{field.label}</dt>
-                                                <dd className="font-mono text-xs sm:text-sm text-gray-900 dark:text-dark-200 break-words">{field.value}</dd>
+                                                <dt className="font-semibold text-ob-ink-2">{field.label}</dt>
+                                                <dd className="font-mono text-xs sm:text-sm text-ob-ink break-words">{field.value}</dd>
                                             </React.Fragment>
                                         ))}
                                     </dl>
 
                                     {report.technical ? (
-                                        <div className="space-y-2 border-t border-zinc-200 dark:border-dark-600 pt-4">
-                                            <h3 className="text-sm font-semibold text-gray-900 dark:text-dark-200">{t('Detail teknis')}</h3>
-                                            <p className="font-mono text-xs text-gray-600 dark:text-dark-400 break-words">
+                                        <div className="space-y-2 border-t border-ob-line pt-4">
+                                            <h3 className="text-sm font-semibold text-ob-ink">{t('Detail teknis')}</h3>
+                                            <p className="font-mono text-xs text-ob-ink-2 break-words">
                                                 {report.technical.exception} · {report.technical.location}
                                             </p>
-                                            <pre className="max-h-40 overflow-auto rounded-md bg-zinc-50 dark:bg-dark-950 p-3 font-mono text-xs text-gray-900 dark:text-dark-300 whitespace-pre-wrap break-words">
+                                            <pre className="max-h-40 overflow-auto rounded-2xl bg-ob-inner p-3 font-mono text-xs text-ob-ink whitespace-pre-wrap break-words">
                                                 {report.technical.message}
                                             </pre>
                                             {report.technical.trace.length > 0 && (
-                                                <pre className="max-h-48 overflow-auto rounded-md bg-zinc-50 dark:bg-dark-950 p-3 font-mono text-xs text-gray-600 dark:text-dark-400">
+                                                <pre className="max-h-48 overflow-auto rounded-2xl bg-ob-inner p-3 font-mono text-xs text-ob-ink-2">
                                                     {report.technical.trace.join('\n')}
                                                 </pre>
                                             )}
                                         </div>
                                     ) : (
                                         status >= 500 && (
-                                            <p className="text-xs text-gray-500 dark:text-dark-500 border-t border-zinc-200 dark:border-dark-600 pt-3">
+                                            <p className="text-xs text-ob-ink-3 border-t border-ob-line pt-3">
                                                 {t('Detail teknis lengkap hanya ditampilkan untuk admin dan tercatat di log server.')}
                                             </p>
                                         )
@@ -280,7 +280,7 @@ export default function ErrorPage({ status, title, description, home_url, home_l
                     </section>
 
                     {/* i18n-abaikan: nama produk */}
-                    <p className="text-center text-xs text-gray-400 dark:text-dark-500">Kisantra Finance</p>
+                    <p className="text-center text-xs text-ob-ink-3">Kisantra Finance</p>
                 </div>
             </div>
         </>

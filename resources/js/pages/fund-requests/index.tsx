@@ -400,7 +400,7 @@ export default function FundRequestsIndex({
                                     {t('{{count}} filter aktif', { count: activeFilterCount })}
                                 </Badge>
                             )}
-                            <span className="text-sm text-dark-500 dark:text-dark-400">
+                            <span className="text-sm text-ob-ink-3">
                                 <Trans
                                     i18nKey="Menampilkan <b>{{shown}}</b> dari <b>{{count}}</b> hasil"
                                     count={pagination.total}
@@ -419,7 +419,7 @@ export default function FundRequestsIndex({
                 </div>
 
                 {/* Table */}
-                <div className="bg-white dark:bg-dark-700 rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
+                <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
                     {rows.length === 0 ? (
                         <EmptyState
                             icon={<FileText className="w-7 h-7" />}
@@ -434,41 +434,42 @@ export default function FundRequestsIndex({
                         />
                     ) : (
                         <div className="overflow-x-auto">
+                            {/* desain-abaikan: tabel baris-klik dengan kotak centang pilih-banyak dan aksi per baris; DataTable belum mendukung */}
                             <table className="w-full text-sm">
-                                <thead className="bg-secondary-50/60 dark:bg-dark-800/60 border-b border-secondary-200 dark:border-dark-600">
+                                <thead className="bg-ob-inner/60 border-b border-ob-line">
                                     <tr>
                                         <th className="w-10 px-4 py-3">
                                             <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
                                         </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
+                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3">
                                             {t('No. Pengajuan')}
                                         </th>
                                         {filters.tab === 'all' && (
-                                            <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400 hidden md:table-cell">
+                                            <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3 hidden md:table-cell">
                                                 {t('Pemohon')}
                                             </th>
                                         )}
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
+                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3">
                                             {t('Judul')}
                                         </th>
-                                        <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400">
+                                        <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-3">
                                             {t('Total')}
                                         </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400 hidden lg:table-cell">
+                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3 hidden lg:table-cell">
                                             {t('Prioritas')}
                                         </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400 hidden lg:table-cell">
+                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3 hidden lg:table-cell">
                                             {t('Dibutuhkan')}
                                         </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-dark-500 dark:text-dark-400">
+                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3">
                                             {t('Status')}
                                         </th>
-                                        <th className="px-3 py-3 text-right text-xs font-semibold text-dark-500 dark:text-dark-400">
+                                        <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-3">
                                             {t('Aksi')}
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-secondary-100 dark:divide-dark-600">
+                                <tbody className="divide-y divide-ob-line-soft">
                                     {rows.map((row) => {
                                         const isSelected = selected.includes(row.id);
                                         return (
@@ -478,8 +479,8 @@ export default function FundRequestsIndex({
                                             className={cn(
                                                 'transition-colors cursor-pointer',
                                                 isSelected
-                                                    ? 'bg-primary-50/50 dark:bg-primary-900/10'
-                                                    : 'hover:bg-secondary-50/80 dark:hover:bg-dark-800/50',
+                                                    ? 'bg-ob-act/12'
+                                                    : 'hover:bg-ob-inner/80',
                                             )}
                                         >
                                             <td
@@ -492,32 +493,32 @@ export default function FundRequestsIndex({
                                                 />
                                             </td>
                                             <td className="px-3 py-3 align-middle">
-                                                <span className="text-xs font-mono text-dark-500 dark:text-dark-400 tabular-nums">
+                                                <span className="text-xs font-mono text-ob-ink-3 tabular-nums">
                                                     {row.request_number}
                                                 </span>
                                             </td>
                                             {filters.tab === 'all' && (
                                                 <td className="px-3 py-3 align-middle hidden md:table-cell">
-                                                    <span className="text-sm text-dark-700 dark:text-dark-300">{row.user_name}</span>
+                                                    <span className="text-sm text-ob-ink-2">{row.user_name}</span>
                                                 </td>
                                             )}
                                             <td className="px-3 py-3 align-middle">
-                                                <div className="font-medium text-dark-900 dark:text-dark-50 truncate max-w-56">
+                                                <div className="font-medium text-ob-ink truncate max-w-56">
                                                     {row.title}
                                                 </div>
-                                                <div className="text-xs text-dark-400 dark:text-dark-500 mt-0.5">
+                                                <div className="text-xs text-ob-ink-3 mt-0.5">
                                                     {t('{{count}} item', { count: row.items_count })}
                                                 </div>
                                             </td>
                                             <td className="px-3 py-3 align-middle text-right">
-                                                <span className="font-semibold text-dark-900 dark:text-dark-50 tabular-nums">
+                                                <span className="font-semibold text-ob-ink tabular-nums">
                                                     {formatCurrency(row.total_amount)}
                                                 </span>
                                             </td>
                                             <td className="px-3 py-3 align-middle hidden lg:table-cell">
                                                 <PriorityBadge priority={row.priority} />
                                             </td>
-                                            <td className="px-3 py-3 align-middle hidden lg:table-cell text-sm text-dark-600 dark:text-dark-400 tabular-nums">
+                                            <td className="px-3 py-3 align-middle hidden lg:table-cell text-sm text-ob-ink-2 tabular-nums">
                                                 {formatDate(row.needed_by_date)}
                                             </td>
                                             <td className="px-3 py-3 align-middle">
@@ -557,7 +558,7 @@ export default function FundRequestsIndex({
                                                             variant="ghost"
                                                             size="icon"
                                                             onClick={() => setDeleteRow(row)}
-                                                            className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10"
+                                                            className="text-ob-late hover:text-ob-late hover:bg-ob-late/12"
                                                         >
                                                             <Trash2 className="w-3.5 h-3.5" />
                                                         </Button>
@@ -572,7 +573,7 @@ export default function FundRequestsIndex({
                     )}
 
                     {pagination.last_page > 1 && (
-                        <div className="px-4 py-3 border-t border-secondary-200 dark:border-dark-600">
+                        <div className="px-4 py-3 border-t border-ob-line">
                             <Pagination meta={pagination} onPageChange={(page) => apply({ page })} />
                         </div>
                     )}
@@ -631,8 +632,8 @@ export default function FundRequestsIndex({
                             </div>
                             {detailRow.purpose && (
                                 <div>
-                                    <p className="text-xs text-dark-500 dark:text-dark-400 mb-1">{t('Tujuan')}</p>
-                                    <p className="text-sm text-dark-700 dark:text-dark-300">{detailRow.purpose}</p>
+                                    <p className="text-xs text-ob-ink-3 mb-1">{t('Tujuan')}</p>
+                                    <p className="text-sm text-ob-ink-2">{detailRow.purpose}</p>
                                 </div>
                             )}
                             {detailRow.attachment_url && (
@@ -640,7 +641,7 @@ export default function FundRequestsIndex({
                                     url={detailRow.attachment_url}
                                     name={detailRow.attachment_name}
                                     label={detailRow.attachment_name ?? t('Lihat Lampiran')}
-                                    className="inline-flex items-center gap-2 text-sm text-primary-600 dark:text-primary-400 hover:underline"
+                                    className="inline-flex items-center gap-2 text-sm text-ob-act hover:underline"
                                     iconSize="w-4 h-4"
                                 />
                             )}
@@ -648,26 +649,26 @@ export default function FundRequestsIndex({
                             {/* Item biaya */}
                             {detailRow.items.length > 0 && (
                                 <div>
-                                    <p className="text-xs font-medium uppercase tracking-wide text-dark-500 dark:text-dark-400 mb-2">
+                                    <p className="text-xs font-medium uppercase tracking-wide text-ob-ink-3 mb-2">
                                         {t('Item Biaya ({{count}})', { count: detailRow.items.length })}
                                     </p>
-                                    <div className="rounded-xl border border-secondary-200 dark:border-dark-600 divide-y divide-secondary-200 dark:divide-dark-600 overflow-hidden">
+                                    <div className="rounded-2xl border border-ob-line divide-y divide-ob-line-soft overflow-hidden">
                                         {detailRow.items.map((item) => (
-                                            <div key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5 bg-secondary-50/50 dark:bg-dark-800/50">
+                                            <div key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5 bg-ob-inner/50">
                                                 <div className="min-w-0">
-                                                    <p className="text-sm text-dark-900 dark:text-dark-200 truncate">{item.description}</p>
-                                                    <p className="text-xs text-dark-500 dark:text-dark-400">
+                                                    <p className="text-sm text-ob-ink truncate">{item.description}</p>
+                                                    <p className="text-xs text-ob-ink-3">
                                                         {item.category_label ?? '—'} · {item.quantity} × {formatCurrency(item.unit_price)}
                                                     </p>
                                                 </div>
-                                                <p className="text-sm font-medium text-dark-900 dark:text-dark-100 shrink-0">
+                                                <p className="text-sm font-medium text-ob-ink shrink-0">
                                                     {formatCurrency(item.amount)}
                                                 </p>
                                             </div>
                                         ))}
                                         <div className="flex items-center justify-between px-3 py-2.5">
-                                            <p className="text-sm font-medium text-dark-900 dark:text-dark-200">{t('Total')}</p>
-                                            <p className="text-sm font-semibold text-dark-900 dark:text-dark-50">
+                                            <p className="text-sm font-medium text-ob-ink">{t('Total')}</p>
+                                            <p className="text-sm font-semibold text-ob-ink">
                                                 {formatCurrency(detailRow.total_amount)}
                                             </p>
                                         </div>
@@ -678,10 +679,10 @@ export default function FundRequestsIndex({
                             {/* Info pencairan */}
                             {detailRow.status === 'disbursed' && (
                                 <div>
-                                    <p className="text-xs font-medium uppercase tracking-wide text-dark-500 dark:text-dark-400 mb-2">
+                                    <p className="text-xs font-medium uppercase tracking-wide text-ob-ink-3 mb-2">
                                         {t('Pencairan')}
                                     </p>
-                                    <div className="rounded-xl border border-green-200 dark:border-green-900 bg-green-50/50 dark:bg-green-900/10 p-3 space-y-3">
+                                    <div className="rounded-2xl border border-ob-pos/40 bg-ob-pos/12 p-4 space-y-3">
                                         <div className="grid grid-cols-2 gap-3 text-sm">
                                             <Field label={t('Rekening')} value={detailRow.disbursement_account_name ?? '—'} />
                                             <Field label={t('Tanggal')} value={formatDate(detailRow.disbursement_date ?? '')} />
@@ -692,7 +693,7 @@ export default function FundRequestsIndex({
                                                 <Field label={t('Catatan')} value={detailRow.disbursement_notes} />
                                             )}
                                         </div>
-                                        <p className="text-xs text-dark-500 dark:text-dark-400">
+                                        <p className="text-xs text-ob-ink-3">
                                             {t('{{count}} transaksi pengeluaran dibuat di rekening ini — lihat di Arus Kas › Pemasukan & Pengeluaran.', { count: detailRow.items_count })}
                                         </p>
                                         {detailRow.disbursement_attachment_url ? (
@@ -700,11 +701,11 @@ export default function FundRequestsIndex({
                                                 url={detailRow.disbursement_attachment_url}
                                                 name={detailRow.disbursement_attachment_name}
                                                 label={detailRow.disbursement_attachment_name ?? t('Lihat Bukti Pembayaran')}
-                                                className="inline-flex items-center gap-2 text-sm text-primary-600 dark:text-primary-400 hover:underline"
+                                                className="inline-flex items-center gap-2 text-sm text-ob-act hover:underline"
                                                 iconSize="w-4 h-4"
                                             />
                                         ) : (
-                                            <p className="text-xs text-dark-400 dark:text-dark-500">{t('Tidak ada bukti pembayaran yang diunggah.')}</p>
+                                            <p className="text-xs text-ob-ink-3">{t('Tidak ada bukti pembayaran yang diunggah.')}</p>
                                         )}
                                     </div>
                                 </div>
@@ -755,9 +756,9 @@ export default function FundRequestsIndex({
                     </DialogHeader>
                     <div className="p-6 space-y-4">
                         {reviewRow && (
-                            <div className="rounded-xl border border-secondary-200 dark:border-dark-600 p-3 bg-secondary-50/50 dark:bg-dark-800/50">
-                                <p className="font-medium text-dark-900 dark:text-dark-50">{reviewRow.title}</p>
-                                <p className="text-sm text-dark-500 dark:text-dark-400 mt-0.5">
+                            <div className="rounded-2xl border border-ob-line p-4 bg-ob-inner">
+                                <p className="font-medium text-ob-ink">{reviewRow.title}</p>
+                                <p className="text-sm text-ob-ink-3 mt-0.5">
                                     {reviewRow.user_name} · {formatCurrency(reviewRow.total_amount)}
                                 </p>
                             </div>
@@ -792,13 +793,13 @@ export default function FundRequestsIndex({
                     </DialogHeader>
                     <div className="p-6 space-y-4">
                         {disburseRow && (
-                            <div className="rounded-xl border border-secondary-200 dark:border-dark-600 p-3 bg-secondary-50/50 dark:bg-dark-800/50">
-                                <p className="font-medium text-dark-900 dark:text-dark-50">{disburseRow.title}</p>
-                                <p className="text-sm text-dark-500 dark:text-dark-400 mt-0.5">
+                            <div className="rounded-2xl border border-ob-line p-4 bg-ob-inner">
+                                <p className="font-medium text-ob-ink">{disburseRow.title}</p>
+                                <p className="text-sm text-ob-ink-3 mt-0.5">
                                     <Trans
                                         i18nKey="Total: <b>{{amount}}</b>"
                                         values={{ amount: formatCurrency(disburseRow.total_amount) }}
-                                        components={{ b: <span className="font-semibold text-dark-900 dark:text-dark-50" /> }}
+                                        components={{ b: <span className="font-semibold text-ob-ink" /> }}
                                     />
                                 </p>
                             </div>
@@ -959,8 +960,8 @@ function FundRequestForm({ mode, categories, nextNumber, fundRequest, onClose }:
         <>
             <SheetHeader>
                 <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center shrink-0">
-                        <FileText className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+                    <div className="h-9 w-9 rounded-lg bg-ob-act/12 flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4 text-ob-act" />
                     </div>
                     <div>
                         <SheetTitle>
@@ -1039,11 +1040,11 @@ function FundRequestForm({ mode, categories, nextNumber, fundRequest, onClose }:
                 </div>
 
                 {/* Items section */}
-                <div className="rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden">
-                    <div className="px-4 py-3 border-b border-secondary-200 dark:border-dark-600 bg-secondary-50/60 dark:bg-dark-800/60 flex items-center justify-between">
+                <div className="rounded-2xl border border-ob-line overflow-hidden">
+                    <div className="px-4 py-3 border-b border-ob-line bg-ob-inner/60 flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-dark-900 dark:text-dark-50">{t('Item Biaya')}</p>
-                            <p className="text-xs text-dark-500 dark:text-dark-400">{t('Rincian pengeluaran yang diajukan')}</p>
+                            <p className="text-xs font-semibold text-ob-ink">{t('Item Biaya')}</p>
+                            <p className="text-xs text-ob-ink-3">{t('Rincian pengeluaran yang diajukan')}</p>
                         </div>
                         <div className="flex items-center gap-2">
                             <Badge variant="blue" className="tabular-nums text-xs">
@@ -1057,10 +1058,10 @@ function FundRequestForm({ mode, categories, nextNumber, fundRequest, onClose }:
                     </div>
 
                     {errors.items && (
-                        <p className="px-4 py-2 text-xs text-red-500 bg-red-50 dark:bg-red-900/10">{errors.items}</p>
+                        <p className="px-4 py-2 text-xs text-ob-late bg-ob-late/12">{errors.items}</p>
                     )}
 
-                    <div className="divide-y divide-secondary-100 dark:divide-dark-600">
+                    <div className="divide-y divide-ob-line-soft">
                         {data.items.map((item, index) => (
                             <ItemRow
                                 key={index}
@@ -1074,9 +1075,9 @@ function FundRequestForm({ mode, categories, nextNumber, fundRequest, onClose }:
                         ))}
                     </div>
 
-                    <div className="px-4 py-3 bg-secondary-50/50 dark:bg-dark-800/50 border-t border-secondary-200 dark:border-dark-600 text-right">
-                        <span className="text-xs text-dark-500 dark:text-dark-400">{t('Total Pengajuan:')} </span>
-                        <span className="text-sm font-bold text-dark-900 dark:text-dark-50 tabular-nums">
+                    <div className="px-4 py-3 bg-ob-inner/50 border-t border-ob-line text-right">
+                        <span className="text-xs text-ob-ink-3">{t('Total Pengajuan:')} </span>
+                        <span className="text-sm font-bold text-ob-ink tabular-nums">
                             {formatCurrency(totalAmount)}
                         </span>
                     </div>
@@ -1117,15 +1118,15 @@ function ItemRow({ index, item, categories, errors, onChange, onRemove }: ItemRo
     return (
         <div className="px-4 py-3 space-y-3">
             <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-dark-500 dark:text-dark-400">{t('Item #{{n}}', { n: index + 1 })}</span>
+                <span className="text-xs font-semibold text-ob-ink-3">{t('Item #{{n}}', { n: index + 1 })}</span>
                 <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-dark-900 dark:text-dark-50 tabular-nums">
+                    <span className="text-xs font-semibold text-ob-ink tabular-nums">
                         {formatCurrency(itemTotal)}
                     </span>
                     {onRemove && (
-                        <button type="button" onClick={onRemove} className="text-dark-400 hover:text-red-500 transition-colors">
+                        <Button variant="ghost" size="icon-sm" type="button" onClick={onRemove} className="text-ob-ink-3 hover:text-ob-late transition-colors">
                             <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>
@@ -1182,26 +1183,26 @@ function ItemRow({ index, item, categories, errors, onChange, onRemove }: ItemRo
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
     return (
         <div>
-            <p className="text-xs text-dark-500 dark:text-dark-400 mb-0.5">{label}</p>
-            <p className="text-sm font-medium text-dark-900 dark:text-dark-50">{value}</p>
+            <p className="text-xs text-ob-ink-3 mb-0.5">{label}</p>
+            <p className="text-sm font-medium text-ob-ink">{value}</p>
         </div>
     );
 }
 
 function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color: string }) {
     const accentMap: Record<string, string> = {
-        blue: 'bg-blue-500',
-        yellow: 'bg-yellow-500',
-        green: 'bg-green-500',
-        purple: 'bg-purple-500',
+        blue: 'bg-ob-act',
+        yellow: 'bg-ob-wait',
+        green: 'bg-ob-pos',
+        purple: 'bg-ob-act',
     };
     return (
-        <div className="rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden bg-white dark:bg-dark-700 hover:shadow-md transition-shadow">
-            <div className={cn('h-1', accentMap[color] ?? 'bg-primary-500')} />
+        <div className="rounded-2xl border border-ob-line overflow-hidden bg-ob-inner">
+            <div className={cn('h-1', accentMap[color] ?? 'bg-ob-act')} />
             <div className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-dark-500 dark:text-dark-400 leading-none mb-3">{label}</p>
-                <p className="text-2xl font-bold tabular-nums leading-none text-dark-900 dark:text-dark-50">{value}</p>
-                {sub && <p className="text-xs text-dark-500 dark:text-dark-400 mt-2">{sub}</p>}
+                <p className="text-xs font-semibold uppercase tracking-wider text-ob-ink-3 leading-none mb-3">{label}</p>
+                <p className="text-2xl font-bold tabular-nums leading-none text-ob-ink">{value}</p>
+                {sub && <p className="text-xs text-ob-ink-3 mt-2">{sub}</p>}
             </div>
         </div>
     );

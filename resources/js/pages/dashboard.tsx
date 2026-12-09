@@ -8,6 +8,7 @@ import { DonutChart, useDonutRamp } from '@/components/dashboard/donut-chart';
 import { RangeCalendar } from '@/components/dashboard/range-calendar';
 import { ScrollList, StatusPill, Widget, WidgetEmpty, WidgetError, WidgetLink } from '@/components/dashboard/widget';
 import { TutorialButton } from '@/components/tutorial/tutorial-button';
+import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { useCan } from '@/hooks/use-can';
 import { formatTanggal, t, tk } from '@/i18n';
@@ -144,7 +145,7 @@ function InvoiceStatus({ status }: { status: string }) {
 }
 
 const PILL_BTN =
-    'h-[26px] rounded-full px-3 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill';
+    'h-[26px] rounded-full px-3 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-0';
 
 /* ─────────────────────────────────────── halaman ─── */
 
@@ -240,7 +241,7 @@ export default function Dashboard() {
                     {can('create invoices') && (
                         <AppLink
                             href="/invoices/create"
-                            className="inline-flex h-11 items-center gap-2 rounded-full bg-ob-act-fill px-[18px] text-[13px] font-semibold text-white transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-2 focus-visible:ring-offset-ob-page"
+                            className="inline-flex h-11 items-center gap-2 rounded-full bg-ob-act-fill px-[18px] text-[13px] font-semibold text-white transition-colors hover:bg-ob-act focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-2 focus-visible:ring-offset-ob-page"
                         >
                             <Plus className="h-4 w-4" strokeWidth={2.5} />
                             {t('Buat Invoice')}
@@ -258,6 +259,7 @@ export default function Dashboard() {
                     bodyClassName="gap-4"
                     action={
                         <div className="flex flex-wrap items-center justify-end gap-2">
+                            {/* desain-abaikan: title menjelaskan grup periode yang diredupkan bila rentang kalender aktif; keterangan dinamis, bukan tooltip aksi */}
                             <div
                                 role="group"
                                 aria-label={rangeActive ? t('Periode grafik (tidak dipakai, grafik memakai rentang dari kalender)') : t('Periode grafik')}
@@ -270,15 +272,15 @@ export default function Dashboard() {
                                 {PERIODS.map((p) => {
                                     const on = chart.period === p.value;
                                     return (
-                                        <button
+                                        <Button variant="ghost"
                                             key={p.value}
                                             type="button"
                                             aria-pressed={on}
                                             onClick={() => !on && loadChart({ ...chart, period: p.value, from: null, to: null })}
-                                            className={cn(PILL_BTN, on ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:text-ob-ink')}
+                                            className={cn(PILL_BTN, on ? 'bg-ob-invert font-semibold text-ob-invert-ink hover:bg-ob-invert hover:text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:bg-transparent hover:text-ob-ink')}
                                         >
                                             {t(p.label)}
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
@@ -305,14 +307,14 @@ export default function Dashboard() {
                         <dl className="flex flex-wrap items-end gap-x-8 gap-y-2">
                             <div className="flex flex-col gap-1">
                                 <dt className="inline-flex items-center gap-1.5 text-xs text-ob-ink-2">
-                                    <span aria-hidden="true" className="h-2.5 w-3.5 rounded-[3px]" style={{ background: 'var(--ob-bar-now)' }} />
+                                    <span aria-hidden="true" className="h-2.5 w-3.5 rounded-sm" style={{ background: 'var(--ob-bar-now)' }} />
                                     {t('Pemasukan {{period}}', { period: period.label.split(' ').slice(0, 2).join(' ') })}
                                 </dt>
                                 <dd className="text-[15px] font-semibold text-ob-ink">{formatCurrency(stats.income_this_month)}</dd>
                             </div>
                             <div className="flex flex-col gap-1">
                                 <dt className="inline-flex items-center gap-1.5 text-xs text-ob-ink-2">
-                                    <span aria-hidden="true" className="ob-hatch h-2.5 w-3.5 rounded-[3px]" />
+                                    <span aria-hidden="true" className="ob-hatch h-2.5 w-3.5 rounded-sm" />
                                     {t('Pengeluaran {{period}}', { period: period.label.split(' ').slice(0, 2).join(' ') })}
                                 </dt>
                                 <dd className="text-[15px] font-semibold text-ob-ink">{formatCurrency(stats.expenses_this_month)}</dd>
@@ -330,11 +332,11 @@ export default function Dashboard() {
 
                     <div className="flex items-center gap-4 text-xs text-ob-ink-2">
                         <span className="inline-flex items-center gap-2">
-                            <span aria-hidden="true" className="h-2.5 w-3.5 rounded-[3px]" style={{ background: 'var(--ob-bar-now)' }} />
+                            <span aria-hidden="true" className="h-2.5 w-3.5 rounded-sm" style={{ background: 'var(--ob-bar-now)' }} />
                             {t('Pemasukan')}
                         </span>
                         <span className="inline-flex items-center gap-2">
-                            <span aria-hidden="true" className="ob-hatch h-2.5 w-3.5 rounded-[3px]" />
+                            <span aria-hidden="true" className="ob-hatch h-2.5 w-3.5 rounded-sm" />
                             {t('Pengeluaran')}
                         </span>
                         <span className="ml-auto text-ob-ink-3">
@@ -384,13 +386,15 @@ export default function Dashboard() {
                         }
                         summaryAction={
                             rangeActive && (
-                                <button
+                                <Button
+                                    variant="outline"
+                                    size="sm"
                                     type="button"
                                     onClick={() => loadChart({ ...chart, period: 'monthly', from: null, to: null })}
                                     className="shrink-0 rounded-full border border-ob-line px-3 py-1.5 text-xs font-semibold text-ob-ink-2 hover:bg-ob-hover hover:text-ob-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
                                 >
                                     {t('Kembali ke Bulanan')}
-                                </button>
+                                </Button>
                             )
                         }
                     />
@@ -406,15 +410,15 @@ export default function Dashboard() {
                                     ['income', t('Pemasukan')],
                                 ] as const
                             ).map(([key, label]) => (
-                                <button
+                                <Button variant="ghost"
                                     key={key}
                                     type="button"
                                     aria-pressed={categoryTab === key}
                                     onClick={() => setCategoryTab(key)}
-                                    className={cn(PILL_BTN, 'text-[13px]', categoryTab === key ? 'bg-ob-invert font-semibold text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:text-ob-ink')}
+                                    className={cn(PILL_BTN, 'text-[13px]', categoryTab === key ? 'bg-ob-invert font-semibold text-ob-invert-ink hover:bg-ob-invert hover:text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:bg-transparent hover:text-ob-ink')}
                                 >
                                     {label}
-                                </button>
+                                </Button>
                             ))}
                         </span>
                     }
