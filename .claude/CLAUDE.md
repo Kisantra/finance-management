@@ -26,6 +26,51 @@ Panduan untuk pengguna (bukan dokumentasi teknis) ada di `resources/video/<slug>
 
 **Aturan pemeliharaan:** perubahan perilaku/label/hak akses modul WAJIB juga memperbarui `resources/video/<slug>/guide.ts` (dan screenshot/steps bila tampilan berubah) — kalau tidak, panduan & video mengajarkan hal yang salah. Folder bernama `video/` (bukan `remotion/`) agar tidak bentrok dengan paket npm `remotion`.
 
+## Cara Kerja dengan Claude (WAJIB)
+
+Berlaku untuk setiap sesi Claude Code di repo ini — lokal maupun cloud (claude.ai/code).
+
+### Peran: orchestrator/PM + sub-agent
+
+- **Sesi utama = orchestrator/PM.** Pengguna berdiskusi dengan sesi ini; ia merencanakan, memecah pekerjaan, mendelegasikan, meninjau, dan mengintegrasikan. Sepakati rencana dengan pengguna sebelum eksekusi besar.
+- **Eksekusi didelegasikan ke sub-agent bermodel Sonnet 5.5** (Agent tool, `model: "sonnet"`, jalan di latar belakang) supaya pengguna tetap bisa berdiskusi dengan orchestrator selama pekerjaan berjalan. Tugas kecil (±1–2 berkas) dikerjakan orchestrator sendiri — delegasi punya biaya token.
+- **Brief sub-agent wajib lengkap** (ia hanya tahu isi brief): tujuan, `docs/module/<modul>.md` dan berkas rujukan, aturan repo yang relevan (i18n `t()`/`__()`, Obsidian + katalog komponen, `CurrencyInput`, permission lewat migrasi), batas cakupan, dan definisi selesai (tes + pemeriksaan di bawah).
+- **Hasil sub-agent tidak pernah diterima mentah.** Orchestrator membaca diff-nya, menjalankan ulang pemeriksaan sendiri, baru commit dan melapor ke pengguna.
+
+### Pekerjaan paralel — isolasi wajib
+
+- Sub-agent yang mengubah kode bersamaan → **git worktree** masing-masing (`isolation: "worktree"`).
+- **Database tes per agent.** 149 kelas tes memakai `RefreshDatabase`; dua suite di satu database saling merusak. `phpunit.xml` tidak memaksa `DB_DATABASE`, jadi timpa per perintah:
+  `mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS finance_management_test_a"` lalu `DB_DATABASE=finance_management_test_a php artisan test --compact …`
+- **Lingkungan QC per agent**: slug & port berbeda (`siapkan-lingkungan-qc.sh a 8011`, `b 8012`, …).
+
+### Git, commit, PR
+
+- Satu tugas = satu branch dari `main` terbaru: `fitur/…`, `fix/…`, `desain/…`, `rapikan/…`, `docs/…`, `ci/…`. **Jangan commit/push langsung ke `main`.**
+- Pesan commit gaya conventional commits berbahasa Indonesia: `feat(kas-bank): …`, `fix(invoice): …`, `docs(qa): …`, `style(…)`, `desain: …`; sebut kode temuan QA bila ada (`(UX-01)`).
+- Perubahan perilaku modul → `docs/module/<modul>.md` + `resources/video/<slug>/guide.ts` di commit yang sama.
+- Sebelum push, jalankan yang dijalankan CI: `vendor/bin/pint --dirty` · tes terkait (`php artisan test --compact --filter=…`) · `npm run types` · `npm run i18n:check` · `npm run design:check` (+ `npm run build` bila menyentuh frontend; `types` butuh hasil build Wayfinder).
+- Push branch; **pull request hanya dibuat bila pengguna memintanya**; merge setelah CI hijau.
+
+### QA berbukti — wajib untuk setiap pekerjaan yang selesai
+
+Setiap fitur/perbaikan yang selesai di-QA memakai skill **`qa-evidence`** (`.claude/skills/qa-evidence`) dan konvensi `docs/qa/README.md` + `docs/qa/PENGARAHAN-QC.md`, sebelum dilaporkan selesai:
+
+1. Test case `N##`/`A##`/`C##` dengan kolom Lapisan → `docs/qa/test-cases/<modul>.md`.
+2. Lingkungan terisolasi — **tidak pernah** database produksi/dev bersama:
+   `bash docs/qa/siapkan-lingkungan-qc.sh <slug> <port>` lalu `bash docs/qa/jalankan-qc.sh <slug> <port>` (latar belakang). Akun `qc<slug>-admin|fm|staff|luar@qc.test`, sandi `QcUji#2026`. Bongkar di akhir: `… <slug> <port> --hapus`.
+3. Eksekusi lewat UI sungguhan, satu screenshot per langkah, verifikasi ke database. Di sesi cloud pakai **Playwright** (sudah terpasang: `require('playwright')`, `chromium.launch()`) — viewport 1366×900, `deviceScaleFactor: 2` — sebagai pengganti Chrome DevTools MCP.
+4. Laporan PDF lewat `scripts/build_report.py` setelah `contact_sheet.py` ditinjau; perubahan tampilan juga diberi sebelum → sesudah di `docs/pr/<tanggal>-<topik>/`.
+5. **QA dijalankan sub-agent yang berbeda dari pembuat kodenya** untuk mengurangi bias menguji kode sendiri; laporan tetap mengungkap bila penguji dan pembuat sama.
+
+### Sesi cloud (claude.ai/code)
+
+- Pakai environment **`finance-management`**: setup script memasang MySQL 8, `composer install`, `npm ci`, `.env` tes, kunci Passport, migrasi, dan build. Jaringan: registry paket + `fonts.bunny.net` (font asli untuk screenshot QA).
+- Container sementara — **push sebelum sesi selesai**. Sesi yang dilanjutkan setelah lama diam tidak menjalankan ulang setup script: `service mysql start` bila MySQL mati.
+- Rahasia (kunci API) sebagai *network secret* environment, bukan di `.env` atau chat.
+
+---
+
 ## Common Commands
 
 ```bash
