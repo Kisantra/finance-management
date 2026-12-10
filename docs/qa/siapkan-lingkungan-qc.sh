@@ -51,6 +51,11 @@ for db in "$CENTRAL" "tenant_${SLUG_A}" "tenant_${SLUG_B}"; do
 done
 
 # ------------------------------------------------------------------ ALAT ----
+# Bawaan: klien mysql di PATH (Linux/macOS, sesi cloud Claude Code); bila tidak
+# ada, lokasi instalasi Windows. MYSQL_BIN tetap bisa disetel manual.
+if [ -z "${MYSQL_BIN:-}" ] && command -v mysql >/dev/null 2>&1; then
+  MYSQL_BIN="$(dirname "$(command -v mysql)")"
+fi
 MYSQL_BIN="${MYSQL_BIN:-/c/Program Files/MySQL/MySQL Server 8.0/bin}"
 MY="$MYSQL_BIN/mysql"
 [ -x "$MY" ] || { echo "TOLAK: '$MY' tidak ada. Setel MYSQL_BIN." >&2; exit 1; }
@@ -89,6 +94,11 @@ foreach ($set as $k => $v) {
   $s = preg_match("/^{$k}=.*$/m", $s)
     ? preg_replace("/^{$k}=.*$/m", "{$k}={$v}", $s, 1)
     : rtrim($s, "\r\n")."\n{$k}={$v}\n";
+}
+// Driver `array` (dipakai .env khusus tes, mis. sesi cloud) tidak menyimpan apa
+// pun antar-request: login di browser langsung hilang. QC butuh sesi sungguhan.
+foreach (["SESSION_DRIVER", "CACHE_STORE"] as $k) {
+  $s = preg_replace("/^{$k}=array\s*$/m", "{$k}=file", $s);
 }
 file_put_contents($f, $s);
 ' "$ENVFILE" "qc${SLUG}" "$PORT" "$CENTRAL"
