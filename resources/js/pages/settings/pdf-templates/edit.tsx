@@ -3,6 +3,10 @@ import { router, usePage } from '@inertiajs/react';
 import type { FormDataConvertible } from '@inertiajs/core';
 import { toast } from 'sonner';
 import { AppLayout } from '@/layouts/app-layout';
+import { DocumentTable } from '@/components/shared/data-table';
+import { FilePicker } from '@/components/shared/file-upload';
+import { Tooltip, TooltipButton, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -69,6 +73,8 @@ import { t, tk, Trans } from '@/i18n';
 const A4 = { w: 794, h: 1123 };
 
 const DEFAULT_MARGINS = { top: 40, right: 40, bottom: 40, left: 40 };
+// Warna dokumen mengikuti nilai bawaan di pdf/template-builder.blade.php.
+const DEFAULT_PDF_BORDER_COLOR = '#000000';
 
 // ── Font map (ONE source of truth — editor CSS stack + DomPDF family name) ──────
 export const FONT_MAP = [
@@ -482,16 +488,16 @@ function MarginSettingsPanel({
         onChangeMargins({ ...margins, [key]: Math.max(0, v) });
 
     return (
-        <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 overflow-hidden shadow-sm">
-            <div className="px-3 py-2 bg-zinc-50 dark:bg-dark-800 border-b border-secondary-200 dark:border-dark-600">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-dark-400 dark:text-dark-500">{t('Margin Halaman')}</span>
+        <div className="rounded-xl border border-ob-line bg-ob-card overflow-hidden">
+            <div className="px-3 py-2 bg-ob-inner border-b border-ob-line">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ob-ink-3">{t('Margin Halaman')}</span>
             </div>
             <div className="p-3 space-y-2">
                 {/* Visual margin diagram */}
                 <div className="flex items-center justify-center py-1">
-                    <div className="relative w-20 h-24 border-2 border-zinc-200 dark:border-dark-600 rounded-md bg-zinc-50 dark:bg-dark-800">
+                    <div className="relative w-20 h-24 border-2 border-ob-line-strong rounded-lg bg-ob-inner">
                         <div
-                            className="absolute inset-0 border border-dashed border-primary-300 dark:border-primary-700/50 rounded-sm"
+                            className="absolute inset-0 border border-dashed border-ob-act rounded-sm"
                             style={{
                                 top: Math.round((margins.top / 40) * 8),
                                 right: Math.round((margins.right / 40) * 8),
@@ -499,7 +505,7 @@ function MarginSettingsPanel({
                                 left: Math.round((margins.left / 40) * 8),
                             }}
                         />
-                        <span className="absolute inset-0 flex items-center justify-center text-[8px] text-dark-300 dark:text-dark-600 font-medium">{t('A4')}</span>
+                        <span className="absolute inset-0 flex items-center justify-center text-[8px] text-ob-ink-3 font-medium">{t('A4')}</span>
                     </div>
                 </div>
                 <Row label={t('Atas')}>
@@ -531,15 +537,15 @@ function BandSettingsPanel({
     return (
         <div className="space-y-2">
             {/* Section title */}
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-dark-400 dark:text-dark-500 px-0.5">
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-ob-ink-3 px-0.5">
                 {t('Ukuran Band')}
             </span>
 
             {/* Header band card */}
-            <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 overflow-hidden shadow-sm">
-                <div className="flex items-center gap-2 px-3 py-2 bg-blue-50/60 dark:bg-blue-900/10 border-b border-blue-100 dark:border-blue-900/20">
-                    <span className="inline-block w-2 h-2 rounded-full bg-blue-400 shrink-0" />
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-dark-600 dark:text-dark-300 flex-1">{t('Header')}</span>
+            <div className="rounded-xl border border-ob-line bg-ob-card overflow-hidden">
+                <div className="flex items-center gap-2 px-3 py-2 bg-ob-act/10 border-b border-ob-act/25">
+                    <span className="inline-block w-2 h-2 rounded-full bg-ob-act-fill shrink-0" />
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ob-ink-2 flex-1">{t('Header')}</span>
                     <Badge variant="blue" size="sm">{t('Tetap')}</Badge>
                 </div>
                 <div className="p-3 space-y-2">
@@ -552,12 +558,12 @@ function BandSettingsPanel({
                     </Row>
                     {/* Header repeat toggle — catalog Switch */}
                     <div className="flex items-center gap-2">
-                        <span className="w-12 shrink-0 text-xs text-dark-500 dark:text-dark-400">{t('Ulangi')}</span>
+                        <span className="w-12 shrink-0 text-xs text-ob-ink-2">{t('Ulangi')}</span>
                         <Switch
                             checked={bands.header.repeat}
                             onCheckedChange={(checked) => onChangeBands({ header: { ...bands.header, repeat: checked } })}
                         />
-                        <span className="text-xs text-dark-500 dark:text-dark-400 flex items-center gap-1">
+                        <span className="text-xs text-ob-ink-2 flex items-center gap-1">
                             <Repeat2 className="w-3 h-3" />
                             {bands.header.repeat ? t('Tiap halaman') : t('Hal. pertama saja')}
                         </span>
@@ -566,22 +572,22 @@ function BandSettingsPanel({
             </div>
 
             {/* Content band card */}
-            <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 overflow-hidden shadow-sm">
-                <div className="flex items-center gap-2 px-3 py-2 bg-emerald-50/60 dark:bg-emerald-900/10 border-b border-emerald-100 dark:border-emerald-900/20">
-                    <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-dark-600 dark:text-dark-300 flex-1">{t('Konten')}</span>
+            <div className="rounded-xl border border-ob-line bg-ob-card overflow-hidden">
+                <div className="flex items-center gap-2 px-3 py-2 bg-ob-pos/10 border-b border-ob-pos/25">
+                    <span className="inline-block w-2 h-2 rounded-full bg-ob-pos shrink-0" />
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ob-ink-2 flex-1">{t('Konten')}</span>
                     <Badge variant="emerald" size="sm">{t('Dinamis ⇕')}</Badge>
                 </div>
                 <div className="px-3 py-2.5">
-                    <p className="text-[11px] text-dark-400 dark:text-dark-500 leading-relaxed">{t('Tinggi otomatis — mengikuti jumlah baris item invoice.')}</p>
+                    <p className="text-[11px] text-ob-ink-3 leading-relaxed">{t('Tinggi otomatis — mengikuti jumlah baris item invoice.')}</p>
                 </div>
             </div>
 
             {/* Footer Flow band card */}
-            <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 overflow-hidden shadow-sm">
-                <div className="flex items-center gap-2 px-3 py-2 bg-amber-50/60 dark:bg-amber-900/10 border-b border-amber-100 dark:border-amber-900/20">
-                    <span className="inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0" />
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-dark-600 dark:text-dark-300 flex-1">{t('Footer Flow')}</span>
+            <div className="rounded-xl border border-ob-line bg-ob-card overflow-hidden">
+                <div className="flex items-center gap-2 px-3 py-2 bg-ob-wait/10 border-b border-ob-wait/25">
+                    <span className="inline-block w-2 h-2 rounded-full bg-ob-wait shrink-0" />
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ob-ink-2 flex-1">{t('Footer Flow')}</span>
                     <Badge variant="orange" size="sm">{t('Setelah konten')}</Badge>
                 </div>
                 <div className="p-3">
@@ -596,10 +602,10 @@ function BandSettingsPanel({
             </div>
 
             {/* Footer Fixed band card */}
-            <div className="rounded-xl border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 overflow-hidden shadow-sm">
-                <div className="flex items-center gap-2 px-3 py-2 bg-purple-50/60 dark:bg-purple-900/10 border-b border-purple-100 dark:border-purple-900/20">
-                    <span className="inline-block w-2 h-2 rounded-full bg-purple-400 shrink-0" />
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-dark-600 dark:text-dark-300 flex-1">{t('Footer Tetap')}</span>
+            <div className="rounded-xl border border-ob-line bg-ob-card overflow-hidden">
+                <div className="flex items-center gap-2 px-3 py-2 bg-ob-ink-2/10 border-b border-ob-ink-2/25">
+                    <span className="inline-block w-2 h-2 rounded-full bg-ob-ink-2 shrink-0" />
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ob-ink-2 flex-1">{t('Footer Tetap')}</span>
                     <Badge variant="purple" size="sm">{t('Tiap halaman')}</Badge>
                 </div>
                 <div className="p-3 space-y-2">
@@ -610,7 +616,7 @@ function BandSettingsPanel({
                             unit="px"
                         />
                     </Row>
-                    <p className="text-[11px] text-dark-400 dark:text-dark-500 leading-relaxed">{t('Dipaku di bagian bawah setiap halaman, di atas margin bawah.')}</p>
+                    <p className="text-[11px] text-ob-ink-3 leading-relaxed">{t('Dipaku di bagian bawah setiap halaman, di atas margin bawah.')}</p>
                 </div>
             </div>
         </div>
@@ -1468,7 +1474,7 @@ export default function PdfTemplateEdit() {
 
     React.useEffect(() => {
         const inField = (node: EventTarget | null) =>
-            node instanceof HTMLElement && (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA' || node.isContentEditable);
+            node instanceof HTMLElement && (node.matches('input, textarea, [role="checkbox"]') || node.isContentEditable);
         const onKey = (e: KeyboardEvent) => {
             if (inField(e.target)) return;
             const mod = e.ctrlKey || e.metaKey;
@@ -1586,7 +1592,7 @@ export default function PdfTemplateEdit() {
                             startDragInBand(e, el, bandRef);
                             setSelectedCell(null);
                         }}
-                        className={`absolute cursor-move ${isSel && !preview ? 'outline-2 outline-primary-500' : ''}`}
+                        className={`absolute cursor-move ${isSel && !preview ? 'outline-2 outline-ob-act-fill' : ''}`}
                         style={{ left: el.x + margins.left, top: el.y, width: el.width, height, touchAction: 'none' }}
                     >
                         <GridCanvas
@@ -1628,7 +1634,7 @@ export default function PdfTemplateEdit() {
                                 onPointerDown={(e) => startTableResize(e, el, bandRef)}
                                 className="absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize flex items-center justify-center"
                             >
-                                <span className="w-1 h-6 rounded-sm bg-primary-500 opacity-70" />
+                                <span className="w-1 h-6 rounded-sm bg-ob-act-fill opacity-70" />
                             </span>
                         )}
                     </div>
@@ -1640,7 +1646,7 @@ export default function PdfTemplateEdit() {
                     <div
                         key={el.id}
                         onPointerDown={(e) => startDragInBand(e, el, bandRef)}
-                        className={`absolute cursor-move ${isSel && !preview ? 'outline-2 outline-primary-500' : ''}`}
+                        className={`absolute cursor-move ${isSel && !preview ? 'outline-2 outline-ob-act-fill' : ''}`}
                         style={{
                             left: el.x + margins.left, top: el.y, touchAction: 'none',
                             width: el.width, height: el.height,
@@ -1653,7 +1659,7 @@ export default function PdfTemplateEdit() {
                         {isSel && !preview && (
                             <span
                                 onPointerDown={(e) => startRectResize(e, el, bandRef)}
-                                className="absolute right-0 bottom-0 translate-x-full translate-y-full z-10 h-2.5 w-2.5 rounded-sm border border-primary-500 bg-white cursor-nwse-resize"
+                                className="absolute right-0 bottom-0 translate-x-full translate-y-full z-10 h-2.5 w-2.5 rounded-sm border border-ob-act bg-ob-card cursor-nwse-resize"
                             />
                         )}
                     </div>
@@ -1666,13 +1672,13 @@ export default function PdfTemplateEdit() {
                     <div
                         key={el.id}
                         onPointerDown={(e) => startDragInBand(e, el, bandRef)}
-                        className={`absolute cursor-move ${isSel && !preview ? 'outline-2 outline-primary-500' : ''}`}
+                        className={`absolute cursor-move ${isSel && !preview ? 'outline-2 outline-ob-act-fill' : ''}`}
                         style={{ left: el.x + margins.left, top: el.y, touchAction: 'none', width: lw, height: lh, backgroundColor: el.color, flexShrink: 0 }}
                     >
                         {isSel && !preview && (
                             <span
                                 onPointerDown={(e) => startLineResize(e, el, bandRef)}
-                                className={`absolute z-10 h-2.5 w-2.5 rounded-sm border border-primary-500 bg-white ${
+                                className={`absolute z-10 h-2.5 w-2.5 rounded-sm border border-ob-act bg-ob-card ${
                                     el.orientation === 'h'
                                         ? 'right-0 top-1/2 -translate-y-1/2 translate-x-full cursor-ew-resize'
                                         : 'bottom-0 left-1/2 -translate-x-1/2 translate-y-full cursor-ns-resize'
@@ -1689,7 +1695,7 @@ export default function PdfTemplateEdit() {
                     width: el.width,
                     ...(el.height !== undefined ? { height: el.height } : {}),
                     padding: el.padding ?? 0,
-                    border: (el.borderWidth && el.borderWidth > 0) ? `${el.borderWidth}px solid ${el.borderColor ?? '#000000'}` : undefined,
+                    border: (el.borderWidth && el.borderWidth > 0) ? `${el.borderWidth}px solid ${el.borderColor ?? DEFAULT_PDF_BORDER_COLOR}` : undefined,
                     backgroundColor: el.fill ?? undefined,
                     boxSizing: 'border-box',
                     overflow: 'hidden',
@@ -1704,7 +1710,7 @@ export default function PdfTemplateEdit() {
                             if (isEditing) { e.stopPropagation(); return; }
                             startDragInBand(e, el, bandRef);
                         }}
-                        className={`absolute select-none ${isEditing ? 'cursor-text' : 'cursor-move'} ${isSel && !preview ? 'outline-2 outline-primary-500' : ''}`}
+                        className={`absolute select-none ${isEditing ? 'cursor-text' : 'cursor-move'} ${isSel && !preview ? 'outline-2 outline-ob-act-fill' : ''}`}
                         style={{ left: el.x + margins.left, top: el.y, touchAction: 'none', ...boxStyle }}
                     >
                         {preview ? (
@@ -1739,12 +1745,12 @@ export default function PdfTemplateEdit() {
                                     onPointerDown={(e) => startTextResize(e, el, 'width', bandRef)}
                                     className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full z-10 h-5 w-2 cursor-ew-resize flex items-center justify-center"
                                 >
-                                    <span className="w-1 h-4 rounded-sm bg-primary-500 opacity-70" />
+                                    <span className="w-1 h-4 rounded-sm bg-ob-act-fill opacity-70" />
                                 </span>
                                 {el.height !== undefined && (
                                     <span
                                         onPointerDown={(e) => startTextResize(e, el, 'both', bandRef)}
-                                        className="absolute right-0 bottom-0 translate-x-full translate-y-full z-10 h-2.5 w-2.5 rounded-sm border border-primary-500 bg-white cursor-nwse-resize"
+                                        className="absolute right-0 bottom-0 translate-x-full translate-y-full z-10 h-2.5 w-2.5 rounded-sm border border-ob-act bg-ob-card cursor-nwse-resize"
                                     />
                                 )}
                             </>
@@ -1762,13 +1768,13 @@ export default function PdfTemplateEdit() {
                             if (isEditing) { e.stopPropagation(); return; }
                             startDragInBand(e, el, bandRef);
                         }}
-                        className={`absolute select-none cursor-move ${isSel && !preview ? 'outline-2 outline-primary-500' : ''}`}
+                        className={`absolute select-none cursor-move ${isSel && !preview ? 'outline-2 outline-ob-act-fill' : ''}`}
                         style={{ left: el.x + margins.left, top: el.y, touchAction: 'none', width: el.width, height: el.height }}
                     >
                         <div style={{
                             width: '100%', height: '100%',
                             opacity: el.opacity !== undefined ? el.opacity / 100 : undefined,
-                            border: (el.borderWidth && el.borderWidth > 0) ? `${el.borderWidth}px solid ${el.borderColor ?? '#000000'}` : undefined,
+                            border: (el.borderWidth && el.borderWidth > 0) ? `${el.borderWidth}px solid ${el.borderColor ?? DEFAULT_PDF_BORDER_COLOR}` : undefined,
                             borderRadius: el.borderRadius ? `${el.borderRadius}px` : undefined,
                             overflow: 'hidden', boxSizing: 'border-box',
                         }}>
@@ -1778,7 +1784,7 @@ export default function PdfTemplateEdit() {
                             <span
                                 key={corner}
                                 onPointerDown={(e) => startImgResize(e, el, corner, bandRef)}
-                                className={`absolute z-10 h-2.5 w-2.5 rounded-sm border border-primary-500 bg-white ${
+                                className={`absolute z-10 h-2.5 w-2.5 rounded-sm border border-ob-act bg-ob-card ${
                                     corner === 'nw' ? 'left-0 top-0 -translate-x-full -translate-y-full cursor-nwse-resize'
                                     : corner === 'ne' ? 'right-0 top-0 translate-x-full -translate-y-full cursor-nesw-resize'
                                     : corner === 'sw' ? 'left-0 bottom-0 -translate-x-full translate-y-full cursor-nesw-resize'
@@ -1822,49 +1828,49 @@ export default function PdfTemplateEdit() {
     return (
         <div className="flex flex-col h-[calc(100vh-4rem)]">
             {/* ── Top header bar ── */}
-            <div className="flex items-center gap-2 px-3 py-2 border-b border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-900 shrink-0">
+            <div className="flex items-center gap-2 px-3 py-2 border-b border-ob-line bg-ob-card shrink-0">
                 {/* Left: back + title */}
-                <Button variant="ghost" size="sm" onClick={() => router.visit(companyUrl('/settings/pdf-templates'))} className="gap-1.5 text-dark-500 dark:text-dark-400 hover:text-dark-900 dark:hover:text-dark-50 shrink-0">
+                <Button variant="ghost" size="sm" onClick={() => router.visit(companyUrl('/settings/pdf-templates'))} className="gap-1.5 text-ob-ink-2 hover:text-ob-ink shrink-0">
                     <ArrowLeft className="w-4 h-4" />
                     {t('Kembali')}
                 </Button>
-                <div className="w-px h-5 bg-secondary-200 dark:bg-dark-600 shrink-0" />
-                <span className="text-sm font-semibold text-dark-900 dark:text-dark-100 truncate min-w-0 flex-1">{template.name}</span>
-                <span className="text-[11px] font-medium text-dark-400 dark:text-dark-500 shrink-0 hidden md:inline">{t('Banded')}</span>
+                <div className="w-px h-5 bg-ob-line shrink-0" />
+                <span className="text-sm font-semibold text-ob-ink truncate min-w-0 flex-1">{template.name}</span>
+                <span className="text-[11px] font-medium text-ob-ink-3 shrink-0 hidden md:inline">{t('Banded')}</span>
 
                 {/* Right: document actions */}
                 <div className="flex items-center gap-0.5 shrink-0 ml-2">
                     {/* Undo / Redo */}
-                    <Button variant="ghost" size="icon" onClick={() => undo()} title={t('Urungkan (Ctrl+Z)')} className="w-7 h-7">
+                    <TooltipButton variant="ghost" size="icon" onClick={() => undo()} tip={t('Urungkan (Ctrl+Z)')} className="w-7 h-7">
                         <Undo2 className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => redo()} title={t('Ulangi (Ctrl+Shift+Z)')} className="w-7 h-7">
+                    </TooltipButton>
+                    <TooltipButton variant="ghost" size="icon" onClick={() => redo()} tip={t('Ulangi (Ctrl+Shift+Z)')} className="w-7 h-7">
                         <Redo2 className="w-3.5 h-3.5" />
-                    </Button>
+                    </TooltipButton>
 
-                    <div className="w-px h-5 bg-secondary-200 dark:bg-dark-600 mx-1 shrink-0" />
+                    <div className="w-px h-5 bg-ob-line mx-1 shrink-0" />
 
                     {/* Zoom controls */}
-                    <Button variant="ghost" size="icon" onClick={() => setZoom((z) => Math.max(0.2, +(z - 0.1).toFixed(2)))} className="w-7 h-7" title={t('Perkecil')}>
+                    <TooltipButton variant="ghost" size="icon" onClick={() => setZoom((z) => Math.max(0.2, +(z - 0.1).toFixed(2)))} className="w-7 h-7" tip={t('Perkecil')}>
                         <ZoomOut className="w-3.5 h-3.5" />
-                    </Button>
-                    <button
+                    </TooltipButton>
+                    <TooltipButton type="button" variant="ghost" size="icon-sm"
                         onClick={() => {
                             const node = canvasRef.current;
                             if (!node) return;
                             const w = node.clientWidth;
                             if (w > 0) setZoom(+Math.min(Math.max((w - 48) / A4.w, 0.25), 1).toFixed(3));
                         }}
-                        className="text-[11px] tabular-nums font-medium text-dark-500 dark:text-dark-400 w-10 text-center select-none hover:text-dark-900 dark:hover:text-dark-50 transition-colors duration-150"
-                        title={t('Klik untuk fit lebar')}
+                        className="text-[11px] tabular-nums font-medium text-ob-ink-2 h-7 w-10 text-center select-none hover:text-ob-ink transition-colors duration-150"
+                        tip={t('Klik untuk fit lebar')}
                     >
                         {Math.round(zoom * 100)}%
-                    </button>
-                    <Button variant="ghost" size="icon" onClick={() => setZoom((z) => Math.min(3, +(z + 0.1).toFixed(2)))} className="w-7 h-7" title={t('Perbesar')}>
+                    </TooltipButton>
+                    <TooltipButton variant="ghost" size="icon" onClick={() => setZoom((z) => Math.min(3, +(z + 0.1).toFixed(2)))} className="w-7 h-7" tip={t('Perbesar')}>
                         <ZoomIn className="w-3.5 h-3.5" />
-                    </Button>
+                    </TooltipButton>
 
-                    <div className="w-px h-5 bg-secondary-200 dark:bg-dark-600 mx-1 shrink-0" />
+                    <div className="w-px h-5 bg-ob-line mx-1 shrink-0" />
 
                     {/* Preview toggle */}
                     <Button
@@ -1877,21 +1883,21 @@ export default function PdfTemplateEdit() {
                         <span className="hidden sm:inline">{preview ? t('Ubah') : t('Pratinjau')}</span>
                     </Button>
 
-                    <div className="w-px h-5 bg-secondary-200 dark:bg-dark-600 mx-1 shrink-0" />
+                    <div className="w-px h-5 bg-ob-line mx-1 shrink-0" />
 
                     {/* Pratinjau N-item dropdown — catalog DropdownMenu */}
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button
+                            <TooltipButton
                                 variant="ghost"
                                 size="sm"
-                                className="gap-1 text-xs text-dark-600 dark:text-dark-300"
-                                title={t('Pratinjau PDF dengan N item')}
+                                className="gap-1 text-xs text-ob-ink-2"
+                                tip={t('Pratinjau PDF dengan N item')}
                             >
                                 <FileDown className="w-3.5 h-3.5" />
                                 <span className="hidden sm:inline">{t('Pratinjau PDF')}</span>
                                 <ChevronDown className="w-3 h-3 opacity-60" />
-                            </Button>
+                            </TooltipButton>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="min-w-[148px]">
                             <DropdownMenuLabel>{t('Jumlah item')}</DropdownMenuLabel>
@@ -1903,7 +1909,7 @@ export default function PdfTemplateEdit() {
                                     className="flex items-center justify-between gap-3"
                                 >
                                     <span className="font-medium">{n} {t('item')}</span>
-                                    <span className="text-[10px] text-dark-400 dark:text-dark-500 tabular-nums">
+                                    <span className="text-[10px] text-ob-ink-3 tabular-nums">
                                         {n <= 5 ? t('1 hal.') : n <= 20 ? t('~2 hal.') : n <= 40 ? t('~3 hal.') : t('~5 hal.')}
                                     </span>
                                 </DropdownMenuItem>
@@ -1912,12 +1918,12 @@ export default function PdfTemplateEdit() {
                     </DropdownMenu>
 
                     {/* PDF — quick export */}
-                    <Button variant="ghost" size="sm" onClick={openPdf} className="gap-1 text-xs text-dark-600 dark:text-dark-300" title={t('Cetak PDF (data contoh)')}>
+                    <TooltipButton variant="ghost" size="sm" onClick={openPdf} className="gap-1 text-xs text-ob-ink-2" tip={t('Cetak PDF (data contoh)')}>
                         <Eye className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">PDF</span>
-                    </Button>
+                    </TooltipButton>
 
-                    <div className="w-px h-5 bg-secondary-200 dark:bg-dark-600 mx-1 shrink-0" />
+                    <div className="w-px h-5 bg-ob-line mx-1 shrink-0" />
 
                     {/* Save — primary CTA */}
                     <Button variant="primary" size="sm" onClick={save} disabled={saving} className="gap-1.5 text-xs font-semibold">
@@ -1931,13 +1937,13 @@ export default function PdfTemplateEdit() {
             <div className="flex flex-1 overflow-hidden">
 
                 {/* ── KIRI: Layers ── */}
-                <aside className="w-52 shrink-0 border-r border-secondary-200 dark:border-dark-600 flex flex-col bg-white dark:bg-dark-900">
+                <aside className="w-52 shrink-0 border-r border-ob-line flex flex-col bg-ob-card">
                     <PanelHeader title={t('Lapisan')} meta={totalElCount ? String(totalElCount) : undefined} />
                     <div className="flex-1 overflow-auto p-2 space-y-0.5">
                         {totalElCount === 0 && (
                             <div className="px-3 py-6 text-center">
-                                <Layers className="w-6 h-6 mx-auto mb-2 text-dark-300 dark:text-dark-600" />
-                                <p className="text-xs text-dark-400 dark:text-dark-500 leading-relaxed">{t('Belum ada elemen.')}<br />{t('Seret dari bilah alat.')}</p>
+                                <Layers className="w-6 h-6 mx-auto mb-2 text-ob-ink-3" />
+                                <p className="text-xs text-ob-ink-3 leading-relaxed">{t('Belum ada elemen.')}<br />{t('Seret dari bilah alat.')}</p>
                             </div>
                         )}
                         {layerGroups.map(({ band, els }) => (
@@ -1946,11 +1952,11 @@ export default function PdfTemplateEdit() {
                                     {/* Band group header */}
                                     <div className="flex items-center gap-1.5 px-2 py-1.5 mt-1">
                                         <span className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
-                                            band === 'header' ? 'bg-blue-400' :
-                                            band === 'content' ? 'bg-emerald-400' :
-                                            band === 'footerFlow' ? 'bg-amber-400' : 'bg-purple-400'
+                                            band === 'header' ? 'bg-ob-act-fill' :
+                                            band === 'content' ? 'bg-ob-pos' :
+                                            band === 'footerFlow' ? 'bg-ob-wait' : 'bg-ob-ink-2'
                                         }`} />
-                                        <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-dark-400 dark:text-dark-500">
+                                        <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ob-ink-3">
                                             {bandLabel(band)}
                                         </span>
                                     </div>
@@ -1981,15 +1987,15 @@ export default function PdfTemplateEdit() {
                                                     onDragEnd={() => { dragLayerId.current = null; setOverLayerId(null); }}
                                                     className={`group flex items-center gap-1.5 rounded-lg pl-1.5 pr-1 py-1.5 transition-colors duration-150 ${
                                                         active
-                                                            ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-200'
-                                                            : 'text-dark-700 dark:text-dark-300 hover:bg-zinc-50 dark:hover:bg-dark-700'
-                                                    } ${isOver ? 'ring-1 ring-primary-400/60 ring-inset' : ''}`}
+                                                            ? 'bg-ob-act/10 text-ob-act'
+                                                            : 'text-ob-ink hover:bg-ob-hover'
+                                                    } ${isOver ? 'ring-1 ring-ob-act-fill/60 ring-inset' : ''}`}
                                                 >
-                                                    <GripVertical className="w-3 h-3 shrink-0 text-dark-300 dark:text-dark-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                                    <span className={`grid place-items-center h-5 w-5 rounded-md shrink-0 transition-colors ${
+                                                    <GripVertical className="w-3 h-3 shrink-0 text-ob-ink-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                                    <span className={`grid place-items-center h-5 w-5 rounded-lg shrink-0 transition-colors ${
                                                         active
-                                                            ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-300'
-                                                            : 'bg-zinc-100 dark:bg-dark-700 text-dark-400 dark:text-dark-500 group-hover:bg-zinc-200 dark:group-hover:bg-dark-600'
+                                                            ? 'bg-ob-act/15 text-ob-act'
+                                                            : 'bg-ob-inner text-ob-ink-3 group-hover:bg-ob-chip'
                                                     }`}>
                                                         {el.type === 'text' ? <Type className="w-3 h-3" />
                                                             : el.type === 'image' ? <ImageIcon className="w-3 h-3" />
@@ -1998,7 +2004,7 @@ export default function PdfTemplateEdit() {
                                                             : el.type === 'line' ? <LineIcon className="w-3 h-3" />
                                                             : <Table2 className="w-3 h-3" />}
                                                     </span>
-                                                    <span className={`flex-1 truncate text-xs font-medium ${active ? 'text-primary-700 dark:text-primary-200' : 'text-dark-700 dark:text-dark-300'}`}>
+                                                    <span className={`flex-1 truncate text-xs font-medium ${active ? 'text-ob-act' : 'text-ob-ink'}`}>
                                                         {el.type === 'text' ? (el.content.length > 18 ? el.content.slice(0, 18) + '…' : el.content || t('(kosong)'))
                                                             : el.type === 'image' ? t('Gambar')
                                                             : el.type === 'grid' ? t('Grid {{rows}}×{{cols}}', { rows: (el as GridEl).rows, cols: (el as GridEl).cols })
@@ -2006,12 +2012,12 @@ export default function PdfTemplateEdit() {
                                                             : el.type === 'line' ? t('Garis')
                                                             : t('Tabel Item')}
                                                     </span>
-                                                    <button
+                                                    <TooltipButton type="button" variant="ghost" size="icon-sm" tip={t('Hapus elemen')}
                                                         onClick={(ev) => { ev.stopPropagation(); remove(el.id); }}
-                                                        className="grid place-items-center h-5 w-5 rounded-md text-dark-300 dark:text-dark-600 opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20 dark:hover:text-red-400 transition-all duration-150"
+                                                        className="grid place-items-center h-5 w-5 rounded-lg text-ob-ink-3 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-ob-late/10 hover:text-ob-late transition-all duration-150"
                                                     >
                                                         <Trash2 className="w-3 h-3" />
-                                                    </button>
+                                                    </TooltipButton>
                                                 </div>
                                             );
                                         })}
@@ -2024,13 +2030,13 @@ export default function PdfTemplateEdit() {
 
                 {/* ── TENGAH: Kanvas ── */}
                 <div className="relative flex-1 overflow-hidden">
-                    <div ref={canvasRef} className="absolute inset-0 overflow-auto" style={{ backgroundColor: '#1a1a1d' }}>
+                    <div ref={canvasRef} className="absolute inset-0 overflow-auto bg-ob-rail">
                         <div className="min-h-full flex items-start justify-center py-10 px-10">
                             {/* Outer sizing wrapper — exact A4 footprint at current zoom */}
                             <div style={{ width: A4.w * zoom, height: A4.h * zoom, flexShrink: 0 }}>
                                 {/* ── A4 PAPER SHEET — true portrait 793×1123px ── */}
                                 <div
-                                    className={`relative bg-white shadow-xl ${dragOver ? 'ring-2 ring-primary-400' : ''}`}
+                                    className={`relative ob-light bg-ob-card text-ob-ink outline outline-1 outline-ob-line ${dragOver ? 'ring-2 ring-ob-act-fill' : ''}`}
                                     style={{
                                         width: A4.w,
                                         height: A4.h,
@@ -2048,7 +2054,7 @@ export default function PdfTemplateEdit() {
                                             left: margins.left,
                                             width: A4.w - margins.left - margins.right,
                                             bottom: margins.bottom,
-                                            border: '1.5px dashed rgba(99,102,241,0.30)',
+                                            border: '1.5px dashed color-mix(in srgb, var(--ob-act-fill) 30%, transparent)',
                                         }}
                                     />
 
@@ -2060,7 +2066,7 @@ export default function PdfTemplateEdit() {
                                         ref={headerRef}
                                         className={`relative transition-shadow duration-150 ${
                                             activeBand === 'header'
-                                                ? 'ring-2 ring-inset ring-blue-400/50 bg-blue-50/20 dark:bg-blue-900/5'
+                                                ? 'ring-2 ring-inset ring-ob-act-fill/50 bg-ob-act/5'
                                                 : ''
                                         }`}
                                         style={{
@@ -2068,8 +2074,8 @@ export default function PdfTemplateEdit() {
                                             height: bands.header.height,
                                             overflow: 'visible',
                                             borderBottom: activeBand === 'header'
-                                                ? '2px solid rgba(96,165,250,0.5)'
-                                                : '1px solid rgba(226,232,240,0.8)',
+                                                ? '2px solid var(--ob-act-fill)'
+                                                : '1px solid var(--ob-line-strong)',
                                         }}
                                         onPointerDown={() => { setActiveBand('header'); setSelectedId(null); setSelectedBand(null); }}
                                         onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setDragOver(true); }}
@@ -2078,28 +2084,28 @@ export default function PdfTemplateEdit() {
                                     >
                                         {/* Band label — top-left corner tab */}
                                         <div className="absolute top-1 left-1 flex items-center gap-1 pointer-events-none z-10">
-                                            <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-slate-300 dark:text-dark-600">{t('HEADER')}</span>
+                                            <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-ob-ink-3">{t('HEADER')}</span>
                                             <Badge variant="blue" size="sm" className="text-[9px] leading-none py-0.5 px-1.5">{bandSubtitle.header}</Badge>
                                         </div>
                                         {renderBandElements('header', headerRef, bands.header.elements)}
                                         {/* T3.5 snap guides */}
                                         {guides.filter((g) => g.bandName === 'header').map((g, i) => (
-                                            <div key={i} className="absolute top-0 bottom-0 pointer-events-none z-40" style={{ left: g.x, width: 1, backgroundColor: 'rgba(59,130,246,0.8)' }} />
+                                            <div key={i} className="absolute top-0 bottom-0 pointer-events-none z-40" style={{ left: g.x, width: 1, backgroundColor: 'var(--ob-act-fill)' }} />
                                         ))}
                                         {/* T4 band resize handle */}
                                         {!preview && (
                                             <div onPointerDown={(e) => startBandResize(e, 'header')}
                                                 className="absolute bottom-0 left-0 right-0 z-30 h-[6px] cursor-ns-resize group flex items-end">
-                                                <div className="w-full h-[2px] bg-transparent group-hover:bg-blue-400/60 transition-colors" />
+                                                <div className="w-full h-[2px] bg-transparent group-hover:bg-ob-act-fill/60 transition-colors" />
                                             </div>
                                         )}
                                     </div>
 
                                     {/* Band separator */}
                                     <div className="flex items-center w-full" style={{ height: 16 }}>
-                                        <div className="flex-1 border-t border-dashed border-slate-200/70 dark:border-dark-700/70" />
-                                        <span className="mx-2 shrink-0 text-[8px] font-medium tracking-widest uppercase text-slate-300 dark:text-dark-600 select-none">{t('Konten')}</span>
-                                        <div className="flex-1 border-t border-dashed border-slate-200/70 dark:border-dark-700/70" />
+                                        <div className="flex-1 border-t border-dashed border-ob-line" />
+                                        <span className="mx-2 shrink-0 text-[8px] font-medium tracking-widest uppercase text-ob-ink-3 select-none">{t('Konten')}</span>
+                                        <div className="flex-1 border-t border-dashed border-ob-line" />
                                     </div>
 
                                     {/* ── CONTENT BAND ── */}
@@ -2107,7 +2113,7 @@ export default function PdfTemplateEdit() {
                                         ref={contentRef}
                                         className={`relative transition-shadow duration-150 ${
                                             activeBand === 'content'
-                                                ? 'ring-2 ring-inset ring-emerald-400/50 bg-emerald-50/20 dark:bg-emerald-900/5'
+                                                ? 'ring-2 ring-inset ring-ob-act-fill/50 bg-ob-act/5'
                                                 : ''
                                         }`}
                                         style={{
@@ -2115,14 +2121,14 @@ export default function PdfTemplateEdit() {
                                             minHeight: 80,
                                             overflow: 'visible',
                                             borderBottom: activeBand === 'content'
-                                                ? '2px solid rgba(52,211,153,0.5)'
-                                                : '1px solid rgba(226,232,240,0.8)',
+                                                ? '2px solid var(--ob-act-fill)'
+                                                : '1px solid var(--ob-line-strong)',
                                         }}
                                         onPointerDown={() => { setActiveBand('content'); if (!tableEl) { setSelectedId(null); setSelectedBand(null); } }}
                                     >
                                         {/* Band label */}
                                         <div className="absolute top-1 left-1 flex items-center gap-1 pointer-events-none z-10">
-                                            <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-slate-300 dark:text-dark-600">{t('KONTEN')}</span>
+                                            <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-ob-ink-3">{t('KONTEN')}</span>
                                             <Badge variant="emerald" size="sm" className="text-[9px] leading-none py-0.5 px-1.5">{bandSubtitle.content}</Badge>
                                         </div>
                                         {tableEl ? (() => {
@@ -2159,7 +2165,7 @@ export default function PdfTemplateEdit() {
                                                         setSelectedBand('content');
                                                         setActiveBand('content');
                                                     }}
-                                                    className={`absolute ${isSel && !preview ? 'outline outline-2 outline-primary-500' : ''}`}
+                                                    className={`absolute ${isSel && !preview ? 'outline outline-2 outline-ob-act-fill' : ''}`}
                                                     style={{ left: tableEl.x + margins.left, top: 22, width: tableEl.width, height, touchAction: 'none' }}
                                                 >
                                                     <TablePreview
@@ -2186,7 +2192,7 @@ export default function PdfTemplateEdit() {
                                                             className="absolute top-0 bottom-0 z-20 flex items-center justify-center group"
                                                             style={{ left: x - 4, width: 8, cursor: 'col-resize' }}
                                                         >
-                                                            <span className="w-px h-full bg-transparent group-hover:bg-primary-400/80 transition-colors" />
+                                                            <span className="w-px h-full bg-transparent group-hover:bg-ob-act-fill/80 transition-colors" />
                                                         </span>
                                                     ))}
                                                     {/* Row resize handles */}
@@ -2197,7 +2203,7 @@ export default function PdfTemplateEdit() {
                                                             className="absolute left-0 right-0 z-20 group"
                                                             style={{ top: y - 4, height: 8, cursor: 'row-resize' }}
                                                         >
-                                                            <span className="absolute inset-x-0 top-1/2 h-px bg-transparent group-hover:bg-primary-400/80 transition-colors" />
+                                                            <span className="absolute inset-x-0 top-1/2 h-px bg-transparent group-hover:bg-ob-act-fill/80 transition-colors" />
                                                         </span>
                                                     ))}
                                                     {/* Right-edge table width resize */}
@@ -2206,20 +2212,20 @@ export default function PdfTemplateEdit() {
                                                             onPointerDown={(e) => startTableResize(e, tableEl, contentRef)}
                                                             className="absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize flex items-center justify-center"
                                                         >
-                                                            <span className="w-1 h-6 rounded-sm bg-primary-500 opacity-70" />
+                                                            <span className="w-1 h-6 rounded-sm bg-ob-act-fill opacity-70" />
                                                         </span>
                                                     )}
                                                 </div>
                                             );
                                         })() : (
                                             <div className="flex items-center justify-center" style={{ paddingTop: 30, paddingBottom: 20, minHeight: 80 }}>
-                                                <button
+                                                <Button type="button" variant="ghost" size="sm"
                                                     onClick={() => { setActiveBand('content'); addTable(); }}
-                                                    className="flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-dashed border-slate-200 dark:border-dark-600 text-sm text-slate-400 dark:text-dark-500 hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-150"
+                                                    className="flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-dashed border-ob-line-strong text-sm text-ob-ink-3 hover:border-ob-act hover:text-ob-act transition-colors duration-150"
                                                 >
                                                     <Table2 className="w-4 h-4" />
                                                     {t('+ Tabel Item')}
-                                                </button>
+                                                </Button>
                                             </div>
                                         )}
                                         {/* Spacer below table */}
@@ -2228,9 +2234,9 @@ export default function PdfTemplateEdit() {
 
                                     {/* Band separator */}
                                     <div className="flex items-center w-full" style={{ height: 16 }}>
-                                        <div className="flex-1 border-t border-dashed border-slate-200/70 dark:border-dark-700/70" />
-                                        <span className="mx-2 shrink-0 text-[8px] font-medium tracking-widest uppercase text-slate-300 dark:text-dark-600 select-none">{t('Footer Flow')}</span>
-                                        <div className="flex-1 border-t border-dashed border-slate-200/70 dark:border-dark-700/70" />
+                                        <div className="flex-1 border-t border-dashed border-ob-line" />
+                                        <span className="mx-2 shrink-0 text-[8px] font-medium tracking-widest uppercase text-ob-ink-3 select-none">{t('Footer Flow')}</span>
+                                        <div className="flex-1 border-t border-dashed border-ob-line" />
                                     </div>
 
                                     {/* ── FOOTER FLOW BAND ── */}
@@ -2238,7 +2244,7 @@ export default function PdfTemplateEdit() {
                                         ref={footerFlowRef}
                                         className={`relative transition-shadow duration-150 ${
                                             activeBand === 'footerFlow'
-                                                ? 'ring-2 ring-inset ring-amber-400/50 bg-amber-50/20 dark:bg-amber-900/5'
+                                                ? 'ring-2 ring-inset ring-ob-act-fill/50 bg-ob-act/5'
                                                 : ''
                                         }`}
                                         style={{
@@ -2246,8 +2252,8 @@ export default function PdfTemplateEdit() {
                                             height: bands.footerFlow.height,
                                             overflow: 'visible',
                                             borderBottom: activeBand === 'footerFlow'
-                                                ? '2px solid rgba(251,191,36,0.5)'
-                                                : '1px solid rgba(226,232,240,0.8)',
+                                                ? '2px solid var(--ob-act-fill)'
+                                                : '1px solid var(--ob-line-strong)',
                                         }}
                                         onPointerDown={() => { setActiveBand('footerFlow'); setSelectedId(null); setSelectedBand(null); }}
                                         onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setDragOver(true); }}
@@ -2256,17 +2262,17 @@ export default function PdfTemplateEdit() {
                                     >
                                         {/* Band label */}
                                         <div className="absolute top-1 left-1 flex items-center gap-1 pointer-events-none z-10">
-                                            <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-slate-300 dark:text-dark-600">{t('FOOTER FLOW')}</span>
+                                            <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-ob-ink-3">{t('FOOTER FLOW')}</span>
                                             <Badge variant="orange" size="sm" className="text-[9px] leading-none py-0.5 px-1.5">{bandSubtitle.footerFlow}</Badge>
                                         </div>
                                         {renderBandElements('footerFlow', footerFlowRef, bands.footerFlow.elements)}
                                         {guides.filter((g) => g.bandName === 'footerFlow').map((g, i) => (
-                                            <div key={i} className="absolute top-0 bottom-0 pointer-events-none z-40" style={{ left: g.x, width: 1, backgroundColor: 'rgba(59,130,246,0.8)' }} />
+                                            <div key={i} className="absolute top-0 bottom-0 pointer-events-none z-40" style={{ left: g.x, width: 1, backgroundColor: 'var(--ob-act-fill)' }} />
                                         ))}
                                         {!preview && (
                                             <div onPointerDown={(e) => startBandResize(e, 'footerFlow')}
                                                 className="absolute bottom-0 left-0 right-0 z-30 h-[6px] cursor-ns-resize group flex items-end">
-                                                <div className="w-full h-[2px] bg-transparent group-hover:bg-amber-400/60 transition-colors" />
+                                                <div className="w-full h-[2px] bg-transparent group-hover:bg-ob-wait/60 transition-colors" />
                                             </div>
                                         )}
                                     </div>
@@ -2278,7 +2284,7 @@ export default function PdfTemplateEdit() {
                                         ref={footerFixedRef}
                                         className={`absolute transition-shadow duration-150 ${
                                             activeBand === 'footerFixed'
-                                                ? 'ring-2 ring-inset ring-purple-400/50 bg-purple-50/20 dark:bg-purple-900/5'
+                                                ? 'ring-2 ring-inset ring-ob-act-fill/50 bg-ob-act/5'
                                                 : ''
                                         }`}
                                         style={{
@@ -2288,12 +2294,12 @@ export default function PdfTemplateEdit() {
                                             height: bands.footerFixed.height,
                                             overflow: 'visible',
                                             borderTop: activeBand === 'footerFixed'
-                                                ? '2px solid rgba(192,132,252,0.5)'
-                                                : '1px dashed rgba(200,200,220,0.6)',
+                                                ? '2px solid var(--ob-act-fill)'
+                                                : '1px dashed var(--ob-line-strong)',
                                             zIndex: 20,
                                             backgroundColor: activeBand === 'footerFixed'
                                                 ? undefined
-                                                : 'rgba(250,250,255,0.6)',
+                                                : 'var(--ob-page)',
                                         }}
                                         onPointerDown={() => { setActiveBand('footerFixed'); setSelectedId(null); setSelectedBand(null); }}
                                         onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setDragOver(true); }}
@@ -2302,17 +2308,17 @@ export default function PdfTemplateEdit() {
                                     >
                                         {/* Band label — shown at top-left of the fixed footer */}
                                         <div className="absolute top-1 left-1 flex items-center gap-1 pointer-events-none z-10">
-                                            <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-slate-300 dark:text-dark-600">{t('FOOTER TETAP')}</span>
+                                            <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-ob-ink-3">{t('FOOTER TETAP')}</span>
                                             <Badge variant="purple" size="sm" className="text-[9px] leading-none py-0.5 px-1.5">{bandSubtitle.footerFixed}</Badge>
                                         </div>
                                         {renderBandElements('footerFixed', footerFixedRef, bands.footerFixed.elements)}
                                         {guides.filter((g) => g.bandName === 'footerFixed').map((g, i) => (
-                                            <div key={i} className="absolute top-0 bottom-0 pointer-events-none z-40" style={{ left: g.x, width: 1, backgroundColor: 'rgba(59,130,246,0.8)' }} />
+                                            <div key={i} className="absolute top-0 bottom-0 pointer-events-none z-40" style={{ left: g.x, width: 1, backgroundColor: 'var(--ob-act-fill)' }} />
                                         ))}
                                         {!preview && (
                                             <div onPointerDown={(e) => startBandResize(e, 'footerFixed')}
                                                 className="absolute top-0 left-0 right-0 z-30 h-[6px] cursor-ns-resize group flex items-start">
-                                                <div className="w-full h-[2px] bg-transparent group-hover:bg-purple-400/60 transition-colors" />
+                                                <div className="w-full h-[2px] bg-transparent group-hover:bg-ob-ink-2/60 transition-colors" />
                                             </div>
                                         )}
                                     </div>
@@ -2323,70 +2329,71 @@ export default function PdfTemplateEdit() {
 
                         {/* ── Active-band indicator — canvas overlay (top-left) ── */}
                     <div className="absolute top-3 left-3 z-20 pointer-events-none">
-                        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-dark-900/80 dark:bg-dark-800/90 backdrop-blur-sm border border-white/10 shadow-lg">
+                        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-ob-invert/90 backdrop-blur-sm border border-ob-line shadow-lg">
                             <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${
-                                activeBand === 'header' ? 'bg-blue-400' :
-                                activeBand === 'content' ? 'bg-emerald-400' :
-                                activeBand === 'footerFlow' ? 'bg-amber-400' : 'bg-purple-400'
+                                activeBand === 'header' ? 'bg-ob-act-fill' :
+                                activeBand === 'content' ? 'bg-ob-pos' :
+                                activeBand === 'footerFlow' ? 'bg-ob-wait' : 'bg-ob-ink-2'
                             }`} />
-                            <span className="text-[10px] font-semibold text-white/80 tracking-wide">{bandLabel(activeBand)}</span>
+                            <span className="text-[10px] font-semibold text-ob-invert-ink tracking-wide">{bandLabel(activeBand)}</span>
                         </div>
                     </div>
 
                     {/* ── FLOATING ELEMENT-INSERT TOOLBAR ── */}
-                    <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-0.5 p-1.5 rounded-xl bg-white dark:bg-dark-700 border border-secondary-200 dark:border-dark-600 shadow-lg">
+                    <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-0.5 p-1.5 rounded-xl bg-ob-card border border-ob-line shadow-lg">
                         <div draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('kind', 'text'); }}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-dark-600 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-50" onClick={() => addText()} disabled={activeBand === 'content'} title={t('Teks — klik tambah / seret ke band')}>
+                            <TooltipButton variant="ghost" size="icon" className="h-8 w-8 text-ob-ink-2 hover:text-ob-ink" onClick={() => addText()} disabled={activeBand === 'content'} tip={t('Teks — klik tambah / seret ke band')}>
                                 <Type className="w-4 h-4" />
-                            </Button>
+                            </TooltipButton>
                         </div>
                         <div draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('kind', 'image'); }}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-dark-600 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-50" onClick={() => fileRef.current?.click()} disabled={activeBand === 'content'} title={t('Gambar')}>
+                            <TooltipButton variant="ghost" size="icon" className="h-8 w-8 text-ob-ink-2 hover:text-ob-ink" onClick={() => fileRef.current?.click()} disabled={activeBand === 'content'} tip={t('Gambar')}>
                                 <ImageIcon className="w-4 h-4" />
-                            </Button>
+                            </TooltipButton>
                         </div>
                         <div draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('kind', 'grid'); }}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-dark-600 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-50" onClick={() => addGrid()} disabled={activeBand === 'content'} title={t('Grid statis')}>
+                            <TooltipButton variant="ghost" size="icon" className="h-8 w-8 text-ob-ink-2 hover:text-ob-ink" onClick={() => addGrid()} disabled={activeBand === 'content'} tip={t('Grid statis')}>
                                 <LayoutGrid className="w-4 h-4" />
-                            </Button>
+                            </TooltipButton>
                         </div>
                         <div draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('kind', 'rect'); }}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-dark-600 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-50" onClick={() => addRect()} disabled={activeBand === 'content'} title={t('Kotak')}>
+                            <TooltipButton variant="ghost" size="icon" className="h-8 w-8 text-ob-ink-2 hover:text-ob-ink" onClick={() => addRect()} disabled={activeBand === 'content'} tip={t('Kotak')}>
                                 <RectIcon className="w-4 h-4" />
-                            </Button>
+                            </TooltipButton>
                         </div>
                         <div draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('kind', 'line'); }}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-dark-600 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-50" onClick={() => addLine()} disabled={activeBand === 'content'} title={t('Garis')}>
+                            <TooltipButton variant="ghost" size="icon" className="h-8 w-8 text-ob-ink-2 hover:text-ob-ink" onClick={() => addLine()} disabled={activeBand === 'content'} tip={t('Garis')}>
                                 <LineIcon className="w-4 h-4" />
-                            </Button>
+                            </TooltipButton>
                         </div>
-                        <div className="w-px h-6 bg-secondary-200 dark:bg-dark-600 mx-1" />
-                        <div draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('kind', 'table'); }}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-dark-600 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-50" onClick={() => addTable()} disabled={!!bands.content.table} title={bands.content.table ? t('Tabel sudah ada') : t('Tabel item (band Konten)')}>
+                        <div className="w-px h-6 bg-ob-line mx-1" />
+                        <div draggable={!tableEl} onDragStart={(e) => { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('kind', 'table'); }}>
+                            <TooltipButton
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-ob-ink-2 hover:text-ob-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                                aria-disabled={!!tableEl}
+                                onClick={tableEl ? undefined : addTable}
+                                tip={tableEl ? t('Tabel sudah ada') : t('Tabel item (band Konten)')}
+                            >
                                 <Table2 className="w-4 h-4" />
-                            </Button>
+                            </TooltipButton>
                         </div>
                     </div>
 
-                    <input
+                    <FilePicker
                         ref={fileRef}
-                        type="file"
                         accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) {
-                                const p = pendingImg.current;
-                                pendingImg.current = null;
-                                addImage(file, p?.x, p?.y, p?.band ?? activeBand);
-                            }
-                            e.target.value = '';
+                        onSelectFile={(file) => {
+                            const p = pendingImg.current;
+                            pendingImg.current = null;
+                            addImage(file, p?.x, p?.y, p?.band ?? activeBand);
                         }}
                     />
                 </div>
 
                 {/* ── KANAN: Inspector ── */}
-                <aside className="w-72 shrink-0 border-l border-secondary-200 dark:border-dark-600 flex flex-col bg-white dark:bg-dark-900">
+                <aside className="w-72 shrink-0 border-l border-ob-line flex flex-col bg-ob-card">
                     <PanelHeader
                         title={
                             selected
@@ -2403,7 +2410,7 @@ export default function PdfTemplateEdit() {
 
                     {!selected ? (
                         <div className="flex-1 overflow-auto px-3 py-3 space-y-3">
-                            <p className="text-[11px] text-dark-400 dark:text-dark-500 leading-relaxed">
+                            <p className="text-[11px] text-ob-ink-3 leading-relaxed">
                                 {t('Klik elemen di kanvas untuk memilihnya. Atur margin halaman dan tinggi band di bawah.')}
                             </p>
                             <MarginSettingsPanel
@@ -2448,17 +2455,17 @@ export default function PdfTemplateEdit() {
                                             <NumField value={Math.round((selected as Img).height ?? 0)} onChange={(v) => setImgSize(selected as Img, 'height', v)} />
                                         </Row>
                                         <Row label={t('Rasio')}>
-                                            <button
+                                            <Button type="button" variant="ghost" size="sm"
                                                 onClick={() => { snapshot(); update(selected.id, { lockAspect: !(selected as Img).lockAspect }); }}
                                                 className={`flex items-center gap-2 h-8 w-full rounded-lg border px-2.5 text-sm transition-colors ${
                                                     (selected as Img).lockAspect
-                                                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
-                                                        : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                                                        ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                                        : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
                                                 }`}
                                             >
                                                 {(selected as Img).lockAspect ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
                                                 {(selected as Img).lockAspect ? t('Terkunci') : t('Bebas')}
-                                            </button>
+                                            </Button>
                                         </Row>
                                         <Button variant="zinc" size="sm" className="w-full" onClick={() => resetImage(selected as Img)}>
                                             <RotateCcw className="w-4 h-4" /> {t('Kembalikan ke ukuran asli')}
@@ -2486,7 +2493,7 @@ export default function PdfTemplateEdit() {
                                         </Row>
                                         {((selected as Img).borderWidth ?? 0) > 0 && (
                                             <Row label={t('Warna garis tepi')}>
-                                                <ColorInput value={(selected as Img).borderColor ?? '#000000'} onChange={(v) => update(selected.id, { borderColor: v })} />
+                                                <ColorInput value={(selected as Img).borderColor ?? DEFAULT_PDF_BORDER_COLOR} onChange={(v) => update(selected.id, { borderColor: v })} />
                                             </Row>
                                         )}
                                     </Section>
@@ -2646,17 +2653,17 @@ function TextInspector({
     };
 
     const toggleBtn = (active: boolean, onClick: () => void, title: string, children: React.ReactNode) => (
-        <button
+        <TooltipButton type="button" variant="ghost" size="icon-sm"
             onClick={() => { onSnapshot(); onClick(); }}
-            title={title}
+            tip={title}
             className={`grid place-items-center h-8 w-8 rounded-lg border transition-colors ${
                 active
-                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
-                    : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                    ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                    : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
             }`}
         >
             {children}
-        </button>
+        </TooltipButton>
     );
 
     return (
@@ -2675,23 +2682,23 @@ function TextInspector({
                         <Plus className="w-4 h-4" /> {t('Sisipkan field')}
                     </Button>
                     {fieldMenu && (
-                        <div className="absolute z-20 left-0 right-0 mt-1 max-h-56 overflow-auto rounded-lg border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 shadow-lg p-1">
+                        <div className="absolute z-20 left-0 right-0 mt-1 max-h-56 overflow-auto rounded-lg border border-ob-line bg-ob-card shadow-lg p-1">
                             {tokenCatalog.map((tok) => (
-                                <button
+                                <Button type="button" variant="ghost" size="sm"
                                     key={tok.path}
                                     onClick={() => { onInsertToken(tok.path); setFieldMenu(false); }}
-                                    className="w-full text-left px-2 py-1.5 rounded-md hover:bg-zinc-50 dark:hover:bg-dark-600"
+                                    className="block h-auto w-full overflow-hidden text-left px-2 py-1.5 rounded-lg hover:bg-ob-hover"
                                 >
-                                    <div className="text-xs font-mono text-primary-600 dark:text-primary-400">{`{{${tok.path}}}`}</div>
-                                    <div className="text-[11px] text-dark-400 dark:text-dark-500 truncate">
+                                    <div className="truncate text-xs font-mono text-ob-act">{`{{${tok.path}}}`}</div>
+                                    <div className="text-[11px] text-ob-ink-3 truncate">
                                         {sampleData[tok.path] ?? tok.label}
                                     </div>
-                                </button>
+                                </Button>
                             ))}
                         </div>
                     )}
                 </div>
-                <p className="text-[11px] text-dark-400 dark:text-dark-500">
+                <p className="text-[11px] text-ob-ink-3">
                     <Trans i18nKey="Token diganti data asli saat <b>Pratinjau</b> / cetak." components={{ b: <strong /> }} />
                 </p>
             </Section>
@@ -2721,16 +2728,16 @@ function TextInspector({
 
                 {/* Upload font control */}
                 <div className="space-y-1.5">
-                    <button
+                    <Button type="button" variant="ghost" size="sm"
                         onClick={() => setUploadOpen((o) => !o)}
-                        className="flex items-center gap-1.5 text-[11px] text-primary-600 dark:text-primary-400 hover:underline"
+                        className="flex h-auto items-center p-0 gap-1.5 text-[11px] text-ob-act hover:underline"
                     >
                         <Upload className="w-3 h-3" />
                         {uploadOpen ? t('Batal unggah') : t('+ Unggah font (.ttf)')}
-                    </button>
+                    </Button>
 
                     {uploadOpen && (
-                        <div className="space-y-2 rounded-lg border border-secondary-200 dark:border-dark-600 bg-zinc-50 dark:bg-dark-700 p-2.5">
+                        <div className="space-y-2 rounded-lg border border-ob-line bg-ob-inner p-2.5">
                             <div>
                                 <Input
                                     label={t('Nama font *')}
@@ -2741,13 +2748,11 @@ function TextInspector({
                                 />
                             </div>
                             <div>
-                                <label className="block text-[11px] text-dark-500 dark:text-dark-400 mb-1">{t('File .ttf *')}</label>
-                                <input
+                                <FilePicker
                                     ref={uploadFileRef}
-                                    type="file"
+                                    label={t('File .ttf *')}
                                     accept=".ttf"
-                                    onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
-                                    className="block w-full text-xs text-dark-700 dark:text-dark-300 file:mr-2 file:rounded file:border-0 file:bg-primary-50 file:px-2 file:py-0.5 file:text-[11px] file:font-medium file:text-primary-700 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer"
+                                    onSelectFile={setUploadFile}
                                 />
                             </div>
                             <Button
@@ -2769,26 +2774,26 @@ function TextInspector({
                             {customFonts.map((f) => (
                                 <div
                                     key={f.id}
-                                    className="flex items-center gap-1.5 rounded-md px-2 py-1 bg-zinc-50 dark:bg-dark-700 border border-secondary-200 dark:border-dark-600"
+                                    className="flex items-center gap-1.5 rounded-lg px-2 py-1 bg-ob-inner border border-ob-line"
                                 >
                                     <span
-                                        className="flex-1 truncate text-[11px] text-dark-700 dark:text-dark-300"
+                                        className="flex-1 truncate text-[11px] text-ob-ink"
                                         style={{ fontFamily: `"${f.name}"` }}
                                     >
                                         {f.name}
                                     </span>
-                                    <button
+                                    <TooltipButton type="button" variant="ghost" size="icon-sm"
                                         onClick={() =>
                                             router.delete(companyUrl(`/settings/pdf-templates/custom-fonts/${f.id}`), {
                                                 preserveScroll: true,
                                                 onSuccess: () => toast.success(t('Font "{{name}}" dihapus.', { name: f.name })),
                                             })
                                         }
-                                        className="grid place-items-center h-5 w-5 rounded text-dark-400 hover:text-red-500 dark:hover:text-red-400 transition"
-                                        title={t('Hapus font')}
+                                        className="grid place-items-center h-5 w-5 rounded text-ob-ink-3 hover:text-ob-late transition"
+                                        tip={t('Hapus font')}
                                     >
                                         <Trash2 className="w-3 h-3" />
-                                    </button>
+                                    </TooltipButton>
                                 </div>
                             ))}
                         </div>
@@ -2813,17 +2818,19 @@ function TextInspector({
                 {/* Highlight */}
                 <Row label={t('Sorot')}>
                     <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
+                        <Checkbox
+                            aria-label={t('Sorot')}
                             checked={!!el.highlight}
-                            onChange={(e) => onUpdate({ highlight: e.target.checked ? '#fef08a' : null })}
-                            className="accent-primary-600"
+                            onCheckedChange={(checked) => {
+                                onSnapshot();
+                                onUpdate({ highlight: checked === true ? '#fef08a' : null });
+                            }}
                         />
                         {el.highlight && (
                             <ColorInput value={el.highlight} onChange={(v) => onUpdate({ highlight: v })} />
                         )}
                         {!el.highlight && (
-                            <span className="text-xs text-dark-400 dark:text-dark-500">{t('Tidak aktif')}</span>
+                            <span className="text-xs text-ob-ink-3">{t('Tidak aktif')}</span>
                         )}
                     </div>
                 </Row>
@@ -2840,18 +2847,18 @@ function TextInspector({
                             { value: 'right',   icon: <AlignRight className="w-3.5 h-3.5" />,   title: t('Kanan') },
                             { value: 'justify', icon: <AlignJustify className="w-3.5 h-3.5" />, title: t('Rata penuh') },
                         ] as const).map(({ value, icon, title }) => (
-                            <button
+                            <TooltipButton type="button" variant="ghost" size="icon-sm"
                                 key={value}
                                 onClick={() => onUpdate({ align: value })}
-                                title={title}
+                                tip={title}
                                 className={`flex-1 grid place-items-center h-8 rounded-lg border transition-colors ${
                                     (el.align ?? 'left') === value
-                                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
-                                        : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                                        ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                        : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
                                 }`}
                             >
                                 {icon}
-                            </button>
+                            </TooltipButton>
                         ))}
                     </div>
                 </Row>
@@ -2863,18 +2870,18 @@ function TextInspector({
                             { value: 'middle', icon: <AlignCenterVertical className="w-3.5 h-3.5" />, title: t('Tengah') },
                             { value: 'bottom', icon: <AlignEndVertical className="w-3.5 h-3.5" />,   title: t('Bawah') },
                         ] as const).map(({ value, icon, title }) => (
-                            <button
+                            <TooltipButton type="button" variant="ghost" size="icon-sm"
                                 key={value}
                                 onClick={() => onUpdate({ valign: value })}
-                                title={title}
+                                tip={title}
                                 className={`flex-1 grid place-items-center h-8 rounded-lg border transition-colors ${
                                     (el.valign ?? 'top') === value
-                                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
-                                        : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                                        ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                        : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
                                 }`}
                             >
                                 {icon}
-                            </button>
+                            </TooltipButton>
                         ))}
                     </div>
                 </Row>
@@ -2890,20 +2897,23 @@ function TextInspector({
             <Section title={t('Kotak')}>
                 <Row label={t('Lebar')}>
                     <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={hasBox}
-                            onChange={(e) => {
-                                onSnapshot();
-                                onUpdate(e.target.checked ? { width: 200 } : { width: undefined, height: undefined });
-                            }}
-                            className="accent-primary-600 shrink-0"
-                            title={t('Aktifkan mode kotak teks')}
-                        />
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Checkbox
+                                    aria-label={t('Aktifkan mode kotak teks')}
+                                    checked={hasBox}
+                                    onCheckedChange={(checked) => {
+                                        onSnapshot();
+                                        onUpdate(checked === true ? { width: 200 } : { width: undefined, height: undefined });
+                                    }}
+                                />
+                            </TooltipTrigger>
+                            <TooltipContent>{t('Aktifkan mode kotak teks')}</TooltipContent>
+                        </Tooltip>
                         {hasBox ? (
                             <NumField value={el.width!} onChange={(v) => onUpdate({ width: Math.max(20, v) })} unit="px" />
                         ) : (
-                            <span className="text-xs text-dark-400 dark:text-dark-500">{t('Otomatis (lebar mengikuti teks)')}</span>
+                            <span className="text-xs text-ob-ink-3">{t('Otomatis (lebar mengikuti teks)')}</span>
                         )}
                     </div>
                 </Row>
@@ -2911,19 +2921,18 @@ function TextInspector({
                     <>
                         <Row label={t('Tinggi')}>
                             <div className="flex items-center gap-2">
-                                <input
-                                    type="checkbox"
+                                <Checkbox
+                                    aria-label={t('Tinggi')}
                                     checked={el.height !== undefined}
-                                    onChange={(e) => {
+                                    onCheckedChange={(checked) => {
                                         onSnapshot();
-                                        onUpdate({ height: e.target.checked ? 40 : undefined });
+                                        onUpdate({ height: checked === true ? 40 : undefined });
                                     }}
-                                    className="accent-primary-600 shrink-0"
                                 />
                                 {el.height !== undefined ? (
                                     <NumField value={el.height} onChange={(v) => onUpdate({ height: Math.max(10, v) })} unit="px" />
                                 ) : (
-                                    <span className="text-xs text-dark-400 dark:text-dark-500">{t('Otomatis')}</span>
+                                    <span className="text-xs text-ob-ink-3">{t('Otomatis')}</span>
                                 )}
                             </div>
                         </Row>
@@ -2939,22 +2948,24 @@ function TextInspector({
                         </Row>
                         {(el.borderWidth ?? 0) > 0 && (
                             <Row label={t('Warna garis tepi')}>
-                                <ColorInput value={el.borderColor ?? '#000000'} onChange={(v) => onUpdate({ borderColor: v })} />
+                                <ColorInput value={el.borderColor ?? DEFAULT_PDF_BORDER_COLOR} onChange={(v) => onUpdate({ borderColor: v })} />
                             </Row>
                         )}
                         <Row label={t('Isi kotak')}>
                             <div className="flex items-center gap-2">
-                                <input
-                                    type="checkbox"
+                                <Checkbox
+                                    aria-label={t('Isi kotak')}
                                     checked={!!el.fill}
-                                    onChange={(e) => onUpdate({ fill: e.target.checked ? '#ffffff' : null })}
-                                    className="accent-primary-600"
+                                    onCheckedChange={(checked) => {
+                                        onSnapshot();
+                                        onUpdate({ fill: checked === true ? '#ffffff' : null });
+                                    }}
                                 />
                                 {el.fill && (
                                     <ColorInput value={el.fill} onChange={(v) => onUpdate({ fill: v })} />
                                 )}
                                 {!el.fill && (
-                                    <span className="text-xs text-dark-400 dark:text-dark-500">{t('Transparan')}</span>
+                                    <span className="text-xs text-ob-ink-3">{t('Transparan')}</span>
                                 )}
                             </div>
                         </Row>
@@ -2991,16 +3002,7 @@ function GridCanvas({
     const bc = el.border.color;
 
     return (
-        <table
-            style={{
-                width: el.width,
-                borderCollapse: 'collapse',
-                tableLayout: 'fixed',
-                fontFamily: 'Helvetica, Arial, sans-serif',
-                fontSize: 10,
-                userSelect: 'none',
-            }}
-        >
+        <DocumentTable width={el.width}>
             <tbody>
                 {el.cells.map((rowCells, ri) => (
                     <tr key={ri}>
@@ -3032,9 +3034,9 @@ function GridCanvas({
                                         fontWeight: cell.bold ? 700 : 400,
                                         color: cell.color,
                                         backgroundColor: inRange
-                                            ? '#eff6ff'
+                                            ? 'color-mix(in srgb, var(--ob-act-fill) 10%, var(--ob-card))'
                                             : (cell.fill ?? 'transparent'),
-                                        outline: isAnchor ? '2px solid #3b82f6' : inRange ? '1px solid #93c5fd' : 'none',
+                                        outline: isAnchor ? '2px solid var(--ob-act-fill)' : inRange ? '1px solid var(--ob-act)' : 'none',
                                         outlineOffset: -2,
                                         verticalAlign: 'middle',
                                         overflow: 'hidden',
@@ -3064,7 +3066,7 @@ function GridCanvas({
                     </tr>
                 ))}
             </tbody>
-        </table>
+        </DocumentTable>
     );
 }
 
@@ -3149,46 +3151,46 @@ function GridInspector({
             <Section title={t('Struktur Grid')}>
                 {/* Rows */}
                 <div className="flex items-center gap-2">
-                    <span className="w-12 shrink-0 text-xs text-dark-500 dark:text-dark-400">{t('Baris')}</span>
+                    <span className="w-12 shrink-0 text-xs text-ob-ink-2">{t('Baris')}</span>
                     <div className="flex items-center gap-1 flex-1">
-                        <button
+                        <TooltipButton type="button" variant="ghost" size="icon-sm"
                             onClick={onRemoveRow}
                             disabled={el.rows <= 1}
-                            className="grid place-items-center h-7 w-7 rounded-lg border border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700 disabled:opacity-30 transition"
-                            title={t('Hapus baris terakhir')}
+                            className="grid place-items-center h-7 w-7 rounded-lg border border-ob-line text-ob-ink-2 hover:bg-ob-hover disabled:opacity-30 transition"
+                            tip={t('Hapus baris terakhir')}
                         >
                             <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="flex-1 text-center text-sm tabular-nums font-medium text-dark-900 dark:text-dark-50">{el.rows}</span>
-                        <button
+                        </TooltipButton>
+                        <span className="flex-1 text-center text-sm tabular-nums font-medium text-ob-ink">{el.rows}</span>
+                        <TooltipButton type="button" variant="ghost" size="icon-sm"
                             onClick={onAddRow}
-                            className="grid place-items-center h-7 w-7 rounded-lg border border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700 transition"
-                            title={t('Tambah baris')}
+                            className="grid place-items-center h-7 w-7 rounded-lg border border-ob-line text-ob-ink-2 hover:bg-ob-hover transition"
+                            tip={t('Tambah baris')}
                         >
                             <Plus className="w-3.5 h-3.5" />
-                        </button>
+                        </TooltipButton>
                     </div>
                 </div>
                 {/* Cols */}
                 <div className="flex items-center gap-2">
-                    <span className="w-12 shrink-0 text-xs text-dark-500 dark:text-dark-400">{t('Kolom')}</span>
+                    <span className="w-12 shrink-0 text-xs text-ob-ink-2">{t('Kolom')}</span>
                     <div className="flex items-center gap-1 flex-1">
-                        <button
+                        <TooltipButton type="button" variant="ghost" size="icon-sm"
                             onClick={onRemoveCol}
                             disabled={el.cols <= 1}
-                            className="grid place-items-center h-7 w-7 rounded-lg border border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700 disabled:opacity-30 transition"
-                            title={t('Hapus kolom terakhir')}
+                            className="grid place-items-center h-7 w-7 rounded-lg border border-ob-line text-ob-ink-2 hover:bg-ob-hover disabled:opacity-30 transition"
+                            tip={t('Hapus kolom terakhir')}
                         >
                             <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="flex-1 text-center text-sm tabular-nums font-medium text-dark-900 dark:text-dark-50">{el.cols}</span>
-                        <button
+                        </TooltipButton>
+                        <span className="flex-1 text-center text-sm tabular-nums font-medium text-ob-ink">{el.cols}</span>
+                        <TooltipButton type="button" variant="ghost" size="icon-sm"
                             onClick={onAddCol}
-                            className="grid place-items-center h-7 w-7 rounded-lg border border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700 transition"
-                            title={t('Tambah kolom')}
+                            className="grid place-items-center h-7 w-7 rounded-lg border border-ob-line text-ob-ink-2 hover:bg-ob-hover transition"
+                            tip={t('Tambah kolom')}
                         >
                             <Plus className="w-3.5 h-3.5" />
-                        </button>
+                        </TooltipButton>
                     </div>
                 </div>
             </Section>
@@ -3221,34 +3223,34 @@ function GridInspector({
                                 { value: 'center', icon: <AlignCenter className="w-3.5 h-3.5" />, title: t('Tengah') },
                                 { value: 'right', icon: <AlignRight className="w-3.5 h-3.5" />, title: t('Kanan') },
                             ] as const).map(({ value, icon, title }) => (
-                                <button
+                                <TooltipButton type="button" variant="ghost" size="icon-sm"
                                     key={value}
                                     onClick={() => onUpdateCell(selectedCell.row, selectedCell.col, { align: value })}
-                                    title={title}
+                                    tip={title}
                                     className={`flex-1 grid place-items-center h-7 rounded-lg border transition-colors ${
                                         cell.align === value
-                                            ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
-                                            : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                                            ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                            : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
                                     }`}
                                 >
                                     {icon}
-                                </button>
+                                </TooltipButton>
                             ))}
                         </div>
                     </Row>
                     {/* Bold */}
                     <Row label={t('Tebal')}>
-                        <button
+                        <TooltipButton type="button" variant="ghost" size="icon-sm"
                             onClick={() => onUpdateCell(selectedCell.row, selectedCell.col, { bold: !cell.bold })}
                             className={`grid place-items-center h-8 w-8 rounded-lg border transition-colors ${
                                 cell.bold
-                                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
-                                    : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                                    ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                    : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
                             }`}
-                            title={t('Tebal')}
+                            tip={t('Tebal')}
                         >
                             <BoldIcon className="w-4 h-4" />
-                        </button>
+                        </TooltipButton>
                     </Row>
                     {/* Text color */}
                     <Row label={t('Warna')}>
@@ -3276,7 +3278,7 @@ function GridInspector({
                 <Section title={t('Sel')}>
                     {selectedRange && (selectedRange.r1 !== selectedRange.r2 || selectedRange.c1 !== selectedRange.c2) ? (
                         <>
-                            <p className="text-[11px] text-dark-400 dark:text-dark-500 text-center py-1">
+                            <p className="text-[11px] text-ob-ink-3 text-center py-1">
                                 {t('{{rows}} baris × {{cols}} kolom dipilih', { rows: selectedRange.r2 - selectedRange.r1 + 1, cols: selectedRange.c2 - selectedRange.c1 + 1 })}
                             </p>
                             <Button variant="primary" size="sm" className="w-full"
@@ -3285,7 +3287,7 @@ function GridInspector({
                             </Button>
                         </>
                     ) : (
-                        <p className="text-[11px] text-dark-400 dark:text-dark-500 text-center py-1">
+                        <p className="text-[11px] text-ob-ink-3 text-center py-1">
                             {t('Klik sel di kanvas untuk mengatur propertinya.')}
                         </p>
                     )}
@@ -3355,12 +3357,12 @@ function TablePreview({
                     fontWeight: cell.bold ? 700 : 400,
                     color: cell.color ?? undefined,
                     backgroundColor: isSel
-                        ? 'rgba(59,130,246,0.15)'
+                        ? 'color-mix(in srgb, var(--ob-act-fill) 15%, var(--ob-card))'
                         : inRange
-                        ? 'rgba(59,130,246,0.07)'
+                        ? 'color-mix(in srgb, var(--ob-act-fill) 7%, var(--ob-card))'
                         : (cell.fill ?? undefined),
                     fontSize: cell.fontSize ?? undefined,
-                    border: isSel ? '1.5px solid rgba(59,130,246,0.7)' : '1px solid #e2e8f0',
+                    border: isSel ? '1.5px solid var(--ob-act-fill)' : '1px solid var(--ob-chip)',
                     verticalAlign: 'middle',
                     overflow: 'hidden',
                     padding: '2px 8px',
@@ -3381,10 +3383,9 @@ function TablePreview({
 
     return (
         <div
-            className="w-full h-full overflow-hidden rounded border border-blue-200 dark:border-blue-900/40 bg-white dark:bg-dark-800 text-[10px]"
-            style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}
+            className="w-full h-full overflow-hidden rounded border border-ob-act/25 bg-ob-card text-[10px]"
         >
-            <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+            <DocumentTable width="100%">
                 <colgroup>
                     {el.colWidths.map((w, i) => <col key={i} style={{ width: w }} />)}
                 </colgroup>
@@ -3393,7 +3394,7 @@ function TablePreview({
                         const rowH = row.height ?? TABLE_HEADER_H;
                         if (row.cells.every((c) => c.merged)) return <tr key={ri} style={{ height: rowH }} />;
                         return (
-                            <tr key={ri} style={{ background: pos === headRowsWithIdx.length - 1 ? '#f1f5f9' : '#e2e8f0' }}>
+                            <tr key={ri} style={{ background: pos === headRowsWithIdx.length - 1 ? 'var(--ob-inner)' : 'var(--ob-chip)' }}>
                                 {row.cells.map((cell, ci) => renderCell(cell, ri, ci, rowH))}
                             </tr>
                         );
@@ -3405,7 +3406,7 @@ function TablePreview({
                         if (row.cells.every((c) => c.merged)) return <tr key={ri} style={{ height: rowH }} />;
                         return row.repeat === 'items'
                             ? sampleRows.map((sampleItem, si) => (
-                                <tr key={`${ri}-${si}`} style={{ background: si % 2 === 1 ? '#f8fafc' : undefined }}>
+                                <tr key={`${ri}-${si}`} style={{ background: si % 2 === 1 ? 'var(--ob-page)' : undefined }}>
                                     {row.cells.map((cell, ci) => renderCell(cell, ri, ci, rowH, sampleItem))}
                                 </tr>
                             ))
@@ -3422,14 +3423,14 @@ function TablePreview({
                             const rowH = row.height ?? TABLE_HEADER_H;
                             if (row.cells.every((c) => c.merged)) return <tr key={ri} style={{ height: rowH }} />;
                             return (
-                                <tr key={ri} style={{ background: '#f1f5f9', fontWeight: 700 }}>
+                                <tr key={ri} style={{ background: 'var(--ob-inner)', fontWeight: 700 }}>
                                     {row.cells.map((cell, ci) => renderCell(cell, ri, ci, rowH))}
                                 </tr>
                             );
                         })}
                     </tfoot>
                 )}
-            </table>
+            </DocumentTable>
         </div>
     );
 }
@@ -3489,11 +3490,11 @@ function TableInspector({
                             key={ri}
                             className={`flex items-center gap-1 px-2 py-1.5 rounded-lg border transition-colors text-[11px] ${
                                 selectedCell?.row === ri
-                                    ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20'
-                                    : 'border-secondary-200 dark:border-dark-600'
+                                    ? 'border-ob-act bg-ob-act/10'
+                                    : 'border-ob-line'
                             }`}
                         >
-                            <span className="w-4 shrink-0 text-center text-dark-400 dark:text-dark-500 tabular-nums">{ri + 1}</span>
+                            <span className="w-4 shrink-0 text-center text-ob-ink-3 tabular-nums">{ri + 1}</span>
                             <Badge variant={rowSection(ri).variant} size="sm" className="shrink-0 text-[9px] py-0.5 px-1.5">
                                 {rowSection(ri).label}
                             </Badge>
@@ -3503,25 +3504,25 @@ function TableInspector({
                                 </Badge>
                             )}
                             <span className="flex-1" />
-                            <button onClick={() => onMoveRow(ri, -1)} disabled={ri === 0}
-                                className="grid place-items-center h-5 w-5 rounded border border-secondary-200 dark:border-dark-600 text-dark-400 disabled:opacity-30 hover:bg-zinc-50 dark:hover:bg-dark-700 transition">
+                            <TooltipButton type="button" variant="ghost" size="icon-sm" tip={t('Naik')} onClick={() => onMoveRow(ri, -1)} disabled={ri === 0}
+                                className="grid place-items-center h-5 w-5 rounded border border-ob-line text-ob-ink-3 disabled:opacity-30 hover:bg-ob-hover transition">
                                 <ChevronUp className="w-3 h-3" />
-                            </button>
-                            <button onClick={() => onMoveRow(ri, 1)} disabled={ri === el.rows.length - 1}
-                                className="grid place-items-center h-5 w-5 rounded border border-secondary-200 dark:border-dark-600 text-dark-400 disabled:opacity-30 hover:bg-zinc-50 dark:hover:bg-dark-700 transition">
+                            </TooltipButton>
+                            <TooltipButton type="button" variant="ghost" size="icon-sm" tip={t('Turun')} onClick={() => onMoveRow(ri, 1)} disabled={ri === el.rows.length - 1}
+                                className="grid place-items-center h-5 w-5 rounded border border-ob-line text-ob-ink-3 disabled:opacity-30 hover:bg-ob-hover transition">
                                 <ChevronDown className="w-3 h-3" />
-                            </button>
-                            <button onClick={() => onRemoveRow(ri)} disabled={el.rows.length <= 1}
-                                className="grid place-items-center h-5 w-5 rounded border border-secondary-200 dark:border-dark-600 text-red-400 disabled:opacity-30 hover:bg-red-50 dark:hover:bg-red-900/20 transition">
+                            </TooltipButton>
+                            <TooltipButton type="button" variant="ghost" size="icon-sm" tip={t('Hapus')} onClick={() => onRemoveRow(ri)} disabled={el.rows.length <= 1}
+                                className="grid place-items-center h-5 w-5 rounded border border-ob-line text-ob-late disabled:opacity-30 hover:bg-ob-late/10 transition">
                                 <Trash2 className="w-3 h-3" />
-                            </button>
+                            </TooltipButton>
                         </div>
                     ))}
                 </div>
 
                 {/* Repeat toggle for selected row */}
                 {selectedRow != null && selectedCell != null && (
-                    <div className="pt-2 border-t border-secondary-200 dark:border-dark-600 mt-2">
+                    <div className="pt-2 border-t border-ob-line mt-2">
                         <Row label={t('Repeat items')}>
                             <Switch
                                 checked={selectedRow.repeat === 'items'}
@@ -3533,29 +3534,29 @@ function TableInspector({
 
                 {/* Add row button */}
                 <div className="pt-1">
-                    <button onClick={onAddRow}
-                        className="w-full flex items-center justify-center gap-1 h-6 rounded-lg border border-dashed border-secondary-200 dark:border-dark-600 text-[10px] text-dark-400 hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <Button type="button" variant="ghost" size="sm" onClick={onAddRow}
+                        className="w-full flex items-center justify-center gap-1 h-6 rounded-lg border border-dashed border-ob-line text-[10px] text-ob-ink-3 hover:border-ob-act hover:text-ob-act transition-colors">
                         <Plus className="w-2.5 h-2.5" />{t('Tambah Baris')}
-                    </button>
+                    </Button>
                 </div>
             </Section>
 
             {/* ── Columns ── */}
             <Section title={t('Kolom')}>
                 <div className="flex items-center gap-2">
-                    <span className="flex-1 text-[11px] text-dark-500 dark:text-dark-400">{el.colWidths.length} {t('kolom')}</span>
+                    <span className="flex-1 text-[11px] text-ob-ink-2">{el.colWidths.length} {t('kolom')}</span>
                     <div className="flex gap-1">
-                        <button
+                        <TooltipButton type="button" variant="ghost" size="icon-sm"
                             onClick={() => selectedCell != null && onRemoveCol(selectedCell.col)}
                             disabled={el.colWidths.length <= 1 || selectedCell == null}
-                            title={t('Hapus kolom dipilih')}
-                            className="grid place-items-center h-7 w-7 rounded-lg border border-secondary-200 dark:border-dark-600 text-dark-500 disabled:opacity-30 hover:bg-zinc-50 dark:hover:bg-dark-700 transition">
+                            tip={t('Hapus kolom dipilih')}
+                            className="grid place-items-center h-7 w-7 rounded-lg border border-ob-line text-ob-ink-2 disabled:opacity-30 hover:bg-ob-hover transition">
                             <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <button onClick={onAddCol} title={t('Tambah kolom')}
-                            className="grid place-items-center h-7 w-7 rounded-lg border border-secondary-200 dark:border-dark-600 text-dark-500 hover:bg-zinc-50 dark:hover:bg-dark-700 transition">
+                        </TooltipButton>
+                        <TooltipButton type="button" variant="ghost" size="icon-sm" onClick={onAddCol} tip={t('Tambah kolom')}
+                            className="grid place-items-center h-7 w-7 rounded-lg border border-ob-line text-ob-ink-2 hover:bg-ob-hover transition">
                             <Plus className="w-3.5 h-3.5" />
-                        </button>
+                        </TooltipButton>
                     </div>
                 </div>
             </Section>
@@ -3574,10 +3575,10 @@ function TableInspector({
                         </div>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <button title={t('Sisipkan field item')}
-                                    className="h-7 px-1.5 rounded-lg border border-secondary-200 dark:border-dark-600 text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700 transition shrink-0">
+                                <TooltipButton type="button" variant="ghost" size="icon-sm" tip={t('Sisipkan field item')}
+                                    className="h-7 px-1.5 rounded-lg border border-ob-line text-ob-ink-3 hover:bg-ob-hover transition shrink-0">
                                     <Table2 className="w-3.5 h-3.5" />
-                                </button>
+                                </TooltipButton>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-44">
                                 <DropdownMenuLabel className="text-[10px]">{t('Field Item')}</DropdownMenuLabel>
@@ -3586,7 +3587,7 @@ function TableInspector({
                                     <DropdownMenuItem key={key} className="text-[11px]"
                                         onSelect={() => onUpdateCell(selectedCell.row, selectedCell.col, { content: `{{${key}}}` })}>
                                         {label}
-                                        <span className="ml-auto text-dark-400 text-[9px] font-mono">{'{{' + key + '}}'}</span>
+                                        <span className="ml-auto text-ob-ink-3 text-[9px] font-mono">{'{{' + key + '}}'}</span>
                                     </DropdownMenuItem>
                                 ))}
                             </DropdownMenuContent>
@@ -3600,26 +3601,26 @@ function TableInspector({
                                 { value: 'center', icon: <AlignCenter className="w-3.5 h-3.5" />, title: t('Tengah') },
                                 { value: 'right', icon: <AlignRight className="w-3.5 h-3.5" />, title: t('Kanan') },
                             ] as const).map(({ value, icon, title }) => (
-                                <button key={value} onClick={() => onUpdateCell(selectedCell.row, selectedCell.col, { align: value })} title={title}
+                                <TooltipButton type="button" variant="ghost" size="icon-sm" key={value} onClick={() => onUpdateCell(selectedCell.row, selectedCell.col, { align: value })} tip={title}
                                     className={`flex-1 grid place-items-center h-7 rounded-lg border transition-colors ${
                                         cell.align === value
-                                            ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
-                                            : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
-                                    }`}>{icon}</button>
+                                            ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                            : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
+                                    }`}>{icon}</TooltipButton>
                             ))}
                         </div>
                     </Row>
                     {/* Bold */}
                     <Row label={t('Tebal')}>
-                        <button
+                        <TooltipButton type="button" variant="ghost" size="icon-sm"
                             onClick={() => onUpdateCell(selectedCell.row, selectedCell.col, { bold: !cell.bold })}
-                            title={t('Tebal')}
+                            tip={t('Tebal')}
                             className={`grid place-items-center h-8 w-8 rounded-lg border transition-colors ${
                                 cell.bold
-                                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
-                                    : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                                    ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                    : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
                             }`}
-                        ><BoldIcon className="w-4 h-4" /></button>
+                        ><BoldIcon className="w-4 h-4" /></TooltipButton>
                     </Row>
                     {/* Font size */}
                     <Row label={t('Ukuran')}>
@@ -3645,7 +3646,7 @@ function TableInspector({
                 <Section title={t('Sel')}>
                     {selectedRange && (selectedRange.r1 !== selectedRange.r2 || selectedRange.c1 !== selectedRange.c2) ? (
                         <>
-                            <p className="text-[11px] text-dark-400 dark:text-dark-500 text-center py-1">
+                            <p className="text-[11px] text-ob-ink-3 text-center py-1">
                                 {t('{{rows}} baris × {{cols}} kolom', { rows: selectedRange.r2 - selectedRange.r1 + 1, cols: selectedRange.c2 - selectedRange.c1 + 1 })}
                             </p>
                             <Button variant="primary" size="sm" className="w-full"
@@ -3654,7 +3655,7 @@ function TableInspector({
                             </Button>
                         </>
                     ) : (
-                        <p className="text-[11px] text-dark-400 dark:text-dark-500 text-center py-1">
+                        <p className="text-[11px] text-ob-ink-3 text-center py-1">
                             {t('Klik sel di kanvas untuk mengaturnya.')}
                         </p>
                     )}
@@ -3696,16 +3697,15 @@ function RectInspector({
             <Section title={t('Tampilan')}>
                 <Row label={t('Isi')}>
                     <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
+                        <Checkbox
+                            aria-label={t('Isi')}
                             checked={!!el.fill}
-                            onChange={(e) => onUpdate({ fill: e.target.checked ? '#ffffff' : null })}
-                            className="accent-primary-600"
+                            onCheckedChange={(checked) => onUpdate({ fill: checked === true ? '#ffffff' : null })}
                         />
                         {el.fill ? (
                             <ColorInput value={el.fill} onChange={(v) => onUpdate({ fill: v })} />
                         ) : (
-                            <span className="text-xs text-dark-400 dark:text-dark-500">{t('Transparan')}</span>
+                            <span className="text-xs text-ob-ink-3">{t('Transparan')}</span>
                         )}
                     </div>
                 </Row>
@@ -3742,17 +3742,17 @@ function LineInspector({
                         { value: 'h' as const, label: t('Horizontal') },
                         { value: 'v' as const, label: t('Vertikal') },
                     ]).map(({ value, label }) => (
-                        <button
+                        <Button type="button" variant="ghost" size="sm"
                             key={value}
                             onClick={() => onUpdate({ orientation: value })}
                             className={`flex-1 h-8 rounded-lg border text-xs font-medium transition-colors ${
                                 el.orientation === value
-                                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
-                                    : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                                    ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                    : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
                             }`}
                         >
                             {label}
-                        </button>
+                        </Button>
                     ))}
                 </div>
             </Section>
@@ -3775,10 +3775,10 @@ function LineInspector({
 
 function PanelHeader({ title, meta }: { title: string; meta?: string }) {
     return (
-        <div className="flex items-center justify-between px-3 h-9 shrink-0 border-b border-secondary-200 dark:border-dark-600 bg-zinc-50 dark:bg-dark-800">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-dark-400 dark:text-dark-500">{title}</span>
+        <div className="flex items-center justify-between px-3 h-9 shrink-0 border-b border-ob-line bg-ob-inner">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ob-ink-3">{title}</span>
             {meta && (
-                <span className="text-[10px] tabular-nums font-medium text-dark-500 dark:text-dark-400 bg-zinc-100 dark:bg-dark-700 border border-secondary-200 dark:border-dark-600 rounded-full px-1.5 py-0.5">{meta}</span>
+                <span className="text-[10px] tabular-nums font-medium text-ob-ink-2 bg-ob-inner border border-ob-line rounded-full px-1.5 py-0.5">{meta}</span>
             )}
         </div>
     );
@@ -3786,9 +3786,9 @@ function PanelHeader({ title, meta }: { title: string; meta?: string }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
-        <section className="py-3 first:pt-3 space-y-2.5 border-b border-secondary-200 dark:border-dark-600 last:border-b-0">
+        <section className="py-3 first:pt-3 space-y-2.5 border-b border-ob-line last:border-b-0">
             {title && (
-                <h4 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-dark-400 dark:text-dark-500">
+                <h4 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ob-ink-3">
                     {title}
                 </h4>
             )}
@@ -3800,7 +3800,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <div className="flex items-center gap-2">
-            <span className="w-12 shrink-0 text-xs text-dark-500 dark:text-dark-400">{label}</span>
+            <span className="w-12 shrink-0 text-xs text-ob-ink-2">{label}</span>
             <div className="flex-1 min-w-0">{children}</div>
         </div>
     );
@@ -3832,7 +3832,7 @@ function NumField({ value, onChange, unit = 'px' }: { value: number; onChange: (
                 }}
                 className="h-8 pr-8 tabular-nums"
             />
-            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] text-dark-400 dark:text-dark-500">
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] text-ob-ink-3">
                 {unit}
             </span>
         </div>
@@ -3896,5 +3896,9 @@ function EditableText({
     );
 }
 
-PdfTemplateEdit.layout = (page: React.ReactNode) => <AppLayout>{page}</AppLayout>;
+PdfTemplateEdit.layout = (page: React.ReactNode) => (
+    <AppLayout>
+        <TooltipProvider delayDuration={300}>{page}</TooltipProvider>
+    </AppLayout>
+);
 

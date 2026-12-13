@@ -328,6 +328,12 @@ function dts() {
         names.push(name);
         L.push(`export interface ${name}Props {`, ...(props.length ? [...new Set(props)] : ['    [key: string]: unknown;']), '}', `export declare const ${name}: React.ComponentType<${name}Props>;`, '');
     }
+    L.push(
+        'export declare function t(key: string): string;',
+        'export declare const TooltipButton: React.ComponentType<ButtonProps & { tip: string }>;',
+        'export declare const DocumentTable: React.ComponentType<{ width: number | "100%"; className?: string; children: React.ReactNode }>;',
+        'export declare const FilePicker: React.ComponentType<React.RefAttributes<HTMLInputElement> & { accept: string; label?: string; onSelectFile: (file: File) => void }>;',
+    );
     L.push(`declare global { interface Window { ${NAMESPACE}: Record<string, unknown> } }`, '');
     wr('components/index.d.ts', L.join('\n'));
     log('index.d.ts', names.length);

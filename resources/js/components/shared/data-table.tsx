@@ -15,6 +15,22 @@ import { Pagination } from './pagination';
 
 export type { ColumnDef };
 
+/** Pratinjau dokumen dengan lebar kolom tetap dan sel gabungan, tanpa paginasi atau pengurutan. */
+export function DocumentTable({ width, className, children }: {
+    width: number | '100%';
+    className?: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <table
+            className={cn('table-fixed border-collapse select-none text-[10px]', className)}
+            style={{ width, fontFamily: 'Helvetica, Arial, sans-serif' }}
+        >
+            {children}
+        </table>
+    );
+}
+
 interface PaginationMeta {
     current_page: number;
     last_page: number;

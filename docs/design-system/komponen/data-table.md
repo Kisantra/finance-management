@@ -77,3 +77,4 @@ const columns: ColumnDef<Baris, unknown>[] = [
 - Aksesibilitas: kolom yang bisa diurutkan berisi tombol (`SortHeaderButton`) di dalam `th`, jadi bisa difokus dan diurutkan dengan Enter/Spasi; `th` membawa `aria-sort`. Tabel kustom bisa memakai `SortHeaderButton` yang sama (`import { SortHeaderButton } from '@/components/shared/data-table'`; props `sorted`, `onClick`, `children`) di dalam `<th aria-sort=... className="p-0">`.
 - Multi bahasa: `emptyMessage` bawaan dan "Memuat..." lewat `t()`; judul kolom (`header:`) ikut dipindai pemindai i18n, tulis dengan `t()`/`tk()`.
 - `colSpan` baris kosong/kerangka memakai `columns.length`.
+- Untuk pratinjau dokumen dengan sel gabungan, impor `DocumentTable` dari modul yang sama. Berikan `width` dalam piksel atau `"100%"` serta struktur baris sebagai `children`. Kolom memakai tata letak tetap untuk menjaga ukuran sel saat zoom. Gunakan `DataTable` untuk daftar data yang perlu pengurutan atau paginasi.

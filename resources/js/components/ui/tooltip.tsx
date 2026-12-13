@@ -1,5 +1,6 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as React from 'react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const TooltipProvider = TooltipPrimitive.Provider;
@@ -24,5 +25,18 @@ const TooltipContent = React.forwardRef<
     </TooltipPrimitive.Portal>
 ));
 TooltipContent.displayName = TooltipPrimitive.Content.displayName;
+
+/** Teruskan ref dan event agar tombol juga dapat menjadi pemicu DropdownMenu. */
+export const TooltipButton = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<typeof Button> & { tip: string }>(
+    ({ tip, ...props }, ref) => (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <Button ref={ref} aria-label={tip} {...props} />
+            </TooltipTrigger>
+            <TooltipContent>{tip}</TooltipContent>
+        </Tooltip>
+    ),
+);
+TooltipButton.displayName = 'TooltipButton';
 
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

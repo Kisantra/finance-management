@@ -73,3 +73,4 @@ Minimal:
 - Aksesibilitas: label dirender sebagai `<label>` tanpa `htmlFor` (tidak terhubung ke input unggah); dropzone dari `react-dropzone` bisa difokus dan memiliki cincin fokus.
 - Multi bahasa: semua teks tetap lewat `t()`/`<Trans>`; nama berkas adalah data pengguna.
 - Untuk membaca struk dengan AI setelah berkas dipilih, pasangkan dengan `BacaStruk`.
+- Untuk panel ringkas, impor `FilePicker` dari modul yang sama. Berikan `accept` berupa string, `label` terjemahan, dan `onSelectFile(file)`. Tanpa `label`, picu pemilih dari `Button` lewat `ref.current?.click()`. Mode ini mereset pilihan setelah dibaca agar berkas yang sama bisa dipilih lagi. `accept` hanya memfilter dialog pemilihan. Validasi tetap dilakukan oleh pemanggil atau server.

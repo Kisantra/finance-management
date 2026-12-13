@@ -31,6 +31,36 @@ const EXT_TO_MIME: Record<string, string> = {
 
 const IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp']);
 
+/** Pemilih satu berkas untuk panel ringkas atau untuk dipicu tombol eksternal lewat ref. */
+export const FilePicker = React.forwardRef<HTMLInputElement, {
+    accept: string;
+    label?: string;
+    onSelectFile: (file: File) => void;
+}>(({ accept, label, onSelectFile }, ref) => {
+    const id = React.useId();
+    return (
+        <>
+            {label && <Label htmlFor={id} className="mb-1 block text-[11px]">{label}</Label>}
+            <input
+                id={id}
+                ref={ref}
+                type="file"
+                accept={accept}
+                className={label
+                    ? 'block w-full cursor-pointer text-xs text-ob-ink file:mr-2 file:rounded-full file:border-0 file:bg-ob-act/10 file:px-2 file:py-1 file:text-[11px] file:font-medium file:text-ob-act'
+                    : 'hidden'}
+                onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    if (file) onSelectFile(file);
+                    // Izinkan tombol eksternal memilih berkas yang sama lagi.
+                    if (!label) event.currentTarget.value = '';
+                }}
+            />
+        </>
+    );
+});
+FilePicker.displayName = 'FilePicker';
+
 export function FileUpload({
     value,
     onChange,
