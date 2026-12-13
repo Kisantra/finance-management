@@ -65,7 +65,8 @@ Deploy ke VPS memakai satu perintah, `./deploy.sh`, yang memilih mode (instalasi
 
 | Untuk | Lihat |
 |-------|-------|
-| Konvensi kode, design system, katalog komponen, aturan multi bahasa | [`.claude/CLAUDE.md`](.claude/CLAUDE.md) |
+| Memulai sesi agen dan memilih skill proyek | [`AGENTS.md`](AGENTS.md) |
+| Konvensi kode, design system, katalog komponen, aturan multi bahasa | [`.agents/README.md`](.agents/README.md) |
 | Cara kerja tiap modul dan peta alur data lintas modul | [`docs/module/README.md`](docs/module/README.md) |
 | Indeks seluruh dokumentasi | [`docs/README.md`](docs/README.md) |
 | Panduan pengguna (publik, tanpa login) | halaman `/panduan` di aplikasi |

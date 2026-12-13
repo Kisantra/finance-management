@@ -1,18 +1,16 @@
 ---
 name: performance-optimization
-description: Use when asked to optimize, improve performance, or fix slow pages; or when auditing translation/localization (hardcoded strings, missing lang keys, $headers pattern); or when implementing charts in Livewire components; or when writing any code that touches the database (queries, models, migrations). Keywords: optimasi, lambat, slow, performa, query optimization, translation, translasi, hardcode, lang, localization, chart, grafik, chartjs, alpine chart, dashboard, database, query, migration, schema, N+1, eager loading.
+description: Gunakan untuk optimasi performa Laravel, audit N+1 dan eager loading, pemeriksaan query, model dan migrasi, serta audit teks antarmuka yang belum diterjemahkan.
 ---
 
-# Performance Optimization & Chart Protocol
+# Optimasi performa Laravel
 
-Panduan lengkap untuk optimasi performa Livewire, implementasi chart yang benar, penggunaan Laravel Boost untuk database investigation, dan audit kualitas kode di project ini.
+Ikuti [aturan proyek](../../../AGENTS.md) untuk stack dan terjemahan. Gunakan bagian investigasi database dan optimasi query untuk Laravel. Contoh Livewire dan Alpine di bawah hanya untuk membaca kode lama. Untuk UI aktif, gunakan Inertia, React, komponen Obsidian dan panduan multi bahasa di [panduan agen](../../README.md).
 
 ## Kapan Skill Ini Digunakan
 
 - User meminta "optimasi halaman X" / "optimize page X"
 - User melaporkan halaman lambat atau ada N+1 query
-- User ingin menambahkan chart/grafik di Livewire component
-- User melaporkan chart tidak muncul atau error
 - User meminta review performa query
 - User meminta audit translasi / hardcoded string
 - **Setiap menulis query, migration, atau kode yang akses database** — gunakan Boost tools untuk verifikasi

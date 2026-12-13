@@ -127,8 +127,8 @@ keyakinan" laporan Analisis Keuangan.
 
 ## Pengetahuan akuntansi (satu sumber, dua pemakai)
 
-`resources/ai/pengetahuan-akuntansi.md` = prompt sistem semua fitur AI. Skill Claude Code
-`.claude/skills/akuntansi-kisantra/SKILL.md` merujuk berkas yang sama untuk sesi pengembangan. **Perubahan
+`resources/ai/pengetahuan-akuntansi.md` = prompt sistem semua fitur AI. Skill proyek
+`.agents/skills/akuntansi-kisantra/SKILL.md` merujuk berkas yang sama untuk sesi pengembangan. **Perubahan
 kebijakan pembukuan (Laba Rugi, Pendanaan, titipan, PPN/PPh, USD) wajib memperbarui berkas ini di commit yang
 sama**, kalau tidak AI menjelaskan aturan lama. Isinya tetap (tanpa tanggal/variabel) agar cache prompt tidak pecah.
 
@@ -172,7 +172,7 @@ sama**, kalau tidak AI menjelaskan aturan lama. Isinya tetap (tanpa tanggal/vari
 | `app/Services/Ai/AiTidakTersedia.php` | Alasan penolakan + pesan terjemahan |
 | `app/Models/AiRequest.php` | Log panggilan; `biayaBulanIni()`, `ringkasanBulanIni()` |
 | `app/Services/KesiapanDataService.php`, `app/Console/Commands/PeriksaDataKeuangan.php` | Kesiapan data |
-| `resources/ai/pengetahuan-akuntansi.md`, `.claude/skills/akuntansi-kisantra/SKILL.md` | Pengetahuan akuntansi |
+| `resources/ai/pengetahuan-akuntansi.md`, `.agents/skills/akuntansi-kisantra/SKILL.md` | Pengetahuan akuntansi |
 | `database/migrations/tenant/2026_12_03_152705_*`, `database/migrations/2026_12_03_152705_add_use_ai_permission_to_roles.php` | Skema & izin |
 | `resources/js/pages/settings/company.tsx` (bagian Fitur AI) | Sakelar & pemakaian |
 | `app/Services/Ai/SaranKategoriService.php`, `SaranKategoriController`, `components/shared/saran-kategori.tsx`, `app/Console/Commands/UjiSaranKategori.php` | Saran kategori (Fase 1) + pengukur akurasi |

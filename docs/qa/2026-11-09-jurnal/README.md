@@ -82,13 +82,13 @@ Bank, Laba Rugi) tidak melewati dialog yang berubah sehingga tidak diulang.
 
 ## Membangun ulang laporan
 
-Skrip dari skill `qa-evidence` (`~/.claude/skills/qa-evidence/scripts/`), dijalankan dari folder ini:
+Skrip dari skill `qa-evidence` (`../../../.agents/skills/qa-evidence/scripts/`), dijalankan dari folder ini:
 
 ```bash
-python <skill>/scripts/build_evidence.py manifests/jurnal.json   # sambung bukti ke test case
-python <skill>/scripts/check_evidence.py test-cases manifests      # gerbang: case FE/FE+BE wajib bergambar
-python <skill>/scripts/build_report.py   manifests/jurnal.json   # PDF; skor dihitung dari manifest
-python <skill>/scripts/check_links.py    .                        # tautan & gambar
+python ../../../.agents/skills/qa-evidence/scripts/build_evidence.py manifests/jurnal.json   # sambung bukti ke test case
+python ../../../.agents/skills/qa-evidence/scripts/check_evidence.py test-cases manifests      # gerbang: case FE/FE+BE wajib bergambar
+python ../../../.agents/skills/qa-evidence/scripts/build_report.py   manifests/jurnal.json   # PDF; skor dihitung dari manifest
+python ../../../.agents/skills/qa-evidence/scripts/check_links.py    .                        # tautan & gambar
 ```
 
 Tangkapan layar mentah (resolusi penuh), keluaran pemeriksaan DB (JSON), dan dump database tidak disimpan di repo.

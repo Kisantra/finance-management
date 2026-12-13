@@ -1,6 +1,6 @@
-# CLAUDE.md
+# Panduan agen Finance Management
 
-Panduan untuk Claude Code saat bekerja di repository ini.
+Mulai dari [AGENTS.md](../AGENTS.md) untuk urutan baca dan [indeks skill proyek](../AGENTS.md#skill-proyek). Panduan ini berlaku untuk semua agen yang bekerja di repo, baik secara lokal maupun di cloud. Jalur dalam contoh perintah dihitung dari akar repo.
 
 ## Project Overview
 
@@ -12,7 +12,7 @@ Stack frontend **sepenuhnya React/Inertia** — migrasi dari Livewire + TallStac
 
 ## Dokumentasi Modul (WAJIB DIBACA)
 
-**CRITICAL: Sebelum mengerjakan atau memodifikasi sebuah modul, WAJIB baca dokumentasi modulnya di [`docs/module/`](docs/module/README.md).** Folder itu berisi satu file per modul yang menjelaskan seluruh fitur, cara kerja step-by-step, penjelasan kode mengikuti alur data, keterkaitan antar modul, dan invarian yang tidak boleh dilanggar — mulai dari `docs/module/README.md` (indeks + peta alur data lintas modul). Jangan scanning seluruh codebase untuk memahami sebuah modul; dokumen itu pintu masuknya.
+**CRITICAL: Sebelum mengerjakan atau memodifikasi sebuah modul, WAJIB baca dokumentasi modulnya di [`docs/module/`](../docs/module/README.md).** Folder itu berisi satu file per modul yang menjelaskan seluruh fitur, cara kerja step-by-step, penjelasan kode mengikuti alur data, keterkaitan antar modul, dan invarian yang tidak boleh dilanggar — mulai dari `docs/module/README.md` (indeks + peta alur data lintas modul). Jangan scanning seluruh codebase untuk memahami sebuah modul; dokumen itu pintu masuknya.
 
 **Aturan pemeliharaan:** perubahan yang mengubah perilaku modul (alur, status, endpoint, aturan bisnis) WAJIB memperbarui dokumen modulnya di commit yang sama.
 
@@ -26,20 +26,18 @@ Panduan untuk pengguna (bukan dokumentasi teknis) ada di `resources/video/<slug>
 
 **Aturan pemeliharaan:** perubahan perilaku/label/hak akses modul WAJIB juga memperbarui `resources/video/<slug>/guide.ts` (dan screenshot/steps bila tampilan berubah) — kalau tidak, panduan & video mengajarkan hal yang salah. Folder bernama `video/` (bukan `remotion/`) agar tidak bentrok dengan paket npm `remotion`.
 
-## Cara Kerja dengan Claude (WAJIB)
-
-Berlaku untuk setiap sesi Claude Code di repo ini — lokal maupun cloud (claude.ai/code).
+## Cara kerja agen
 
 ### Peran: orchestrator/PM + sub-agent
 
 - **Sesi utama = orchestrator/PM.** Pengguna berdiskusi dengan sesi ini; ia merencanakan, memecah pekerjaan, mendelegasikan, meninjau, dan mengintegrasikan. Sepakati rencana dengan pengguna sebelum eksekusi besar.
-- **Eksekusi didelegasikan ke sub-agent bermodel Sonnet 5.5** (Agent tool, `model: "sonnet"`, jalan di latar belakang) supaya pengguna tetap bisa berdiskusi dengan orchestrator selama pekerjaan berjalan. Tugas kecil (±1–2 berkas) dikerjakan orchestrator sendiri — delegasi punya biaya token.
+- **Delegasi.** Bila alat mendukung subagen dan pengguna mengizinkannya, jalankan tugas independen secara paralel di latar belakang agar pengguna tetap dapat berdiskusi dengan agen utama. Ikuti preferensi pengguna untuk model dan tingkat penalaran. Tangani tugas sederhana secara langsung. Bila bekerja sendiri, lakukan implementasi dan peninjauan secara berurutan.
 - **Brief sub-agent wajib lengkap** (ia hanya tahu isi brief): tujuan, `docs/module/<modul>.md` dan berkas rujukan, aturan repo yang relevan (i18n `t()`/`__()`, Obsidian + katalog komponen, `CurrencyInput`, permission lewat migrasi), batas cakupan, dan definisi selesai (tes + pemeriksaan di bawah).
 - **Hasil sub-agent tidak pernah diterima mentah.** Orchestrator membaca diff-nya, menjalankan ulang pemeriksaan sendiri, baru commit dan melapor ke pengguna.
 
 ### Pekerjaan paralel — isolasi wajib
 
-- Sub-agent yang mengubah kode bersamaan → **git worktree** masing-masing (`isolation: "worktree"`).
+- Sub-agent yang mengubah kode bersamaan → **git worktree** masing-masing.
 - **Database tes per agent.** 149 kelas tes memakai `RefreshDatabase`; dua suite di satu database saling merusak. `phpunit.xml` tidak memaksa `DB_DATABASE`, jadi timpa per perintah:
   `mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS finance_management_test_a"` lalu `DB_DATABASE=finance_management_test_a php artisan test --compact …`
 - **Lingkungan QC per agent**: slug & port berbeda (`siapkan-lingkungan-qc.sh a 8011`, `b 8012`, …).
@@ -54,20 +52,14 @@ Berlaku untuk setiap sesi Claude Code di repo ini — lokal maupun cloud (claude
 
 ### QA berbukti — wajib untuk setiap pekerjaan yang selesai
 
-Setiap fitur/perbaikan yang selesai di-QA memakai skill **`qa-evidence`** (`.claude/skills/qa-evidence`) dan konvensi `docs/qa/README.md` + `docs/qa/PENGARAHAN-QC.md`, sebelum dilaporkan selesai:
+Untuk setiap fitur atau perbaikan, gunakan [qa-evidence](skills/qa-evidence/SKILL.md) serta konvensi di [panduan QA](../docs/qa/README.md) dan [pengarahan QC](../docs/qa/PENGARAHAN-QC.md) sebelum melaporkan hasil.
 
 1. Test case `N##`/`A##`/`C##` dengan kolom Lapisan → `docs/qa/test-cases/<modul>.md`.
 2. Lingkungan terisolasi — **tidak pernah** database produksi/dev bersama:
    `bash docs/qa/siapkan-lingkungan-qc.sh <slug> <port>` lalu `bash docs/qa/jalankan-qc.sh <slug> <port>` (latar belakang). Akun `qc<slug>-admin|fm|staff|luar@qc.test`, sandi `QcUji#2026`. Bongkar di akhir: `… <slug> <port> --hapus`.
 3. Eksekusi lewat UI sungguhan, satu screenshot per langkah, verifikasi ke database. Di sesi cloud pakai **Playwright** (sudah terpasang: `require('playwright')`, `chromium.launch()`) — viewport 1366×900, `deviceScaleFactor: 2` — sebagai pengganti Chrome DevTools MCP.
-4. Laporan PDF lewat `scripts/build_report.py` setelah `contact_sheet.py` ditinjau; perubahan tampilan juga diberi sebelum → sesudah di `docs/pr/<tanggal>-<topik>/`.
-5. **QA dijalankan sub-agent yang berbeda dari pembuat kodenya** untuk mengurangi bias menguji kode sendiri; laporan tetap mengungkap bila penguji dan pembuat sama.
-
-### Sesi cloud (claude.ai/code)
-
-- Pakai environment **`finance-management`**: setup script memasang MySQL 8, `composer install`, `npm ci`, `.env` tes, kunci Passport, migrasi, dan build. Jaringan: registry paket + `fonts.bunny.net` (font asli untuk screenshot QA).
-- Container sementara — **push sebelum sesi selesai**. Sesi yang dilanjutkan setelah lama diam tidak menjalankan ulang setup script: `service mysql start` bila MySQL mati.
-- Rahasia (kunci API) sebagai *network secret* environment, bukan di `.env` atau chat.
+4. Tinjau hasil `contact_sheet.py` sebelum membuat laporan PDF dengan `build_report.py`. Keduanya ada di [skrip QA](skills/qa-evidence/scripts/). Untuk perubahan tampilan, sertakan perbandingan sebelum dan sesudah di `docs/pr/<tanggal>-<topik>/`.
+5. Bila delegasi tersedia dan diizinkan, tugaskan QA kepada subagen yang berbeda dari pembuat kode. Bila penguji dan pembuat sama, ungkapkan dalam laporan.
 
 ---
 
@@ -450,7 +442,7 @@ Di React: **SELALU gunakan komponen `CurrencyInput`** (`@/components/shared/curr
 
 ### Component Usage Protocol
 
-**CRITICAL: Sebelum implementasi ANY external component — baca dokumentasi resminya dulu (WebSearch + WebFetch atau MCP shadcn). Jangan implement berdasarkan asumsi atau memory.**
+**CRITICAL: Sebelum implementasi ANY external component — baca dokumentasi resminya dulu (melalui dokumentasi web atau MCP shadcn yang tersedia). Jangan implement berdasarkan asumsi atau memory.**
 
 Berlaku untuk: shadcn/ui components, library React (react-day-picker, cmdk, react-hook-form, dll.), dan Laravel packages.
 
@@ -502,6 +494,10 @@ Berlaku untuk: shadcn/ui components, library React (react-day-picker, cmdk, reac
 | `resources/js/pages/` | Inertia React pages (per module) |
 
 ===
+
+## Panduan Laravel Boost
+
+Blok berikut dikelola oleh Laravel Boost. Gunakan alat yang tersedia di lingkungan agen. Jika MCP tidak tersedia, gunakan perintah lokal yang setara atau dokumentasi resmi. Ikuti [aturan repo](../AGENTS.md) untuk teknologi yang dipakai. Contoh Livewire, Volt, Alpine dan kelas warna bawaan tidak berlaku untuk UI proyek ini.
 
 <laravel-boost-guidelines>
 === foundation rules ===

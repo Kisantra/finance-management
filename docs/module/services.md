@@ -46,7 +46,7 @@ Stat card (total layanan, harga rata-rata, harga tertinggi) dihitung agregat di 
 **Alur:** DELETE `/services/{service}` (`can:delete services`) → `$service->delete()`, redirect back. Aman terhadap data historis: `invoice_items` menyimpan `service_name` string, bukan `service_id`, sehingga tidak ada FK yang putus.
 
 ### Multi bahasa (pilot)
-Halaman ini adalah contoh rujukan konvensi multi bahasa (.claude/CLAUDE.md › "Multi Bahasa"): judul tab & `h1` memakai
+Halaman ini adalah contoh rujukan konvensi multi bahasa (.agents/README.md › "Multi Bahasa"): judul tab & `h1` memakai
 `t('Layanan', { context: 'menu' })`, semua label/toast/konfirmasi lewat `t()`, kalimat bernilai memakai
 placeholder (`t('Apakah Anda yakin ingin menghapus "{{name}}"?', { name })`). Kategori (`type`) adalah kode yang
 **disimpan** sekaligus teks Indonesianya: tampil lewat `t(type)` (kamus `resources/js/locales/{en,zh}.json`,

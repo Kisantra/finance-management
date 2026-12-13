@@ -25,7 +25,7 @@
       "title": "Halaman login masih mengiklankan \"121+ Komponen Livewire\"",
       "sifat": "Salin teks usang, risiko rendah, tetapi tampil di halaman pertama yang dilihat setiap pengguna.",
       "gejala": "Panel kiri halaman `/login` menampilkan statistik \"121+ / Komponen Livewire\".",
-      "sebab": "Livewire sudah sepenuhnya dilepas (lihat `.claude/CLAUDE.md`: seluruh frontend kini Inertia + React); teks promosi ini tertinggal dari versi lama.",
+      "sebab": "Livewire sudah sepenuhnya dilepas (lihat `.agents/README.md`: seluruh frontend kini Inertia + React); teks promosi ini tertinggal dari versi lama.",
       "cakupan": "Kosmetik, tetapi menyesatkan siapa pun yang menilai tumpukan teknologi aplikasi dari layar login.",
       "status": "BELUM DIPERBAIKI"
     }

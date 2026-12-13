@@ -128,10 +128,12 @@ biner yang tidak bisa dipadatkan terhadap versi sebelumnya, sehingga membangun
 ulang ke-18-nya di setiap commit menumpuk ratusan kilobyte ke riwayat git
 selamanya. Pakai `--paksa` bila memang perlu membangun ulang semuanya.
 
-`check_evidence.py` keluar dengan status 1 selama masih ada case ber-lapisan
-`FE`/`FE+BE` tanpa gambar, dan menandai case yang punya gambar tetapi berlabel
-`BE` — entah labelnya salah, entah gambarnya cuma hiasan. Jalankan sebelum
-membangun laporan; angkanya juga jadi ukuran kemajuan yang tidak bisa dikarang.
+Kedua skrip memakai [skill QA di repo](../../.agents/skills/qa-evidence/SKILL.md).
+`check_evidence.py` memeriksa `manifests/<modul>.json` dan `report/qa-manifest-<modul>.json`.
+Jika ID kasus berulang, pemeriksa mencocokkan judulnya. Folder bukti yang tidak
+tersedia dan ID yang masih ambigu masuk hitungan **tidak diverifikasi**.
+Jika folder tersedia, kasus `FE` atau `FE+BE` dengan gambar yang kurang
+menghasilkan status keluar 1. Gambar pada kasus `BE` menghasilkan peringatan.
 
 ## Hasil putaran kedua (per modul, lewat layar)
 
@@ -224,10 +226,10 @@ atau tinker dan ditandai eksplisit; tidak pernah dibuatkan screenshot palsu.
 ## Membangun ulang laporan
 
 ```bash
-python .claude/skills/qa-evidence/scripts/contact_sheet.py  docs/qa/report/qa-manifest-invoices.json   # periksa dulu semua gambar
-python .claude/skills/qa-evidence/scripts/build_evidence.py docs/qa/report/qa-manifest-invoices.json
-python .claude/skills/qa-evidence/scripts/build_report.py   docs/qa/report/qa-manifest-invoices.json
-python .claude/skills/qa-evidence/scripts/check_links.py    docs/qa
+python .agents/skills/qa-evidence/scripts/contact_sheet.py  docs/qa/report/qa-manifest-invoices.json   # periksa dulu semua gambar
+python .agents/skills/qa-evidence/scripts/build_evidence.py docs/qa/report/qa-manifest-invoices.json
+python .agents/skills/qa-evidence/scripts/build_report.py   docs/qa/report/qa-manifest-invoices.json
+python .agents/skills/qa-evidence/scripts/check_links.py    docs/qa
 ```
 
 ## Modul yang sudah diuji

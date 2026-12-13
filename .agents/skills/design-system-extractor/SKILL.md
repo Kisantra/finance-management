@@ -7,35 +7,9 @@ This skill extracts design systems from live websites or static screenshots, pro
 
 The input may be a URL (preferred) or one or more screenshots. The output is a single markdown file saved to the project.
 
-## Phase 0 — MCP Playwright Setup
+## Phase 0 — Choose the inspection method
 
-**Before doing anything else**, verify Playwright MCP is configured and permitted. This is mandatory: browser automation is the primary tool for extracting precise values from live sites.
-
-Check `.mcp.json` in the project root. If `playwright` is missing:
-```json
-"playwright": {
-    "command": "npx",
-    "args": ["@playwright/mcp@latest", "--output-dir", ".playwright-mcp"]
-}
-```
-
-Check `.claude/settings.local.json`. If any of these tools are missing from `permissions.allow`, add them all:
-```json
-"mcp__playwright__browser_navigate",
-"mcp__playwright__browser_snapshot",
-"mcp__playwright__browser_click",
-"mcp__playwright__browser_hover",
-"mcp__playwright__browser_take_screenshot",
-"mcp__playwright__browser_type",
-"mcp__playwright__browser_press_key",
-"mcp__playwright__browser_evaluate",
-"mcp__playwright__browser_wait_for",
-"mcp__playwright__browser_console_messages",
-"mcp__playwright__browser_resize",
-"mcp__playwright__browser_tabs"
-```
-
-If either file was modified, note it to the user and proceed — no restart required for permissions. Playwright MCP itself needs a Claude Code restart only if `.mcp.json` was newly added; if it was already present, continue immediately.
+For screenshots, inspect the supplied images directly and mark estimates as inferred. For live sites, use an available browser integration with screenshots and computed style inspection, such as Playwright or DevTools. The tool names below are examples. Follow the host's permission settings. If browser inspection is unavailable, explain which values could not be verified.
 
 ## Phase 1 — Exploration (URL inputs)
 
@@ -54,7 +28,7 @@ For URLs, traverse the full primary user journey before extracting anything. Sur
 - Click to open modals, dropdowns, tooltips — document overlay appearance
 
 **CRITICAL — Read every screenshot after taking it:**
-After taking each screenshot, immediately use the `Read` tool on the saved file to visually inspect it. DevTools gives you computed values, but screenshots reveal:
+After taking each screenshot, visually inspect the saved file with the available image viewer. DevTools gives you computed values, but screenshots reveal:
 - Actual layout composition (proportions, whitespace, visual rhythm)
 - Layout patterns: is this a table, card grid, master-detail split, or slide-over?
 - Color relationships between elements that computed styles don't capture
@@ -126,7 +100,7 @@ Commit to a name. It frames the documentation.
 
 ## Phase 4 — Generate the Report
 
-Save to `.claude/design-systems/{system-name}.md` (create the directory if needed). Use this exact structure:
+Use the requested destination or save to `docs/design-system/extractions/{system-name}.md`. Create the directory if needed. Use this exact structure:
 
 ```markdown
 # {System Name}

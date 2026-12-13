@@ -172,7 +172,7 @@ components:
 
 # Kisantra Finance Management — Obsidian
 
-Berkas ini adalah satu-satunya sumber kebenaran visual aplikasi. Nilai token di front matter disalin dari `resources/css/app.css` (blok `:root` untuk terang, `.dark` untuk gelap, dan `@theme inline`). Bila keduanya berbeda, `app.css` yang benar: perbarui berkas ini. Detail komponen (props, contoh, larangan) ada di [`docs/design-system/README.md`](docs/design-system/README.md); aturan proyek dan multi bahasa di [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
+Berkas ini adalah satu-satunya sumber kebenaran visual aplikasi. Nilai token di front matter disalin dari `resources/css/app.css` (blok `:root` untuk terang, `.dark` untuk gelap, dan `@theme inline`). Bila keduanya berbeda, `app.css` yang benar: perbarui berkas ini. Detail komponen (props, contoh, larangan) ada di [`docs/design-system/README.md`](docs/design-system/README.md); aturan proyek dan multi bahasa di [`.agents/README.md`](.agents/README.md).
 
 ## Overview
 
@@ -300,7 +300,7 @@ Radius hanya dari skala berikut, tidak ada nilai lain:
 ## Voice & Content Strategy
 
 - Bahasa Indonesia baku, ringkas, kata kerja di awal tombol ("Simpan Pemasukan", "Catat pembayaran"). Satu kalimat untuk keadaan kosong, satu aksi.
-- **Semua teks tampil lewat `t()`** (React) atau `__()` (server); kunci = teks Indonesia persis. Nilai di dalam kalimat memakai placeholder berbahasa Inggris (`{{name}}`, `{{count}}`), bukan rangkaian potongan. Konstanta tingkat modul memakai `tk()`. Aturan lengkap: `.claude/CLAUDE.md` › Multi Bahasa; istilah: `docs/i18n/glosarium.md`.
+- **Semua teks tampil lewat `t()`** (React) atau `__()` (server); kunci = teks Indonesia persis. Nilai di dalam kalimat memakai placeholder berbahasa Inggris (`{{name}}`, `{{count}}`), bukan rangkaian potongan. Konstanta tingkat modul memakai `tk()`. Aturan lengkap: `.agents/README.md` › Multi Bahasa; istilah: `docs/i18n/glosarium.md`.
 - Rupiah dan angka selalu format `id-ID` di semua bahasa (`Rp 1.500.000`); gunakan `CurrencyInput` untuk masukan dan `formatCurrency` untuk tampilan. Tanggal lewat `formatDate`/`formatTanggal`, jangan menulis nama bulan sendiri.
 - Ikon-saja wajib `aria-label` (dalam `t()`).
 - PDF, Excel, dan terbilang selalu Bahasa Indonesia.
@@ -325,7 +325,7 @@ Katalog lengkap (50 komponen: 24 `ui`, 16 `shared`, 10 domain; props, contoh, va
 > Ditegakkan otomatis oleh `npm run design:check` (CI): tanpa `dark:` (`D1-dark`), tanpa palet mentah (`D2-palet`), tanpa hex/rgb (`D3-hex`), radius dari skala (`D4-radius`), elemen mentah yang sudah punya komponen (`D5-*`). Pelanggaran lama dibekukan di `tests/design-check-baseline.json` dan hanya boleh berkurang; pengecualian sah satu baris: `// desain-abaikan: <alasan>`. Aturan lain (gradient, bayangan kartu, ungu, spinner, lebar tombol, dst.) belum diperiksa mesin.
 
 **Do**
-- Pakai komponen katalog lebih dulu (Quick Decision di `.claude/CLAUDE.md`); cek `docs/design-system/komponen/<nama>.md` sebelum menulis markup.
+- Pakai komponen katalog lebih dulu (Quick Decision di `.agents/README.md`); cek `docs/design-system/komponen/<nama>.md` sebelum menulis markup.
 - Pakai kelas token (`bg-ob-card`, `text-ob-ink-2`, `border-ob-line`).
 - Satu hue satu makna; arah uang dibawa tanda `+`/`−` dan ikon.
 - Radius dari skala di Shapes saja.
@@ -364,13 +364,13 @@ Membuat halaman atau komponen baru tanpa bertanya, berurutan:
 
 1. **Baca dokumen modulnya** di `docs/module/<modul>.md` bila halaman menyentuh modul yang ada.
 2. **Pilih pola halaman** dari "Pola halaman" di atas dan buka berkas rujukannya; salin susunan, bukan nilai.
-3. **Pilih komponen lewat Quick Decision** di `.claude/CLAUDE.md`; buka `docs/design-system/komponen/<nama>.md` untuk props dan jebakan. Bila tidak ada komponen yang cocok: berhenti, laporkan celah katalog, jangan menulis UI sekali pakai.
+3. **Pilih komponen lewat Quick Decision** di `.agents/README.md`; buka `docs/design-system/komponen/<nama>.md` untuk props dan jebakan. Bila tidak ada komponen yang cocok: berhenti, laporkan celah katalog, jangan menulis UI sekali pakai.
 4. **Pakai token**, bukan nilai mentah: kelas `ob-*`, radius dari skala, tanpa `dark:`, tanpa hex.
 5. **Teks lewat `t()`** (server `__()`), konstanta modul lewat `tk()`; tambahkan entri `resources/js/locales/en.json` dan `zh.json` memakai glosarium, lalu `npm run i18n:check -- --scope <folder>` sampai 0 galat.
 6. **Sediakan keadaan kosong, gagal, dan memuat** (`EmptyState`/`WidgetEmpty`, `WidgetError`/pesan galat, `Skeleton` berbentuk baris).
 7. **Aksesibilitas**: `aria-label` pada tombol ikon, fokus terlihat, nominal tidak hanya dibedakan warna.
 8. **Periksa di 390 px dan di dua tema** (terang dan gelap) tanpa geser samping.
-9. **Perbarui dokumen**: perubahan perilaku modul → `docs/module/<modul>.md`; perubahan tampilan/label → `resources/video/<slug>/guide.ts`; komponen baru atau berubah → `docs/design-system/komponen/<nama>.md`, indeks `docs/design-system/README.md`, dan tabel katalog di `.claude/CLAUDE.md`.
+9. **Perbarui dokumen**: perubahan perilaku modul → `docs/module/<modul>.md`; perubahan tampilan/label → `resources/video/<slug>/guide.ts`; komponen baru atau berubah → `docs/design-system/komponen/<nama>.md`, indeks `docs/design-system/README.md`, dan tabel katalog di `.agents/README.md`.
 
 ## Known Gaps
 

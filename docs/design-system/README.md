@@ -1,6 +1,6 @@
 # Katalog komponen
 
-Katalog komponen React aplikasi Finance Management, satu berkas per komponen di [`komponen/`](komponen/). Aturan visual (token, radius, pola halaman, larangan) ada di [`DESIGN.md`](../../DESIGN.md); aturan proyek dan tabel Quick Decision di [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md).
+Katalog komponen React aplikasi Finance Management, satu berkas per komponen di [`komponen/`](komponen/). Aturan visual (token, radius, pola halaman, larangan) ada di [`DESIGN.md`](../../DESIGN.md); aturan proyek dan tabel Quick Decision di [`.agents/README.md`](../../.agents/README.md).
 
 Format tiap berkas: ringkasan satu kalimat, Impor, Kapan dipakai, Props (dari tipe TypeScript), Contoh (dengan rujukan `path:baris`), Varian & keadaan, Catatan. Bila kode dan dokumen berbeda, kode yang benar: perbarui dokumennya di commit yang sama.
 

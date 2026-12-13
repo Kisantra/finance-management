@@ -10,7 +10,7 @@ use RecursiveIteratorIterator;
 /**
  * Lapis 2 jaring multi bahasa (pemindai server). Teks server yang TAMPIL ke pengguna wajib lewat
  * __() (kunci = teks Indonesia persis, terjemahan di resources/lang/en.json & resources/lang/zh.json), dan berkas bahasa
- * en/zh wajib sejajar dengan id. Konvensi: .claude/CLAUDE.md › "Multi Bahasa".
+ * en/zh wajib sejajar dengan id. Konvensi: .agents/README.md › "Multi Bahasa".
  *
  * Yang ditolak bila berupa literal (bukan __()):
  *   - flash: ->with('success|error|warning|info', …), session()->flash(…), ->with(['error' => …])

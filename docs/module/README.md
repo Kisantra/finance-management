@@ -81,12 +81,12 @@ punya `pl_group` (revenue/other_income/cogs/opex/other_expense/tax) — lihat
   Dokumen (PDF/Excel/isi template builder) selalu Bahasa Indonesia: rute dokumen wajib middleware
   `locale.dokumen`, isi dokumen di request tampilan lewat `withDocumentLocale()`. Rupiah & angka tetap format
   `id-ID`; tanggal lewat `formatDate()`/`formatTanggal()`. Pemindai: `npm run i18n:check` +
-  `tests/Unit/TeksServerMultiBahasaTest.php`. Konvensi lengkap & contoh: .claude/CLAUDE.md › "Multi Bahasa".
+  `tests/Unit/TeksServerMultiBahasaTest.php`. Konvensi lengkap & contoh: .agents/README.md › "Multi Bahasa".
   Panduan pengguna cara mengganti bahasa: `/panduan/bahasa` (`resources/video/bahasa/`, capture `resources/video/capture/bahasa.js` — mengembalikan bahasa akun staff ke Indonesia di akhir).
 - **Permission**: Spatie Permission; gate di route (`can:...`), FormRequest, dan UI (`useCan`).
   Struktur lengkap: `database/seeders/MasterPermissionSeeder.php`.
 - **Frontend**: Inertia + React; controller mengirim props, halaman di `resources/js/pages/<modul>/`.
-  Komponen wajib pakai katalog di .claude/CLAUDE.md (Combobox, DatePicker, CurrencyInput, FileUpload, dll.).
+  Komponen wajib pakai katalog di .agents/README.md (Combobox, DatePicker, CurrencyInput, FileUpload, dll.).
 - **Workflow status**: state machine hidup di model (`canSubmit()`, `approve()`, dst.), bukan controller.
 - **Kategori sistem Loans/Receivables** (bug `code` SUDAH DIPERBAIKI 2026-08-11): kategori sistem
   kini diidentifikasi lewat kolom `system_key` (`FIN-LOAN-IN` dst.) via

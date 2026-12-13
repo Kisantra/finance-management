@@ -217,6 +217,7 @@ See `scripts/README.md` for the manifest schema.
 |---|---|
 | `scripts/build_evidence.py` | Copy the used screenshots into the repo and generate the per-case evidence markdown |
 | `scripts/build_report.py` | Compile the manifest into a PDF report |
+| `scripts/check_evidence.py` | Check FE and FE+BE cases against the screenshots referenced by their manifests |
 | `scripts/contact_sheet.py` | Lay every referenced screenshot onto labelled sheets for the mandatory pre-delivery review |
 | `scripts/check_links.py` | Verify every relative link and image in the docs resolves |
 

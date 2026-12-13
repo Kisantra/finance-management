@@ -18,8 +18,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-SKILL_SCRIPTS = Path.home() / '.claude' / 'skills' / 'qa-evidence' / 'scripts'
 ROOT = Path(__file__).resolve().parents[2]
+SKILL_SCRIPTS = ROOT / '.agents' / 'skills' / 'qa-evidence' / 'scripts'
 MANIFESTS = ROOT / 'docs' / 'qa' / 'manifests'
 
 sys.path.insert(0, str(SKILL_SCRIPTS))
