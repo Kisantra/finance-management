@@ -1,14 +1,11 @@
 <?php
 
-/*
- * Penimpaan minimal untuk Laravel Boost; kunci lain tetap dari bawaan paket (digabung per kunci
- * teratas). Blok <laravel-boost-guidelines> milik boost:update ditulis ke .claude/CLAUDE.md,
- * bukan ke CLAUDE.md di akar repositori (Claude Code membaca ./.claude/CLAUDE.md).
- */
+// Arahkan boost:update ke sumber bersama agar panduan dan skill tetap satu salinan.
 return [
     'agents' => [
         'claude_code' => [
-            'guidelines_path' => '.claude/CLAUDE.md',
+            'guidelines_path' => '.agents/README.md',
+            'skills_path' => '.agents/skills',
         ],
     ],
 ];

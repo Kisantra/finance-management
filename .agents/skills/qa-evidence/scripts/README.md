@@ -10,7 +10,16 @@ python contact_sheet.py  path/to/qa-manifest.json   # REVIEW FIRST: every shot o
 python build_evidence.py path/to/qa-manifest.json   # copy shots + evidence markdown
 python build_report.py   path/to/qa-manifest.json   # PDF
 python check_links.py    path/to/docs               # dead-link check
+python check_evidence.py path/to/test-cases path/to/manifests --reports path/to/report
 ```
+
+`check_evidence.py` matches the test case ID and layer in the Markdown table
+to `<module>.json`. The optional `--reports` directory also supplies
+`qa-manifest-<module>.json`. For repeated IDs the checker pairs unique
+matching titles first. If exactly one case and one manifest entry remain
+for that ID, it logs their titles and checks that pair too.
+Missing screenshots for UI cases in a local evidence folder cause exit code 1.
+Cases with an unavailable folder or ambiguous ID are reported as unverified.
 
 ## Manifest schema
 

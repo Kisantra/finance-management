@@ -4,10 +4,25 @@ Pintu masuk untuk agen atau model apa pun (Claude Code, Codex, Gemini, Cursor). 
 
 ## Urutan baca
 
-1. [`.claude/CLAUDE.md`](.claude/CLAUDE.md) — aturan proyek, katalog komponen, Quick Decision, aturan multi bahasa, izin, dan perintah umum.
+1. [Panduan proyek](.agents/README.md) — aturan kerja, katalog komponen, Quick Decision, multi bahasa, izin, dan perintah umum.
 2. [`DESIGN.md`](DESIGN.md) — visual: token Obsidian, pola halaman, Do's and Don'ts, Iteration Guide.
 3. [`docs/design-system/README.md`](docs/design-system/README.md) — indeks komponen; detail tiap komponen di `docs/design-system/komponen/<nama>.md`.
 4. [`docs/module/README.md`](docs/module/README.md) — dokumentasi per modul bisnis (wajib dibaca sebelum menyentuh modul).
+
+## Skill proyek
+
+Pilih skill sesuai tugas dan baca `.agents/skills/<nama>/SKILL.md` sebelum mengerjakannya. Jika alat tidak menemukan skill secara otomatis, buka tautan di bawah secara langsung. Gunakan versi di repo saat ada skill pribadi bernama sama. Aturan proyek dan `DESIGN.md` berlaku juga saat contoh dalam skill memakai teknologi atau gaya lain.
+
+| Tugas | Skill |
+|---|---|
+| Perhitungan keuangan, pajak, dan pengetahuan akuntansi AI | [akuntansi-kisantra](.agents/skills/akuntansi-kisantra/SKILL.md) |
+| Query, relasi, dan performa Laravel | [eloquent-best-practices](.agents/skills/eloquent-best-practices/SKILL.md), [performance-optimization](.agents/skills/performance-optimization/SKILL.md) |
+| Desain antarmuka dan implementasi komponen | [frontend-design](.agents/skills/frontend-design/SKILL.md), [shadcn](.agents/skills/shadcn/SKILL.md), [tailwindcss-development](.agents/skills/tailwindcss-development/SKILL.md) |
+| Analisis visual dari situs atau gambar | [design-system-extractor](.agents/skills/design-system-extractor/SKILL.md) |
+| Pengujian browser dan laporan QA | [webapp-testing](.agents/skills/webapp-testing/SKILL.md), [qa-evidence](.agents/skills/qa-evidence/SKILL.md) |
+| Pencarian, pembuatan, dan evaluasi skill | [find-skills](.agents/skills/find-skills/SKILL.md), [skill-creator](.agents/skills/skill-creator/SKILL.md), [writing-skills](.agents/skills/writing-skills/SKILL.md) |
+
+Simpan skill baru di `.agents/skills/<nama>/` beserta skrip, referensi, dan asetnya. Gunakan `name` yang sama dengan nama folder, tulis `description` yang menjelaskan kapan skill dipakai, lalu perbarui tabel ini. Simpan konfigurasi khusus alat di lokasi bawaan masing-masing.
 
 ## Aturan terpenting
 

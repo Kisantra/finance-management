@@ -7,7 +7,7 @@ description: Aturan akuntansi & pajak aplikasi Finance Management (basis kas, La
 
 Satu sumber pengetahuan untuk dua pemakai:
 
-1. **Sesi Claude Code di repo ini** — baca berkas di bawah sebelum mengubah perhitungan keuangan.
+1. **Agen yang bekerja di repo ini** — baca berkas di bawah sebelum mengubah perhitungan keuangan.
 2. **Fitur AI di aplikasi** — `App\Services\Ai\AiGateway::pengetahuan()` mengirim isi berkas yang sama sebagai
    prompt sistem (ber-cache) ke Claude API.
 

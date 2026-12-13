@@ -113,7 +113,7 @@ Karena berupa closure, query hanya dijalankan saat prop diminta, dan bisa di-ref
 
 ### Alur UI: Bell → Drawer
 
-Implementasi React saat ini memakai **props/callback antar komponen**, bukan browser event — deskripsi lama `dispatch('open-notification-drawer')` di .claude/CLAUDE.md adalah warisan era Livewire/Alpine.
+Implementasi React saat ini memakai **props/callback antar komponen**, bukan browser event — deskripsi lama `dispatch('open-notification-drawer')` di .agents/README.md adalah warisan era Livewire/Alpine.
 
 1. `resources/js/layouts/header.tsx` memegang state `drawerOpen` dan me-render keduanya:
 

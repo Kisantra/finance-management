@@ -78,7 +78,7 @@ $cycleDate = match ($this->frequency) {
 if ($cycleDate->gt($endDate)) { break; }
 $months[] = ['year' => ..., 'month' => ...];
 ```
-Siklus maju dari `start_date` per interval; bulan penagihan pertama adalah **satu interval setelah start_date** (contoh di komentar kode: start 19 Feb, end 10 Des, monthly → tagihan 19 Mar … 19 Nov; 19 Des > end, berhenti). `isValidPeriodForGeneration($year, $month)` mengecek apakah pasangan tahun-bulan ada di daftar siklus valid; `getTotalInvoicesCount()` = jumlah siklus. Catatan: method bernama `calculateNextGenerationDate()`/`isDueForGeneration()` yang disebut di .claude/CLAUDE.md sudah digantikan model `getValidMonths()`/`isValidPeriodForGeneration()` di kode saat ini.
+Siklus maju dari `start_date` per interval; bulan penagihan pertama adalah **satu interval setelah start_date** (contoh di komentar kode: start 19 Feb, end 10 Des, monthly → tagihan 19 Mar … 19 Nov; 19 Des > end, berhenti). `isValidPeriodForGeneration($year, $month)` mengecek apakah pasangan tahun-bulan ada di daftar siklus valid; `getTotalInvoicesCount()` = jumlah siklus. Catatan: method bernama `calculateNextGenerationDate()`/`isDueForGeneration()` yang disebut di .agents/README.md sudah digantikan model `getValidMonths()`/`isValidPeriodForGeneration()` di kode saat ini.
 
 ### Buat Draft Bulanan (`generateMonthly`, batch dari template aktif)
 **Alur step-by-step:**

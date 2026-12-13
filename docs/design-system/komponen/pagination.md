@@ -61,4 +61,4 @@ Contoh minimal:
 
 - Aksesibilitas: tombol ikon punya `aria-label` (`Halaman pertama`, `Halaman sebelumnya`, `Halaman berikutnya`, `Halaman terakhir`); halaman aktif `aria-current="page"`; tombol nomor halaman tidak punya `aria-label` (angkanya sendiri). Cincin fokus `ob-act-fill`.
 - Multi bahasa: ringkasan memakai `Trans` dengan jamak (`{{count}}`), label aria lewat `t()`.
-- Selisih dengan katalog di `.claude/CLAUDE.md`: katalog menulis props `currentPage`, `lastPage`, `perPage`, `total`; kode sebenarnya memakai `meta` (objek `current_page`, `last_page`, ...) dan `onPageChange`. Kode yang benar.
+- Selisih dengan katalog di `.agents/README.md`: katalog menulis props `currentPage`, `lastPage`, `perPage`, `total`; kode sebenarnya memakai `meta` (objek `current_page`, `last_page`, ...) dan `onPageChange`. Kode yang benar.

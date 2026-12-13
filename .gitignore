@@ -43,7 +43,8 @@ public/run-migration.php
 /storage/fonts/*
 !/storage/fonts/.gitkeep
 
-/.claude/worktrees
+# Konfigurasi lokal Claude Code. Panduan dan skill bersama ada di .agents/.
+/.claude/
 /.env.backup-*
 /storage/tenant*
 

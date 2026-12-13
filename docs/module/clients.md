@@ -20,7 +20,7 @@
 | `person_in_charge` | PIC klien |
 | `address` | text nullable |
 
-Catatan relasi: .claude/CLAUDE.md menyebut relasi self-referential owners/companies, tetapi **kode saat ini tidak memilikinya** — `app/Models/Client.php` hanya mendefinisikan `invoices()`, `invoiceItems()`, dan `receivables()` (morphMany sebagai `debtor`). Sisa jejak legacy: `Invoice::getClientInitials()` masih membaca `$client->company_name`, kolom yang tidak ada di fillable — selalu jatuh ke `$client->name`.
+Catatan relasi: .agents/README.md menyebut relasi self-referential owners/companies, tetapi **kode saat ini tidak memilikinya** — `app/Models/Client.php` hanya mendefinisikan `invoices()`, `invoiceItems()`, dan `receivables()` (morphMany sebagai `debtor`). Sisa jejak legacy: `Invoice::getClientInitials()` masih membaca `$client->company_name`, kolom yang tidak ada di fillable — selalu jatuh ke `$client->name`.
 
 ## Fitur
 
@@ -83,7 +83,7 @@ Model meng-override `delete()` untuk cascade manual: **menghapus klien ikut meng
 - **Tombol edit/hapus tampil untuk semua role** — `index.tsx` tidak memeriksa izin; staff/finance manager yang menekan hapus mendapat layar 403 dari middleware `can:delete clients`.
 - Kolom **outstanding** = `total_invoice_amount - paid_invoice_amount` (invoice berstatus `paid` saja), jadi invoice draft dan dibayar sebagian dihitung penuh.
 - Inkonsistensi kapitalisasi status: form/validasi memakai `Active`/`Inactive` dan `InvoiceController::create` memfilter `where('status', 'Active')`, tetapi `RecurringInvoiceController` memfilter `where('status', 'active')` (lowercase) — berfungsi hanya bila collation DB case-insensitive; jangan "merapikan" salah satu sisi tanpa menyamakan keduanya.
-- Relasi self-referential owners/companies **tidak ada** di kode saat ini meskipun terdokumentasi di .claude/CLAUDE.md; `company_name` juga bukan kolom nyata (legacy di kalkulasi inisial).
+- Relasi self-referential owners/companies **tidak ada** di kode saat ini meskipun terdokumentasi di .agents/README.md; `company_name` juga bukan kolom nyata (legacy di kalkulasi inisial).
 - `email` unique tapi nullable — banyak klien tanpa email tidak masalah.
 - Field kosong disimpan sebagai `NULL`, bukan string kosong (normalisasi di controller).
 - Nama kolom pajak memakai huruf besar apa adanya (`NPWP`, `KPP`, `EFIN`) — ikuti persis di query/props.

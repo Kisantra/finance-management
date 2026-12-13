@@ -91,7 +91,7 @@ Minimal:
 
 - Aksesibilitas: pil tutup membawa teks sr-only `t('Tutup')`. Karena Radix Dialog, fokus terkunci di panel dan Esc menutup; sediakan `SheetTitle` (boleh `className="sr-only"`, seperti `resources/js/pages/invoices/components/invoice-drawer.tsx:246`) untuk pembaca layar.
 - Multi bahasa: satu-satunya teks bawaan adalah "Tutup" lewat `t()`.
-- Selisih katalog: `Sheet` belum tercantum di katalog komponen `.claude/CLAUDE.md`, tetapi ada di kode dan dipakai halaman.
+- Selisih katalog: `Sheet` belum tercantum di katalog komponen `.agents/README.md`, tetapi ada di kode dan dipakai halaman.
 - Jebakan: `onFocusOutside` selalu dicegah (sama seperti `Dialog`) agar popover/combobox berportal tidak merebut fokus.
 - Jebakan: pil tutup `absolute right-6 top-6`; `SheetHeader` menyisakan `pr-16`, dan `SheetTitle` memakai `pr-6`.
 - Beberapa halaman menimpa tampilan panel lewat `className` (mis. `hideClose` + latar sendiri); itu berada di luar kontrak komponen.

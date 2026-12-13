@@ -99,7 +99,7 @@ akan membuat pembaca laporan kehilangan pegangan mana yang benar-benar rusak.
   yang dilihat setiap pengguna.
 - **GEJALA**: Panel kiri halaman `/login` menampilkan statistik "121+ / Komponen
   Livewire".
-- **SEBAB**: Livewire sudah sepenuhnya dilepas (lihat `.claude/CLAUDE.md`: seluruh
+- **SEBAB**: Livewire sudah sepenuhnya dilepas (lihat `.agents/README.md`: seluruh
   frontend kini Inertia + React); teks promosi ini tertinggal dari versi lama.
 - **CAKUPAN**: Kosmetik, tetapi menyesatkan siapa pun yang menilai tumpukan
   teknologi aplikasi dari layar login.

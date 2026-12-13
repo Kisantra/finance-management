@@ -9,18 +9,15 @@ sama berlaku untuk project lain. Di sini hanya path-nya yang ditunjuk.
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
-SKILL_SCRIPTS = Path.home() / '.claude' / 'skills' / 'qa-evidence' / 'scripts'
 ROOT = Path(__file__).resolve().parents[2]
-
-sys.path.insert(0, str(SKILL_SCRIPTS))
-
-import check_evidence  # noqa: E402
+CHECK = ROOT / '.agents' / 'skills' / 'qa-evidence' / 'scripts' / 'check_evidence.py'
 
 if __name__ == '__main__':
-    raise SystemExit(check_evidence.main([
-        str(ROOT / 'docs' / 'qa' / 'test-cases'),
-        str(ROOT / 'docs' / 'qa' / 'manifests'),
+    qa = ROOT / 'docs' / 'qa'
+    raise SystemExit(subprocess.call([
+        sys.executable, '-X', 'utf8', CHECK, qa / 'test-cases', qa / 'manifests', '--reports', qa / 'report',
     ]))

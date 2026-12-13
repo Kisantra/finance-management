@@ -130,13 +130,13 @@ Folder `storage/tenantqafix` dan log harian `qafix` tidak terbentuk.
 
 ## Membangun ulang laporan
 
-Skrip dari skill `qa-evidence` (`~/.claude/skills/qa-evidence/scripts/`), dijalankan dari folder ini:
+Skrip dari skill `qa-evidence` (`../../../.agents/skills/qa-evidence/scripts/`), dijalankan dari folder ini:
 
 ```bash
-python <skill>/scripts/build_evidence.py manifests/kas-bank.json   # sambung bukti ke test case
-python <skill>/scripts/check_evidence.py test-cases manifests      # gerbang: 26 case, 22 butuh bukti UI, 22 bergambar
-python <skill>/scripts/build_report.py   manifests/kas-bank.json   # PDF; skor dihitung dari manifest
-python <skill>/scripts/check_links.py    .                          # tautan & gambar
+python ../../../.agents/skills/qa-evidence/scripts/build_evidence.py manifests/kas-bank.json   # sambung bukti ke test case
+python ../../../.agents/skills/qa-evidence/scripts/check_evidence.py test-cases manifests      # gerbang: 26 case, 22 butuh bukti UI, 22 bergambar
+python ../../../.agents/skills/qa-evidence/scripts/build_report.py   manifests/kas-bank.json   # PDF; skor dihitung dari manifest
+python ../../../.agents/skills/qa-evidence/scripts/check_links.py    .                          # tautan & gambar
 ```
 
 Tangkapan layar mentah (resolusi penuh) dan dump database tidak disimpan di repo.
