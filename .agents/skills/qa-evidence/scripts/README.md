@@ -15,7 +15,9 @@ python check_evidence.py path/to/test-cases path/to/manifests --reports path/to/
 
 `check_evidence.py` matches the test case ID and layer in the Markdown table
 to `<module>.json`. The optional `--reports` directory also supplies
-`qa-manifest-<module>.json`. Repeated IDs need a unique title match.
+`qa-manifest-<module>.json`. For repeated IDs the checker pairs unique
+matching titles first. If exactly one case and one manifest entry remain
+for that ID, it logs their titles and checks that pair too.
 Missing screenshots for UI cases in a local evidence folder cause exit code 1.
 Cases with an unavailable folder or ambiguous ID are reported as unverified.
 

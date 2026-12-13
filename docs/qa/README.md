@@ -130,8 +130,10 @@ selamanya. Pakai `--paksa` bila memang perlu membangun ulang semuanya.
 
 Kedua skrip memakai [skill QA di repo](../../.agents/skills/qa-evidence/SKILL.md).
 `check_evidence.py` memeriksa `manifests/<modul>.json` dan `report/qa-manifest-<modul>.json`.
-Jika ID kasus berulang, pemeriksa mencocokkan judulnya. Folder bukti yang tidak
-tersedia dan ID yang masih ambigu masuk hitungan **tidak diverifikasi**.
+Jika ID berulang, pemeriksa memasangkan judul yang cocok secara unik terlebih dahulu.
+Jika tersisa tepat satu kasus dan satu entri manifest untuk ID tersebut, pemeriksa
+mencatat kedua judul dan memeriksa buktinya. Folder bukti yang tidak tersedia dan
+ID yang masih ambigu masuk hitungan **tidak diverifikasi**.
 Jika folder tersedia, kasus `FE` atau `FE+BE` dengan gambar yang kurang
 menghasilkan status keluar 1. Gambar pada kasus `BE` menghasilkan peringatan.
 

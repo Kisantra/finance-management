@@ -40,6 +40,23 @@ def normalize_title(title: str) -> str:
     return ' '.join(title.replace('**', '').replace('`', '').split())
 
 
+def match_titles(titles: list[str], candidates: list[tuple[dict, Path]]) -> dict[str, tuple[dict, Path]]:
+    """Pasangkan judul unik lebih dahulu, tanpa memakai urutan baris sebagai petunjuk."""
+    wanted = Counter(titles)
+    available = defaultdict(list)
+    for case, folder in candidates:
+        available[normalize_title(case.get('title', ''))].append((case, folder))
+    pairs = {
+        title: available[title][0] for title in wanted
+        if title and wanted[title] == 1 and len(available[title]) == 1
+    }
+    # Judul di laporan bisa disingkat. Satu pasangan tersisa juga mencakup ID tunggal.
+    if len(titles) == len(candidates) == len(pairs) + 1:
+        remaining = next(title for title in wanted if title not in pairs)
+        pairs[remaining] = next(items[0] for title, items in available.items() if items and title not in pairs)
+    return pairs
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('test_cases', type=Path, metavar='test-cases')
@@ -81,24 +98,26 @@ def main(argv: list[str] | None = None) -> int:
                     unverified += ui_count
                 continue
 
-            id_counts = Counter(case_id for case_id, _, _ in cases)
+            titles = defaultdict(list)
+            for case_id, title, _ in cases:
+                titles[case_id].append(normalize_title(title))
+            pairs = {key: match_titles(names, manifest_cases[key]) for key, names in titles.items()}
 
             for case_id, title, layer in cases:
                 label = f'{path.stem} {case_id} ({layer})'
-                matches = manifest_cases[case_id]
-                if matches and (id_counts[case_id] > 1 or len(matches) > 1):
-                    matches = [(case, folder) for case, folder in matches
-                               if normalize_title(case.get('title', '')) == normalize_title(title)]
-                    if len(matches) != 1:
-                        print(f'TIDAK DIVERIFIKASI — {label} — ID berulang, judul tidak cocok secara unik')
-                        unverified += int(layer != 'BE')
-                        continue
-                if not matches:
+                if not manifest_cases[case_id]:
                     if layer != 'BE':
                         print(f'BUKTI KURANG — {label} — kasus tidak ada di manifest')
                         missing += 1
                     continue
-                case, shots = matches[0]
+                match = pairs[case_id].get(normalize_title(title))
+                if match is None:
+                    print(f'TIDAK DIVERIFIKASI — {label} — ID berulang, judul tidak cocok secara unik')
+                    unverified += int(layer != 'BE')
+                    continue
+                case, shots = match
+                if len(titles[case_id]) > 1 and normalize_title(title) != normalize_title(case.get('title', '')):
+                    print(f'PASANGAN TERSISA — {label} — {title} → {case.get("title", "")}')
                 if not shots.is_dir():
                     unverified += int(layer != 'BE')
                     continue
