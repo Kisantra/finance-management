@@ -46,15 +46,16 @@ export { Slider } from '@/components/ui/slider';
 export { Switch } from '@/components/ui/switch';
 export { Tabs, TabsPanel } from '@/components/ui/tabs';
 export { Textarea } from '@/components/ui/textarea';
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+export { t } from '@/i18n';
+export { Tooltip, TooltipButton, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export { BankLogo } from '@/components/shared/bank-logo';
 export { ConfirmDialog } from '@/components/shared/confirm-dialog';
 export { CurrencyInput } from '@/components/shared/currency-input';
-export { DataTable } from '@/components/shared/data-table';
+export { DataTable, DocumentTable } from '@/components/shared/data-table';
 export { EmptyState } from '@/components/shared/empty-state';
 export { FilePreviewDialog, AttachmentPreviewButton, isImageFilename, isPdfFilename } from '@/components/shared/file-preview-dialog';
-export { FileUpload } from '@/components/shared/file-upload';
+export { FilePicker, FileUpload } from '@/components/shared/file-upload';
 export {
     FinancingBadge, FinancingHint, ManagedByNote, withFinancingGroup, isFinancingCategory, quickAddParents,
     managedByLabel, FINANCING_SECTION,

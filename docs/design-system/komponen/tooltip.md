@@ -69,3 +69,4 @@ Tidak ada varian. Posisi lewat `side` pada `TooltipContent` (contoh nyata: `side
 - Tooltip muncul pada hover/fokus: pemicu sebaiknya elemen yang bisa difokus (tombol/tautan) agar pengguna keyboard dapat melihatnya; `span` biasa seperti pada contoh nyata hanya terjangkau mouse.
 - Teks isi lewat `t()`; pemicu hanya-ikon tetap butuh `aria-label` sendiri.
 - Konten dirender lewat `Portal` ke `body`, jadi gaya turunan dari induk tidak berlaku.
+- `TooltipButton` menggabungkan `Button` dan `Tooltip` di dalam `TooltipProvider`. Berikan `tip={t(...)}` dan props tombol biasa. Teks petunjuk menjadi nama aksesibel bawaan. Gunakan `aria-label` bila nama aksi berbeda dari petunjuk. Komponen meneruskan ref dan event ke tombol agar bisa dipakai dalam `DropdownMenuTrigger asChild`.

@@ -1,4 +1,4 @@
-import { DataTable, Badge } from '@ds';
+import { DataTable, DocumentTable, Badge } from '@ds';
 export const card = { group: 'Tampilan data', height: 340 };
 const rows = [
     { no: '001/INV/CTH-ABC/I/2026', klien: 'PT Contoh Sejahtera', total: 12500000, status: 'Lunas' },
@@ -15,6 +15,16 @@ export default function Demo() {
     return (
         <div className="max-w-2xl">
             <DataTable columns={columns} data={rows} onSortingChange={() => {}} pagination={{ current_page: 1, last_page: 3, per_page: 3, total: 8, from: 1, to: 3 }} onPageChange={() => {}} />
+            <div className="ob-light mt-4 bg-ob-card p-2 text-ob-ink">
+                <DocumentTable width="100%">
+                    <tbody>
+                        <tr>
+                            <td className="border border-ob-line p-1" colSpan={2}>{rows[0].no}</td>
+                            <td className="border border-ob-line p-1">{rows[0].klien}</td>
+                        </tr>
+                    </tbody>
+                </DocumentTable>
+            </div>
         </div>
     );
 }

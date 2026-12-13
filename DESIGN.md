@@ -322,7 +322,7 @@ Katalog lengkap (50 komponen: 24 `ui`, 16 `shared`, 10 domain; props, contoh, va
 
 ## Do's and Don'ts
 
-> Ditegakkan otomatis oleh `npm run design:check` (CI): tanpa `dark:` (`D1-dark`), tanpa palet mentah (`D2-palet`), tanpa hex/rgb (`D3-hex`), radius dari skala (`D4-radius`), elemen mentah yang sudah punya komponen (`D5-*`). Pelanggaran lama dibekukan di `tests/design-check-baseline.json` dan hanya boleh berkurang; pengecualian sah satu baris: `// desain-abaikan: <alasan>`. Aturan lain (gradient, bayangan kartu, ungu, spinner, lebar tombol, dst.) belum diperiksa mesin.
+> Ditegakkan otomatis oleh `npm run design:check` (CI): tanpa `dark:` (`D1-dark`), tanpa palet mentah (`D2-palet`), tanpa hex/rgb (`D3-hex`), radius dari skala (`D4-radius`), elemen mentah yang sudah punya komponen (`D5-*`). Baseline di `tests/design-check-baseline.json` sudah kosong dan tidak boleh dinaikkan. Pengecualian sah satu baris memakai `// desain-abaikan: <alasan>`. Aturan lain (gradient, bayangan kartu, ungu, spinner, lebar tombol, dst.) belum diperiksa mesin.
 
 **Do**
 - Pakai komponen katalog lebih dulu (Quick Decision di `.claude/CLAUDE.md`); cek `docs/design-system/komponen/<nama>.md` sebelum menulis markup.
@@ -372,13 +372,15 @@ Membuat halaman atau komponen baru tanpa bertanya, berurutan:
 8. **Periksa di 390 px dan di dua tema** (terang dan gelap) tanpa geser samping.
 9. **Perbarui dokumen**: perubahan perilaku modul → `docs/module/<modul>.md`; perubahan tampilan/label → `resources/video/<slug>/guide.ts`; komponen baru atau berubah → `docs/design-system/komponen/<nama>.md`, indeks `docs/design-system/README.md`, dan tabel katalog di `.claude/CLAUDE.md`.
 
+## Editor template PDF
+
+Panel dan kontrol mengikuti tema aplikasi. Lembar A4 memakai `ob-light` agar pratinjau tetap menyerupai kertas saat tema gelap. Warna yang dipilih pengguna untuk isi PDF disimpan sebagai data dokumen. Gunakan `DocumentTable` untuk grid cetak, `FilePicker` untuk gambar dan font, serta `TooltipButton` untuk aksi berikon.
+
 ## Known Gaps
 
 - **Dua tema di spesifikasi**: spesifikasi DESIGN.md (alpha) menganjurkan sub-peta `light` dan `dark` di bawah `colors` untuk warna bergantung tema; berkas ini mengikutinya. Hanya `colors.primary` (biru aksi, sama di kedua tema) yang berada di tingkat atas.
 - **Komponen di front matter** memakai nilai terang sebagai rujukan (spesifikasi tidak memiliki varian tema untuk `components`). Nilai gelap = sub-peta `colors.dark` dengan nama token yang sama. Alat yang menghitung kontras otomatis hanya memeriksa pasangan terang.
 - **Palet warisan di `app.css`** (`--color-primary-*`, `--color-secondary-*`, `--color-dark-*`, `--color-background` dst.) masih ada untuk halaman yang belum dimigrasi; bukan bagian Obsidian dan sengaja tidak dimasukkan ke front matter. Jangan dipakai di kode baru.
-- **Halaman belum Obsidian**: editor template PDF (`pages/pdf-templates/edit.tsx`) dan `template-builder-test.tsx` belum dimigrasi; sisa pelanggaran lain terlihat di `tests/design-check-baseline.json` (`npm run design:check`). Jangan dijadikan rujukan.
-- **Sisa `dark:ob-*` redundan** (tanpa efek karena variabel sudah berganti) masih ada di beberapa halaman Obsidian, mis. `bg-ob-inner dark:bg-ob-inner` pada `Skeleton` di `pages/loans/index.tsx`, `pages/reimbursements/index.tsx`, `pages/receivables/index.tsx`, dan judul sheet. Jangan ditiru; boleh dibersihkan.
 - **Perbedaan kecil token vs dokumen lama**: tepi gelap `ob-line` = 7 % putih (app.css), bukan 8 % seperti tabel arsip Archipelago.
 - **Laporan**: belum ada halaman laporan Obsidian murni; `pages/group/index.tsx` dipakai sebagai rujukan sementara.
 - **Aksesibilitas komponen**: `Tabs`, `DataTable` (kepala urut), `Combobox` (tombol hapus), `Input`/`Textarea` sudah diperbaiki. Sisa yang diketahui: `Tooltip` hanya terjangkau keyboard bila pemicunya bisa difokus (pemanggil bertanggung jawab).

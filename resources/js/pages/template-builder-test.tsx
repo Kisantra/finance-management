@@ -3,6 +3,11 @@ import { router } from '@inertiajs/react';
 import { toast } from 'sonner';
 import { AppLayout } from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
+import { FilePicker } from '@/components/shared/file-upload';
+import { TooltipButton, TooltipProvider } from '@/components/ui/tooltip';
+import { ColorInput } from '@/components/ui/color-input';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { t, Trans } from '@/i18n';
 import { companyUrl } from '@/lib/company';
 import { Type, Image as ImageIcon, Trash2, ZoomIn, ZoomOut, Bold as BoldIcon, GripVertical, Copy, Undo2, Redo2, Eye, Pencil, Plus, Save, FileDown, Lock, Unlock, RotateCcw } from 'lucide-react';
@@ -421,13 +426,13 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
     }, [els]);
 
     return (
-        <div className="flex h-[calc(100vh-7rem)] rounded-xl border border-secondary-200 dark:border-dark-600 overflow-hidden bg-white dark:bg-dark-800">
+        <div className="flex h-[calc(100vh-7rem)] rounded-xl border border-ob-line overflow-hidden bg-ob-card">
             {/* ── KIRI: Layers (docked) ── */}
-            <aside className="w-52 shrink-0 border-r border-secondary-200 dark:border-dark-600 flex flex-col">
+            <aside className="w-52 shrink-0 border-r border-ob-line flex flex-col">
                 <PanelHeader title={t('Lapisan')} meta={els.length ? String(els.length) : undefined} />
                 <div className="flex-1 overflow-auto p-2 space-y-0.5">
                     {els.length === 0 && (
-                        <p className="text-xs text-dark-400 dark:text-dark-500 px-2 py-3 text-center">{t('Belum ada elemen.')}<br />{t('Seret dari bilah alat.')}</p>
+                        <p className="text-xs text-ob-ink-3 px-2 py-3 text-center">{t('Belum ada elemen.')}<br />{t('Seret dari bilah alat.')}</p>
                     )}
                     {/* urutan teratas = paling depan: tampilkan terbalik */}
                     {[...els].reverse().map((el) => {
@@ -460,31 +465,31 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                                 }}
                                 className={`group flex items-center gap-1.5 rounded-lg pl-1 pr-1.5 py-1.5 cursor-pointer border-l-2 transition-colors ${
                                     active
-                                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                                        : 'border-transparent hover:bg-zinc-50 dark:hover:bg-dark-700'
-                                } ${isOver ? 'ring-1 ring-primary-400 ring-inset' : ''}`}
+                                        ? 'border-ob-act bg-ob-act/10'
+                                        : 'border-transparent hover:bg-ob-hover'
+                                } ${isOver ? 'ring-1 ring-ob-act-fill ring-inset' : ''}`}
                             >
-                                <GripVertical className="w-3.5 h-3.5 shrink-0 text-dark-300 dark:text-dark-500 opacity-0 group-hover:opacity-100 cursor-grab active:cursor-grabbing" />
+                                <GripVertical className="w-3.5 h-3.5 shrink-0 text-ob-ink-3 opacity-0 group-hover:opacity-100 cursor-grab active:cursor-grabbing" />
                                 <span
-                                    className={`grid place-items-center h-6 w-6 rounded-md shrink-0 ${
-                                        active ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-300' : 'bg-zinc-100 dark:bg-dark-700 text-dark-500 dark:text-dark-400'
+                                    className={`grid place-items-center h-6 w-6 rounded-lg shrink-0 ${
+                                        active ? 'bg-ob-act/15 text-ob-act' : 'bg-ob-inner text-ob-ink-2'
                                     }`}
                                 >
                                     {el.type === 'text' ? <Type className="w-3.5 h-3.5" /> : <ImageIcon className="w-3.5 h-3.5" />}
                                 </span>
-                                <span className={`flex-1 truncate text-sm ${active ? 'text-primary-700 dark:text-primary-200 font-medium' : 'text-dark-700 dark:text-dark-300'}`}>
+                                <span className={`flex-1 truncate text-sm ${active ? 'text-ob-act font-medium' : 'text-ob-ink'}`}>
                                     {el.type === 'text' ? el.content : t('Gambar')}
                                 </span>
-                                <button
+                                <TooltipButton type="button" variant="ghost" size="icon-sm"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         remove(el.id);
                                     }}
-                                    className="grid place-items-center h-6 w-6 rounded-md text-dark-400 opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 transition"
-                                    title={t('Hapus')}
+                                    className="grid place-items-center h-6 w-6 rounded-lg text-ob-ink-3 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-ob-late/10 hover:text-ob-late transition"
+                                    tip={t('Hapus')}
                                 >
                                     <Trash2 className="w-3.5 h-3.5" />
-                                </button>
+                                </TooltipButton>
                             </div>
                         );
                     })}
@@ -494,7 +499,7 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
             {/* ── TENGAH: Kanvas ── */}
             <div className="relative flex-1 overflow-hidden">
                 {/* lapisan scroll (zoom meluap di sini) */}
-                <div ref={canvasRef} className="absolute inset-0 overflow-auto bg-zinc-200 dark:bg-dark-950">
+                <div ref={canvasRef} className="absolute inset-0 overflow-auto bg-ob-rail">
                     <div className="min-h-full flex items-start justify-center p-10">
                     {/* wrapper ber-ukuran ter-scale supaya scroll/center benar */}
                     <div style={{ width: A4.w * zoom, height: A4.h * zoom }}>
@@ -508,7 +513,7 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                             }}
                             onDragLeave={() => setDragOver(false)}
                             onDrop={onDrop}
-                            className={`relative overflow-hidden bg-white shadow-xl origin-top-left ${dragOver ? 'ring-2 ring-primary-500' : ''}`}
+                            className={`relative overflow-hidden ob-light bg-ob-card text-ob-ink outline outline-1 outline-ob-line origin-top-left ${dragOver ? 'ring-2 ring-ob-act-fill' : ''}`}
                             style={{ width: A4.w, height: A4.h, transform: `scale(${zoom})` }}
                         >
                             {els.map((el) => {
@@ -524,7 +529,7 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                                             }
                                             startDrag(e, el);
                                         }}
-                                        className={`absolute select-none ${isEditing ? 'cursor-text' : 'cursor-move'} ${isSel && !preview ? 'outline-2 outline-primary-500' : ''}`}
+                                        className={`absolute select-none ${isEditing ? 'cursor-text' : 'cursor-move'} ${isSel && !preview ? 'outline-2 outline-ob-act-fill' : ''}`}
                                         style={{
                                             left: el.x,
                                             top: el.y,
@@ -572,7 +577,7 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                                                 <span
                                                     key={corner}
                                                     onPointerDown={(e) => startResize(e, el, corner)}
-                                                    className={`absolute z-10 h-2.5 w-2.5 rounded-sm border border-primary-500 bg-white ${
+                                                    className={`absolute z-10 h-2.5 w-2.5 rounded-sm border border-ob-act bg-ob-card ${
                                                         corner === 'nw'
                                                             ? 'left-0 top-0 -translate-x-full -translate-y-full cursor-nwse-resize'
                                                             : corner === 'ne'
@@ -592,18 +597,17 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                 </div>
 
                 {/* Toolbar mengambang (di luar lapisan scroll → tetap diam) */}
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white dark:bg-dark-700 border border-secondary-200 dark:border-dark-600 shadow-lg">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-ob-card border border-ob-line shadow-lg">
                     <div
                         draggable
                         onDragStart={(e) => {
                             e.dataTransfer.effectAllowed = 'copy';
                             e.dataTransfer.setData('kind', 'text');
                         }}
-                        title={t('Seret ke kanvas, atau klik')}
                     >
-                        <Button variant="ghost" size="sm" className="cursor-grab active:cursor-grabbing" onClick={() => addText()}>
+                        <TooltipButton tip={t('Seret ke kanvas, atau klik')} aria-label={t('Teks')} variant="ghost" size="sm" className="cursor-grab active:cursor-grabbing" onClick={() => addText()}>
                             <Type className="w-4 h-4" /> {t('Teks')}
-                        </Button>
+                        </TooltipButton>
                     </div>
                     <div
                         draggable
@@ -611,79 +615,72 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                             e.dataTransfer.effectAllowed = 'copy';
                             e.dataTransfer.setData('kind', 'image');
                         }}
-                        title={t('Seret ke kanvas, atau klik')}
                     >
-                        <Button variant="ghost" size="sm" className="cursor-grab active:cursor-grabbing" onClick={() => fileRef.current?.click()}>
+                        <TooltipButton tip={t('Seret ke kanvas, atau klik')} aria-label={t('Gambar')} variant="ghost" size="sm" className="cursor-grab active:cursor-grabbing" onClick={() => fileRef.current?.click()}>
                             <ImageIcon className="w-4 h-4" /> {t('Gambar')}
-                        </Button>
+                        </TooltipButton>
                     </div>
-                    <div className="w-px h-6 bg-secondary-200 dark:bg-dark-600 mx-1" />
-                    <Button
+                    <div className="w-px h-6 bg-ob-line mx-1" />
+                    <TooltipButton
                         variant={preview ? 'primary' : 'ghost'}
                         size="sm"
                         onClick={() => {
                             setPreview((p) => !p);
                             setEditingId(null);
                         }}
-                        title={t('Lihat hasil dengan data contoh')}
+                        tip={t('Lihat hasil dengan data contoh')}
                     >
                         {preview ? <Pencil className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         {preview ? t('Ubah') : t('Pratinjau')}
-                    </Button>
-                    <div className="w-px h-6 bg-secondary-200 dark:bg-dark-600 mx-1" />
-                    <Button variant="ghost" size="icon" onClick={() => undo()} title={t('Urungkan (Ctrl+Z)')}>
+                    </TooltipButton>
+                    <div className="w-px h-6 bg-ob-line mx-1" />
+                    <TooltipButton variant="ghost" size="icon" onClick={() => undo()} tip={t('Urungkan (Ctrl+Z)')}>
                         <Undo2 className="w-4 h-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => redo()} title={t('Ulangi (Ctrl+Shift+Z)')}>
+                    </TooltipButton>
+                    <TooltipButton variant="ghost" size="icon" onClick={() => redo()} tip={t('Ulangi (Ctrl+Shift+Z)')}>
                         <Redo2 className="w-4 h-4" />
-                    </Button>
-                    <div className="w-px h-6 bg-secondary-200 dark:bg-dark-600 mx-1" />
-                    <Button variant="ghost" size="icon" onClick={() => setZoom((z) => Math.max(0.2, +(z - 0.1).toFixed(2)))}>
+                    </TooltipButton>
+                    <div className="w-px h-6 bg-ob-line mx-1" />
+                    <TooltipButton tip={t('Perkecil')} variant="ghost" size="icon" onClick={() => setZoom((z) => Math.max(0.2, +(z - 0.1).toFixed(2)))}>
                         <ZoomOut className="w-4 h-4" />
-                    </Button>
-                    <span className="text-xs tabular-nums text-dark-500 dark:text-dark-400 w-10 text-center">{Math.round(zoom * 100)}%</span>
-                    <Button variant="ghost" size="icon" onClick={() => setZoom((z) => Math.min(3, +(z + 0.1).toFixed(2)))}>
+                    </TooltipButton>
+                    <span className="text-xs tabular-nums text-ob-ink-2 w-10 text-center">{Math.round(zoom * 100)}%</span>
+                    <TooltipButton tip={t('Perbesar')} variant="ghost" size="icon" onClick={() => setZoom((z) => Math.min(3, +(z + 0.1).toFixed(2)))}>
                         <ZoomIn className="w-4 h-4" />
-                    </Button>
-                    <div className="w-px h-6 bg-secondary-200 dark:bg-dark-600 mx-1" />
-                    <Button variant="ghost" size="sm" onClick={openPdf} title={t('Cetak PDF (data contoh)')}>
+                    </TooltipButton>
+                    <div className="w-px h-6 bg-ob-line mx-1" />
+                    <TooltipButton variant="ghost" size="sm" onClick={openPdf} tip={t('Cetak PDF (data contoh)')}>
                         <FileDown className="w-4 h-4" /> PDF
-                    </Button>
+                    </TooltipButton>
                     <Button variant="primary" size="sm" onClick={save} disabled={saving}>
                         <Save className="w-4 h-4" /> {saving ? t('Menyimpan…') : t('Simpan')}
                     </Button>
                 </div>
 
-                <input
+                <FilePicker
                     ref={fileRef}
-                    type="file"
                     accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                            const p = pendingImg.current;
-                            pendingImg.current = null;
-                            addImage(file, p?.x, p?.y);
-                        }
-                        e.target.value = ''; // reset agar file sama bisa dipilih lagi
+                    onSelectFile={(file) => {
+                        const p = pendingImg.current;
+                        pendingImg.current = null;
+                        addImage(file, p?.x, p?.y);
                     }}
                 />
             </div>
 
             {/* ── KANAN: Inspector kontekstual (docked) ── */}
-            <aside className="w-64 shrink-0 border-l border-secondary-200 dark:border-dark-600 flex flex-col">
+            <aside className="w-64 shrink-0 border-l border-ob-line flex flex-col">
                 <PanelHeader title={selected ? (selected.type === 'text' ? t('Teks') : t('Gambar')) : t('Properti')} />
 
                 {!selected ? (
                     <div className="flex-1 grid place-items-center p-6 text-center">
-                        <p className="text-xs text-dark-400 dark:text-dark-500 leading-relaxed">
+                        <p className="text-xs text-ob-ink-3 leading-relaxed">
                             {t('Pilih elemen di kanvas')}<br />{t('untuk mengatur propertinya.')}
                         </p>
                     </div>
                 ) : (
                     <div
-                        className="flex-1 overflow-auto px-3 divide-y divide-secondary-200 dark:divide-dark-600"
+                        className="flex-1 overflow-auto px-3 divide-y divide-ob-line"
                         onFocusCapture={(e) => {
                             const target = e.target as HTMLElement;
                             if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') snapshot(); // satu entri undo per sesi edit field
@@ -692,12 +689,12 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                         {selected.type === 'text' && (
                             <>
                                 <Section title={t('Konten')}>
-                                    <textarea
+                                    <Textarea
                                         ref={contentRef}
                                         value={selected.content}
                                         onChange={(e) => update(selected.id, { content: e.target.value })}
                                         rows={2}
-                                        className={`${inputCn} h-auto py-1.5 font-mono text-xs leading-relaxed`}
+                                        className="min-h-0 py-1.5 font-mono text-xs leading-relaxed"
                                     />
                                     {/* Field picker — sisip token data dinamis */}
                                     <div className="relative">
@@ -705,24 +702,24 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                                             <Plus className="w-4 h-4" /> {t('Sisipkan field')}
                                         </Button>
                                         {fieldMenu && (
-                                            <div className="absolute z-20 left-0 right-0 mt-1 max-h-56 overflow-auto rounded-lg border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-700 shadow-lg p-1">
+                                            <div className="absolute z-20 left-0 right-0 mt-1 max-h-56 overflow-auto rounded-lg border border-ob-line bg-ob-card shadow-lg p-1">
                                                 {TOKENS.map((token) => (
-                                                    <button
+                                                    <Button type="button" variant="ghost" size="sm"
                                                         key={token.path}
                                                         onClick={() => {
                                                             insertToken(token.path);
                                                             setFieldMenu(false);
                                                         }}
-                                                        className="w-full text-left px-2 py-1.5 rounded-md hover:bg-zinc-50 dark:hover:bg-dark-600"
+                                                        className="block h-auto w-full overflow-hidden text-left px-2 py-1.5 rounded-lg hover:bg-ob-hover"
                                                     >
-                                                        <div className="text-xs font-mono text-primary-600 dark:text-primary-400">{`{{${token.path}}}`}</div>
-                                                        <div className="text-[11px] text-dark-400 dark:text-dark-500 truncate">{token.sample}</div>
-                                                    </button>
+                                                        <div className="truncate text-xs font-mono text-ob-act">{`{{${token.path}}}`}</div>
+                                                        <div className="text-[11px] text-ob-ink-3 truncate">{token.sample}</div>
+                                                    </Button>
                                                 ))}
                                             </div>
                                         )}
                                     </div>
-                                    <p className="text-[11px] text-dark-400 dark:text-dark-500">
+                                    <p className="text-[11px] text-ob-ink-3">
                                         <Trans i18nKey="Token diganti data asli saat <b>Pratinjau</b> / cetak." components={{ b: <strong /> }} />
                                     </p>
                                 </Section>
@@ -731,23 +728,23 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                                         <NumField value={selected.fontSize} onChange={(v) => update(selected.id, { fontSize: v })} />
                                     </Row>
                                     <Row label={t('Warna')}>
-                                        <Swatch value={selected.color} onChange={(v) => update(selected.id, { color: v })} />
+                                        <ColorInput value={selected.color} onChange={(v) => update(selected.id, { color: v })} />
                                     </Row>
                                     <Row label={t('Tebal')}>
-                                        <button
+                                        <TooltipButton type="button" variant="ghost" size="icon-sm"
                                             onClick={() => {
                                                 snapshot();
                                                 update(selected.id, { bold: !(selected as Text).bold });
                                             }}
                                             className={`grid place-items-center h-8 w-8 rounded-lg border transition-colors ${
                                                 selected.bold
-                                                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
-                                                    : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                                                    ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                                    : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
                                             }`}
-                                            title={t('Tebal')}
+                                            tip={t('Tebal')}
                                         >
                                             <BoldIcon className="w-4 h-4" />
-                                        </button>
+                                        </TooltipButton>
                                     </Row>
                                 </Section>
                             </>
@@ -762,21 +759,21 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
                                     <NumField value={Math.round(selected.height ?? 0)} onChange={(v) => setImgSize(selected, 'height', v)} />
                                 </Row>
                                 <Row label={t('Rasio')}>
-                                    <button
+                                    <TooltipButton type="button" variant="ghost" size="sm"
                                         onClick={() => {
                                             snapshot();
                                             update(selected.id, { lockAspect: !(selected as Img).lockAspect });
                                         }}
                                         className={`flex items-center gap-2 h-8 w-full rounded-lg border px-2.5 text-sm transition-colors ${
                                             selected.lockAspect
-                                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
-                                                : 'border-secondary-200 dark:border-dark-600 text-dark-500 dark:text-dark-400 hover:bg-zinc-50 dark:hover:bg-dark-700'
+                                                ? 'border-ob-act bg-ob-act/10 text-ob-act'
+                                                : 'border-ob-line text-ob-ink-2 hover:bg-ob-hover'
                                         }`}
-                                        title={t('Kunci rasio lebar : tinggi')}
+                                        tip={t('Kunci rasio lebar : tinggi')}
                                     >
                                         {selected.lockAspect ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
                                         {selected.lockAspect ? t('Terkunci') : t('Bebas')}
-                                    </button>
+                                    </TooltipButton>
                                 </Row>
                                 <Button variant="zinc" size="sm" className="w-full" onClick={() => resetImage(selected)}>
                                     <RotateCcw className="w-4 h-4" /> {t('Kembalikan ke ukuran asli')}
@@ -811,15 +808,12 @@ export default function TemplateBuilderTest({ layout = [] }: { layout?: El[] }) 
     );
 }
 
-const inputCn =
-    'h-8 w-full rounded-lg border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-800 px-2.5 text-sm text-dark-900 dark:text-dark-50 tabular-nums focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500';
-
 function PanelHeader({ title, meta }: { title: string; meta?: string }) {
     return (
-        <div className="flex items-center justify-between px-3 h-9 shrink-0 border-b border-secondary-200 dark:border-dark-600 bg-zinc-50/60 dark:bg-dark-900/30">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-dark-500 dark:text-dark-400">{title}</span>
+        <div className="flex items-center justify-between px-3 h-9 shrink-0 border-b border-ob-line bg-ob-inner">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-ob-ink-2">{title}</span>
             {meta && (
-                <span className="text-[11px] tabular-nums text-dark-500 dark:text-dark-400 bg-zinc-100 dark:bg-dark-700 rounded-full px-1.5 py-0.5">{meta}</span>
+                <span className="text-[11px] tabular-nums text-ob-ink-2 bg-ob-inner rounded-full px-1.5 py-0.5">{meta}</span>
             )}
         </div>
     );
@@ -828,7 +822,7 @@ function PanelHeader({ title, meta }: { title: string; meta?: string }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <section className="py-3.5 first:pt-3 space-y-2.5">
-            {title && <h4 className="text-[11px] font-semibold uppercase tracking-wider text-dark-400 dark:text-dark-500">{title}</h4>}
+            {title && <h4 className="text-[11px] font-semibold uppercase tracking-wider text-ob-ink-3">{title}</h4>}
             {children}
         </section>
     );
@@ -837,7 +831,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <div className="flex items-center gap-2">
-            <span className="w-12 shrink-0 text-xs text-dark-500 dark:text-dark-400">{label}</span>
+            <span className="w-12 shrink-0 text-xs text-ob-ink-2">{label}</span>
             <div className="flex-1 min-w-0">{children}</div>
         </div>
     );
@@ -846,27 +840,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function NumField({ value, onChange, unit = 'px' }: { value: number; onChange: (v: number) => void; unit?: string }) {
     return (
         <div className="relative">
-            <input type="number" value={value} onChange={(e) => onChange(+e.target.value)} className={`${inputCn} pr-8`} />
-            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-dark-400 dark:text-dark-500 pointer-events-none">{unit}</span>
-        </div>
-    );
-}
-
-function Swatch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-    return (
-        <div className="flex items-center gap-2 h-8 rounded-lg border border-secondary-200 dark:border-dark-600 bg-white dark:bg-dark-800 pl-1.5 pr-2.5">
-            <input
-                type="color"
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                className="h-5 w-5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0 appearance-none"
-            />
-            <input
-                type="text"
-                value={value.toUpperCase()}
-                onChange={(e) => onChange(e.target.value)}
-                className="flex-1 min-w-0 bg-transparent text-xs tabular-nums uppercase text-dark-700 dark:text-dark-300 outline-none"
-            />
+            <Input type="number" value={value} onChange={(e) => onChange(+e.target.value)} className="h-8 px-2.5 pr-8 text-sm tabular-nums" />
+            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ob-ink-3 pointer-events-none">{unit}</span>
         </div>
     );
 }
@@ -913,4 +888,8 @@ function EditableText({ el, editing, onStartEdit, onCommit }: { el: Text; editin
     );
 }
 
-TemplateBuilderTest.layout = (page: React.ReactNode) => <AppLayout>{page}</AppLayout>;
+TemplateBuilderTest.layout = (page: React.ReactNode) => (
+    <AppLayout>
+        <TooltipProvider delayDuration={300}>{page}</TooltipProvider>
+    </AppLayout>
+);

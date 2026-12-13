@@ -3,6 +3,8 @@
 Sumber teknis: [`docs/module/settings.md`](../../module/settings.md).
 Cara baca tabel & kolom **Lapisan**: lihat [`README.md`](../README.md).
 
+Uji frontend editor PDF pada 14 Desember 2026 tercatat di [N28–N36 beserta bukti layar](../../pr/2026-12-14-obsidian-editor-pdf/README.md). Uji ini memakai data contoh tanpa server, terpisah dari pengujian database di bawah.
+
 **Lingkungan**: perusahaan `qa-lima` (DB `tenant_qa-lima`; `users` ada di
 `finance_central`), eksekusi HTTP dengan cookie sesi asli + verifikasi database
 dan filesystem. Bukan production.
