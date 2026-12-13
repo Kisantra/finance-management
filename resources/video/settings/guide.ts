@@ -109,6 +109,7 @@ export const guide: ModuleGuide = {
                 'Buka **Pengaturan** › **Template PDF**, klik **Template Baru**, isi **Nama Template**, lalu **Buat Template**.',
                 'Gunakan bilah alat bawah untuk menambahkan teks, gambar, grid, kotak, garis, atau tabel item. Pilih **Sisipkan field** untuk memasukkan data invoice ke dalam teks. Lembar A4 tetap terang saat aplikasi memakai tema gelap.',
                 'Setiap template hanya memuat satu tabel item. Jika muncul petunjuk **Tabel sudah ada**, pilih tabel di kanvas untuk mengubahnya.',
+                'Saat fokus ada di kotak centang, gunakan Spasi untuk mengubah pilihan. Pilih kembali elemen di kanvas untuk menggesernya dengan tombol panah atau menghapusnya dengan Delete.',
                 'Klik **Simpan**. **PDF** membuka PDF uji dari layout yang sudah tersimpan dengan data invoice yang terakhir dibuat (**Pratinjau PDF** di menu sesudahnya: sama, dengan 3–60 baris item contoh); tombol **Pratinjau** (ikon mata) menampilkan token terisi langsung di kanvas, lalu berganti menjadi **Ubah**. **Kembali** tanpa Simpan membuang perubahan.',
                 'Di daftar, menu **•••** berisi **Ubah Nama**, **Jadikan Bawaan**, **Duplikat**, dan **Hapus**.',
             ],

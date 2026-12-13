@@ -224,6 +224,7 @@ public function setAsDefault(): void
 1. `PdfTemplateController::edit()` memilih invoice preview via `resolvePreviewInvoice()` — invoice terbaru di DB, atau sample in-memory (`TemplateTokens::sampleInvoice()`) bila DB kosong.
 2. Controller membangun: `tokenCatalog` (daftar token `{{...}}` yang bisa dipakai), `sampleData` (token → nilai resolved), `itemColumnCatalog` + `sampleItems` (untuk elemen tabel), dan `customFonts` (id, name, browser URL untuk `@font-face` di editor). `sampleData` & `sampleItems` adalah **isi dokumen** sehingga dibangun di dalam `withDocumentLocale()` — selalu Bahasa Indonesia (tanggal, terbilang, label), apa pun bahasa tampilan pengguna; katalog palet/inspector tetap ikut bahasa pengguna. Rute PDF builder (`/pdf`, `/pdf/{invoice}`) bermiddleware `locale.dokumen`.
 3. Render halaman React `settings/pdf-templates/edit` — canvas drag-and-drop dengan band header/content/footer. Panel mengikuti tema aplikasi dan lembar A4 tetap terang. Saat sudah ada tabel item, tombol tabel tetap bisa difokus untuk membaca alasannya, tetapi klik dan seret tidak menambahkan tabel kedua.
+   Selama fokus berada di kolom isian atau kotak centang, pintasan kanvas tidak memindahkan atau menghapus elemen. Garis tepi teks dan gambar tanpa warna khusus mengikuti warna hitam bawaan PDF.
 4. User menyusun elemen (text dengan token, image, grid, table, rect, line) lalu klik Simpan.
 
 ### Simpan Layout (`POST /settings/pdf-templates/{pdfTemplate}/save`)

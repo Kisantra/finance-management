@@ -73,6 +73,8 @@ import { t, tk, Trans } from '@/i18n';
 const A4 = { w: 794, h: 1123 };
 
 const DEFAULT_MARGINS = { top: 40, right: 40, bottom: 40, left: 40 };
+// Warna dokumen mengikuti nilai bawaan di pdf/template-builder.blade.php.
+const DEFAULT_PDF_BORDER_COLOR = '#000000';
 
 // ── Font map (ONE source of truth — editor CSS stack + DomPDF family name) ──────
 export const FONT_MAP = [
@@ -1472,7 +1474,7 @@ export default function PdfTemplateEdit() {
 
     React.useEffect(() => {
         const inField = (node: EventTarget | null) =>
-            node instanceof HTMLElement && (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA' || node.isContentEditable);
+            node instanceof HTMLElement && (node.matches('input, textarea, [role="checkbox"]') || node.isContentEditable);
         const onKey = (e: KeyboardEvent) => {
             if (inField(e.target)) return;
             const mod = e.ctrlKey || e.metaKey;
@@ -1693,7 +1695,7 @@ export default function PdfTemplateEdit() {
                     width: el.width,
                     ...(el.height !== undefined ? { height: el.height } : {}),
                     padding: el.padding ?? 0,
-                    border: (el.borderWidth && el.borderWidth > 0) ? `${el.borderWidth}px solid ${el.borderColor ?? 'var(--ob-ink)'}` : undefined,
+                    border: (el.borderWidth && el.borderWidth > 0) ? `${el.borderWidth}px solid ${el.borderColor ?? DEFAULT_PDF_BORDER_COLOR}` : undefined,
                     backgroundColor: el.fill ?? undefined,
                     boxSizing: 'border-box',
                     overflow: 'hidden',
@@ -1772,7 +1774,7 @@ export default function PdfTemplateEdit() {
                         <div style={{
                             width: '100%', height: '100%',
                             opacity: el.opacity !== undefined ? el.opacity / 100 : undefined,
-                            border: (el.borderWidth && el.borderWidth > 0) ? `${el.borderWidth}px solid ${el.borderColor ?? 'var(--ob-ink)'}` : undefined,
+                            border: (el.borderWidth && el.borderWidth > 0) ? `${el.borderWidth}px solid ${el.borderColor ?? DEFAULT_PDF_BORDER_COLOR}` : undefined,
                             borderRadius: el.borderRadius ? `${el.borderRadius}px` : undefined,
                             overflow: 'hidden', boxSizing: 'border-box',
                         }}>
@@ -2491,7 +2493,7 @@ export default function PdfTemplateEdit() {
                                         </Row>
                                         {((selected as Img).borderWidth ?? 0) > 0 && (
                                             <Row label={t('Warna garis tepi')}>
-                                                <ColorInput value={(selected as Img).borderColor ?? '#000000'} onChange={(v) => update(selected.id, { borderColor: v })} />
+                                                <ColorInput value={(selected as Img).borderColor ?? DEFAULT_PDF_BORDER_COLOR} onChange={(v) => update(selected.id, { borderColor: v })} />
                                             </Row>
                                         )}
                                     </Section>
@@ -2946,7 +2948,7 @@ function TextInspector({
                         </Row>
                         {(el.borderWidth ?? 0) > 0 && (
                             <Row label={t('Warna garis tepi')}>
-                                <ColorInput value={el.borderColor ?? '#000000'} onChange={(v) => onUpdate({ borderColor: v })} />
+                                <ColorInput value={el.borderColor ?? DEFAULT_PDF_BORDER_COLOR} onChange={(v) => onUpdate({ borderColor: v })} />
                             </Row>
                         )}
                         <Row label={t('Isi kotak')}>

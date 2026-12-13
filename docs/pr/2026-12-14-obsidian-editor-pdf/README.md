@@ -52,6 +52,10 @@ Sorot aktif kembali.
 
 ![Sorot aktif kembali.](screens/undo.png)
 
+Uji tambahan di Chromium menemukan bahwa tombol panah mengubah posisi X dari 80 menjadi 81 saat fokus ada di **Sorot**. Delete juga menghapus teks. Setelah perbaikan, X tetap 80 dan teks tetap ada saat menguji panah kanan, Delete, dan Backspace pada **Sorot**, **Aktifkan mode kotak teks**, **Tinggi**, dan **Isi kotak**. Spasi mengubah centang dan pintasan kanvas kembali berfungsi setelah fokus keluar.
+
+Pada tema gelap, garis tepi teks dan gambar selebar 3 piksel tanpa pilihan warna khusus tampil hitam sesuai nilai bawaan templat PDF. Pemeriksaan ini membaca warna di browser dan membandingkannya dengan kode templat.
+
 ## N31 · Kotak teks
 
 Kontrol ukuran dan isi kotak teks.
