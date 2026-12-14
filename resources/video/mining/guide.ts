@@ -65,6 +65,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Pilih **Unduh Excel** pada revisi yang sudah disimpan. File berisi enam lembar untuk periode dan revisi yang sedang dibuka.',
+                'Jika tautan laporan meminta Anda masuk, gunakan akun yang berizin untuk perusahaan itu. Setelah masuk, Anda bisa langsung mengunduh laporan.',
                 'Untuk membuka versi terdahulu, klik **Riwayat revisi** dan **Buka revisi**. Pilih **Buka revisi terbaru** untuk kembali.',
                 'Untuk memperbarui laporan yang sudah final, buka revisi final terbaru lalu klik **Buat revisi**. Lanjutkan penyuntingan di draf baru.',
             ],

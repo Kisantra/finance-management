@@ -51,6 +51,9 @@ createInertiaApp({
 
     setup({ el, App, props }) {
         syncActiveCompany(props.initialPage.props);
+        // Tautan unduhan dibuat saat render pertama setelah login. `navigate`
+        // baru berjalan sesudah render dan tetap diperlukan untuk riwayat browser.
+        router.on('beforeUpdate', (event) => syncActiveCompany(event.detail.page.props));
         router.on('navigate', (event) => syncActiveCompany(event.detail.page.props));
 
         // Kamus bahasa aktif dimuat SEBELUM render pertama, jadi tidak ada kilasan teks Indonesia.

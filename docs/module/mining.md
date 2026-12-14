@@ -37,6 +37,8 @@ Argumen tindakan bawaan adalah `show`. Perintah ini menerima kunci modul yang di
 5. Admin atau pemegang izin finalisasi memilih **Tetapkan final** setelah semua **Temuan validasi** selesai. **Buat revisi** pada laporan final menyalin isian, pemetaan, dan angka yang tersimpan menjadi draf bernomor berikutnya. Laporan final sebelumnya dapat dibuka dari **Riwayat revisi** sebagai dokumen hanya baca.
 6. **Unduh Excel** mengambil revisi tersimpan yang sedang dibuka, termasuk draf atau versi lama. Simpan perubahan yang masih terbuka sebelum mengunduh.
 
+Jika membuka tautan laporan ketika sesi sudah berakhir, masuk dengan akun yang memiliki akses ke perusahaan tersebut. Setelah kembali ke halaman laporan, unduhan langsung mengikuti perusahaan dan periode pada tautan.
+
 Draf triwulan berikutnya dalam tahun yang sama mengikuti laporan final dari triwulan terdahulu yang paling dekat. Isian manual, rencana, pemetaan, dan angka otomatis periode yang sudah final ikut dibawa. Tombol **Sinkronkan data** dapat menarik ulang sumber otomatis sejak awal tahun. Jika draf berasal dari tahun baru, hanya pemetaan dari laporan final terdahulu yang dibawa. Pemetaan untuk kategori yang sudah tidak tersedia dilepas saat draf baru dibentuk.
 
 ## Sumber angka dan batas isian

@@ -23,6 +23,8 @@ Matriks 20a hingga 20f, periode TW I hingga III tahun 2026, alur persetujuan, is
 
 ## Pemeriksaan tambahan
 
+Saat menyiapkan pratinjau PR, tautan unduhan pada tampilan pertama sesudah login kehilangan kode perusahaan dan mengunduh halaman grup. Setelah konteks perusahaan disinkronkan sebelum render, pengujian ulang dari sesi tamu berhasil melalui alamat lokal dan jaringan privat. Keenam lembar TW II cocok dengan hasil QA. Untuk mengulang [uji unduhan setelah login](../../../tests/browser/test_mining_download.py), isi QC_MINING_REPORT_URL dengan URL lokal laporan tersimpan serta QC_EMAIL dan QC_PASSWORD dengan akun uji yang berizin.
+
 C03 sempat gagal karena angka nol dianggap kosong. Setelah perbaikan, komponen dapat membedakan kedua kondisi. Sebelas pemeriksaan tambahan untuk Rupiah, desimal, dan pengosongan lulus. Pengujian ulang sempat tertunda saat Vite membangun aset. Uji regresi dialog tersedia di [test_mining_zero.py](../../../tests/browser/test_mining_zero.py) dengan variabel lingkungan QC_MINING_DRAFT_URL, QC_EMAIL, dan QC_PASSWORD. Gunakan draf TW III lokal dengan saldo otomatis bukan nol. Skrip ini tidak menyimpan perubahan.
 
 Pengujian memakai data contoh. Aktivasi, izin, pengisian, revisi, dan ekspor diuji melalui aplikasi. Revisi final TW II dibandingkan dengan unduhan yang dihitung ulang secara terpisah di Microsoft Excel 16 dan LibreOffice Calc. Pemeriksaan sel menggunakan data revisi yang disimpan server. Hitung ulang juga mencakup rumus antarlembar. Nilai kosong dibedakan dari angka nol.
