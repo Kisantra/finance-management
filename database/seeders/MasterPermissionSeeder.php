@@ -192,6 +192,9 @@ class MasterPermissionSeeder extends Seeder
 
             // Reports
             'view profit-loss',
+            'view mining reports',
+            'edit mining reports',
+            'finalize mining reports',
 
             // PDF Templates
             'manage pdf templates',
@@ -371,6 +374,8 @@ class MasterPermissionSeeder extends Seeder
 
             // Reports
             'view profit-loss',
+            'view mining reports',
+            'edit mining reports',
 
             // Company Profile — NPWP/PKP/tarif PPN adalah urusan perpajakan
             // sehari-hari finance manager. Tetap berupa permission biasa,

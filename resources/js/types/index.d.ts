@@ -53,5 +53,6 @@ export type SharedProps = {
     actionCounts: { reimbursements: number; fund_requests: number } | null;
     /** AI aktif untuk pengguna ini di perusahaan aktif (instalasi + Profil perusahaan + izin `use ai`). */
     aiAktif: boolean;
+    miningEnabled?: boolean;
     [key: string]: unknown;
 };

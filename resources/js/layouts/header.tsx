@@ -58,6 +58,7 @@ const BREADCRUMB_MAP: Record<string, BreadcrumbItem[]> = {
     '/loans': [{ label: tk('Utang & Piutang', 'menu') }, { label: tk('Utang', 'menu') }],
     '/receivables': [{ label: tk('Utang & Piutang', 'menu') }, { label: tk('Piutang', 'menu') }],
     '/reports/profit-loss': [{ label: tk('Laporan', 'menu') }, { label: tk('Laba Rugi', 'menu') }],
+    '/reports/mining': [{ label: tk('Laporan', 'menu') }, { label: tk('Laporan Pertambangan', 'menu') }],
     '/feedbacks': [{ label: tk('Administrasi', 'menu') }, { label: tk('Masukan', 'menu') }],
     '/admin/permissions': [{ label: tk('Administrasi', 'menu') }, { label: tk('Izin & Peran', 'menu') }],
     '/admin/users': [{ label: tk('Administrasi', 'menu') }, { label: tk('Pengguna', 'menu') }],

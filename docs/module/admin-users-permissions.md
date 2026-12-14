@@ -2,6 +2,10 @@
 
 > Modul administrasi untuk mengelola akun pengguna (CRUD + bulk delete, status aktif/nonaktif, assign role) dan sistem izin berbasis **Spatie Permission 6** (toggle permission per role, sync per modul, sync semua, CRUD role dengan icon). Route prefix `/admin` dengan nama route `admin.*`. Halaman user digate permission `manage users`; halaman permission digate `view permissions` (baca) dan `manage permissions` (mutasi).
 
+## Izin modul opsional
+
+Tiga izin [Laporan Pertambangan](mining.md) hanya tampil jika modul aktif untuk perusahaan yang sedang dibuka. Jumlah izin per peran dan tindakan massal hanya mencakup izin yang terlihat. Menonaktifkan modul menyembunyikan izinnya dan mempertahankan pengaturan lama. Operator mengatur aktivasi melalui **Administrasi › Perusahaan**. Pemberian izin kepada peran tidak mengaktifkan modul.
+
 ## Tabel Database
 
 | Tabel | Kolom penting | Keterangan |

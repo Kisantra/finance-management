@@ -17,6 +17,7 @@ use App\Http\Controllers\GroupOverviewController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\MiningReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfitLossReportController;
@@ -555,6 +556,12 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
     // ------------------------------------------------------------------------
     // REPORTS
     // ------------------------------------------------------------------------
+    Route::prefix('reports/mining')->name('reports.mining.')->middleware('can:view mining reports')->group(function () {
+        Route::get('/', [MiningReportController::class, 'index'])->name('index');
+        Route::post('/', [MiningReportController::class, 'update'])->name('update');
+        Route::get('/export', [MiningReportController::class, 'export'])->middleware('locale.dokumen')->name('export');
+    });
+
     Route::middleware('can:view profit-loss')->group(function () {
         Route::get('/reports/profit-loss', [ProfitLossReportController::class, 'index'])->name('reports.profit-loss');
         Route::get('/reports/profit-loss/pdf', [ProfitLossReportController::class, 'downloadPdf'])->middleware('locale.dokumen')->name('reports.profit-loss.pdf');
@@ -642,6 +649,7 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
             Route::post('/companies/{targetCompany}/retry', [App\Http\Controllers\Admin\CompanyController::class, 'retry'])->name('companies.retry');
             Route::post('/companies/{targetCompany}/deactivate', [App\Http\Controllers\Admin\CompanyController::class, 'deactivate'])->name('companies.deactivate');
             Route::post('/companies/{targetCompany}/activate', [App\Http\Controllers\Admin\CompanyController::class, 'activate'])->name('companies.activate');
+            Route::post('/companies/{targetCompany}/mining', [App\Http\Controllers\Admin\CompanyController::class, 'mining'])->name('companies.mining');
             Route::get('/companies/{targetCompany}/summary', [App\Http\Controllers\Admin\CompanyController::class, 'summary'])->name('companies.summary');
             Route::delete('/companies/{targetCompany}', [App\Http\Controllers\Admin\CompanyController::class, 'destroy'])->name('companies.destroy');
         });
