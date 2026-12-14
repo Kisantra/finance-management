@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Exports\MiningReportExport;
 use App\Models\MiningReport;
+use App\Services\Ai\AiGateway;
+use App\Services\Ai\AiTidakTersedia;
 use App\Services\Mining\MiningSources;
+use App\Services\Mining\MiningSuggestions;
 use App\Services\Mining\MiningWorkflow;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -35,7 +39,14 @@ class MiningReportController extends Controller
             : ($query->first() ?? $workflow->draft($year, $quarter));
 
         Inertia::encryptHistory();
-        $matrix = $this->localizedMatrix($report->matrix);
+        $matrix = $this->matrixWithSources($report, $sources);
+        if ($report->manual !== []) {
+            $matrix['originalSources'] = array_intersect_key(
+                $sources->cellSources($matrix, $report->automatic, $report->mapping, []),
+                $report->manual,
+            );
+        }
+        $matrix = $this->localizedMatrix($matrix);
 
         return Inertia::render('reports/mining/index', [
             ...$report->only(['year', 'quarter', 'revision', 'status', 'token']),
@@ -47,8 +58,17 @@ class MiningReportController extends Controller
             'targets' => $sources->targets($matrix['sheets']),
             'history' => $history,
             'canEdit' => $request->user()->can('edit mining reports'),
+            'canViewBank' => $request->user()->can('view bank-accounts'),
             'canFinalize' => $request->user()->can('finalize mining reports'),
         ]);
+    }
+
+    private function matrixWithSources(MiningReport $report, MiningSources $sources): array
+    {
+        $matrix = $report->matrix;
+        $matrix['sources'] = $sources->cellSources($matrix, $report->automatic, $report->mapping, $report->manual);
+
+        return $matrix;
     }
 
     // Terjemahkan hanya salinan tampilan. Angka, teks pengguna dan snapshot
@@ -73,6 +93,26 @@ class MiningReportController extends Controller
         return $matrix;
     }
 
+    public function suggestions(Request $request, MiningWorkflow $workflow, MiningSuggestions $suggestions, AiGateway $ai): JsonResponse
+    {
+        abort_unless(tenant()->hasModule('mining'), 404);
+        $request->validate(self::PERIOD + ['token' => 'required|string|max:64']);
+        $year = $request->integer('year');
+        $quarter = $request->integer('quarter');
+
+        try {
+            $ai->periksa($request->user());
+            $draft = MiningReport::forPeriod($year, $quarter)->first() ?? $workflow->draft($year, $quarter);
+            if ($draft->status !== 'draft' || ! hash_equals($draft->token, $request->input('token'))) {
+                return response()->json(['message' => __('Laporan telah berubah. Muat ulang sebelum menyimpan kembali.')], 422);
+            }
+
+            return response()->json($suggestions->forDraft($draft))->header('Cache-Control', 'private, no-store');
+        } catch (AiTidakTersedia $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+    }
+
     public function update(Request $request, MiningWorkflow $workflow): RedirectResponse
     {
         abort_unless(tenant()->hasModule('mining'), 404);
@@ -89,13 +129,13 @@ class MiningReportController extends Controller
             ->with('success', __('Laporan pertambangan diperbarui.'));
     }
 
-    public function export(Request $request, MiningReportExport $export): StreamedResponse
+    public function export(Request $request, MiningReportExport $export, MiningSources $sources): StreamedResponse
     {
         abort_unless(tenant()->hasModule('mining'), 404);
         $request->validate(self::PERIOD + ['revision' => 'required|integer|min:1']);
         $report = MiningReport::forPeriod($request->integer('year'), $request->integer('quarter'))
             ->where('revision', $request->integer('revision'))->firstOrFail();
 
-        return $export->download($report->matrix, $report->year, $report->quarter, $report->revision);
+        return $export->download($this->matrixWithSources($report, $sources), $report->year, $report->quarter, $report->revision);
     }
 }

@@ -6,6 +6,7 @@ use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\TransactionCategory;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
 class MiningSources
@@ -42,6 +43,50 @@ class MiningSources
         return $targets;
     }
 
+    /** @return array<string, 'finance'|'manual'|'override'|'unmapped'|'unavailable'> */
+    public function cellSources(array $matrix, array $automatic, array $mapping, array $manual): array
+    {
+        $inputs = array_diff_key($matrix['inputs'] ?? [], $matrix['formulas'] ?? []);
+        $mapped = array_fill_keys($mapping, true);
+        $sources = [];
+
+        foreach ($matrix['sheets'] as $sheet) {
+            $sheetId = $sheet['id'];
+            foreach ($sheet['rows'] as $row) {
+                $rowId = $row['id'];
+                $target = $sheetId.$rowId;
+                $canMap = in_array($rowId, self::ROWS[$sheetId] ?? [], true);
+
+                foreach ($sheet['columns'] as $column) {
+                    $cell = $sheetId.$column['id'].$rowId;
+                    if (! isset($inputs[$cell])) {
+                        continue;
+                    }
+                    if ($column['period'] === 0) {
+                        $sources[$cell] = 'manual';
+
+                        continue;
+                    }
+
+                    $hasBalance = ($sheetId === 'a' && $rowId === 8) || $cell === 'dF40';
+                    $hasAutomatic = is_numeric($automatic[$cell] ?? null);
+                    $hasManual = is_numeric($manual[$cell] ?? null);
+
+                    // Angka revisi lama tetap bersumber dari FM meski pemetaan sudah terlepas.
+                    $sources[$cell] = match (true) {
+                        $hasManual && ($hasAutomatic || $hasBalance || $canMap) => 'override',
+                        $hasAutomatic => 'finance',
+                        $hasBalance || ($canMap && isset($mapped[$target])) => 'unavailable',
+                        $canMap => 'unmapped',
+                        default => 'manual',
+                    };
+                }
+            }
+        }
+
+        return $sources;
+    }
+
     public function validateMapping(array $mapping, array $sheets): void
     {
         $ids = array_column($this->categories(), 'id');
@@ -51,6 +96,17 @@ class MiningSources
                 throw ValidationException::withMessages(['report' => __('Periksa kembali kategori dan baris tujuan pemetaan.')]);
             }
         }
+    }
+
+    /** Mutasi yang sama untuk bukti usulan dan realisasi saat draf disimpan. */
+    public function transactions(int $year, int $quarter): Builder
+    {
+        $start = CarbonImmutable::create($year, 1, 1);
+
+        return BankTransaction::query()
+            ->whereBetween('transaction_date', [$start->toDateString(), $start->addQuarters($quarter)->subDay()->toDateString()])
+            ->whereNull('transfer_group_id')
+            ->where(fn ($q) => $q->whereNull('reference_number')->orWhere('reference_number', 'not like', 'TRF%'));
     }
 
     public function collect(int $year, int $quarter, array $mapping): array
@@ -68,11 +124,8 @@ class MiningSources
         }
 
         // Agregasi per arah. Transaksi balik mengurangi nilai baris yang dipetakan.
-        $rows = BankTransaction::query()
+        $rows = $this->transactions($year, $quarter)
             ->whereIn('category_id', array_keys($mapping))
-            ->whereBetween('transaction_date', [$start->toDateString(), $end])
-            ->whereNull('transfer_group_id')
-            ->where(fn ($q) => $q->whereNull('reference_number')->orWhere('reference_number', 'not like', 'TRF%'))
             ->selectRaw("category_id, MONTH(transaction_date) AS bulan, SUM(CASE WHEN transaction_type = 'credit' THEN amount ELSE -amount END) AS net")
             ->groupBy('category_id', 'bulan')
             ->toBase()->get();

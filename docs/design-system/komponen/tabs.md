@@ -40,6 +40,7 @@ Menggantikan: tab HTML buatan sendiri.
 |---|---|---|---|
 | `value` | `string` | - | Nilai tab (juga `key`). |
 | `label` | `string` | - | Teks tab. |
+| `caption` | `string` | - | Keterangan opsional di bawah label untuk varian garis bawah. Dibacakan sebagai deskripsi tab. |
 | `icon` | `React.ReactNode` | - | Ikon di depan label (dibungkus 16 px). |
 | `badge` | `number \| string` | - | Lencana kecil di samping label; nilai `0` juga ditampilkan (hanya `undefined` yang menyembunyikan). |
 

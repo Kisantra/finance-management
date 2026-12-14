@@ -6,7 +6,8 @@ export type Status = 'draft' | 'review' | 'final';
 export type Action = 'save' | 'review' | 'reopen' | 'finalize' | 'revise' | 'refresh';
 export type CellValue = string | number;
 export type InputKind = 'money' | 'volume' | 'text';
-export type Source = 'automatic' | 'formula' | 'manual';
+export type InputSource = 'finance' | 'unmapped' | 'unavailable' | 'manual' | 'override' | 'review';
+export type Source = InputSource | 'formula';
 export type CellValues = Record<string, CellValue>;
 export type Mapping = Record<string, string>;
 
@@ -35,6 +36,8 @@ export interface ReportMatrix {
     sheets: ReportSheet[];
     values: CellValues;
     inputs: Record<string, InputKind>;
+    sources: Record<string, InputSource>;
+    originalSources?: Record<string, InputSource>;
     formulas: Record<string, string>;
     issues: string[];
 }
@@ -60,6 +63,7 @@ export interface ReportProps extends SharedProps {
     matrix: ReportMatrix;
     canEdit: boolean;
     canFinalize: boolean;
+    canViewBank: boolean;
 }
 
 export interface EditableCell {
@@ -68,6 +72,7 @@ export interface EditableCell {
     row: ReportRow;
     column: ReportColumn;
     input: InputKind;
+    source: Source;
 }
 
 export const STATUS_LABEL = {
@@ -77,7 +82,11 @@ export const STATUS_LABEL = {
 };
 
 export const SOURCE_LABEL = {
-    automatic: tk('Otomatis'),
+    finance: tk('Otomatis dari FM'),
+    unmapped: tk('Belum dipetakan'),
+    unavailable: tk('Data FM belum tersedia'),
+    override: tk('Pengganti manual'),
+    review: tk('Perlu verifikasi'),
     formula: tk('Rumus'),
     manual: tk('Isian manual'),
 };

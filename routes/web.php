@@ -559,6 +559,9 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
     Route::prefix('reports/mining')->name('reports.mining.')->middleware('can:view mining reports')->group(function () {
         Route::get('/', [MiningReportController::class, 'index'])->name('index');
         Route::post('/', [MiningReportController::class, 'update'])->name('update');
+        Route::post('/suggestions', [MiningReportController::class, 'suggestions'])
+            ->middleware(['can:edit mining reports', 'can:view bank-accounts', 'can:use ai', 'throttle:10,1'])
+            ->name('suggestions');
         Route::get('/export', [MiningReportController::class, 'export'])->middleware('locale.dokumen')->name('export');
     });
 

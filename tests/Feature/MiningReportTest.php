@@ -107,8 +107,16 @@ class MiningReportTest extends TestCase
         $this->assertSame(1350, MiningReport::where('revision', 2)->firstOrFail()->matrix['values']['aE8']);
         $this->assertSame($locked->matrix, $locked->fresh()->matrix);
         $this->get(self::URL.'?year=2026&quarter=1&revision=9')->assertNotFound();
+        $previous = $this->get(self::URL.'?year=2026&quarter=1&revision=1')->assertOk()->viewData('page')['props'];
+        $this->assertSame($locked->token, $previous['token']);
+        $this->assertSame('finance', $previous['matrix']['sources']['aE8']);
+        $this->assertSame(1000, $previous['matrix']['values']['aE8']);
+        $this->assertSame('manual', $previous['matrix']['sources']['eQ7']);
+        $this->assertSame('manual', $previous['matrix']['originalSources']['eQ7']);
+        $this->assertArrayNotHasKey('aF8', $previous['matrix']['sources']);
         $export = $this->get(self::URL.'/export?year=2026&quarter=1&revision=1')->assertOk()->assertDownload();
         $this->assertStringStartsWith('PK', $export->streamedContent());
+        $this->assertArrayNotHasKey('sources', $locked->fresh()->matrix);
         $next = $this->get(self::URL.'?year=2026&quarter=2')->assertOk()->viewData('page')['props'];
         $this->assertSame(1000, $next['matrix']['values']['aE8']);
         $this->assertSame(1350, $next['matrix']['values']['aF8']);
@@ -149,6 +157,11 @@ class MiningReportTest extends TestCase
         $this->assertSame(80, $record->matrix['values']['bF11']);
         $this->submit('save', ['cE10' => 0], $record->mapping)->assertSessionHasNoErrors();
         $this->assertSame(0, $record->fresh()->matrix['values']['bF11']);
+        $matrix = $this->get(self::URL.'?year=2026&quarter=1')->assertOk()->viewData('page')['props']['matrix'];
+        $this->assertSame('override', $matrix['sources']['cE10']);
+        $this->assertSame(['cE10' => 'finance'], $matrix['originalSources']);
+        $this->assertSame('unmapped', $matrix['sources']['eE9']);
+        $this->assertArrayNotHasKey('bF11', $matrix['sources']);
         $this->submit('save', [], [$category->id => 'e9'])->assertSessionHasNoErrors();
         $this->assertSame(70, $record->fresh()->automatic['eE9']);
         $this->assertSame(10, $record->fresh()->automatic['eG9']);

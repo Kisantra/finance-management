@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -58,10 +59,13 @@ interface FormData {
     attachment: File | null;
 }
 
-export function FloatingFeedbackButton() {
-    const [open, setOpen] = React.useState(false);
-    const [hovered, setHovered] = React.useState(false);
+interface FeedbackDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onCloseAutoFocus?: (event: Event) => void;
+}
 
+export function FeedbackDialog({ open, onOpenChange, onCloseAutoFocus }: FeedbackDialogProps) {
     const { data, setData, post, transform, processing, errors, reset, clearErrors } = useForm<FormData>({
         title: '',
         description: '',
@@ -89,12 +93,103 @@ export function FloatingFeedbackButton() {
             forceFormData: true,
             onSuccess: () => {
                 toast.success(t('Masukan berhasil dikirim. Terima kasih!'));
-                setOpen(false);
+                onOpenChange(false);
                 reset();
             },
             onError: () => toast.error(t('Periksa kembali isian form.')),
         });
     };
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent size="lg" className="p-0 overflow-hidden" onCloseAutoFocus={onCloseAutoFocus}>
+                <form onSubmit={submit}>
+                    <DialogHeader>
+                        <div className="flex items-center gap-4">
+                            <div className="h-11 w-11 rounded-lg bg-ob-chip text-ob-ink-2 flex items-center justify-center shrink-0">
+                                <MessageSquare className="w-5 h-5" />
+                            </div>
+                            <div>
+                                <DialogTitle>
+                                    {t('Kirim Masukan')}
+                                </DialogTitle>
+                                <DialogDescription className="leading-normal">
+                                    {t('Laporkan bug, ajukan fitur, atau berikan saran')}
+                                </DialogDescription>
+                            </div>
+                        </div>
+                    </DialogHeader>
+
+                    <div className="px-6 py-4 max-h-[60vh] overflow-y-auto space-y-5">
+                        <FormSection title={t('Detail')} description={t('Apa yang ingin Anda sampaikan?')}>
+                            <SegmentedControl
+                                label={t('Tipe *')}
+                                layout="stack"
+                                columns={3}
+                                value={data.type}
+                                onChange={(v) => setData('type', v)}
+                                options={terjemahkanOpsi(TYPE_OPTIONS)}
+                                error={errors.type}
+                            />
+
+                            <Input
+                                label={t('Judul *')}
+                                value={data.title}
+                                onChange={(e) => setData('title', e.target.value)}
+                                error={errors.title}
+                                placeholder={t('Ringkasan singkat')}
+                                autoFocus
+                            />
+
+                            <Textarea
+                                label={t('Deskripsi *')}
+                                value={data.description}
+                                onChange={(e) => setData('description', e.target.value)}
+                                error={errors.description}
+                                rows={4}
+                                placeholder={t('Jelaskan lebih detail...')}
+                            />
+
+                            <SegmentedControl
+                                label={t('Prioritas *')}
+                                layout="inline"
+                                columns={4}
+                                value={data.priority}
+                                onChange={(v) => setData('priority', v)}
+                                options={terjemahkanOpsi(PRIORITY_OPTIONS)}
+                                error={errors.priority}
+                            />
+                        </FormSection>
+
+                        <FormSection title={t('Lampiran (opsional)')} description={t('Tangkapan layar atau dokumen pendukung')}>
+                            <FileUpload
+                                value={data.attachment}
+                                onChange={(file) => setData('attachment', file)}
+                                accept={['.jpg', '.jpeg', '.png', '.pdf']}
+                                maxSizeMb={5}
+                                error={errors.attachment}
+                            />
+                        </FormSection>
+                    </div>
+
+                    <DialogFooter>
+                        <Button type="button" variant="zinc" onClick={() => onOpenChange(false)} disabled={processing} className="w-full sm:w-auto order-2 sm:order-1">
+                            {t('Batal')}
+                        </Button>
+                        <Button type="submit" variant="primary" loading={processing} className="w-full sm:w-auto order-1 sm:order-2">
+                            <Send className="w-4 h-4" />
+                            {t('Kirim Masukan')}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+export function FloatingFeedbackButton() {
+    const [open, setOpen] = React.useState(false);
+    const [hovered, setHovered] = React.useState(false);
 
     return (
         <>
@@ -116,90 +211,7 @@ export function FloatingFeedbackButton() {
                     {t('Masukan')}
                 </span>
             </Button>
-
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent size="lg" className="p-0 overflow-hidden">
-                    <form onSubmit={submit}>
-                        <DialogHeader>
-                            <div className="flex items-center gap-4">
-                                <div className="h-11 w-11 rounded-lg bg-ob-chip text-ob-ink-2 flex items-center justify-center shrink-0">
-                                    <MessageSquare className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <DialogTitle>
-                                        {t('Kirim Masukan')}
-                                    </DialogTitle>
-                                    <p className="text-sm text-ob-ink-2">
-                                        {t('Laporkan bug, ajukan fitur, atau berikan saran')}
-                                    </p>
-                                </div>
-                            </div>
-                        </DialogHeader>
-
-                        <div className="px-6 py-4 max-h-[60vh] overflow-y-auto space-y-5">
-                            <FormSection title={t('Detail')} description={t('Apa yang ingin Anda sampaikan?')}>
-                                <SegmentedControl
-                                    label={t('Tipe *')}
-                                    layout="stack"
-                                    columns={3}
-                                    value={data.type}
-                                    onChange={(v) => setData('type', v)}
-                                    options={terjemahkanOpsi(TYPE_OPTIONS)}
-                                    error={errors.type}
-                                />
-
-                                <Input
-                                    label={t('Judul *')}
-                                    value={data.title}
-                                    onChange={(e) => setData('title', e.target.value)}
-                                    error={errors.title}
-                                    placeholder={t('Ringkasan singkat')}
-                                    autoFocus
-                                />
-
-                                <Textarea
-                                    label={t('Deskripsi *')}
-                                    value={data.description}
-                                    onChange={(e) => setData('description', e.target.value)}
-                                    error={errors.description}
-                                    rows={4}
-                                    placeholder={t('Jelaskan lebih detail...')}
-                                />
-
-                                <SegmentedControl
-                                    label={t('Prioritas *')}
-                                    layout="inline"
-                                    columns={4}
-                                    value={data.priority}
-                                    onChange={(v) => setData('priority', v)}
-                                    options={terjemahkanOpsi(PRIORITY_OPTIONS)}
-                                    error={errors.priority}
-                                />
-                            </FormSection>
-
-                            <FormSection title={t('Lampiran (opsional)')} description={t('Tangkapan layar atau dokumen pendukung')}>
-                                <FileUpload
-                                    value={data.attachment}
-                                    onChange={(file) => setData('attachment', file)}
-                                    accept={['.jpg', '.jpeg', '.png', '.pdf']}
-                                    maxSizeMb={5}
-                                    error={errors.attachment}
-                                />
-                            </FormSection>
-                        </div>
-
-                        <DialogFooter>
-                            <Button type="button" variant="zinc" onClick={() => setOpen(false)} disabled={processing} className="w-full sm:w-auto order-2 sm:order-1">
-                                {t('Batal')}
-                            </Button>
-                            <Button type="submit" variant="primary" loading={processing} className="w-full sm:w-auto order-1 sm:order-2">
-                                <Send className="w-4 h-4" />
-                                {t('Kirim Masukan')}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <FeedbackDialog open={open} onOpenChange={setOpen} />
         </>
     );
 }

@@ -12,7 +12,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Textarea } from '@/components/ui/textarea';
 import { formatTanggal, t } from '@/i18n';
-import { formatCell, STATUS_LABEL, type CellValue, type EditableCell, type Mapping, type ReportProps, type Status } from './report';
+import { formatCell, SOURCE_LABEL, STATUS_LABEL, type CellValue, type EditableCell, type Mapping, type ReportProps, type Status } from './report';
+import { sourceHint } from './sources';
 
 const STATUS_VARIANT = { draft: 'outline', review: 'yellow', final: 'green' } as const;
 export function RevisionStatus({ status }: { status: Status }) {
@@ -68,6 +69,7 @@ export function CellDialog({ cell, manual, automatic, onClose, onApply, trigger 
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent
                 size="md"
+                className="w-[calc(100%-2rem)]"
                 onOpenAutoFocus={(event) => {
                     const input = document.getElementById(valueId);
                     if (input) {
@@ -84,7 +86,10 @@ export function CellDialog({ cell, manual, automatic, onClose, onApply, trigger 
             >
                 <DialogHeader>
                     <DialogTitle>{cell.row.label}</DialogTitle>
-                    <DialogDescription>{cell.column.label}{unit && ` · ${unit}`}</DialogDescription>
+                    <DialogDescription>
+                        {cell.column.label}{unit && ` · ${unit}`} · {cell.key.slice(1)} · {t(SOURCE_LABEL[cell.source])}
+                        <span className="mt-1.5 block">{sourceHint(cell.source)}</span>
+                    </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
                     <div className="flex flex-col gap-4 px-6 py-5">
@@ -191,12 +196,12 @@ export function MappingDialog({ report, mapping, editable, onOpenChange, onChang
 
     return (
         <Dialog open onOpenChange={onOpenChange}>
-            <DialogContent size="2xl">
+            <DialogContent size="2xl" className="w-[calc(100%-2rem)]">
                 <DialogHeader>
                     <DialogTitle>{t('Pemetaan kategori')}</DialogTitle>
                     <DialogDescription>{t('Tentukan pos laporan yang menerima nilai otomatis dari tiap kategori transaksi.')}</DialogDescription>
                 </DialogHeader>
-                <div className="flex flex-col gap-3 px-6 pt-4 pb-2">
+                <div className="flex flex-col gap-4 px-6 py-5">
                     <Input label={t('Cari kategori atau pos laporan')} value={search} onChange={(event) => setSearch(event.target.value)} />
                     {missing.length > 0 && (
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ob-inner p-3 text-sm">
@@ -260,18 +265,18 @@ export function HistoryDialog({
 }) {
     return (
         <Dialog open onOpenChange={onOpenChange}>
-            <DialogContent size="lg">
+            <DialogContent size="lg" className="w-[calc(100%-2rem)]">
                 <DialogHeader>
                     <DialogTitle>{t('Riwayat revisi')}</DialogTitle>
                     <DialogDescription>{t('Buka revisi yang tersimpan untuk periode ini.')}</DialogDescription>
                 </DialogHeader>
-                <div className="px-6 py-4">
+                <div className="px-6 pt-5 pb-6">
                     {report.history.length === 0 ? (
                         <EmptyState title={t('Belum ada revisi tersimpan')} />
                     ) : (
                         <ul className="divide-y divide-ob-line-soft">
                             {report.history.map(({ revision, status, updatedAt }) => (
-                                <li key={revision} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                                <li key={revision} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
                                     <div className="flex min-w-0 flex-col gap-1">
                                         <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                                             {t('Revisi {{revision}}', { revision })}
@@ -299,7 +304,7 @@ export function HistoryDialog({
 export function IssuesDialog({ issues, onOpenChange }: { issues: string[]; onOpenChange: (open: boolean) => void }) {
     return (
         <Dialog open onOpenChange={onOpenChange}>
-            <DialogContent size="lg">
+            <DialogContent size="lg" className="w-[calc(100%-2rem)]">
                 <DialogHeader>
                     <DialogTitle>{t('Temuan validasi')}</DialogTitle>
                     <DialogDescription>{t('Selesaikan semua temuan sebelum menetapkan laporan final.')}</DialogDescription>

@@ -13,6 +13,7 @@ interface AppLayoutProps {
     children: React.ReactNode;
     /** Lebar konten maksimum; halaman dashboard memakai grid 1440. */
     contentClassName?: string;
+    showFloatingFeedbackButton?: boolean;
 }
 
 function isTypingTarget(el: EventTarget | null): boolean {
@@ -21,7 +22,7 @@ function isTypingTarget(el: EventTarget | null): boolean {
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
 }
 
-export function AppLayout({ children, contentClassName }: AppLayoutProps) {
+export function AppLayout({ children, contentClassName, showFloatingFeedbackButton = true }: AppLayoutProps) {
     const [sidebarOpen, setSidebarOpen] = React.useState(false);
     const [sidebarCollapsed, setSidebarCollapsed] = React.useState(
         () => typeof window !== 'undefined' && localStorage.getItem('sidebar.collapsed') === 'true',
@@ -101,7 +102,7 @@ export function AppLayout({ children, contentClassName }: AppLayoutProps) {
                 </main>
             </div>
 
-            <FloatingFeedbackButton />
+            {showFloatingFeedbackButton && <FloatingFeedbackButton />}
             <ResourceModalHost />
 
             {/* Label aria bawaan Sonner berbahasa Inggris ("Notifications", "Close toast"): diterjemahkan. */}
