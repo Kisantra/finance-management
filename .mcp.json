@@ -7,14 +7,11 @@
         "boost:mcp"
       ]
     },
-    "tallstackui": {
-      "type": "http",
-      "url": "https://tallstackui.com/mcp/tallstackui"
-    },
     "playwright": {
       "command": "npx",
       "args": [
-        "@playwright/mcp@latest",
+        "-y",
+        "@playwright/mcp@0.0.87",
         "--output-dir",
         ".playwright-mcp"
       ]
@@ -22,7 +19,8 @@
     "shadcn": {
       "command": "npx",
       "args": [
-        "shadcn@latest",
+        "-y",
+        "shadcn@4.24.1",
         "mcp"
       ]
     }

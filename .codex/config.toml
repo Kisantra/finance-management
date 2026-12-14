@@ -1,0 +1,14 @@
+[mcp_servers.laravel-boost]
+command = "php"
+args = ["artisan", "boost:mcp"]
+startup_timeout_sec = 30
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@0.0.87", "--output-dir", ".playwright-mcp"]
+startup_timeout_sec = 90
+
+[mcp_servers.shadcn]
+command = "npx"
+args = ["-y", "shadcn@4.24.1", "mcp"]
+startup_timeout_sec = 90
