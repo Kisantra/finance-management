@@ -12,7 +12,12 @@ import { companyUrl, isCentralPath } from './company';
  * Jangan set `Content-Type` saat body-nya `FormData` — biarkan browser yang isi.
  */
 export function api(path: string, init: RequestInit = {}): Promise<Response> {
-    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
+    // Login Inertia memperbarui sesi tanpa memuat ulang meta di halaman awal.
+    // Laravel mendahulukan X-CSRF-TOKEN, jadi kirim hanya satu jenis token.
+    const cookie = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)?.[1];
+    const csrf: Record<string, string> = cookie
+        ? { 'X-XSRF-TOKEN': decodeURIComponent(cookie) }
+        : { 'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '' };
 
     return fetch(isCentralPath(path) ? path : companyUrl(path), {
         credentials: 'same-origin',
@@ -20,7 +25,7 @@ export function api(path: string, init: RequestInit = {}): Promise<Response> {
         headers: {
             Accept: 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': csrf,
+            ...csrf,
             ...init.headers,
         },
     });

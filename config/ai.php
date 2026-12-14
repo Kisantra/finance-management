@@ -40,6 +40,10 @@ return [
             'effort' => 'low',
             'max_tokens' => 4096,
         ],
+        'mining-mapping' => [
+            'effort' => 'low',
+            'max_tokens' => 4096,
+        ],
         // Membaca foto/PDF struk: penglihatan, jawaban pendek.
         'baca-struk' => [
             'model' => env('AI_BACA_STRUK_MODEL', env('AI_MODEL', 'claude-opus-5-5')),

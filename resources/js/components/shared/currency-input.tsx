@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils';
 interface CurrencyInputProps {
     value?: number | null;
     onChange?: (value: number) => void;
+    /** Jika diberikan, nol tetap tampil sebagai angka dan menghapus semua digit memanggil onClear. */
+    onClear?: () => void;
     label?: string;
     hint?: string;
     error?: string;
@@ -20,8 +22,9 @@ interface CurrencyInputProps {
     id?: string;
 }
 
-/** Nilai → teks isian format Indonesia; pecahan minimal dua desimal seperti uang ("21.670,80", "0,825"); 0/kosong = "". */
-function formatValue(value: number | null | undefined, decimals: number): string {
+/** Nilai → teks isian format Indonesia dengan pecahan minimal dua desimal seperti uang. */
+function formatValue(value: number | null | undefined, decimals: number, keepZero: boolean): string {
+    if (keepZero && value === 0) return '0';
     if (value == null || value <= 0) {
         return '';
     }
@@ -35,10 +38,11 @@ function formatValue(value: number | null | undefined, decimals: number): string
  * Teks yang sedang diketik → {tampilan, angka}. Titik diabaikan (pemisah ribuan); dengan `decimals` > 0 koma
  * pertama = desimal dan dipertahankan selama mengetik ("44.116," tetap tampil) agar sen bisa diketik.
  */
-function parseTyped(raw: string, decimals: number): { display: string; numeric: number } {
+function parseTyped(raw: string, decimals: number, keepZero: boolean): { display: string; numeric: number } {
     if (decimals === 0) {
-        const numeric = parseInt(raw.replace(/[^0-9]/g, ''), 10) || 0;
-        return { display: numeric > 0 ? numeric.toLocaleString('id-ID') : '', numeric };
+        const digits = raw.replace(/[^0-9]/g, '');
+        const numeric = parseInt(digits, 10) || 0;
+        return { display: numeric > 0 || (keepZero && digits !== '') ? numeric.toLocaleString('id-ID') : '', numeric };
     }
 
     const [whole, ...rest] = raw.replace(/[^0-9,]/g, '').split(',');
@@ -53,6 +57,7 @@ function parseTyped(raw: string, decimals: number): { display: string; numeric: 
 export function CurrencyInput({
     value,
     onChange,
+    onClear,
     label,
     hint,
     error,
@@ -66,23 +71,28 @@ export function CurrencyInput({
     const generatedId = React.useId();
     const inputId = id ?? generatedId;
 
-    const [displayValue, setDisplayValue] = React.useState<string>(() => formatValue(value, decimals));
+    const keepZero = onClear !== undefined;
+    const [displayValue, setDisplayValue] = React.useState<string>(() => formatValue(value, decimals, keepZero));
 
     // Nilai dari luar yang berbeda dengan yang sedang diketik menggantikan tampilan; ketikan setengah jadi
     // ("44.116,") dibiarkan selama angkanya sama.
     React.useEffect(() => {
-        setDisplayValue((current) => (parseTyped(current, decimals).numeric === (value ?? 0) ? current : formatValue(value, decimals)));
-    }, [value, decimals]);
+        setDisplayValue((current) => {
+            if (keepZero && (current === '') !== (value == null)) return formatValue(value, decimals, keepZero);
+            return parseTyped(current, decimals, keepZero).numeric === (value ?? 0) ? current : formatValue(value, decimals, keepZero);
+        });
+    }, [value, decimals, keepZero]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { display, numeric } = parseTyped(e.target.value, decimals);
+        const { display, numeric } = parseTyped(e.target.value, decimals, keepZero);
 
         setDisplayValue(display);
-        onChange?.(numeric);
+        if (onClear && display === '') onClear();
+        else onChange?.(numeric);
     };
 
     const handleBlur = () => {
-        setDisplayValue(formatValue(parseTyped(displayValue, decimals).numeric, decimals));
+        if (displayValue !== '') setDisplayValue(formatValue(parseTyped(displayValue, decimals, keepZero).numeric, decimals, keepZero));
     };
 
     return (

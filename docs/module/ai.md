@@ -69,6 +69,14 @@ tanpa kuota (kuota diperiksa saat permintaan dikirim, agar prop tidak menjalanka
 Isi permintaan dan jawaban **tidak** disimpan. Harga di `config/ai.php` harus diperbarui bila harga resmi berubah
 (model tak terdaftar dihitung dengan harga Opus 5.5).
 
+## Usulan kategori laporan pertambangan
+
+`POST /c/{company}/reports/mining/suggestions` menerima tahun, triwulan, dan token draf terbaru. Rute memeriksa izin [laporan dan bukti transaksi](mining.md#usulan-ai), sakelar, kuota, dan batas 10 permintaan per menit. Kode biaya di `ai_requests` adalah `mining-mapping`. Tidak ada migrasi atau izin baru.
+
+`MiningSuggestions` memakai filter mutasi dari `MiningSources`. Fungsi jendela SQL menghitung mutasi bersih dan memilih tiga bukti terbaru per kategori dalam satu pembacaan. Keterangan dan nominal bukti hanya dikembalikan ke pengguna yang berizin. `MiningAdvisor` mengambil istilah baku dari label serta cuplikan transaksi secara lokal. Permintaan ke model memuat nomor urut sementara, jenis, grup laba rugi, jumlah transaksi per arah, istilah baku dan pilihan pos. ID asli, nama kategori lengkap, uraian mentah, rekening, tanggal, dan nominal tidak dikirim.
+
+Satu permintaan mencakup maksimal 40 kandidat. Kategori tanpa petunjuk yang memadai, pendanaan, transfer, atau arah kas yang bertentangan tidak diusulkan. Bila tidak ada kandidat, layanan melewati panggilan model. Hasil diperiksa terhadap pilihan yang sesuai per kategori. Alias ganda, pos asing dan keyakinan tinggi untuk tujuan ambigu ditolak. Keyakinan merupakan penilaian model, bukan probabilitas terukur. Kategori tersisa dapat ditangani lewat pemetaan manual. Persetujuan mengisi pemetaan lokal dan tetap memerlukan penyimpanan melalui alur laporan yang sama.
+
 ## Baca struk/nota (Fase 1)
 
 Mengisi formulir pengeluaran dari foto/PDF struk, nota, faktur, kuitansi, atau bukti transfer. Dipakai di

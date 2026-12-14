@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,24 +15,29 @@ use Spatie\Permission\PermissionRegistrar;
 
 class PermissionController extends Controller
 {
+    private function visiblePermissions(): Builder
+    {
+        return Permission::query()->when(! tenant()?->hasModule('mining'),
+            fn ($query) => $query->where('name', 'not like', '% mining reports'));
+    }
+
     public function index(Request $request): Response
     {
         abort_unless(auth()->user()->can('view permissions'), 403);
 
-        $roles = Role::with('permissions')
-            ->withCount(['users', 'permissions'])
+        $permissions = $this->visiblePermissions()->orderBy('name')->get();
+        $roles = Role::with(['permissions' => fn ($query) => $query->whereIn('permissions.id', $permissions->modelKeys())])
+            ->withCount('users')
             ->orderBy('name')
             ->get()
             ->map(fn (Role $role) => [
                 'id' => $role->id,
                 'name' => $role->name,
                 'icon' => $role->icon ?? 'shield-check',
-                'permissions_count' => $role->permissions_count,
+                'permissions_count' => $role->permissions->count(),
                 'users_count' => $role->users_count,
                 'permission_ids' => $role->permissions->pluck('id')->toArray(),
             ]);
-
-        $permissions = Permission::orderBy('name')->get();
 
         $groupedPermissions = $permissions
             ->groupBy(function (Permission $p) {
@@ -70,7 +76,7 @@ class PermissionController extends Controller
         if ($ditolak = $this->tolakJikaAdmin($role)) {
             return $ditolak;
         }
-        $permission = Permission::findOrFail($validated['permission_id']);
+        $permission = $this->visiblePermissions()->findOrFail($validated['permission_id']);
 
         if ($role->permissions->contains('id', $permission->id)) {
             $role->revokePermissionTo($permission);
@@ -98,8 +104,7 @@ class PermissionController extends Controller
             return $ditolak;
         }
 
-        $modulePermissions = Permission::where('name', 'like', "% {$validated['module']}")
-            ->orWhere('name', 'like', "% {$validated['module']} %")
+        $modulePermissions = $this->visiblePermissions()
             ->get()
             ->filter(function (Permission $p) use ($validated) {
                 $parts = explode(' ', $p->name, 2);
@@ -137,11 +142,9 @@ class PermissionController extends Controller
             return $ditolak;
         }
 
-        if ($validated['action'] === 'grant') {
-            $role->syncPermissions(Permission::all());
-        } else {
-            $role->syncPermissions([]);
-        }
+        $visible = $this->visiblePermissions()->get();
+        $kept = $role->permissions->diff($visible);
+        $role->syncPermissions($validated['action'] === 'grant' ? $kept->merge($visible) : $kept);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
@@ -163,6 +166,7 @@ class PermissionController extends Controller
     public function destroy(Permission $permission): RedirectResponse
     {
         abort_unless(auth()->user()->can('manage permissions'), 403);
+        abort_unless($this->visiblePermissions()->whereKey($permission->getKey())->exists(), 404);
 
         try {
             DB::transaction(function () use ($permission) {

@@ -69,6 +69,7 @@ class HandleInertiaRequests extends Middleware
             // Tombol AI di halaman (mis. Baca struk) hanya tampil bila AI aktif untuk pengguna ini di
             // perusahaan aktif. Pemeriksaan ringan tanpa kuota; kuota diperiksa saat AI dipanggil.
             'aiAktif' => fn () => tenant() !== null && AiGateway::aktifUntuk($user),
+            'miningEnabled' => fn () => tenant()?->hasModule('mining') ?? false,
             'locale' => app()->getLocale(),
             'timezone' => config('app.timezone'),
             'flash' => [

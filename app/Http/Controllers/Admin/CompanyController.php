@@ -36,6 +36,7 @@ class CompanyController extends Controller
 
         $peran = $this->peranAnggota($daftar->map(fn (Company $company) => (string) $company->getTenantKey())->all());
         $saya = $request->user()->id;
+        $operator = in_array($saya, config('modules.operators'), true);
 
         $companies = $daftar->map(fn (Company $company) => [
             'slug' => $company->getTenantKey(),
@@ -51,6 +52,7 @@ class CompanyController extends Controller
             'created_at' => $company->created_at?->format('Y-m-d'),
             'is_current' => tenant()?->getTenantKey() === $company->getTenantKey(),
             'is_member' => $company->members->contains('id', $saya),
+            'mining' => $operator ? $company->hasModule('mining') : null,
         ]);
 
         return Inertia::render('admin/companies/index', [
@@ -213,6 +215,17 @@ class CompanyController extends Controller
         }
 
         return back()->with('success', __('Perusahaan :nama dihapus permanen. Cadangan database tersimpan di :folder.', ['nama' => $targetCompany->name, 'folder' => $lifecycle->relatif($folder)]));
+    }
+
+    public function mining(Request $request, Company $targetCompany): RedirectResponse
+    {
+        abort_unless(in_array($request->user()->getKey(), config('modules.operators'), true), 403);
+        abort_unless($targetCompany->isActive() && $request->user()->organization_id !== null
+            && $targetCompany->organization_id === $request->user()->organization_id, 403);
+        $request->validate(['enabled' => 'required|boolean']);
+        $targetCompany->setModule('mining', $request->boolean('enabled'));
+
+        return back()->with('success', __('Akses laporan pertambangan diperbarui.'));
     }
 
     /** Satu organisasi dengan pengguna, dan bukan perusahaan yang sedang dibuka (di URL). */

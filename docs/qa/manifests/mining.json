@@ -1,0 +1,314 @@
+{
+  "module": "mining",
+  "title": "Laporan Pertambangan",
+  "date": "14 Desember 2026",
+  "environment": "Chrome melalui Playwright, MySQL lokal terisolasi, dua perusahaan contoh. Desktop 1366 × 900 dan simulasi ponsel 390 × 844.",
+  "scope": "Matriks 20a hingga 20f, TW I hingga III tahun 2026, persetujuan, isolasi data, serta unduhan Excel.",
+  "summary": [
+    "Pengujian memakai data contoh. Aktivasi, izin, pengisian, revisi, dan ekspor diuji melalui aplikasi.",
+    "Revisi final TW II dibandingkan dengan unduhan yang dihitung ulang secara terpisah di Microsoft Excel 16 dan LibreOffice Calc."
+  ],
+  "bugs": [
+    {
+      "id": "BUG-01",
+      "title": "Nol yang diketik dianggap kosong",
+      "sifat": "Kesalahan isian nominal",
+      "cases": "C03",
+      "gejala": "Mengetik 0 lalu menerapkan perubahan mempertahankan kas otomatis Rp27 juta.",
+      "sebab": "Input Rupiah dan dialog menyamakan nol dengan isian yang dihapus.",
+      "cakupan": "Sel nominal manual pada enam matriks. Tombol Isi nol sudah berfungsi.",
+      "perbaikan": "Dialog membedakan ketikan nol dan penghapusan. Sebelas pemeriksaan komponen mencakup nominal bulat, desimal, nol, dan pengosongan."
+    }
+  ],
+  "notes": [
+    {
+      "id": "QA-01",
+      "title": "Pemeriksaan angka",
+      "body": "Pemeriksaan sel menggunakan data revisi yang disimpan server. Hitung ulang juga mencakup rumus antarlembar. Nilai kosong dibedakan dari angka nol."
+    },
+    {
+      "id": "QA-02",
+      "title": "Bentuk lembar HPP",
+      "body": "Gabungan vertikal pada D15:J17 dipisahkan agar depresiasi, amortisasi, dan subtotal tampil terpisah."
+    }
+  ],
+  "tooling_problems": [
+    "A04 sempat berhenti karena skrip pengujian gagal membuka halaman kedua. Pengujian diulang dengan dua sesi browser terpisah.",
+    "Saat uji ulang C03, aset sedang dibangun sehingga halaman masuk sempat gagal dimuat. Setelah proses Vite selesai, pengujian berhasil."
+  ],
+  "honesty": "Tim agen yang mengimplementasikan fitur juga mengujinya. Periksa pemetaan akun dan tanda penyesuaian dengan penanggung jawab keuangan sebelum pemakaian riil. Pengujian ponsel menggunakan emulasi Chrome.",
+  "shots_per_row": 1,
+  "shots_src": "../evidence/mining",
+  "shots_dst": "../evidence/mining",
+  "report_out": "../report/Laporan-QA-Pertambangan.pdf",
+  "evidence_into": "../test-cases/mining.md",
+  "cases": [
+    {
+      "section": "A. Alur laporan"
+    },
+    {
+      "id": "N01",
+      "title": "Buka periode pertama",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Keenam tab tersedia pada draf TW I sebelum penyimpanan pertama.",
+      "steps": [
+        {
+          "img": "N01-1",
+          "cap": "Pilih TW I 2026 sebagai Admin perusahaan pertama. Layar awal memperlihatkan neraca dan lima tab lain."
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Petakan biaya dan isi volume",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Bahan bakar Rp2 juta menghasilkan rugi Rp2 juta dan kas akhir Rp10 juta.",
+      "steps": [
+        {
+          "img": "N02-1",
+          "cap": "Petakan Solar Produksi ke biaya bahan bakar di 20c."
+        },
+        {
+          "img": "N02-2",
+          "cap": "Masukkan produksi 125,125 m³ dan penjualan nol setelah mengisi modal disetor Rp12 juta. Perubahan masih menunggu penyimpanan."
+        },
+        {
+          "img": "N02-3",
+          "cap": "Simpan draf. Biaya bahan bakar Rp2 juta terlihat pada revisi 1."
+        },
+        {
+          "img": "N02-4",
+          "cap": "Arus kas menampilkan rugi bersih dengan tanda negatif."
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "title": "Tinjau dan tetapkan final",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Admin dapat menetapkan final dan mengunduh TW I revisi 1.",
+      "steps": [
+        {
+          "img": "N03-1",
+          "cap": "Buka penerimaan negara pada draf tersimpan setelah menambahkan catatan investasi."
+        },
+        {
+          "img": "N03-2",
+          "cap": "Ajukan peninjauan. Admin bisa membuka kembali draf atau menetapkan final."
+        },
+        {
+          "img": "N03-3",
+          "cap": "Tetapkan final. Tombol pembuatan revisi menggantikan aksi penyuntingan."
+        }
+      ]
+    },
+    {
+      "id": "N04",
+      "title": "Buka riwayat revisi",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Revisi 2 berbentuk draf, revisi 1 tetap final.",
+      "steps": [
+        {
+          "img": "N04-1",
+          "cap": "Buat revisi baru dan buka riwayat untuk melihat kedua revisi."
+        },
+        {
+          "img": "N04-2",
+          "cap": "Buka revisi 1. Tersedia pilihan kembali ke revisi terbaru."
+        }
+      ]
+    },
+    {
+      "id": "N05",
+      "title": "Pisahkan dua perusahaan",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Perusahaan kedua memiliki riwayat kosong. Menonaktifkannya mempertahankan sakelar perusahaan pertama.",
+      "steps": [
+        {
+          "img": "N05-1",
+          "cap": "Buka pengaturan perusahaan sebagai operator. Hanya perusahaan pertama yang aktif untuk modul ini."
+        },
+        {
+          "img": "N05-2",
+          "cap": "Aktifkan laporan untuk perusahaan kedua."
+        },
+        {
+          "img": "N05-3",
+          "cap": "Periksa riwayat untuk periode yang sudah disimpan di perusahaan pertama. Riwayat perusahaan kedua kosong."
+        },
+        {
+          "img": "N05-4",
+          "cap": "Matikan kembali modul di perusahaan kedua."
+        }
+      ]
+    },
+    {
+      "id": "N06",
+      "title": "Baca panduan",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Panduan modul dapat dibuka dari browser.",
+      "steps": [
+        {
+          "img": "N06-1",
+          "cap": "Buka panduan Laporan Pertambangan dan periksa penjelasan menurut peran."
+        }
+      ]
+    },
+    {
+      "id": "N07",
+      "title": "Sinkronkan dan ekspor TW II",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Excel dan LibreOffice menghitung ulang 276 sel tanpa selisih. Sebanyak 286 sel periode mendatang kosong.",
+      "steps": [
+        {
+          "img": "N07-1",
+          "cap": "Sinkronkan data setelah memasukkan transaksi contoh. Kas naik menjadi Rp27 juta."
+        },
+        {
+          "img": "N07-2",
+          "cap": "Isi penjualan 250 m³ dengan harga Rp100.000 per m³, investasi, pajak, dan perubahan aset tetap. Simpan draf dan periksa laba kumulatif."
+        },
+        {
+          "img": "N07-3",
+          "cap": "Tetapkan final lalu unduh TW II revisi 1. Kas Rp27 juta, pendapatan Rp25 juta, dan laba kumulatif Rp19 juta."
+        }
+      ]
+    },
+    {
+      "section": "B. Validasi dan pembatasan akses"
+    },
+    {
+      "id": "A01",
+      "title": "Periksa draf belum lengkap",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Dialog memuat tiga temuan sebelum pengisian.",
+      "steps": [
+        {
+          "img": "A01-1",
+          "cap": "Buka temuan validasi dari draf TW I yang belum diisi."
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Akses langsung saat nonaktif",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Permintaan halaman dan unduhan langsung sama-sama mengembalikan HTTP 404.",
+      "steps": [
+        {
+          "img": "A02-1",
+          "cap": "Buka URL laporan perusahaan kedua ketika modulnya nonaktif. Aplikasi menampilkan halaman tidak ditemukan."
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Uji batas kewenangan",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Staf mendapat HTTP 403. Manajer dapat mengembalikan laporan ke draf dan tidak melihat aksi finalisasi.",
+      "steps": [
+        {
+          "img": "A03-1",
+          "cap": "Masuk sebagai staf dan buka laporan langsung. Akses ditolak."
+        },
+        {
+          "img": "A03-2",
+          "cap": "Sebagai Finance manager, ajukan TW II untuk peninjauan. Hanya aksi buka kembali yang tersedia untuk mengubah status."
+        },
+        {
+          "img": "A03-3",
+          "cap": "Kembalikan ke draf agar data dapat disunting lagi."
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Tolak penimpaan draf lama",
+      "attempts": "tp",
+      "verdict": "Lulus",
+      "note": "Setelah perangkat uji diperbaiki, kedua percobaan menimpa Rp20.000 dengan Rp30.000 ditolak.",
+      "steps": [
+        {
+          "img": "A04-1",
+          "cap": "Simpan uang jaminan Rp20.000 dari sesi kedua. Coba simpan Rp30.000 dari sesi lama. Peringatan perubahan muncul."
+        },
+        {
+          "img": "A04-3",
+          "cap": "Muat ulang setelah dua kali mencoba menyimpan. Uang jaminan tetap Rp20.000."
+        }
+      ]
+    },
+    {
+      "section": "C. Tampilan dan bahasa"
+    },
+    {
+      "id": "C01",
+      "title": "Uji layar sempit dan desimal",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Lebar halaman 390 piksel. Input empat desimal ditolak.",
+      "steps": [
+        {
+          "img": "C01-1",
+          "cap": "Buka TW II dalam simulasi layar ponsel selebar 390 piksel. Kontrol periode dan penyimpanan tersusun vertikal."
+        },
+        {
+          "img": "C01-2",
+          "cap": "Isi produksi dengan 2,5754. Pesan validasi meminta maksimal tiga angka desimal."
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Ganti bahasa laporan",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Ketiga bahasa menampilkan angka dan revisi yang sama.",
+      "steps": [
+        {
+          "img": "C02-1",
+          "cap": "Pilih bahasa Inggris dan periksa tab serta ringkasan TW II."
+        },
+        {
+          "img": "C02-2",
+          "cap": "Ganti bahasa ke Mandarin. Judul, tab, dan baris neraca mengikuti bahasa."
+        },
+        {
+          "img": "C02-3",
+          "cap": "Kembali ke bahasa Indonesia. Laporan tetap final dengan angka yang sama."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Bedakan nol dan kosong",
+      "attempts": "ftp",
+      "verdict": "Lulus setelah perbaikan",
+      "note": "Setelah perbaikan, angka nol tersimpan. Menghapusnya mengembalikan saldo otomatis Rp27 juta.",
+      "steps": [
+        {
+          "img": "C03-1",
+          "cap": "Pada draf TW III, ketik 0 untuk mengganti kas otomatis Rp27 juta. Nol tetap terlihat setelah fokus berpindah."
+        },
+        {
+          "img": "C03-2",
+          "cap": "Terapkan, simpan dan muat ulang. Sel kas TW III tetap bernilai nol."
+        },
+        {
+          "img": "C03-3",
+          "cap": "Hapus isian manual, simpan, dan muat ulang. Kas kembali ke Rp27 juta."
+        }
+      ]
+    }
+  ]
+}

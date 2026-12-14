@@ -54,6 +54,7 @@ interface NavItem {
     /** Array = item aktif bila URL cocok dengan salah satu prefix. */
     matchPrefix: string | string[];
     badgeKey?: BadgeKey;
+    requiresMining?: boolean;
 }
 
 interface NavGroup {
@@ -143,6 +144,7 @@ const NAV: NavGroup[] = [
         icon: <BarChart3 className={ICON} />,
         items: [
             { label: tk('Laba Rugi', 'menu'), href: '/reports/profit-loss', permission: 'view profit-loss', matchPrefix: '/reports/profit-loss' },
+            { label: tk('Laporan Pertambangan', 'menu'), href: '/reports/mining', permission: 'view mining reports', matchPrefix: '/reports/mining', requiresMining: true },
         ],
     },
     {
@@ -204,7 +206,7 @@ function RailTooltip({ label, hint }: { label: string; hint?: string }) {
 }
 
 export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, onToggleDark }: SidebarProps) {
-    const { auth, actionCounts } = usePage<SharedProps>().props;
+    const { auth, actionCounts, miningEnabled } = usePage<SharedProps>().props;
     const permissions = auth.permissions;
     const currentUrl = appPath(usePage().url);
 
@@ -217,11 +219,12 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
 
     const groups = React.useMemo(
         () =>
-            NAV.map((g) => ({ ...g, items: g.items.filter((i) => can(i.permission)) })).filter(
-                (g) => (g.href ? can(g.permission) : g.items.length > 0),
-            ),
+            NAV.map((g) => ({
+                ...g,
+                items: g.items.filter((i) => can(i.permission) && (!i.requiresMining || miningEnabled)),
+            })).filter((g) => (g.href ? can(g.permission) : g.items.length > 0)),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [permissions],
+        [permissions, miningEnabled],
     );
 
     const activeGroupKey = React.useMemo(() => {

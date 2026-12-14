@@ -6,6 +6,7 @@
 *.md diff=markdown
 *.php diff=php
 docs/pr/**/*.pdf binary
+docs/qa/report/*.pdf binary
 
 CHANGELOG.md export-ignore
 README.md export-ignore

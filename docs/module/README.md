@@ -24,6 +24,7 @@
 | [loans.md](loans.md) | Utang perusahaan + pembayaran pokok/bunga | `/loans` |
 | [receivables.md](receivables.md) | Piutang (debtor polimorfik User/Client) | `/receivables` |
 | [profit-loss.md](profit-loss.md) | Laporan Laba Rugi (basis kas, pl_group) | `/reports/profit-loss` |
+| [mining.md](mining.md) | Matriks 20a–20f per triwulan, pemetaan kategori, validasi, revisi, dan ekspor Excel | `/reports/mining` |
 | [dashboard.md](dashboard.md) | Dashboard & redirect fallback permission; Semua perusahaan (ringkasan lintas perusahaan untuk anggota ≥ 2 perusahaan) | `/dashboard`, `/grup` |
 | [notifications.md](notifications.md) | Notifikasi in-app (bell + drawer) | `/notifications` |
 | [feedbacks.md](feedbacks.md) | Feedback/bug report internal; laporan Bug diteruskan ke Watchpost | `/feedbacks` |
@@ -67,6 +68,10 @@ buku besar — lihat [cash-flow.md](cash-flow.md) › Jurnal tampilan.
 Laporan Laba Rugi membaca `payments` (pendapatan) + `bank_transactions` yang kategorinya
 punya `pl_group` (revenue/other_income/cogs/opex/other_expense/tax) — lihat
 [profit-loss.md](profit-loss.md) dan dokumen kebijakan `docs/design/laba-rugi.md`.
+
+Laporan Pertambangan mengambil saldo Kas & Bank, menempatkan transaksi kategori yang dipetakan
+ke Matriks 20a–20f, dan menyimpan setiap revisi laporan di perusahaan. Lihat
+[mining.md](mining.md) untuk sumber data, aturan isian, dan aktivasi modul.
 
 ## Konvensi Lintas Modul
 

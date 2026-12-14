@@ -212,6 +212,10 @@ export const guide: ModuleGuide = {
     ],
     warnings: [
         {
+            title: 'Izin laporan pertambangan mengikuti perusahaan aktif',
+            body: 'Jika izin ini belum terlihat, minta operator memeriksa aktivasi modul di menu Perusahaan. Perubahan izin massal hanya berlaku pada izin yang terlihat.',
+        },
+        {
             title: 'Menghapus pengguna ikut menghapus datanya',
             body: 'Reimbursement, pengajuan dana, masukan, dan notifikasinya hilang permanen. Untuk karyawan yang keluar, nonaktifkan dan ganti kata sandinya.',
         },

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { AppLayout } from '@/layouts/app-layout';
 import { companyUrl } from '@/lib/company';
 import { t, tk, Trans } from '@/i18n';
@@ -24,6 +25,7 @@ interface Member {
 }
 
 interface CompanyRow {
+    mining: boolean | null;
     slug: string;
     name: string;
     abbreviation: string;
@@ -223,6 +225,7 @@ function CompanyCard({ company, retrying, busy, onRetry, onActivate, onDeactivat
     const [showMembers, setShowMembers] = React.useState(false);
     const status = STATUS[company.status];
     const titleId = `perusahaan-${company.slug}`;
+    const [changingModule, setChangingModule] = React.useState(false);
     const listId = `anggota-${company.slug}`;
     const faces = company.members.slice(0, 5);
     const more = company.members_count - faces.length;
@@ -291,6 +294,25 @@ function CompanyCard({ company, retrying, busy, onRetry, onActivate, onDeactivat
                     </DropdownMenu>
                 )}
             </div>
+
+            {company.status === 'active' && company.mining != null && (
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-ob-inner p-4">
+                    <span className="text-sm font-medium text-ob-ink">{t('Laporan Pertambangan')}</span>
+                    <Switch
+                        aria-label={t('Laporan pertambangan untuk {{name}}', { name: company.name })}
+                        checked={company.mining}
+                        disabled={changingModule}
+                        onCheckedChange={(enabled) => {
+                            setChangingModule(true);
+                            router.post(companyUrl(`/admin/companies/${company.slug}/mining`), { enabled }, {
+                                preserveScroll: true,
+                                onError: toastErrors,
+                                onFinish: () => setChangingModule(false),
+                            });
+                        }}
+                    />
+                </div>
+            )}
 
             {busy && company.status === 'inactive' && (
                 <p role="status" className="flex items-center gap-2 rounded-2xl bg-ob-inner p-4 text-[13px] text-ob-ink-2">

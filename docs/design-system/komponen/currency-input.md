@@ -21,8 +21,9 @@ Menggantikan: `<Input type="number">` atau `Input` biasa untuk nominal.
 
 | Prop | Tipe | Bawaan | Arti |
 |------|------|--------|------|
-| `value` | `number \| null` | - | Nilai angka; `null`, `undefined`, atau `<= 0` tampil kosong. |
-| `onChange` | `(value: number) => void` | - | Dipanggil tiap ketikan dengan angka hasil parse (`0` bila kosong). |
+| `value` | `number \| null` | - | Nilai angka. Nilai negatif, `null`, dan `undefined` tampil kosong. Nol ditampilkan jika `onClear` diberikan. |
+| `onChange` | `(value: number) => void` | - | Menerima angka hasil ketikan. Jika `onClear` tidak diberikan, isian kosong menghasilkan `0`. |
+| `onClear` | `() => void` | - | Jika diberikan, nol tetap tampil dan diteruskan ke `onChange`. Menghapus semua digit memanggil `onClear` agar kolom bisa kembali ke `null`. |
 | `label` | `string` | - | Label di atas input, terhubung lewat `htmlFor`. |
 | `hint` | `string` | - | Petunjuk di bawah input; disembunyikan saat ada `error`. |
 | `error` | `string` | - | Pesan galat merah; tepi input dan prefiks memakai `ob-late`. |
@@ -63,7 +64,7 @@ Minimal:
 - `decimals > 0`: koma pertama = desimal dan dipertahankan selama mengetik (`44.116,` tetap tampil); `inputMode="decimal"`. Pecahan tampil minimal 2 desimal saat selesai (mis. `21.670,8` menjadi `21.670,80`; dengan `decimals={4}`, `0,825` tetap `0,825`) dan paling banyak `decimals`.
 - Saat blur, teks dirapikan ke format penuh.
 - `error` / `hint` / `disabled`: lihat props.
-- Kosong: nilai `0` ditampilkan sebagai teks kosong (placeholder terlihat).
+- Tanpa `onClear`, nilai `0` ditampilkan sebagai teks kosong (placeholder terlihat).
 
 ## Catatan
 
@@ -72,4 +73,4 @@ Minimal:
 - Cincin fokus dipasang di pembungkus agar melingkari prefiks + input. Kelas `rounded-l-xl` pada prefiks dipakai `FIELD`/`FIELD_SM` di `pages/invoices/components/ob.tsx` untuk menyasarnya; jangan diganti.
 - Aksesibilitas: label terhubung ke input lewat `id`; tanpa `label`, beri konteks lain (mis. judul kolom) karena komponen tidak menerima `aria-label`.
 - Multi bahasa: komponen tidak punya teks tetap; `label`, `hint`, `error`, `placeholder` dari pemanggil harus lewat `t()`. Format angka selalu `id-ID` di semua bahasa.
-- Nilai negatif tidak didukung (`<= 0` tampil kosong).
+- Nilai negatif tidak didukung.

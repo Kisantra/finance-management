@@ -1,0 +1,235 @@
+{
+  "module": "mining-ux-review",
+  "title": "Penyempurnaan Laporan Pertambangan",
+  "date": "15 Desember 2026",
+  "environment": "Windows, Chrome 158.0.8127.108 melalui Playwright, data sintetis QC, build qcmt14v7. Ponsel memakai emulasi Chrome pada 390 × 844 dan 320 × 740.",
+  "scope": "Verifikasi independen lewat Chrome atas tampilan dan navigasi laporan. Contoh Neraca Triwulan II 2026, draf revisi 2. Uji baca saja melalui loopback dan Tailscale.",
+  "shots_src": "../evidence/mining-ux-review",
+  "shots_dst": "../evidence/mining-ux-review",
+  "evidence_into": "../test-cases/mining-ux-review.md",
+  "report_out": "../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf",
+  "shots_per_row": 1,
+  "summary": [
+    "Tampilan awal menonjolkan satu tindakan utama dan menempatkan status serta kelengkapan di dekatnya. Neraca tidak lagi memakai ikon sumber di setiap sel.",
+    "Dari Sumber data pada ponsel, alamat D9 memulihkan kelompok dan kolom yang tersembunyi, lalu menerima fokus.",
+    "Login dan muat ulang via Tailscale berhasil dengan aset build yang sama seperti lingkungan lokal. Konsol dan jaringan bersih untuk alur visual yang dijalankan."
+  ],
+  "bugs": [
+    {
+      "id": "UX-01",
+      "title": "Tombol Masukan menutupi nilai tabel",
+      "sifat": "Visibilitas angka penting",
+      "cases": "A03",
+      "gejala": "Di ujung gulir desktop, tombol menutupi total Neraca 31.000.000 atau persentase Laba Bersih 19,49%. Pada ponsel, beberapa angka tertutup di posisi awal Laba Rugi.",
+      "sebab": "Pemicu tetap di sudut kanan bawah, di depan tabel yang juga menempatkan angka di tepi kanan.",
+      "cakupan": "Neraca dan Laba Rugi pada empat ukuran. Dasbor diperiksa sebagai regresi tombol bersama.",
+      "perbaikan": "Masukan pada laporan dipindahkan ke Opsi laporan. Formulir yang sama terbuka dan fokus kembali ke pemicu setelah ditutup."
+    },
+    {
+      "id": "UX-02",
+      "title": "Pesan kesiapan ambigu saat banyak isian kosong",
+      "sifat": "Kejelasan instruksi",
+      "cases": "N01",
+      "gejala": "Pesan siap diajukan tampil dengan 5/79 isian Neraca terisi.",
+      "sebab": "Pesan merangkum status draf dan validasi dengan kata siap, sedangkan kelengkapan memiliki hitungan sendiri.",
+      "cakupan": "Draf tersimpan tanpa temuan validasi.",
+      "perbaikan": "Pesan sekarang berbunyi “Periksa kelengkapan isian sebelum mengajukan.”"
+    }
+  ],
+  "cases": [
+    {
+      "section": "A. Kondisi Normal"
+    },
+    {
+      "id": "N01",
+      "title": "Aksi utama dan status draf",
+      "attempts": "fp",
+      "note": "Awalnya teks menyatakan siap diajukan ketika Neraca menunjukkan 5/79. Setelah perbaikan, teks menjadi “Periksa kelengkapan isian sebelum mengajukan.” Tombol utama tetap Ajukan peninjauan. Sel menampilkan angka atau tanda kosong.",
+      "steps": [
+        {
+          "img": "N01-0",
+          "cap": "Pada pratinjau awal, pesan kesiapan muncul saat Neraca menampilkan 5/79 isian terisi."
+        },
+        {
+          "img": "N01-1",
+          "cap": "Desktop final menempatkan tindakan Ajukan peninjauan dan status bersama periode. Hitungan isian ada pada tab."
+        },
+        {
+          "img": "N01-2",
+          "cap": "Ponsel final menampilkan satu tindakan utama dan langsung membuka kolom Triwulan II."
+        }
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "id": "N02",
+      "title": "Navigasi tab dan kepala tabel tetap",
+      "attempts": "p",
+      "note": "Laba Rugi, Penerimaan Negara, lalu Neraca aktif dan terfokus secara berurutan. Setelah gulir 185 piksel, posisi judul berbeda kurang dari 2 piksel dari ujung atas tabel.",
+      "steps": [
+        {
+          "img": "N02-1",
+          "cap": "Panah kanan memilih dan memfokuskan Laba Rugi."
+        },
+        {
+          "img": "N02-2",
+          "cap": "End memilih dan memfokuskan Penerimaan Negara."
+        },
+        {
+          "img": "N02-3",
+          "cap": "Home kembali ke Neraca. Kepala kolom tetap berada di atas rincian setelah digulir."
+        }
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "id": "N03",
+      "title": "Pemilih kolom dan Ringkasan di ponsel",
+      "attempts": "p",
+      "note": "Gulir horizontal hanya terjadi di tabel dan tab. Uraian tetap di x=17. Ringkasan menampilkan kas Rp 27.000.000 dan Escape mengembalikan fokus ke Ringkasan.",
+      "steps": [
+        {
+          "img": "N03-1",
+          "cap": "Judul Triwulan II tetap terlihat setelah tabel digulir 185 piksel."
+        },
+        {
+          "img": "N03-2",
+          "cap": "Pilih kolom menampilkan Rencana Tahunan sebagai satu-satunya kolom angka."
+        },
+        {
+          "img": "N03-3",
+          "cap": "Semua kolom dapat digeser sementara Uraian tetap di tepi kiri."
+        },
+        {
+          "img": "N03-4",
+          "cap": "Ringkasan menampilkan kas akhir triwulan tanpa mengubah data laporan."
+        }
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "id": "N04",
+      "title": "Login dan muat ulang melalui Tailscale",
+      "attempts": "p",
+      "note": "Kedua sesi kembali dari login ke laporan yang dituju. Muat ulang membalas HTTP 200. Enam tab dan nilai 27.000.000 ditemukan. Konsol dan jaringan bersih pada langkah yang diuji.",
+      "steps": [
+        {
+          "img": "N04-2",
+          "cap": "Setelah autentikasi dan muat ulang melalui Tailscale, desktop menampilkan periode dan angka yang sama."
+        },
+        {
+          "img": "N04-4",
+          "cap": "Setelah autentikasi dan muat ulang melalui Tailscale, ponsel menampilkan periode serta angka yang sama."
+        }
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "section": "B. Kondisi Tidak Normal / Batas"
+    },
+    {
+      "id": "A01",
+      "title": "Batas dan peralihan lebar halaman",
+      "attempts": "p",
+      "note": "Lebar gulir dokumen sama dengan viewport pada semua ukuran. Pada 320 × 740, kepala tabel mulai sekitar y=628 piksel dan rincian memerlukan gulir.",
+      "steps": [
+        {
+          "img": "A01-1",
+          "cap": "Pada 320 × 740, tombol terbungkus di kartu dan hanya Triwulan II ditampilkan."
+        },
+        {
+          "img": "A01-2",
+          "cap": "Pada 768 × 960, tabel memuat tiga kolom nilai tanpa gulir mendatar halaman."
+        },
+        {
+          "img": "A01-3",
+          "cap": "Pada 1024 × 900, sidebar terbuka dan tabel tetap muat."
+        },
+        {
+          "img": "A01-4",
+          "cap": "Pada 1280 × 900, seluruh tab dan kolom Neraca terlihat."
+        }
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "id": "A02",
+      "title": "Tema gelap setelah muat ulang",
+      "attempts": "p",
+      "note": "Kelas tema gelap aktif sebelum dan sesudah muat ulang. Nilai 27.000.000 dan status tetap tampil.",
+      "steps": [
+        {
+          "img": "A02-2",
+          "cap": "Tema gelap dan kolom Triwulan II setelah muat ulang."
+        }
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "id": "A03",
+      "title": "Angka tetap dapat diakses dan formulir Masukan",
+      "attempts": "fp",
+      "note": "Awalnya tombol melayang menutup 31.000.000 dan 19,49% di desktop, serta nilai awal Laba Rugi di ponsel. Setelah perbaikan keduanya terbaca pada posisi yang sama. Dialog dapat ditutup dan fokus kembali ke Opsi laporan. Masukan tetap melayang di dasbor.",
+      "steps": [
+        {
+          "img": "A03-1",
+          "cap": "Pada versi awal 1366 × 768, tombol melayang menutupi total 31.000.000 di akhir gulir Neraca."
+        },
+        {
+          "img": "A03-2",
+          "cap": "Pada versi final 1366 × 768, total 31.000.000 terlihat di ujung Neraca."
+        },
+        {
+          "img": "A03-3",
+          "cap": "Pada posisi akhir yang sama, persentase Laba Bersih 19,49% terlihat."
+        },
+        {
+          "img": "A03-4",
+          "cap": "Pada 390 × 844, Harga Pokok Penjualan Triwulan II 3.000.000 tampak di awal Laba Rugi."
+        },
+        {
+          "img": "A03-5",
+          "cap": "Opsi laporan di ponsel memuat tindakan Kirim Masukan."
+        },
+        {
+          "img": "A03-6",
+          "cap": "Formulir Kirim Masukan dapat dibuka dari layar laporan."
+        },
+        {
+          "img": "A03-7",
+          "cap": "Tombol Masukan tetap tersedia di dasbor perusahaan contoh."
+        }
+      ],
+      "verdict": "Pass"
+    },
+    {
+      "section": "C. Alur Berantai"
+    },
+    {
+      "id": "C01",
+      "title": "Dari daftar isian kosong ke sel tersembunyi",
+      "attempts": "p",
+      "note": "Piutang Usaha tersembunyi pada awal uji. Dialog ditutup, bagian Aset Lancar terbuka dan Rencana Tahunan tampil. Fokus keyboard berada pada sel D9.",
+      "steps": [
+        {
+          "img": "C01-1",
+          "cap": "Aset Lancar terlipat dan tabel sedang menampilkan Triwulan II."
+        },
+        {
+          "img": "C01-2",
+          "cap": "Sumber data mula-mula memperlihatkan ringkasan per kolom."
+        },
+        {
+          "img": "C01-3",
+          "cap": "Hanya isian kosong aktif. Tautan Rencana Tahunan (D9) berada dalam daftar Piutang Usaha."
+        },
+        {
+          "img": "C01-4",
+          "cap": "Aset Lancar terbuka kembali. Garis fokus menunjuk Piutang Usaha di Rencana Tahunan."
+        }
+      ],
+      "verdict": "Pass"
+    }
+  ],
+  "honesty": "Penguji terpisah dari pelaksana. Pemeriksaan ini mencakup pembukaan laporan, fokus, layout dan jaringan browser. Pengiriman Masukan, mutasi laporan, HMR, dan perangkat fisik di luar cakupan."
+}

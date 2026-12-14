@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 interface TabItem {
     value: string;
     label: string;
+    /** Optional second line on underline tabs. */
+    caption?: string;
     icon?: React.ReactNode;
     badge?: number | string;
 }
@@ -122,7 +124,7 @@ function Tabs({ items, value, onChange, className, variant = 'pill', fullWidth =
     // Re-measure whenever any item's label/badge changes (not just the count),
     // since a badge appearing/disappearing changes button widths without
     // changing the container size — so a ResizeObserver alone would miss it.
-    const itemsKey = items.map((i) => `${i.value} ${i.label} ${i.badge ?? ''}`).join('');
+    const itemsKey = items.map((i) => `${i.value} ${i.label} ${i.caption ?? ''} ${i.badge ?? ''}`).join('');
     const { containerRef, btnRefs, indicator } = useTabIndicator(activeIndex, [value, itemsKey]);
 
     const tabProps = (item: TabItem, i: number) => ({
@@ -185,9 +187,13 @@ function Tabs({ items, value, onChange, className, variant = 'pill', fullWidth =
                                 'relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill',
                                 active ? 'text-ob-ink' : 'text-ob-ink-2 hover:text-ob-ink',
                             )}
+                            aria-description={item.caption}
                         >
                             {item.icon && <span className="h-4 w-4 shrink-0">{item.icon}</span>}
-                            <span>{item.label}</span>
+                            <span>
+                                {item.label}
+                                {item.caption && <span aria-hidden="true" className="mt-0.5 block text-xs font-normal text-ob-ink-2">{item.caption}</span>}
+                            </span>
                             {item.badge !== undefined && <Badge active={active} variant="underline">{item.badge}</Badge>}
                         </button>
                     );
