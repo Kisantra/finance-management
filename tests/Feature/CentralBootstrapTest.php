@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -28,7 +29,7 @@ class CentralBootstrapTest extends TestCase
     }
 
     /**
-     * @param  array<string, string>  $tambahan
+     * @param  array<string, string|bool|null>  $tambahan
      */
     private function jalankan(array $tambahan = []): PendingCommand
     {
@@ -56,6 +57,107 @@ class CentralBootstrapTest extends TestCase
         );
     }
 
+    /** @return array<string, array{string}> */
+    public static function lingkunganPengembangan(): array
+    {
+        return [
+            'local' => ['local'],
+            'development' => ['development'],
+            'testing' => ['testing'],
+        ];
+    }
+
+    #[DataProvider('lingkunganPengembangan')]
+    public function test_memakai_kredensial_default_di_lingkungan_pengembangan(string $env): void
+    {
+        $this->app->detectEnvironment(fn () => $env);
+        config(['app.url' => 'http://127.0.0.1:8263']);
+
+        $this->jalankan(['--akun-qc' => true, '--email' => null, '--password' => null])
+            ->doesntExpectOutputToContain('password')
+            ->assertSuccessful();
+
+        $this->app->detectEnvironment(fn () => 'testing');
+        $admin = User::where('email', 'admin@gmail.com')->sole();
+        $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect(route('choose-company', absolute: false));
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_email_kustom_tetap_meminta_sandi(): void
+    {
+        config(['app.url' => 'http://127.0.0.1:8263']);
+
+        $this->jalankan(['--akun-qc' => true, '--password' => null])
+            ->expectsQuestion('Sandi admin pertama', 'SandiKustom2026!')
+            ->assertSuccessful();
+
+        $admin = User::where('email', 'admin@nusantara.test')->sole();
+        $this->assertTrue(Hash::check('SandiKustom2026!', $admin->password));
+    }
+
+    public function test_pengembangan_meminta_kredensial_tanpa_opsi_akun_qc(): void
+    {
+        $this->app->detectEnvironment(fn () => 'development');
+
+        $this->jalankan(['--email' => null, '--password' => null])
+            ->expectsQuestion('Email admin pertama', 'admin@nusantara.test')
+            ->expectsQuestion('Sandi admin pertama', 'SandiPengembangan2026!')
+            ->assertSuccessful();
+
+        $admin = User::sole();
+        $this->assertSame('admin@nusantara.test', $admin->email);
+        $this->assertTrue(Hash::check('SandiPengembangan2026!', $admin->password));
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function lingkunganBukanQcLokal(): array
+    {
+        return [
+            'produksi' => ['production', 'http://127.0.0.1:8263', '127.0.0.1'],
+            'staging' => ['staging', 'http://127.0.0.1:8263', '127.0.0.1'],
+            'url eksternal' => ['development', 'https://staging.example.test', '127.0.0.1'],
+            'db eksternal' => ['development', 'http://127.0.0.1:8263', 'database.example.test'],
+        ];
+    }
+
+    #[DataProvider('lingkunganBukanQcLokal')]
+    public function test_opsi_akun_qc_ditolak_di_luar_lingkungan_qc_lokal(string $env, string $url, string $host): void
+    {
+        $this->app->detectEnvironment(fn () => $env);
+        $centralConnection = config('tenancy.database.central_connection');
+        config([
+            'app.url' => $url,
+            'database.connections.penolakan_qc' => [
+                'driver' => 'mysql',
+                'host' => $host,
+                'database' => 'qcfixture_central',
+            ],
+            'tenancy.database.central_connection' => 'penolakan_qc',
+        ]);
+
+        $this->jalankan(['--akun-qc' => true, '--email' => null, '--password' => null])
+            ->expectsOutput('Opsi --akun-qc memerlukan lingkungan pengembangan, APP_URL loopback, dan koneksi database lokal.')
+            ->assertFailed();
+
+        config(['tenancy.database.central_connection' => $centralConnection]);
+        $this->assertSame(0, User::count());
+    }
+
+    public function test_produksi_meminta_kedua_kredensial(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+
+        $this->jalankan(['--email' => null, '--password' => null])
+            ->expectsQuestion('Email admin pertama', 'admin@nusantara.test')
+            ->expectsQuestion('Sandi admin pertama', 'SandiProduksi2026!')
+            ->assertSuccessful();
+
+        $admin = User::sole();
+        $this->assertSame('admin@nusantara.test', $admin->email);
+        $this->assertTrue(Hash::check('SandiProduksi2026!', $admin->password));
+    }
+
     public function test_tanpa_admin_hanya_membuat_organization_dan_idempoten(): void
     {
         $opsi = ['--organization' => 'Kisantra Group', '--quota' => '3', '--tanpa-admin' => true];
@@ -71,10 +173,13 @@ class CentralBootstrapTest extends TestCase
 
     public function test_menolak_jalan_bila_sudah_ada_user(): void
     {
-        User::factory()->create();
+        $existing = User::factory()->create(['email' => 'admin@gmail.com']);
+        config(['app.url' => 'http://127.0.0.1:8263']);
 
         $this->jalankan()->assertFailed();
+        $this->jalankan(['--akun-qc' => true, '--email' => null, '--password' => null])->assertFailed();
 
+        $this->assertSame($existing->password, $existing->fresh()->password);
         $this->assertNull(User::where('email', 'admin@nusantara.test')->first(),
             'Database yang sudah terisi tidak boleh disentuh — itu jalur adopt-database, bukan bootstrap.');
     }

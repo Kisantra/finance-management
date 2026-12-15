@@ -27,22 +27,40 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-[$slug, $slugA, $slugB] = [$argv[1] ?? null, $argv[2] ?? null, $argv[3] ?? null];
+[$slug, $slugA, $slugB, $emailAdmin] = array_pad(array_slice($argv, 1), 4, null);
 
 if (! $slug || ! $slugA || ! $slugB) {
-    fwrite(STDERR, "Pakai: php docs/qa/isi-kerangka-qc.php <slug> <slugA> <slugB>\n");
+    fwrite(STDERR, "Pakai: php docs/qa/isi-kerangka-qc.php <slug> <slugA> <slugB> [emailAdmin]\n");
     exit(1);
 }
 
 // ------------------------------------------------------------------ PENJAGA -
-$pusat = config('database.connections.mysql.database');
-if (! preg_match('/^qc[a-z0-9]{1,6}_central$/', (string) $pusat)) {
-    fwrite(STDERR, "TOLAK: DB_DATABASE='{$pusat}' bukan database QC. Dihentikan sebelum menulis apa pun.\n");
+$koneksi = (new User)->getConnection();
+if (! preg_match('/^[a-z0-9]{1,6}$/D', $slug)
+    || $slugA !== "qc{$slug}satu"
+    || $slugB !== "qc{$slug}dua"
+    || ! $app->environment("qc{$slug}")
+    || $koneksi->getDatabaseName() !== "qc{$slug}_central"
+    || ! in_array($koneksi->getConfig('host'), ['127.0.0.1', 'localhost', '::1'], true)) {
+    fwrite(STDERR, "TOLAK: slug, lingkungan, dan database loopback QC harus cocok.\n");
     exit(1);
 }
 
-$org = Organization::where('slug', 'grup-qc-'.$slug)->first()
-    ?? Organization::orderBy('id')->firstOrFail();
+$org = Organization::where('slug', 'grup-qc-'.$slug)->firstOrFail();
+$admin = $org->users()->oldest('id')->firstOrFail();
+$emailAdmin ??= $admin->email;
+if ($admin->email !== $emailAdmin) {
+    fwrite(STDERR, "TOLAK: email harus cocok dengan admin pertama dari central:bootstrap.\n");
+    exit(1);
+}
+
+$emailFm = "qc{$slug}-fm@qc.test";
+$emailStaf = "qc{$slug}-staff@qc.test";
+$emailLuar = "qc{$slug}-luar@qc.test";
+if (User::whereKey($admin->id)->whereIn('email', [$emailFm, $emailStaf, $emailLuar])->exists()) {
+    fwrite(STDERR, "TOLAK: email admin berbenturan dengan akun peran lain di database QC.\n");
+    exit(1);
+}
 
 // ------------------------------------------------------- dua perusahaan -----
 $spek = [
@@ -86,16 +104,16 @@ Role::where('name', 'staff')->first()
 setPermissionsTeamId($sebelumnya);
 
 $akun = [
-    ["qc{$slug}-admin@qc.test", 'QC Admin', 'admin', $semua],
-    ["qc{$slug}-fm@qc.test", 'QC Finance Manager', 'finance manager', $semua],
-    ["qc{$slug}-staff@qc.test", 'QC Staff', 'staff', [$slugA]],
+    [$emailAdmin, 'QC Admin', 'admin', $semua],
+    [$emailFm, 'QC Finance Manager', 'finance manager', $semua],
+    [$emailStaf, 'QC Staff', 'staff', [$slugA]],
     // Hanya di perusahaan KEDUA: dipakai menguji akses silang — ia harus
     // ditolak di mana pun yang bukan miliknya.
-    ["qc{$slug}-luar@qc.test", 'QC Orang Luar', 'admin', [$slugB]],
+    [$emailLuar, 'QC Orang Luar', 'admin', [$slugB]],
 ];
 
 foreach ($akun as [$email, $nama, $peran, $perusahaan]) {
-    $u = User::firstOrCreate(
+    $u = $email === $emailAdmin ? $admin : User::firstOrCreate(
         ['email' => $email],
         [
             'name' => $nama,

@@ -6,15 +6,13 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from qc_login import local_qc_url, login_as_qc_admin
+
 
 def check_download(page, url):
-    report = urlsplit(url)
-    if report.hostname not in ("localhost", "127.0.0.1"):
-        raise ValueError("Gunakan server QA lokal")
+    report = local_qc_url(url)
     page.goto(url)
-    page.locator('input[type="email"]').first.fill(os.environ["QC_EMAIL"])
-    page.locator('input[type="password"]').first.fill(os.environ["QC_PASSWORD"])
-    page.locator('button[type="submit"]').first.click()
+    login_as_qc_admin(page)
 
     # Jangan muat ulang setelah login. Itu akan menyamarkan prefix yang hilang
     # saat tautan unduhan pertama kali dirender.

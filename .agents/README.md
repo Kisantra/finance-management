@@ -56,7 +56,7 @@ Untuk setiap fitur atau perbaikan, gunakan [qa-evidence](skills/qa-evidence/SKIL
 
 1. Test case `N##`/`A##`/`C##` dengan kolom Lapisan → `docs/qa/test-cases/<modul>.md`.
 2. Lingkungan terisolasi — **tidak pernah** database produksi/dev bersama:
-   `bash docs/qa/siapkan-lingkungan-qc.sh <slug> <port>` lalu `bash docs/qa/jalankan-qc.sh <slug> <port>` (latar belakang). Akun `qc<slug>-admin|fm|staff|luar@qc.test`, sandi `QcUji#2026`. Bongkar di akhir: `… <slug> <port> --hapus`.
+   `bash docs/qa/siapkan-lingkungan-qc.sh <slug> <port>` lalu `bash docs/qa/jalankan-qc.sh <slug> <port>` (latar belakang). Admin utama lokal memakai `admin@gmail.com` dengan sandi `password`. Daftar akun peran lain dan variabel pengganti ada di [pengarahan QC](../docs/qa/PENGARAHAN-QC.md). Bongkar di akhir dengan `… <slug> <port> --hapus`.
 3. Eksekusi lewat UI sungguhan, satu screenshot per langkah, verifikasi ke database. Di sesi cloud pakai **Playwright** (sudah terpasang: `require('playwright')`, `chromium.launch()`) — viewport 1366×900, `deviceScaleFactor: 2` — sebagai pengganti Chrome DevTools MCP.
 4. Tinjau hasil `contact_sheet.py` sebelum membuat laporan PDF dengan `build_report.py`. Keduanya ada di [skrip QA](skills/qa-evidence/scripts/). Untuk perubahan tampilan, sertakan perbandingan sebelum dan sesudah di `docs/pr/<tanggal>-<topik>/`.
 5. Bila delegasi tersedia dan diizinkan, tugaskan QA kepada subagen yang berbeda dari pembuat kode. Bila penguji dan pembuat sama, ungkapkan dalam laporan.

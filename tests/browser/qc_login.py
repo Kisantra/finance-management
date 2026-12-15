@@ -13,6 +13,10 @@ def local_qc_url(url):
 
 def login_as_qc_admin(page):
     local_qc_url(page.url)
-    page.locator('input[type="email"]').first.fill(os.environ["QC_EMAIL"])
-    page.locator('input[type="password"]').first.fill(os.environ["QC_PASSWORD"])
+    email = os.environ.get("QC_EMAIL")
+    password = os.environ.get("QC_PASSWORD")
+    if bool(email) != bool(password):
+        raise ValueError("Setel QC_EMAIL dan QC_PASSWORD bersama")
+    page.locator('input[type="email"]').first.fill(email or "admin@gmail.com")
+    page.locator('input[type="password"]').first.fill(password or "password")
     page.locator('button[type="submit"]').first.click()

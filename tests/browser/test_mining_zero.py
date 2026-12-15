@@ -2,9 +2,10 @@
 
 import os
 import re
-from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+
+from qc_login import local_qc_url, login_as_qc_admin
 
 
 def check_zero(page):
@@ -34,16 +35,12 @@ def check_zero(page):
 
 if __name__ == "__main__":
     url = os.environ["QC_MINING_DRAFT_URL"]
-    parts = urlsplit(url)
-    if parts.hostname not in ("localhost", "127.0.0.1"):
-        raise ValueError("Gunakan server QA lokal")
+    parts = local_qc_url(url)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome")
         page = browser.new_page()
         page.goto(parts._replace(path="/login", query="", fragment="").geturl())
-        page.locator('input[type="email"]').first.fill(os.environ["QC_EMAIL"])
-        page.locator('input[type="password"]').first.fill(os.environ["QC_PASSWORD"])
-        page.locator('button[type="submit"]').first.click()
+        login_as_qc_admin(page)
         page.wait_for_url(lambda current: "/login" not in current)
         page.goto(url, wait_until="networkidle")
         check_zero(page)

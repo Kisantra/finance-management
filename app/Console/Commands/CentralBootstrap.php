@@ -25,12 +25,15 @@ use Throwable;
  */
 class CentralBootstrap extends Command
 {
+    private const EMAIL_ADMIN_QC = 'admin@gmail.com';
+
     protected $signature = 'central:bootstrap
         {--organization= : Nama organization (mis. "Kisantra Group")}
         {--quota=10 : Kuota jumlah perusahaan untuk organization ini}
         {--name= : Nama lengkap admin pertama}
         {--email= : Email admin pertama}
-        {--password= : Sandi admin pertama (dikosongkan = ditanyakan tersembunyi)}
+        {--password= : Sandi admin pertama}
+        {--akun-qc : Pakai akun contoh untuk instalasi pengembangan lokal yang baru}
         {--company= : Nama perusahaan pertama; kosongkan untuk membuatnya lewat UI nanti}
         {--slug= : Slug perusahaan, dipakai di URL /c/{slug}}
         {--abbreviation= : Singkatan perusahaan untuk nomor invoice, mis. KSN}
@@ -44,6 +47,13 @@ class CentralBootstrap extends Command
             return $this->organizationSaja();
         }
 
+        $pakaiAkunQc = $this->option('akun-qc');
+        if ($pakaiAkunQc && ! $this->lingkunganQcLokal()) {
+            $this->error('Opsi --akun-qc memerlukan lingkungan pengembangan, APP_URL loopback, dan koneksi database lokal.');
+
+            return self::FAILURE;
+        }
+
         if (User::query()->exists()) {
             $this->error('Database pusat sudah berisi user. Perintah ini hanya untuk instalasi baru.');
             $this->line('Untuk memigrasikan deployment lama, pakai central:adopt-database lalu central:import-users.');
@@ -53,8 +63,12 @@ class CentralBootstrap extends Command
 
         $namaOrganization = $this->option('organization') ?: $this->ask('Nama organization');
         $namaAdmin = $this->option('name') ?: $this->ask('Nama lengkap admin pertama');
-        $emailAdmin = $this->option('email') ?: $this->ask('Email admin pertama');
-        $sandi = $this->option('password') ?: $this->secret('Sandi admin pertama');
+        $emailAdmin = $this->option('email')
+            ?: ($pakaiAkunQc ? self::EMAIL_ADMIN_QC : $this->ask('Email admin pertama'));
+        $sandi = $this->option('password')
+            ?: ($pakaiAkunQc && $emailAdmin === self::EMAIL_ADMIN_QC
+                ? 'password'
+                : $this->secret('Sandi admin pertama'));
 
         $pemeriksaan = Validator::make([
             'organization' => $namaOrganization,
@@ -148,6 +162,25 @@ class CentralBootstrap extends Command
         $this->line("Login di /login sebagai {$admin->email}, lalu buka /c/{$company->getTenantKey()}/dashboard");
 
         return self::SUCCESS;
+    }
+
+    private function lingkunganQcLokal(): bool
+    {
+        $loopback = ['localhost', '127.0.0.1', '::1'];
+        $url = parse_url((string) config('app.url'));
+        if (! app()->environment('local', 'development', 'testing')
+            || ! in_array($url['scheme'] ?? null, ['http', 'https'], true)
+            || ! in_array(trim($url['host'] ?? '', '[]'), $loopback, true)) {
+            return false;
+        }
+
+        $koneksi = (new User)->getConnection();
+
+        return match ($koneksi->getDriverName()) {
+            'sqlite' => $koneksi->getDatabaseName() === ':memory:',
+            'mysql', 'mariadb' => in_array($koneksi->getConfig('host'), $loopback, true),
+            default => false,
+        };
     }
 
     /**
