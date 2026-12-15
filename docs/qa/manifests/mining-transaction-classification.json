@@ -1,0 +1,160 @@
+{
+  "module": "mining-transaction-classification",
+  "title": "Klasifikasi transaksi Laporan Pertambangan",
+  "date": "15 Desember 2026",
+  "environment": "Worktree fitur/klasifikasi-transaksi dari 318d6c24. Perusahaan contoh pada SQLite terisolasi untuk laporan. Panduan pada server loopback 8474. Chrome Windows 1280 × 720 dan 1366 × 900 pada skala 2×, serta emulasi 390 × 844.",
+  "scope": "Analisis transaksi, penyimpanan draf, sumber angka, ekspor Excel, serta panduan publik untuk Finance manager dan Admin.",
+  "summary": [
+    "Dua mutasi dalam satu kategori masuk ke pos yang berbeda. SQLite dan enam lembar Excel memuat hasil draf yang sesuai.",
+    "Pemutaran, pemilihan bab, perpindahan peran, dan pemuatan ulang panduan publik berhasil. Pada layar 390 piksel, daftar bab bisa digulir sampai akhir."
+  ],
+  "bugs": [],
+  "tooling_problems": [
+    "Log browser mencatat 12 permintaan berstatus net::ERR_ABORTED selama pengujian navigasi. Semua asersi browser selesai dan tidak ada galat halaman yang tercatat."
+  ],
+  "honesty": "Tangkapan alur laporan berasal dari perekaman panduan dengan data sintetis. Pemutaran publik diperiksa secara independen. Respons penyedia AI langsung dan perangkat ponsel fisik belum diuji.",
+  "shots_per_row": 1,
+  "shots_src": "../evidence/mining-transaction-classification",
+  "shots_dst": "../evidence/mining-transaction-classification",
+  "report_out": "../report/Laporan-QA-Klasifikasi-Transaksi-Pertambangan.pdf",
+  "evidence_into": "../test-cases/mining-transaction-classification.md",
+  "cases": [
+    {
+      "section": "A. Kondisi normal"
+    },
+    {
+      "id": "N01",
+      "title": "Simpan pemetaan transaksi dan isian manual",
+      "steps": [
+        {
+          "img": "N01-1",
+          "cap": "Kelola data memuat Analisis transaksi pada draf Triwulan II 2026."
+        },
+        {
+          "img": "N01-2",
+          "cap": "Dua mutasi contoh tersedia di Analisis transaksi dengan pemilih pos masing-masing."
+        },
+        {
+          "img": "N01-3",
+          "cap": "Biaya Bahan Bakar muncul sebagai tujuan untuk mutasi alat produksi."
+        },
+        {
+          "img": "N01-4",
+          "cap": "Perubahan draf memuat dua pos tujuan sebelum disimpan."
+        },
+        {
+          "img": "N01-5",
+          "cap": "Isian manual Biaya Bahan dan Material menampilkan Rp825.000."
+        },
+        {
+          "img": "N01-6",
+          "cap": "Simpan draf menerapkan perubahan pemetaan dan isian manual dalam satu tindakan."
+        }
+      ],
+      "note": "Browser menerima pengalihan setelah menyimpan. Pembacaan SQLite mengonfirmasi revisi 1 berstatus draf, dua pemetaan per transaksi, isian cF9 Rp825.000, dan tiga mutasi tetap berkategori sama.",
+      "verdict": "Pass",
+      "attempts": "p"
+    },
+    {
+      "id": "N02",
+      "title": "Putar panduan publik untuk dua peran",
+      "steps": [
+        {
+          "img": "N02-1",
+          "cap": "Finance manager dapat memilih bab Analisis transaksi dari panduan publik."
+        },
+        {
+          "img": "N02-2",
+          "cap": "Bab Isi dan simpan draf menyorot tab Harga Pokok Penjualan."
+        },
+        {
+          "img": "N02-3",
+          "cap": "Bab Periksa sumber menyorot tautan alamat sel pada dialog Sumber data."
+        },
+        {
+          "img": "N02-4",
+          "cap": "Daftar bab Admin menandai Peninjauan sebagai bab yang sedang dipilih."
+        }
+      ],
+      "note": "Pemutaran maju dari Periode ke Analisis transaksi. Bab setiap peran sesuai, dan pemuatan ulang kembali ke Pengantar pada tab Finance manager.",
+      "verdict": "Pass",
+      "attempts": "p"
+    },
+    {
+      "id": "N03",
+      "title": "Jangkau bab terakhir pada layar sempit",
+      "steps": [
+        {
+          "img": "N03-1",
+          "cap": "Pada emulasi ponsel, bab Periksa sumber terbuka di jalur Admin."
+        },
+        {
+          "img": "N03-2",
+          "cap": "Unduh Excel dapat dipilih di ujung daftar bab yang bergulir."
+        }
+      ],
+      "note": "Ketiga bab terbuka, halaman terukur 390 piksel, dan pengguliran horizontal terbatas pada daftar bab.",
+      "verdict": "Pass",
+      "attempts": "p"
+    },
+    {
+      "section": "B. Kondisi tidak normal"
+    },
+    {
+      "id": "A01",
+      "title": "Tolak pemetaan saat izin atau status draf tidak memenuhi syarat",
+      "steps": [],
+      "note": "Pengujian fitur Mining memeriksa pembatasan izin, status draf, serta modul yang dinonaktifkan melalui permintaan langsung.",
+      "verdict": "Pass",
+      "attempts": "p"
+    },
+    {
+      "id": "A02",
+      "title": "Verifikasi penyedia AI langsung dan perangkat fisik",
+      "steps": [],
+      "note": "Putaran ini memakai respons AI simulasi pada tes backend dan emulasi Chrome untuk layar sempit.",
+      "verdict": "Belum diuji"
+    },
+    {
+      "section": "C. Alur berantai"
+    },
+    {
+      "id": "C01",
+      "title": "Telusuri realisasi dan unduh Excel",
+      "steps": [
+        {
+          "img": "C01-1",
+          "cap": "Sumber data menawarkan tautan F10 untuk menelusuri Biaya Bahan Bakar."
+        },
+        {
+          "img": "C01-2",
+          "cap": "Dialog Transaksi sumber menampilkan kontribusi Rp2.735.000 dari pemetaan per transaksi."
+        },
+        {
+          "img": "C01-3",
+          "cap": "Unduh Excel tersedia pada draf tersimpan."
+        }
+      ],
+      "note": "Browser menampilkan kontribusi Rp2.735.000. Workbook berisi enam lembar dengan G16 pada 20b Rp1.460.000, F9 pada 20c Rp825.000, dan F10 pada 20c Rp2.735.000. Tes fitur memeriksa snapshot kontribusi pada beberapa status laporan.",
+      "verdict": "Pass",
+      "attempts": "p"
+    },
+    {
+      "id": "C02",
+      "title": "Buka panduan Laba Rugi dan formulir masuk",
+      "steps": [
+        {
+          "img": "C02-1",
+          "cap": "Panduan Laba Rugi tetap terbuka pada Chrome dengan emulasi layar ponsel."
+        },
+        {
+          "img": "C02-2",
+          "cap": "Tautan Masuk membawa pengunjung ke formulir login."
+        }
+      ],
+      "note": "Panduan merespons HTTP 200 dan kolom sandi tersedia setelah mengikuti tautan Masuk.",
+      "verdict": "Pass",
+      "attempts": "p"
+    }
+  ]
+}
