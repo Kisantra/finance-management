@@ -4,9 +4,9 @@ Laporan Pertambangan menyusun Matriks 20a–20f untuk satu perusahaan, tahun, da
 
 ## Aktivasi dan izin
 
-Saat memasang versi ini, jalankan migrasi pusat dan perusahaan melalui `php artisan central:deploy-migrate` sesuai prosedur rilis. Pastikan ekstensi PHP ZIP dan DOM tersedia pada server ekspor. Jika konfigurasi dicache, bangun ulang cache setelah mengubah daftar operator.
+Saat memasang versi ini, jalankan migrasi pusat dan perusahaan melalui `php artisan central:deploy-migrate` sesuai prosedur rilis. Pastikan ekstensi PHP ZIP dan DOM tersedia pada server ekspor.
 
-Modul `mining` awalnya mati untuk setiap perusahaan. Status disimpan di `companies.data.enabled_modules` pada database pusat. Menu **Laporan › Laporan Pertambangan** muncul jika modul menyala pada perusahaan aktif dan pengguna memiliki izin `view mining reports`.
+Modul `mining` awalnya mati untuk setiap perusahaan. Administrator Platform mengatur statusnya melalui [Kelola Fitur Perusahaan](company-features.md). Status disimpan di `companies.data.enabled_modules` pada database pusat. Menu **Laporan › Laporan Pertambangan** muncul jika modul menyala pada perusahaan aktif dan pengguna memiliki izin `view mining reports`.
 
 | Izin | Kegunaan | Peran bawaan |
 |---|---|---|
@@ -16,7 +16,7 @@ Modul `mining` awalnya mati untuk setiap perusahaan. Status disimpan di `compani
 
 Izin dibuat oleh migrasi pusat dan `MasterPermissionSeeder`. Route perubahan status juga mensyaratkan izin lihat. Saat modul dimatikan, navigasi disembunyikan dan endpoint laporan menolak akses dengan 404 bagi pengguna yang memiliki izin lihat. Data yang sudah tersimpan tetap tersedia saat modul diaktifkan kembali.
 
-Operator antarmuka ditentukan melalui `MODULE_OPERATOR_IDS`, daftar ID pengguna pusat yang dipisahkan koma. Untuk mengubah sakelar **Laporan Pertambangan** di **Administrasi › Perusahaan**, operator juga memerlukan izin `manage companies`. Sakelar hanya berlaku untuk perusahaan aktif dalam organisasinya. Peran Admin perusahaan saja tidak memberikan hak operator.
+Operator lama yang sudah diimpor masih dapat mengelola sakelar di **Administrasi › Perusahaan** dengan izin `manage companies` untuk perusahaan aktif dalam organisasinya. Administrator Platform dapat beralih lintas organisasi dari panel pusat.
 
 Operator yang memiliki akses Artisan dapat mengelola status dari koneksi pusat. Ganti `perusahaan-contoh` dengan ID perusahaan atau slug URL perusahaan yang dituju.
 

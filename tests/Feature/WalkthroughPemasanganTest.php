@@ -98,6 +98,7 @@ class WalkthroughPemasanganTest extends TestCase
         $this->assertAuthenticatedAs($admin);
         $this->assertNotNull($admin->organization_id);
         $this->assertTrue($admin->companies()->whereKey($this->slug)->exists());
+        $this->assertTrue($admin->isPlatformAdmin());
 
         $perusahaan = Company::findOrFail($this->slug);
         $this->assertSame('NSJ', $perusahaan->abbreviation);
@@ -106,6 +107,17 @@ class WalkthroughPemasanganTest extends TestCase
 
         $this->assertFileDoesNotExist($this->tokenPath, 'Tautan sekali pakai: walkthrough tertutup sesudah selesai.');
         $this->get('/login')->assertStatus(302)->assertRedirect(route('choose-company'));
+    }
+
+    public function test_tautan_setup_tidak_memberi_akses_platform_pada_instalasi_yang_sudah_memiliki_pengguna(): void
+    {
+        User::factory()->create();
+
+        $this->get("/setup/{$this->token}");
+        $this->post('/setup', $this->isian())->assertNotFound();
+
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('platform_access_grants', 0);
     }
 
     public function test_kode_url_yang_databasenya_sudah_ada_di_server_ditolak(): void

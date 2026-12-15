@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CompanyFeatureController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
@@ -38,7 +39,9 @@ use App\Http\Controllers\SetupController;
 use App\Http\Controllers\TemplateBuilderController;
 use App\Http\Controllers\TenantStorageController;
 use App\Http\Controllers\TransactionCategoryController;
+use App\Http\Middleware\EnsureCompanyModuleEnabled;
 use App\Http\Middleware\EnsureCompanyProfileComplete;
+use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\EnsureUserBelongsToCompany;
 use App\Http\Middleware\SetCompanyUrlDefaults;
 use App\Http\Middleware\SetPermissionsTeam;
@@ -79,6 +82,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Semua perusahaan (lensa grup): ringkasan lintas perusahaan untuk anggota ≥ 2 perusahaan.
     Route::get('/grup', GroupOverviewController::class)->name('group');
 });
+
+Route::prefix('platform')->name('platform.')->middleware(['auth', 'verified', EnsurePlatformAdmin::class])->group(function () {
+    Route::get('/features', [CompanyFeatureController::class, 'index'])->name('features.index');
+    Route::put('/companies/{targetCompany}/features/{feature}', [CompanyFeatureController::class, 'update'])->name('features.update');
+});
+
+require __DIR__.'/platform-admins.php';
 
 // Walkthrough pemasangan baru: aktif hanya selama berkas token dari `deploy.sh` (mode
 // instalasi) ada. Membuat akun admin + perusahaan pertama, lalu diarahkan ke profil.
@@ -556,7 +566,7 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
     // ------------------------------------------------------------------------
     // REPORTS
     // ------------------------------------------------------------------------
-    Route::prefix('reports/mining')->name('reports.mining.')->middleware('can:view mining reports')->group(function () {
+    Route::prefix('reports/mining')->name('reports.mining.')->middleware(['can:view mining reports', EnsureCompanyModuleEnabled::class.':mining'])->group(function () {
         Route::get('/', [MiningReportController::class, 'index'])->name('index');
         Route::post('/', [MiningReportController::class, 'update'])->name('update');
         Route::post('/suggestions', [MiningReportController::class, 'suggestions'])
@@ -652,7 +662,8 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
             Route::post('/companies/{targetCompany}/retry', [App\Http\Controllers\Admin\CompanyController::class, 'retry'])->name('companies.retry');
             Route::post('/companies/{targetCompany}/deactivate', [App\Http\Controllers\Admin\CompanyController::class, 'deactivate'])->name('companies.deactivate');
             Route::post('/companies/{targetCompany}/activate', [App\Http\Controllers\Admin\CompanyController::class, 'activate'])->name('companies.activate');
-            Route::post('/companies/{targetCompany}/mining', [App\Http\Controllers\Admin\CompanyController::class, 'mining'])->name('companies.mining');
+            Route::put('/companies/{targetCompany}/features/{feature}', [CompanyFeatureController::class, 'updateLegacy'])->name('companies.features.update');
+            Route::post('/companies/{targetCompany}/mining', [CompanyFeatureController::class, 'updateLegacyMining'])->name('companies.mining');
             Route::get('/companies/{targetCompany}/summary', [App\Http\Controllers\Admin\CompanyController::class, 'summary'])->name('companies.summary');
             Route::delete('/companies/{targetCompany}', [App\Http\Controllers\Admin\CompanyController::class, 'destroy'])->name('companies.destroy');
         });

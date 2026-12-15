@@ -56,8 +56,8 @@ Catatan: form update profil di controller saat ini hanya memvalidasi `name` dan 
 **Alur step-by-step (hapus akun):**
 1. User klik "Hapus Akun" → dialog konfirmasi meminta password.
 2. `DELETE /settings/profile` memvalidasi `password` dengan rule `current_password`.
-3. `Auth::logout()` → `$user->delete()` (hard delete) → session di-invalidate + token regenerate.
-4. Redirect ke `/` (halaman publik/login).
+3. Controller mengunci baris akun di database pusat. Akun dengan akses Platform Admin atau operator modul lama harus mencabut akses itu terlebih dahulu.
+4. Akun dihapus secara permanen. Sesi diakhiri dan token CSRF diperbarui, lalu pengguna diarahkan ke `/`.
 
 ### Ganti Kata Sandi (`GET/PUT /settings/password`)
 
@@ -308,7 +308,7 @@ if (str_starts_with((string) $template, 'builder:')) {
 - Custom font **global** (dipakai semua template) — menghapus font yang masih direferensikan layout membuat teks jatuh ke font default DomPDF.
 - Validasi font double-layer: mimetypes longgar (`application/octet-stream` diterima) namun ekstensi wajib `.ttf` — jangan hapus salah satunya.
 - `ppn_rate` disimpan `decimal:2` (persen, 0–100), **bukan** nilai uang — jangan ikut aturan integer rupiah.
-- Hapus akun di profil = hard delete user (tanpa soft delete; role/permission dilepas trait Spatie). FK `ON DELETE CASCADE` ikut menghapus `reimbursements` (→ `reimbursement_payments`), `fund_requests` (→ items), `feedbacks`, `app_notifications` milik user, **dan** `reimbursement_payments` yang `paid_by` user itu; transaksi bank hasil pembayaran/pencairan tetap ada. Kolom `reviewed_by`/`disbursed_by`/`approved_by`/`responded_by` → `SET NULL`. Tidak ada penjaga "admin terakhir".
+- Hapus akun di profil = hard delete user (tanpa soft delete; role/permission dilepas trait Spatie). FK `ON DELETE CASCADE` ikut menghapus `reimbursements` (→ `reimbursement_payments`), `fund_requests` (→ items), `feedbacks`, `app_notifications` milik user, **dan** `reimbursement_payments` yang `paid_by` user itu; transaksi bank hasil pembayaran/pencairan tetap ada. Kolom `reviewed_by`/`disbursed_by`/`approved_by`/`responded_by` → `SET NULL`. Penghapusan akun dengan grant platform diblokir sampai grant dicabut. Sistem melindungi Platform Admin aktif terakhir dari pencabutan grant.
 - Route `custom-fonts` berada **di dalam** prefix `pdf-templates` — URL penuhnya `/settings/pdf-templates/custom-fonts` dan ikut tergate `manage pdf templates`.
 - **Koneksi Claude hanya mencabut token milik user yang login.** Selalu lewat `$user->tokens()`; jangan mencabut klien OAuth-nya (klien hasil pendaftaran dinamis tidak dimiliki satu user) dan jangan menambahkan gate `can:` ke route-nya (user yang izinnya dilepas harus tetap bisa mencabut).
 - Tabel `oauth_*` ada di database **pusat** (`passport.connection`); model Passport aman dipakai di dalam `/c/{company}` walau tenancy aktif. Jangan menggantinya dengan query tanpa model yang memakai koneksi default.

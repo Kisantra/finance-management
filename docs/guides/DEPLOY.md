@@ -169,6 +169,19 @@ Tambahkan juga nama permission ke `MasterPermissionSeeder` agar instalasi baru i
 
 **Role admin tidak perlu diurus.** Tiap deploy menjalankan `php artisan central:sync-admin-permissions`, yang memberi role `admin` semua permission yang ada. Halaman Izin & Peran mengunci role admin (tidak bisa dicabut izinnya atau diganti namanya), supaya admin tidak bisa mengunci dirinya sendiri keluar.
 
+## Bootstrap dan pemulihan Platform Admin
+
+Untuk instalasi baru, akun pertama dari tautan setup atau `central:bootstrap` menerima akses platform. Untuk instalasi yang sudah memiliki pengguna, pilih akun aktif yang pemilik dan kredensialnya sudah diperiksa. Masukkan ID atau email persis lalu periksa identitas yang ditampilkan sebelum mengonfirmasi.
+
+```bash
+php artisan central:platform-admin list
+php artisan central:platform-admin grant operator@example.test
+```
+
+Gunakan **Platform Admin › Akses platform** untuk perubahan harian. Jika pemegang akses tidak bisa masuk, `central:platform-admin grant` dapat memberi akses ke akun aktif lain. `central:platform-admin revoke <id-atau-email>` tersedia dari terminal. Akses Platform Admin aktif terakhir tidak dapat dicabut. Gunakan `--force` hanya untuk otomasi yang sudah memverifikasi akun tujuan.
+
+Saat memperbarui instalasi yang memakai `MODULE_OPERATOR_IDS`, biarkan nilai lama tersedia sampai migrasi pusat selesai. Bersihkan cache konfigurasi dengan `php artisan config:clear` sebelum migrasi pertama agar daftar operator ikut terbaca. Migrasi menyalin pengguna aktif yang memiliki organisasi ke grant operator terbatas. Mereka tetap bisa mengubah aktivasi Pertambangan di perusahaan aktif dalam organisasinya dengan izin `manage companies`. Setelah diperiksa lewat `central:platform-admin list`, hapus `MODULE_OPERATOR_IDS` dari lingkungan dan bangun lagi cache konfigurasi. Gunakan `central:platform-admin revoke-legacy <id-atau-email>` untuk mencabut hak operator lama. Pemberian dan pencabutan akses tercatat di audit pusat.
+
 ## Persiapan sekali di server (bila belum)
 
 - `.env` production: `APP_ENV=production`, `APP_DEBUG=false`, kredensial DB. Opsional `DEPLOY_CANARY=<slug>` untuk memilih canary.

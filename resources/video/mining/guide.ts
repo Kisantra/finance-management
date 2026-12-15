@@ -110,7 +110,7 @@ export const guide: ModuleGuide = {
     warnings: [
         { title: 'Cocokkan saldo akhir kas', body: 'Saldo akhir di Arus Kas dihitung dari saldo awal dan perubahan kas. Cocokkan dengan saldo Kas dan Bank di Neraca sebelum menetapkan final.' },
         { title: 'Periksa angka setelah menyimpan', body: 'Rumus dan temuan validasi diperbarui saat menyimpan atau menyinkronkan draf. Revisi final dapat diperiksa kembali lewat Riwayat revisi.' },
-        { title: 'Aktivasi modul per perusahaan', body: 'Sakelar Laporan Pertambangan di Administrasi › Perusahaan hanya tersedia bagi operator yang ditetapkan dan memiliki izin mengelola perusahaan.' },
+        { title: 'Aktivasi modul per perusahaan', body: 'Platform Admin membuka **Administrasi › Perusahaan › Kelola fitur**, atau memilih perusahaan langsung dari panel **Platform Admin › Fitur perusahaan**. Aktifkan **Laporan Pertambangan** untuk perusahaan yang dipilih. Menu laporan tersedia bagi pengguna yang memiliki izin lihat. Penonaktifan menyembunyikan laporan dan mempertahankan data yang sudah tersimpan.' },
     ],
     matrixRoles: [ROLES.fm, ROLES.admin],
     matrix: [

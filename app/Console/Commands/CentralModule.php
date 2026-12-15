@@ -3,7 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Models\Company;
+use App\Support\CompanyModuleCatalog;
 use Illuminate\Console\Command;
+use Illuminate\Validation\ValidationException;
 
 class CentralModule extends Command
 {
@@ -17,14 +19,20 @@ class CentralModule extends Command
         $key = $this->argument('module');
         $state = $this->argument('state');
 
-        if (! $company || ! in_array($key, Company::MODULES, true) || ! in_array($state, ['on', 'off', 'show'], true)) {
+        if (! $company || ! isset(CompanyModuleCatalog::definitions()[$key]) || ! in_array($state, ['on', 'off', 'show'], true)) {
             $this->error(__('Perusahaan, modul, atau tindakan tidak valid.'));
 
             return self::FAILURE;
         }
 
         if ($state !== 'show') {
-            $company->setModule($key, $state === 'on');
+            try {
+                $company->setModule($key, $state === 'on', source: 'cli');
+            } catch (ValidationException $exception) {
+                $this->error($exception->getMessage());
+
+                return self::FAILURE;
+            }
         }
         $this->line($company->getKey().' / '.$key.' = '.($company->hasModule($key) ? 'on' : 'off'));
 

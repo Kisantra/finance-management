@@ -61,6 +61,7 @@ export const guide: ModuleGuide = {
             role: ROLES.staff,
             steps: [
                 'Di **Profil**, klik **Hapus Akun**, isi kata sandi Anda, lalu **Hapus Akun Saya**.',
+                'Cabut akses platform atau operator modul sebelum menghapus akun yang memiliki akses tersebut.',
                 'Akun dan data milik Anda (reimbursement, pengajuan dana, masukan, notifikasi) terhapus permanen dan Anda langsung keluar.',
             ],
         },
@@ -201,7 +202,7 @@ export const guide: ModuleGuide = {
         },
         {
             title: 'Hapus akun sendiri tidak bisa dibatalkan',
-            body: 'Siapa pun bisa menghapus akunnya, termasuk admin terakhir. Reimbursement, pengajuan dana, masukan, dan notifikasi miliknya ikut terhapus, juga riwayat pembayaran reimbursement yang pernah ia catat; transaksi bank-nya tetap ada.',
+            body: 'Cabut akses platform atau operator modul sebelum menghapus akun. Penghapusan akun juga menghapus reimbursement, pengajuan dana, masukan, notifikasi, dan riwayat pembayaran reimbursement yang dicatat akun tersebut. Transaksi bank tetap tersimpan.',
         },
         {
             title: 'Data yang dibaca Claude ikut diproses Anthropic',
@@ -219,7 +220,7 @@ export const guide: ModuleGuide = {
     matrixRoles: [ROLES.staff, ROLES.fm, ROLES.admin],
     matrix: [
         { action: 'Mengubah profil & kata sandi sendiri', cells: [true, true, true] },
-        { action: 'Menghapus akun sendiri', cells: [true, true, true] },
+        { action: 'Menghapus akun sendiri setelah akses platform dicabut', cells: [true, true, true] },
         { action: 'Menghubungkan Claude (hanya baca)', cells: [false, true, true] },
         { action: 'Memakai fitur AI (bila dinyalakan)', cells: [false, true, true] },
         { action: 'Mengubah profil perusahaan', cells: [false, true, true] },

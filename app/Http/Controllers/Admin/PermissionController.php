@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Support\CompanyModuleCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,8 +18,7 @@ class PermissionController extends Controller
 {
     private function visiblePermissions(): Builder
     {
-        return Permission::query()->when(! tenant()?->hasModule('mining'),
-            fn ($query) => $query->where('name', 'not like', '% mining reports'));
+        return Permission::query()->whereNotIn('name', CompanyModuleCatalog::hiddenPermissions(tenant()));
     }
 
     public function index(Request $request): Response

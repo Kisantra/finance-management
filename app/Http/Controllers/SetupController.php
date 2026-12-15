@@ -7,6 +7,7 @@ use App\Http\Requests\SetupRequest;
 use App\Models\Company;
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\PlatformAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -48,10 +49,10 @@ class SetupController extends Controller
         return redirect('/setup');
     }
 
-    public function store(SetupRequest $request): RedirectResponse
+    public function store(SetupRequest $request, PlatformAccessService $platformAccess): RedirectResponse
     {
         $tokenPath = RedirectToFirstRunSetup::tokenPath();
-        abort_unless(is_file($tokenPath), 404);
+        abort_unless(is_file($tokenPath) && ! User::query()->exists(), 404);
         $data = $request->validated();
 
         $organization = Organization::firstOrCreate(
@@ -105,6 +106,8 @@ class SetupController extends Controller
         $admin->unsetRelation('roles');
         $admin->assignRole('admin');
         setPermissionsTeamId($timSebelumnya);
+
+        $platformAccess->grant($admin->id, 'setup', firstOnly: true);
 
         File::delete($tokenPath);
         $request->session()->forget('setup_unlocked');

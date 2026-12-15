@@ -5,6 +5,7 @@ import {
     Eye,
     EyeOff,
     Mail,
+    LockKeyhole,
     Pencil,
     Phone,
     Plus,
@@ -63,6 +64,7 @@ interface UserRow {
     initials: string;
     created_at: string | null;
     is_current: boolean;
+    is_platform_protected: boolean;
     companies: { slug: string; name: string }[];
 }
 
@@ -530,12 +532,13 @@ export default function UsersIndex() {
     };
 
     const activeFilterCount = [search, roleFilter, statusFilter].filter(Boolean).length;
+    const selectableUsers = users.data.filter((user) => !user.is_current && !user.is_platform_protected);
 
     const toggleAll = () => {
-        if (selected.length === users.data.filter((u) => !u.is_current).length) {
+        if (selected.length === selectableUsers.length) {
             setSelected([]);
         } else {
-            setSelected(users.data.filter((u) => !u.is_current).map((u) => u.id));
+            setSelected(selectableUsers.map((user) => user.id));
         }
     };
 
@@ -576,7 +579,7 @@ export default function UsersIndex() {
         );
     };
 
-    const selectableCount = users.data.filter((u) => !u.is_current).length;
+    const selectableCount = selectableUsers.length;
     const allSelected = selectableCount > 0 && selected.length === selectableCount;
 
     const columns: ColumnDef<UserRow, unknown>[] = [
@@ -596,7 +599,7 @@ export default function UsersIndex() {
                           <Checkbox
                               checked={selected.includes(row.original.id)}
                               onCheckedChange={() => toggleOne(row.original.id)}
-                              disabled={row.original.is_current}
+                              disabled={row.original.is_current || row.original.is_platform_protected}
                               aria-label={t('Pilih baris')}
                           />
                       ),
@@ -688,6 +691,25 @@ export default function UsersIndex() {
                       header: t('Aksi'),
                       cell: ({ row }: { row: { original: UserRow } }) => {
                           const user = row.original;
+                          if (user.is_platform_protected) {
+                              const description = t('Akun dengan akses platform tidak dapat diubah atau dihapus dari Manajemen Pengguna.');
+
+                              return (
+                                  <div className="flex justify-end">
+                                      <TooltipProvider delayDuration={300}>
+                                          <Tooltip>
+                                              <TooltipTrigger asChild>
+                                                  <span tabIndex={0} aria-label={description} className="inline-flex items-center justify-center size-9 rounded-full text-ob-ink-3 focus-visible:ring-2 focus-visible:ring-ob-act-fill">
+                                                      <LockKeyhole className="size-4" aria-hidden />
+                                                  </span>
+                                              </TooltipTrigger>
+                                              <TooltipContent>{description}</TooltipContent>
+                                          </Tooltip>
+                                      </TooltipProvider>
+                                  </div>
+                              );
+                          }
+
                           return (
                               <TooltipProvider delayDuration={300}>
                                   <div className="flex items-center justify-end gap-1">

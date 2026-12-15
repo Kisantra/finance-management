@@ -29,6 +29,7 @@
 | [notifications.md](notifications.md) | Notifikasi in-app (bell + drawer) | `/notifications` |
 | [feedbacks.md](feedbacks.md) | Feedback/bug report internal; laporan Bug diteruskan ke Watchpost | `/feedbacks` |
 | [admin-users-permissions.md](admin-users-permissions.md) | User, role, permission (Spatie) | `/admin/*` |
+| [company-features.md](company-features.md) | Katalog modul opsional, aktivasi per perusahaan, dan audit | `/platform/features` |
 | [settings.md](settings.md) | Profil, password, company, PDF template builder | `/settings/*` |
 | [koneksi-claude.md](koneksi-claude.md) | Koneksi Claude (MCP, hanya baca) + OAuth Passport | `/mcp/keuangan`, `/oauth/*`, `/settings/claude` |
 | [ai.md](ai.md) | Fitur AI (Claude API): AiGateway, sakelar instalasi/perusahaan/izin, kuota & log biaya, pengetahuan akuntansi, `keuangan:periksa-data`; peta jalan fase 0–4 | Profil perusahaan › Fitur AI |

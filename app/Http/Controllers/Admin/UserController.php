@@ -7,8 +7,10 @@ use App\Http\Requests\Admin\BulkDestroyUserRequest;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\Company;
+use App\Models\PlatformAccessGrant;
 use App\Models\Role;
 use App\Models\User;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -45,6 +47,7 @@ class UserController extends Controller
         $users = User::query()
             ->memberOfCurrentCompany()
             ->with(['roles', 'companies:companies.id,name,abbreviation'])
+            ->withExists('platformAccessGrants as is_platform_protected')
             ->when($search, fn (Builder $q) => $q->whereAny(
                 ['name', 'email', 'phone_number'],
                 'like',
@@ -66,6 +69,7 @@ class UserController extends Controller
                 'initials' => $user->initials(),
                 'created_at' => $user->created_at?->toIso8601String(),
                 'is_current' => $user->id === auth()->id(),
+                'is_platform_protected' => $user->is_platform_protected,
                 // Keanggotaan lintas perusahaan ditampilkan di daftar supaya admin grup
                 // bisa melihat sekilas siapa yang bekerja di lebih dari satu PT.
                 'companies' => $user->companies
@@ -194,20 +198,22 @@ class UserController extends Controller
         // company_user — melepas keanggotaan saja meninggalkan baris peran yang
         // yatim, dan peran itu hidup kembali begitu orangnya ditugaskan ulang ke
         // perusahaan tersebut. Ditemukan QC 2026-11-03.
-        foreach (array_diff($diizinkan, $target) as $slug) {
-            setPermissionsTeamId($slug);
-            $user->unsetRelation('roles')->unsetRelation('permissions');
-            $user->syncRoles([]);
-        }
+        try {
+            foreach (array_diff($diizinkan, $target) as $slug) {
+                setPermissionsTeamId($slug);
+                $user->unsetRelation('roles')->unsetRelation('permissions');
+                $user->syncRoles([]);
+            }
 
-        foreach ($target as $slug) {
-            setPermissionsTeamId($slug);
+            foreach ($target as $slug) {
+                setPermissionsTeamId($slug);
+                $user->unsetRelation('roles')->unsetRelation('permissions');
+                $user->syncRoles([$peran]);
+            }
+        } finally {
+            setPermissionsTeamId($sebelumnya);
             $user->unsetRelation('roles')->unsetRelation('permissions');
-            $user->syncRoles([$peran]);
         }
-
-        setPermissionsTeamId($sebelumnya);
-        $user->unsetRelation('roles')->unsetRelation('permissions');
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
@@ -255,37 +261,39 @@ class UserController extends Controller
      * 404, bukan 403: keberadaan pengguna perusahaan lain bukan informasi yang
      * perlu dibocorkan.
      */
-    private function pastikanAnggotaPerusahaanAktif(User $user): void
+    private function withMutableTenantUser(User $user, Closure $operation): void
     {
-        abort_unless(
-            User::query()->memberOfCurrentCompany()->whereKey($user->getKey())->exists(),
-            404
-        );
+        $user->getConnection()->transaction(function () use ($user, $operation) {
+            $target = User::query()->memberOfCurrentCompany()->lockForUpdate()->findOrFail($user->id);
+
+            // Pemberian akses platform juga mengunci akun ini sebelum menulis grant.
+            abort_if($target->hasProtectedPlatformAccess(), 403, __('Akun dengan akses platform tidak dapat diubah atau dihapus dari Manajemen Pengguna.'));
+
+            $operation($target);
+        }, 3);
     }
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         $this->authorize('manage users');
-        $this->pastikanAnggotaPerusahaanAktif($user);
 
         $validated = $request->validated();
 
-        $user->update([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone_number' => $validated['phone_number'] ?? null,
-            'status' => $validated['status'],
-        ]);
+        $this->withMutableTenantUser($user, function (User $target) use ($validated) {
+            $target->update([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone_number' => $validated['phone_number'] ?? null,
+                'status' => $validated['status'],
+            ]);
 
-        if (! empty($validated['password'])) {
-            $user->update(['password' => Hash::make($validated['password'])]);
-        }
+            if (! empty($validated['password'])) {
+                $target->update(['password' => Hash::make($validated['password'])]);
+            }
 
-        // syncRoles() sendirian hanya menyentuh team yang AKTIF. Lewat
-        // terapkanKeanggotaan(), perannya ikut diterapkan ke setiap perusahaan yang
-        // dicentang — kalau tidak, menambahkan orang ke PT kedua menghasilkan akun
-        // yang bisa masuk ke sana tetapi tanpa izin apa pun.
-        $this->terapkanKeanggotaan($user, $validated['companies'] ?? null, $validated['role']);
+            // Peran juga diterapkan di tiap perusahaan yang dipilih, termasuk perusahaan yang baru dicentang.
+            $this->terapkanKeanggotaan($target, $validated['companies'] ?? null, $validated['role']);
+        });
 
         return redirect()->back()->with('success', __('Pengguna berhasil diperbarui.'));
     }
@@ -293,13 +301,12 @@ class UserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         $this->authorize('manage users');
-        $this->pastikanAnggotaPerusahaanAktif($user);
 
         if ($user->id === auth()->id()) {
             return redirect()->back()->with('error', __('Anda tidak dapat menghapus akun sendiri.'));
         }
 
-        $user->delete();
+        $this->withMutableTenantUser($user, fn (User $target) => $target->delete());
 
         return redirect()->back()->with('success', __('Pengguna berhasil dihapus.'));
     }
@@ -315,19 +322,25 @@ class UserController extends Controller
         // adalah penghapusan massal lintas perusahaan: satu request bisa
         // menghapus seluruh pengguna PT lain, dan pesan suksesnya akan
         // melaporkan jumlah yang tidak sesuai dengan yang benar-benar terhapus.
-        $ids = User::query()
-            ->memberOfCurrentCompany()
-            ->whereIn('id', array_diff($validated['ids'], [auth()->id()]))
-            ->pluck('id')
-            ->all();
+        $count = (new User)->getConnection()->transaction(function () use ($validated) {
+            $ids = User::query()
+                ->memberOfCurrentCompany()
+                ->whereIn('id', array_diff($validated['ids'], [auth()->id()]))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->pluck('id');
 
-        $count = count($ids);
+            $protected = PlatformAccessGrant::query()
+                ->whereIn('user_id', $ids)
+                ->lockForUpdate()
+                ->pluck('user_id');
+
+            return User::query()->whereKey($ids->diff($protected)->all())->delete();
+        }, 3);
 
         if ($count === 0) {
             return redirect()->back()->with('error', __('Tidak ada pengguna yang dapat dihapus.'));
         }
-
-        User::whereIn('id', $ids)->delete();
 
         return redirect()->back()->with('success', __('Berhasil menghapus :count pengguna.', ['count' => $count]));
     }

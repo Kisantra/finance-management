@@ -49,6 +49,7 @@ class CentralBootstrapTest extends TestCase
 
         $admin = User::where('email', 'admin@nusantara.test')->firstOrFail();
         $this->assertSame($organization->id, $admin->organization_id);
+        $this->assertTrue($admin->isPlatformAdmin());
         $this->assertTrue(
             Hash::check('RahasiaBaru2026!', $admin->password),
             'Admin pertama harus bisa login dengan sandi yang diberikan operator.'
