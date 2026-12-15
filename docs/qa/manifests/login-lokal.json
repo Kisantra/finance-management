@@ -1,0 +1,75 @@
+{
+  "module": "login-lokal",
+  "title": "Login admin lokal",
+  "date": "15 Desember 2026",
+  "environment": "QC baru qclg62h dan qclg62c dengan MySQL loopback terisolasi. Chrome 1366 × 900, skala 2×, dan ponsel emulasi.",
+  "scope": "Akun admin fixture, pembatasan helper QC dan opsi akun contoh bootstrap, login di browser, serta akses awal ke perusahaan.",
+  "shots_src": "../evidence/login-lokal",
+  "shots_dst": "../evidence/login-lokal",
+  "evidence_into": "../test-cases/login-lokal.md",
+  "report_out": "../report/Laporan-QA-Login-Lokal.pdf",
+  "shots_per_row": 1,
+  "summary": [
+    "Admin QC berhasil masuk di desktop dan ponsel emulasi. Pemeriksaan basis data mengonfirmasi empat akun, peran sesuai perusahaan, serta grant Platform Admin pertama pada fixture bawaan dan fixture dengan kredensial pengganti.",
+    "Lima kelas regresi lulus dengan 30 tes dan 159 asersi di SQLite in-memory. Suite yang diperluas, termasuk Platform Admin dan fitur perusahaan, lulus dengan 44 tes dan 322 asersi di MySQL terisolasi. Unduh Excel enam lembar dan pengisian saldo nol pada draf Pertambangan lulus di Chrome."
+  ],
+  "cases": [
+    {
+      "id": "N01",
+      "title": "Login admin QC",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Kredensial bawaan helper QC membuka dua perusahaan contoh di desktop dan ponsel emulasi. Sesi tetap aktif setelah muat ulang.",
+      "steps": [
+        { "img": "N01-1", "cap": "Form masuk berisi email admin QC dan sandi yang disamarkan." },
+        { "img": "N01-2", "cap": "Halaman Semua perusahaan menampilkan kedua perusahaan contoh sesudah login." }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Akun dan izin hasil penyiapan QC",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Pemeriksaan kedua fixture mengonfirmasi empat akun dan dua perusahaan per fixture, termasuk akun admin pengganti. Admin utama dan finance manager memiliki akses ke keduanya. Staf dan admin pembanding terbatas ke perusahaan masing-masing."
+    },
+    {
+      "id": "A01",
+      "title": "Sandi salah ditolak",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Layar masuk menampilkan galat kredensial. Regresi Laravel mengonfirmasi sesi tetap tamu.",
+      "steps": [
+        { "img": "A01-1", "cap": "Form menampilkan “Email atau kata sandi tidak cocok dengan data kami.”" }
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Batas akun contoh bootstrap",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Opsi --akun-qc lolos di lingkungan pengembangan melalui loopback. Produksi, staging, URL atau host database eksternal, dan database terisi menolak opsi tersebut. Bootstrap biasa dan alamat kustom tetap memunculkan prompt kredensial yang diperlukan."
+    },
+    {
+      "id": "A03",
+      "title": "Batas helper QC",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Helper shell menolak pasangan kredensial yang belum lengkap, email akun peran lain, dan MySQL eksternal. Helper browser menolak URL di luar server loopback."
+    },
+    {
+      "id": "C01",
+      "title": "Penyiapan profil pada kunjungan pertama",
+      "verdict": "Pass",
+      "attempts": "tp",
+      "note": "Percobaan pertama memakai ekspektasi Dashboard. Uji ulang lulus setelah harapan disesuaikan dengan kebutuhan melengkapi profil perusahaan baru.",
+      "steps": [
+        { "img": "C01-1", "cap": "Halaman Profil Perusahaan meminta kelengkapan profil sebelum Dashboard dapat digunakan." }
+      ]
+    }
+  ],
+  "tooling_problems": [
+    "Asersi awal C01 mengharapkan Dashboard pada perusahaan baru. Pengujian mengoreksi asersi agar mengikuti alur penyiapan profil, lalu mengulang alur di browser.",
+    "Satu uji Platform Admin membutuhkan koneksi MySQL. Ketujuh kelas uji lulus pada pengujian ulang dengan MySQL terisolasi."
+  ],
+  "honesty": "Tim implementasi menjalankan pengujian. Pemeriksaan produksi memakai simulasi lingkungan Laravel pada basis data uji. Ponsel emulasi memakai profil iPhone 13 di Chrome."
+}

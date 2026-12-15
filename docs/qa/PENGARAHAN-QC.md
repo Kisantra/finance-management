@@ -22,15 +22,21 @@ bash docs/qa/siapkan-lingkungan-qc.sh <slug> <port>   # slug & port ada di spec-
 bash docs/qa/jalankan-qc.sh <slug> <port>             # biarkan jalan di latar
 ```
 
-Menghasilkan `qc<slug>_central`, `tenant_qc<slug>satu`, `tenant_qc<slug>dua`,
-dan `.env.qc<slug>`. Empat akun, sandi semuanya `QcUji#2026`:
+Penyiapan memakai MySQL loopback dan menghasilkan `qc<slug>_central`,
+`tenant_qc<slug>satu`, `tenant_qc<slug>dua`, dan `.env.qc<slug>`. Gunakan
+checkout tanpa cache konfigurasi Laravel. Server QC mengikat `127.0.0.1`.
+Lingkungan QC menyimpan email uji di memori.
 
-| akun | peran | perusahaan |
-|---|---|---|
-| `qc<slug>-admin@qc.test` | admin | KEDUA |
-| `qc<slug>-fm@qc.test` | finance manager | KEDUA |
-| `qc<slug>-staff@qc.test` | staff | hanya `qc<slug>satu` |
-| `qc<slug>-luar@qc.test` | admin | hanya `qc<slug>dua` — untuk uji akses silang |
+| akun | sandi | peran | perusahaan |
+|---|---|---|---|
+| `admin@gmail.com` | `password` | admin | KEDUA |
+| `qc<slug>-fm@qc.test` | `QcUji#2026` | finance manager | KEDUA |
+| `qc<slug>-staff@qc.test` | `QcUji#2026` | staff | hanya `qc<slug>satu` |
+| `qc<slug>-luar@qc.test` | `QcUji#2026` | admin | hanya `qc<slug>dua` untuk uji akses silang |
+
+Setel `QC_EMAIL` dan `QC_PASSWORD` bersama saat menyiapkan lingkungan untuk
+mengganti akun contoh admin utama. Ketiga uji browser pertambangan membaca
+pasangan yang sama. Pakai alamat dan sandi khusus pengujian.
 
 **JANGAN** menyentuh `finance_main_dev`, `demo_central`, `.env`, atau lingkungan
 QC penguji lain. Membongkar punyamu di akhir: tambahkan `--hapus`.

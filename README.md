@@ -40,12 +40,17 @@ Isi `DB_*` di `.env` dengan database MySQL kosong untuk database pusat. User MyS
 
 ```bash
 php artisan migrate                  # database pusat
+php artisan db:seed --class=MasterPermissionSeeder
 php artisan central:bootstrap        # organization, admin pertama, dan (opsional) perusahaan pertama
 php artisan tenants:migrate          # migrasi bisnis ke database tiap perusahaan
 composer dev                         # server + antrean + Vite sekaligus
 ```
 
-`central:bootstrap` menanyakan nama organization dan akun admin bila opsinya tidak diberikan (`--help` untuk daftar opsi). Perusahaan lain bisa ditambah dari menu Administrasi › Perusahaan. Setelah masuk, lengkapi Profil Perusahaan agar perusahaan bisa dipakai.
+`central:bootstrap` menanyakan data organization dan admin yang belum diberikan. Sandi dimasukkan melalui prompt tersembunyi.
+
+Untuk database contoh baru yang hanya dipakai pada server loopback, jalankan `php artisan central:bootstrap --akun-qc` untuk membuat admin `admin@gmail.com` dengan sandi `password`. Opsi ini memerlukan `APP_ENV=local`, `development`, atau `testing` dengan `APP_URL` dan host MySQL/MariaDB loopback. Pengujian juga mendukung SQLite in-memory. Gunakan `--email` untuk alamat contoh lain. Perintah akan meminta sandinya jika `--password` tidak diberikan. Panduan penyiapan dua perusahaan contoh tersedia di [pengarahan QC](docs/qa/PENGARAHAN-QC.md).
+
+Perusahaan lain bisa ditambah dari menu Administrasi › Perusahaan. Setelah masuk, lengkapi Profil Perusahaan agar perusahaan bisa dipakai.
 
 ## Tes dan pemeriksaan
 
