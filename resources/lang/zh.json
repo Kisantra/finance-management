@@ -148,6 +148,7 @@
     "Kategori pengganti tidak boleh kategori induk. Pilih kategori yang tidak memiliki subkategori.": "替代类别不能是上级类别。请选择没有子类别的类别。",
     "Kategori sistem tidak dapat dihapus karena dipakai otomatis oleh modul Utang/Piutang.": "系统类别由应付借款/应收借款模块自动使用，无法删除。",
     "Kategori sistem tidak dapat diubah karena dipakai otomatis oleh modul Utang/Piutang.": "系统类别由应付借款/应收借款模块自动使用，无法修改。",
+    "Ke Fitur perusahaan": "前往公司功能",
     "Ke Ringkasan": "前往概览",
     "Kesehatan": "医疗",
     "Klien berhasil dihapus.": "客户已删除。",

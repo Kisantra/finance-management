@@ -141,6 +141,7 @@
     "Kategori pengganti tidak boleh kategori induk. Pilih kategori yang tidak memiliki subkategori.": "The replacement category can't be a parent category. Choose a category without subcategories.",
     "Kategori sistem tidak dapat dihapus karena dipakai otomatis oleh modul Utang/Piutang.": "A system category can't be deleted because it is used automatically by the Debts/Receivables module.",
     "Kategori sistem tidak dapat diubah karena dipakai otomatis oleh modul Utang/Piutang.": "A system category can't be edited because it is used automatically by the Debts/Receivables module.",
+    "Ke Fitur perusahaan": "Go to Company Features",
     "Ke Ringkasan": "To Overview",
     "Kesehatan": "Health",
     "Klien berhasil dihapus.": "Client deleted.",

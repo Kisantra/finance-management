@@ -7,6 +7,8 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\PlatformAccessService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -154,6 +156,39 @@ class PlatformAdminTest extends TestCase
         $this->get('/choose-company')->assertRedirect(route('platform.features.index'));
 
         $this->assertFalse($admin->companies()->exists());
+    }
+
+    #[TestWith([false], 'tanpa keanggotaan')]
+    #[TestWith([true], 'anggota perusahaan lain')]
+    public function test_platform_admin_can_return_to_platform_from_tenant_403(bool $hasOtherMembership): void
+    {
+        config(['app.debug' => false]);
+        $admin = $this->platformAdmin();
+        $this->actingAs($admin);
+        $admin->companies()->detach();
+
+        if ($hasOtherMembership) {
+            $otherCompany = Company::withoutEvents(fn () => Company::create([
+                'id' => 'other-company',
+                'organization_id' => Company::findOrFail(self::TEST_COMPANY)->organization_id,
+                'name' => 'Perusahaan lain',
+                'abbreviation' => 'OTH',
+                'status' => 'active',
+            ]));
+            $admin->companies()->attach($otherCompany->getTenantKey());
+        }
+
+        $this->get(route('dashboard', ['company' => self::TEST_COMPANY]))
+            ->assertForbidden()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('error')
+                ->where('status', 403)
+                ->where('home_url', route('platform.features.index'))
+                ->where('home_label', 'Ke Fitur perusahaan')
+                ->where('can_report', false)
+            );
+
+        $this->get(route('platform.features.index'))->assertOk();
     }
 
     private function tenantAdmin(): User

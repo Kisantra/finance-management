@@ -218,7 +218,7 @@ export const guide: ModuleGuide = {
         },
         {
             title: 'Akses Platform Admin',
-            body: 'Buka **Admin Platform › Akses Platform** untuk memberi akses kepada akun aktif atau mencabutnya. Satu Platform Admin aktif harus tetap memegang akses. Gunakan **Fitur perusahaan** untuk mengelola fitur di setiap perusahaan.',
+            body: 'Buka **Admin Platform › Akses Platform** untuk memberi akses kepada akun aktif atau mencabutnya. Satu Platform Admin aktif harus tetap memegang akses. Gunakan **Fitur perusahaan** untuk mengelola fitur di setiap perusahaan. Jika akun Platform Admin membuka perusahaan di luar keanggotaan aktifnya, pilih **Ke Fitur perusahaan** pada halaman **Akses ditolak** untuk kembali ke panel pusat.',
         },
         {
             title: 'Menghapus pengguna ikut menghapus datanya',
