@@ -116,9 +116,10 @@ class SystemOwnerServiceTest extends TestCase
     public function test_noninteractive_link_disclosure_is_refused_without_creating_a_token(): void
     {
         User::factory()->create();
+        app()->setLocale('en');
 
         $this->artisan('central:system-owner', ['action' => 'issue-claim', '--no-interaction' => true])
-            ->expectsOutput(__('system_owner.private_terminal_required'))
+            ->expectsOutput('Open a private terminal on the server to issue this link.')
             ->assertFailed();
 
         $this->assertNull(SystemOwnerState::query()->firstOrFail()->owner_claim_hash);
@@ -133,13 +134,14 @@ class SystemOwnerServiceTest extends TestCase
 
         $this->rejectOwner(fn () => $service->recover($recipient, 'other@example.test'));
         $this->rejectOwner(fn () => $service->recover($owner, $owner->email));
+        app()->setLocale('zh');
         $this->artisan('central:system-owner', [
             'action' => 'recover',
             'user' => $recipient->email,
             '--from' => $owner->email,
             '--force' => true,
             '--no-interaction' => true,
-        ])->expectsOutput(__('system_owner.private_recovery_required'))->assertFailed();
+        ])->expectsOutput('请在私有终端执行紧急恢复，并手动确认。')->assertFailed();
 
         $this->assertTrue($service->isOwner($owner));
         $service->recover($recipient, $owner->email);

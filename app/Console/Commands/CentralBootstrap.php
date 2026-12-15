@@ -91,7 +91,7 @@ class CentralBootstrap extends Command
         try {
             [$organization, $admin] = $platformAccess->withAccessLock(function () use ($owners, $namaOrganization, $namaAdmin, $emailAdmin, $sandi) {
                 if (! $owners->canBootstrap()) {
-                    throw ValidationException::withMessages(['owner' => __('system_owner.already_initialized')]);
+                    throw ValidationException::withMessages(['owner' => __('Instalasi ini sudah memiliki akun atau sudah pernah memiliki Pemilik Sistem.')]);
                 }
 
                 $organization = Organization::create([

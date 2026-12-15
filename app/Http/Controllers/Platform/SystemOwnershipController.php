@@ -75,7 +75,7 @@ class SystemOwnershipController extends Controller
         $digest = $request->session()->get(self::CLAIM_SESSION_KEY);
 
         if (! is_string($digest)) {
-            throw ValidationException::withMessages(['owner' => __('system_owner_web.claim_unavailable')]);
+            throw ValidationException::withMessages(['owner' => __('Tautan aktivasi tidak tersedia. Buka kembali tautan dari operator server.')]);
         }
 
         $ownership->claimStaged($request->user(), $digest);
@@ -83,7 +83,7 @@ class SystemOwnershipController extends Controller
         $request->session()->regenerate();
         Inertia::clearHistory();
 
-        return $dashboard($request)->with('success', __('system_owner_web.claimed'));
+        return $dashboard($request)->with('success', __('Kepemilikan sistem telah diaktifkan.'));
     }
 
     public function index(Request $request, SystemOwnerService $ownership): Response
@@ -128,11 +128,11 @@ class SystemOwnershipController extends Controller
 
         $target = User::query()->find($validated['user_id']);
         if (! $target) {
-            throw ValidationException::withMessages(['owner' => __('system_owner_web.recipient_unavailable')]);
+            throw ValidationException::withMessages(['owner' => __('Akun penerima tidak tersedia. Pilih akun aktif lain.')]);
         }
 
         $ownership->transfer($actor, $target);
-        $message = __('system_owner_web.transferred');
+        $message = __('Kepemilikan sistem telah dialihkan.');
         Inertia::clearHistory();
 
         $actor = $actor->fresh();

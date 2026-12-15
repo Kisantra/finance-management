@@ -27,7 +27,7 @@ class CentralSystemOwner extends Command
             'issue-claim' => $this->issueClaim($owners),
             'setup-link' => $this->issueSetupLink($owners, $access, $setup),
             'recover' => $this->recover($owners),
-            default => $this->reject('unknown_action'),
+            default => $this->reject(__('Gunakan tindakan issue-claim, setup-link, atau recover.')),
         };
     }
 
@@ -39,12 +39,12 @@ class CentralSystemOwner extends Command
         }
 
         if (is_file(RedirectToFirstRunSetup::tokenPath()) || ! User::query()->exists()) {
-            return $this->reject('existing_account_required');
+            return $this->reject(__('Tautan klaim hanya tersedia untuk instalasi yang telah memiliki akun.'));
         }
 
         $token = $owners->issueClaim(rotate: (bool) $this->option('rotate'));
         if ($token === null) {
-            $this->line(__('system_owner.no_new_claim'));
+            $this->line(__('Tautan sebelumnya masih berlaku atau instalasi sudah memiliki Pemilik Sistem.'));
         } else {
             fwrite(STDOUT, $url.'/platform/claim#'.$token.PHP_EOL);
         }
@@ -61,11 +61,11 @@ class CentralSystemOwner extends Command
 
         return $access->withAccessLock(function () use ($owners, $setup, $url) {
             if (! is_file(RedirectToFirstRunSetup::tokenPath()) || ! $owners->canBootstrap()) {
-                return $this->reject('setup_unavailable');
+                return $this->reject(__('Tautan pemasangan hanya tersedia ketika pemasangan baru sedang menunggu akun pertama.'));
             }
 
             if ($setup->digest() !== null && ! $this->option('rotate')) {
-                $this->line(__('system_owner.setup_ready'));
+                $this->line(__('Tautan pemasangan sudah diterbitkan. Gunakan --rotate untuk menggantinya.'));
 
                 return self::SUCCESS;
             }
@@ -81,17 +81,17 @@ class CentralSystemOwner extends Command
     {
         $from = $this->option('from');
         if ($from !== null && ! $this->isPrivateTerminal()) {
-            return $this->reject('private_recovery_required');
+            return $this->reject(__('Lakukan pemulihan darurat dari terminal privat dan konfirmasikan secara langsung.'));
         }
 
         $identifier = trim((string) $this->argument('user'));
         $user = User::query()->where(ctype_digit($identifier) ? 'id' : 'email', $identifier)->first();
         if ($user === null) {
-            return $this->reject('unknown_account');
+            return $this->reject(__('Berikan ID atau email akun pusat yang tepat.'));
         }
 
         if ($from !== null) {
-            $this->line(__('system_owner.emergency_recovery_summary', [
+            $this->line(__('Pemulihan darurat di :site dari :from ke :to', [
                 'site' => config('app.url'),
                 'from' => $from,
                 'to' => $user->email,
@@ -100,7 +100,7 @@ class CentralSystemOwner extends Command
             $this->line("{$user->email} (ID {$user->id})");
         }
 
-        if (($from !== null || ! $this->option('force')) && ! $this->confirm(__('system_owner.confirm_recovery'))) {
+        if (($from !== null || ! $this->option('force')) && ! $this->confirm(__('Pulihkan kepemilikan sistem untuk akun ini?'))) {
             return self::FAILURE;
         }
 
@@ -112,7 +112,7 @@ class CentralSystemOwner extends Command
             return self::FAILURE;
         }
 
-        $this->info(__('system_owner.recovery_done'));
+        $this->info(__('Kepemilikan sistem dipulihkan dan dicatat pada riwayat.'));
 
         return self::SUCCESS;
     }
@@ -120,14 +120,14 @@ class CentralSystemOwner extends Command
     private function linkBase(): ?string
     {
         if (! $this->isPrivateTerminal()) {
-            $this->reject('private_terminal_required');
+            $this->reject(__('Buka terminal privat di server untuk menerbitkan tautan.'));
 
             return null;
         }
 
         $url = rtrim((string) config('app.url'), '/');
         if (! filter_var($url, FILTER_VALIDATE_URL) || ! preg_match('~\Ahttps?://~i', $url) || strpbrk($url, '@?#') !== false) {
-            $this->reject('valid_app_url_required');
+            $this->reject(__('Atur APP_URL ke alamat aplikasi yang valid sebelum menerbitkan tautan.'));
 
             return null;
         }
@@ -140,9 +140,9 @@ class CentralSystemOwner extends Command
         return getenv('CI') === false && $this->input->isInteractive() && stream_isatty(STDIN) && stream_isatty(STDOUT);
     }
 
-    private function reject(string $key): int
+    private function reject(string $message): int
     {
-        $this->error(__('system_owner.'.$key));
+        $this->error($message);
 
         return self::FAILURE;
     }

@@ -64,7 +64,7 @@ class SystemOwnerService
         $this->access->withAccessLock(function () use ($user, $digest) {
             $state = $this->state(lock: true);
             if (! $this->matches($state, $digest)) {
-                $this->reject('invalid_claim');
+                $this->reject(__('Tautan klaim tidak berlaku. Minta tautan baru kepada operator server.'));
             }
 
             $target = $this->activeUser($user->id);
@@ -78,11 +78,11 @@ class SystemOwnerService
             $state = $this->state(lock: true);
             $current = User::query()->lockForUpdate()->find($actor->id);
             if ($state->owner_user_id !== $actor->id || ! $current?->isActive()) {
-                $this->reject('owner_required');
+                $this->reject(__('Pengalihan hanya dapat dilakukan oleh Pemilik Sistem yang aktif.'));
             }
 
             if ($actor->id === $target->id) {
-                $this->reject('different_account');
+                $this->reject(__('Pilih akun lain untuk menerima kepemilikan.'));
             }
 
             $recipient = $this->activeUser($target->id);
@@ -95,7 +95,7 @@ class SystemOwnerService
         $this->access->withAccessLock(function () use ($user, $source) {
             $state = $this->state(lock: true);
             if ($state->owner_assigned_at !== null || User::query()->whereKeyNot($user->id)->exists()) {
-                $this->reject('already_initialized');
+                $this->reject(__('Instalasi ini sudah memiliki akun atau sudah pernah memiliki Pemilik Sistem.'));
             }
 
             $target = $this->activeUser($user->id);
@@ -114,15 +114,15 @@ class SystemOwnerService
             $state = $this->state(lock: true);
             $previous = $state->owner_user_id === null ? null : User::query()->lockForUpdate()->find($state->owner_user_id);
             if ($state->owner_assigned_at === null || ($previous?->isActive() && $expectedOwnerEmail === null)) {
-                $this->reject('unavailable_owner_required');
+                $this->reject(__('Akun Pemilik Sistem aktif memerlukan prosedur pemulihan darurat dari terminal privat.'));
             }
 
             if ($expectedOwnerEmail !== null && ($previous === null || strcasecmp($previous->email, $expectedOwnerEmail) !== 0)) {
-                $this->reject('recovery_owner_mismatch');
+                $this->reject(__('Email yang diberikan berbeda dari email Pemilik Sistem saat ini.'));
             }
 
             if ($previous?->id === $target->id) {
-                $this->reject('different_account');
+                $this->reject(__('Pilih akun lain untuk menerima kepemilikan.'));
             }
 
             $recipient = $this->activeUser($target->id);
@@ -169,7 +169,7 @@ class SystemOwnerService
     {
         $user = User::query()->lockForUpdate()->find($id);
         if (! $user?->isActive()) {
-            $this->reject('active_account_required');
+            $this->reject(__('Pilih akun yang masih aktif.'));
         }
 
         return $user;
@@ -194,8 +194,8 @@ class SystemOwnerService
         ]);
     }
 
-    private function reject(string $key): never
+    private function reject(string $message): never
     {
-        throw ValidationException::withMessages(['owner' => __('system_owner.'.$key)]);
+        throw ValidationException::withMessages(['owner' => $message]);
     }
 }
