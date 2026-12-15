@@ -1,0 +1,14 @@
+{
+    "extends": "../../../tsconfig.json",
+    "compilerOptions": {
+        "allowJs": true,
+        "types": ["vite/client"],
+        "paths": {
+            "@/*": ["../../js/*"],
+            "@/wayfinder": ["../stubs/wayfinder.ts"],
+            "@ds": ["../entry.tsx"],
+            "@video/*": ["../../video/*"]
+        }
+    },
+    "include": ["./**/*.ts", "./**/*.tsx", "../previews/*.tsx", "../../js/**/*.d.ts"]
+}

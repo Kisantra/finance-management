@@ -4,6 +4,10 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
+        "playground": "vite --config resources/design-system/playground/vite.config.mjs",
+        "playground:types": "tsc -p resources/design-system/playground",
+        "playground:build": "vite build --config resources/design-system/playground/vite.config.mjs",
+        "playground:preview": "vite preview --config resources/design-system/playground/vite.config.mjs",
         "types": "tsc --noEmit",
         "i18n:check": "node tests/i18n-check.mjs",
         "design:check": "node tests/design-check.mjs",

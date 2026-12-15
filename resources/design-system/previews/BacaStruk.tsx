@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Badge, Button, Icons } from '@ds';
 export const card = { group: 'Domain', height: 330 };
 /* Rendisi statis: komponen asli memanggil endpoint AI aplikasi (tidak ada di Design System). */
@@ -15,7 +16,12 @@ export default function Demo() {
                     <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Tutup"><X className="h-4 w-4" /></Button>
                 </div>
                 <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
-                    {rows.map(([k, v]) => (<><dt key={k} className="text-ob-ink-3">{k}</dt><dd className="m-0 text-ob-ink">{v}</dd></>))}
+                    {rows.map(([k, v]) => (
+                        <Fragment key={k}>
+                            <dt className="text-ob-ink-3">{k}</dt>
+                            <dd className="m-0 text-ob-ink">{v}</dd>
+                        </Fragment>
+                    ))}
                 </dl>
                 <div className="flex gap-2"><Button size="sm">Terapkan ke formulir</Button><Button size="sm" variant="ghost">Abaikan</Button></div>
             </div>

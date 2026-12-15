@@ -384,4 +384,4 @@ Panel dan kontrol mengikuti tema aplikasi. Lembar A4 memakai `ob-light` agar pra
 - **Perbedaan kecil token vs dokumen lama**: tepi gelap `ob-line` = 7 % putih (app.css), bukan 8 % seperti tabel arsip Archipelago.
 - **Laporan**: belum ada halaman laporan Obsidian murni; `pages/group/index.tsx` dipakai sebagai rujukan sementara.
 - **Aksesibilitas komponen**: `Tabs`, `DataTable` (kepala urut), `Combobox` (tombol hapus), `Input`/`Textarea` sudah diperbaiki. Sisa yang diketahui: `Tooltip` hanya terjangkau keyboard bila pemicunya bisa difokus (pemanggil bertanggung jawab).
-- Tahap 3 akan menambahkan tangkapan layar tiap komponen ke artefak Design System; belum ada di repo.
+- [Playground Obsidian](docs/design-system/README.md#playground-obsidian) menampilkan fondasi, pratinjau komponen, contoh kode, dan properti dalam tema terang serta gelap.
