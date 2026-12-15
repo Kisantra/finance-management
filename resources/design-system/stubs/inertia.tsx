@@ -1,7 +1,9 @@
 import * as React from 'react';
 
 /* Stub @inertiajs/react untuk pratinjau Design System: tanpa server, tanpa navigasi. */
-export const Link = React.forwardRef<HTMLAnchorElement, React.AnchorHTMLAttributes<HTMLAnchorElement> & Record<string, unknown>>(
+type LinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> &
+    Partial<Record<'method' | 'as' | 'data' | 'preserveScroll' | 'preserveState' | 'replace' | 'only' | 'prefetch', unknown>>;
+export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
     function Link({ href, children, method: _m, as: _a, data: _d, preserveScroll: _p, preserveState: _s, replace: _r, only: _o, prefetch: _pf, ...rest }, ref) {
         return (
             <a ref={ref} href={href as string} onClick={(e) => e.preventDefault()} {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)}>

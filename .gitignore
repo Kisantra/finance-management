@@ -80,3 +80,5 @@ __pycache__/
 
 # Keluaran sinkronisasi Design System (resources/design-system/build.mjs): bukan sumber, dibangun ulang
 /storage/design-system/
+# Keluaran lama Playground sebelum dipindahkan ke storage/design-system.
+/public/obsidian/

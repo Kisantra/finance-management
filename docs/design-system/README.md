@@ -6,6 +6,17 @@ Format tiap berkas: ringkasan satu kalimat, Impor, Kapan dipakai, Props (dari ti
 
 Aturan pakai: **sebelum menulis JSX mentah, cari elemennya di tabel ini.** Kolom "Menggantikan" menyebut elemen mentah yang dilarang. Bila tidak ada komponen yang cocok, jangan menulis UI sekali pakai: laporkan celah dan buat komponen reusable lebih dulu.
 
+## Playground Obsidian
+
+Jalankan `npm run playground` dan buka [katalog interaktif](http://127.0.0.1:5199/#Button). Tekan `/` untuk mencari komponen atau buka menu di ponsel. Tombol **Salin tautan** menyertakan komponen aktif. Gunakan tab **Kode** untuk menyalin cuplikan dari dokumentasi dan tombol **Atur ulang pratinjau** untuk mengembalikan contoh awal.
+
+Playground memakai komponen React dan tema aplikasi dengan data fiktif. Navigasi aplikasi, penyimpanan kategori, dan perubahan bahasa diisolasi dari server. BacaStruk, SaranKategori, dan TutorialButton berupa contoh statis. Tidak diperlukan akun atau basis data.
+
+- `npm run playground:types` memeriksa tipe pratinjau dan playground.
+- `python tests/browser/test_design_playground.py` memeriksa katalog di desktop dan ponsel dengan Playwright Chromium. Atur `PLAYGROUND_URL` untuk menguji build statis dan `PLAYWRIGHT_CHANNEL=chrome` untuk memakai Chrome lokal.
+- `npm run playground:build` menulis versi statis di `storage/design-system/playground/`. Jalankan `npm run playground:preview` dan buka [pratinjau statis lokal](http://127.0.0.1:4199/#Button). Laravel dan build produksi aplikasi tidak menyajikan direktori ini.
+- Untuk menambah komponen, perbarui tabel di bawah, berkas di `komponen/`, dan contoh bernama sama di [previews](../../resources/design-system/previews/). Contoh yang memerlukan interaksi lokal tambahan ada di [playground](../../resources/design-system/playground/).
+
 ## UI primitif (`@/components/ui/`) — 24 komponen
 
 | Komponen | Impor | Ringkasan | Menggantikan | Dokumen |
