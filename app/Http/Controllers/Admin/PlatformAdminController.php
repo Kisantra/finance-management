@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PlatformAccessGrant;
 use App\Models\User;
 use App\Services\PlatformAccessService;
+use App\Services\SystemOwnerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,13 +17,17 @@ use Inertia\Response;
 
 class PlatformAdminController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request, PlatformAccessService $access): Response
     {
+        $ownerId = app(SystemOwnerService::class)->ownerId();
+        $self = $request->user()->id;
+        $hasActiveOwner = $access->hasActiveSystemOwner();
         $admins = User::query()->whereHas('platformAccessGrants', fn ($query) => $query->where('role', PlatformAccessGrant::ADMIN))
             ->orderBy('name')
             ->get(['id', 'name', 'email', 'status']);
         $activeCount = $admins->filter(fn (User $user) => $user->isActive())->count();
         $candidates = User::query()->where('status', 'active')
+            ->when($ownerId !== null, fn ($query) => $query->whereKeyNot($ownerId))
             ->whereDoesntHave('platformAccessGrants', fn ($query) => $query->where('role', PlatformAccessGrant::ADMIN))
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
@@ -32,7 +37,8 @@ class PlatformAdminController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'canRevoke' => ! $user->isActive() || $activeCount > 1,
+                'canRevoke' => ($user->getKey() !== $ownerId || $self === $ownerId)
+                    && (! $user->isActive() || $activeCount > 1 || $hasActiveOwner),
             ]),
             'candidates' => $candidates,
         ]);
@@ -65,7 +71,11 @@ class PlatformAdminController extends Controller
             return back()->with('success', $message);
         }
 
-        if ($user->companies()->where('status', 'active')->exists()) {
+        if ($user->isSystemOwner()) {
+            return redirect()->route('platform.features.index')->with('success', $message);
+        }
+
+        if ($user->accessibleCompanies()->exists()) {
             return redirect()->route('choose-company')->with('success', $message);
         }
 

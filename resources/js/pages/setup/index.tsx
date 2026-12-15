@@ -75,7 +75,7 @@ export default function Setup({ unlocked, appUrl }: Props) {
                                 <p className="font-semibold text-ob-ink">{t('Buka tautan pemasangan')}</p>
                                 <p>
                                     <Trans
-                                        i18nKey="Halaman ini hanya bisa dibuka lewat tautan sekali pakai yang dicetak <kode>deploy.sh</kode> di akhir instalasi (bentuknya <kode>{{url}}/setup/…</kode>)."
+                                        i18nKey="Halaman ini hanya bisa dibuka lewat tautan sekali pakai yang dicetak <kode>deploy.sh</kode> di akhir instalasi (bentuknya <kode>{{url}}/setup#…</kode>)."
                                         values={{ url: appUrl }}
                                         components={{ kode: <span className="font-mono" /> }}
                                     />

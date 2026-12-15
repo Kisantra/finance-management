@@ -706,5 +706,7 @@
     "Nonaktifkan fitur yang bergantung pada fitur ini terlebih dahulu.": "请先停用依赖此功能的其他功能。",
     "Pilih akun aktif untuk memberikan akses Platform Admin.": "请选择在用账号以授予平台管理员权限。",
     "Status fitur perusahaan diperbarui.": "公司功能状态已更新。",
-    "Susun laporan pertambangan triwulanan dan ekspor matriks 20a–20f.": "编制季度矿业报表并导出矩阵 20a–20f。"
+    "Susun laporan pertambangan triwulanan dan ekspor matriks 20a–20f.": "编制季度矿业报表并导出矩阵 20a–20f。",
+    "Akses platform Pemilik Sistem hanya dapat diubah melalui pengalihan kepemilikan.": "系统所有者的平台权限只能通过转移所有权来变更。",
+    "Alihkan kepemilikan sistem sebelum menghapus akun Anda.": "请先转移系统所有权，再删除您的账户。"
 }

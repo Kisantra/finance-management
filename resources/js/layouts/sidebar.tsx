@@ -56,6 +56,7 @@ interface NavItem {
     badgeKey?: BadgeKey;
     requiredModule?: string;
     requiresPlatformAdmin?: boolean;
+    requiresSystemOwner?: boolean;
 }
 
 interface NavGroup {
@@ -157,6 +158,7 @@ const NAV: NavGroup[] = [
             { label: tk('Perusahaan', 'menu'), href: '/admin/companies', permission: 'manage companies', matchPrefix: '/admin/companies' },
             { label: tk('Izin & Peran', 'menu'), href: '/admin/permissions', permission: 'view permissions', matchPrefix: '/admin/permissions' },
             { label: tk('Platform Admin', 'menu'), href: '/platform/features', matchPrefix: '/platform', requiresPlatformAdmin: true },
+            { label: tk('Kepemilikan Sistem', 'menu'), href: '/platform/ownership', matchPrefix: '/platform/ownership', requiresSystemOwner: true },
             { label: tk('Masukan', 'menu'), href: '/feedbacks', permission: 'view feedbacks', matchPrefix: '/feedbacks' },
         ],
     },
@@ -226,11 +228,12 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
                 items: g.items.filter((i) =>
                     can(i.permission) &&
                     (!i.requiredModule || enabledModules?.includes(i.requiredModule)) &&
-                    (!i.requiresPlatformAdmin || auth.isPlatformAdmin),
+                    (!i.requiresPlatformAdmin || auth.isPlatformAdmin) &&
+                    (!i.requiresSystemOwner || auth.user?.is_system_owner),
                 ),
             })).filter((g) => (g.href ? can(g.permission) : g.items.length > 0)),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [permissions, enabledModules, auth.isPlatformAdmin],
+        [permissions, enabledModules, auth.isPlatformAdmin, auth.user?.is_system_owner],
     );
 
     const activeGroupKey = React.useMemo(() => {

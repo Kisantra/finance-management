@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\PlatformAccessService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,15 +67,19 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        $user->getConnection()->transaction(function () use ($user) {
+        app(PlatformAccessService::class)->withAccessLock(function () use ($user) {
             $target = User::query()->lockForUpdate()->findOrFail($user->id);
+
+            if ($target->isSystemOwner()) {
+                throw ValidationException::withMessages(['password' => __('Alihkan kepemilikan sistem sebelum menghapus akun Anda.')]);
+            }
 
             if ($target->hasProtectedPlatformAccess()) {
                 throw ValidationException::withMessages(['password' => __('Cabut akses platform sebelum menghapus akun Anda.')]);
             }
 
             $target->delete();
-        }, 3);
+        });
 
         Auth::logout();
 

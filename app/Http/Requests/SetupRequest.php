@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Middleware\RedirectToFirstRunSetup;
 use App\Rules\DatabasePerusahaanBelumAda;
+use App\Services\SetupToken;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -11,7 +13,8 @@ class SetupRequest extends FormRequest
     /** Hanya pemegang tautan sekali pakai dari deploy.sh (lihat SetupController::unlock). */
     public function authorize(): bool
     {
-        return (bool) $this->session()->get('setup_unlocked');
+        return RedirectToFirstRunSetup::isPending()
+            && app(SetupToken::class)->matches($this->session()->get('setup_token_digest'));
     }
 
     /**

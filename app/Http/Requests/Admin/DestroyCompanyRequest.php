@@ -17,7 +17,7 @@ class DestroyCompanyRequest extends FormRequest
         $target = $this->targetCompany();
 
         return $this->user()->can('manage companies')
-            && $target->organization_id === $this->user()->organization_id
+            && $target->organization_id === $this->user()->companyAdministrationOrganizationId()
             && tenant()?->getTenantKey() !== $target->getTenantKey();
     }
 

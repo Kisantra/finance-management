@@ -10,9 +10,35 @@ Tiga izin [Laporan Pertambangan](mining.md) hanya tampil jika modul aktif untuk 
 
 **Platform Admin › Fitur perusahaan** (`/platform/features`) mengelola aktivasi fitur lintas perusahaan. **Akses platform** (`/platform/admins`) memberi atau mencabut akses untuk pengguna aktif dari database pusat. Pengguna yang menjadi Platform Admin tanpa keanggotaan perusahaan langsung diarahkan ke panel pusat setelah login. Untuk membuka halaman bisnis suatu perusahaan, pengguna tetap memerlukan keanggotaan perusahaan dan izin Spatie yang berlaku.
 
-Akses pusat disimpan dalam `platform_access_grants`. Middleware `EnsurePlatformAdmin` memeriksa grant dan status akun untuk setiap permintaan panel pusat. Perubahan akses diserialkan lewat baris pengunci pusat dan masuk ke `platform_audit_events` dalam transaksi yang sama. Platform Admin terakhir yang masih aktif tidak dapat dicabut. Akun yang masih punya akses pusat dilindungi dari perubahan data atau penghapusan melalui **Administrasi › Pengguna**, termasuk hapus massal. Pengguna tetap bisa mengubah profil dan sandinya sendiri, dan harus mencabut akses pusatnya sebelum menghapus akun.
+Akses pusat yang didelegasikan disimpan dalam `platform_access_grants`. Middleware `EnsurePlatformAdmin` memeriksa akses dan status akun untuk setiap permintaan panel pusat. Perubahan akses diserialkan lewat baris pengunci pusat dan masuk ke `platform_audit_events` dalam transaksi yang sama. Pencabutan grant Platform Admin aktif terakhir memerlukan Pemilik Sistem yang aktif. Akun yang masih punya akses pusat dilindungi dari perubahan data atau penghapusan melalui **Administrasi › Pengguna**, termasuk hapus massal. Pengguna tetap bisa mengubah profil dan sandinya sendiri, dan harus mencabut akses pusatnya sebelum menghapus akun.
 
-Pada instalasi baru, akun dari walkthrough bertoken atau `central:bootstrap` menjadi Platform Admin pertama. Pada instalasi yang sudah berjalan, operator server menetapkan akun secara eksplisit lewat `central:platform-admin grant <email-atau-id>`. Perintah menampilkan identitas akun untuk dikonfirmasi. Rincian pemulihan dan migrasi operator lama ada di [panduan deploy](../guides/DEPLOY.md#bootstrap-dan-pemulihan-platform-admin).
+Operator server dapat mengelola grant Platform Admin lewat `central:platform-admin grant <email-atau-id>`. Perintah menampilkan identitas akun untuk dikonfirmasi. Rincian grant dan migrasi operator lama ada di [panduan deploy](../guides/DEPLOY.md#akses-platform-admin).
+
+## Pemilik Sistem
+
+Satu akun aktif dapat memegang kepemilikan untuk seluruh instalasi. Pemilik dapat mengelola Platform Admin, membuka semua perusahaan aktif, dan memakai izin Spatie yang terdaftar pada konteks perusahaan. Peran dan keanggotaan perusahaan tetap mengikuti penetapan yang sudah ada. Isolasi data, status perusahaan, konfigurasi modul, dan aturan status transaksi tetap berlaku. Akses kepemilikan dicabut segera saat dialihkan. Akses yang diberikan secara terpisah, seperti peran anggota atau grant Platform Admin, tetap mengikuti penetapan masing-masing.
+
+### Mengaktifkan dan mengalihkan kepemilikan
+
+1. Pada instalasi baru, akun awal dari walkthrough atau `central:bootstrap` menjadi Pemilik Sistem. Pada instalasi yang sudah memiliki akun, operator server menerbitkan tautan aktivasi sekali pakai melalui proses deploy atau `central:system-owner issue-claim`. Tautan berlaku 24 jam dan dapat diganti oleh operator sebelum digunakan.
+2. Buka tautan dari operator. Pilih **Masuk** bila diminta. Periksa nama dan email akun yang akan menerima kepemilikan. Pilih **Masuk dengan akun lain** bila akun yang tampil berbeda. Pilih **Aktifkan kepemilikan** untuk menyelesaikannya dan membuka dasbor.
+3. Di panel **Platform Admin**, buka **Kepemilikan Sistem** untuk melihat akun pemilik dan **Riwayat kepemilikan**. Pilih **Alihkan kepemilikan**, cari penerima berdasarkan nama atau email, dan pilih akun aktif yang sesuai.
+4. Periksa nama dan email pemilik baru, masukkan kata sandi akun Anda, lalu pilih **Alihkan kepemilikan**. Pemilik baru langsung mendapatkan akses. Mantan pemilik diarahkan menurut akses yang masih dimiliki, atau kembali ke halaman masuk bila akunnya tidak memiliki akses tersisa.
+5. Jika pemilik tercatat sudah tidak aktif atau akunnya tidak lagi tersedia, operator server dapat menjalankan `central:system-owner recover <email-atau-id>` dan mengonfirmasi akun pengganti yang aktif. Pemulihan tercatat dalam riwayat.
+
+### Rute dan penyimpanan
+
+| Rute | Fungsi |
+|---|---|
+| `GET /platform/claim` | Menampilkan status sesi dan identitas akun setelah login. Tautan aktivasi membawa token dalam fragmen browser. |
+| `POST /platform/claim/stage` | Memvalidasi token dengan CSRF dan pembatasan permintaan, lalu menyimpan digest di sesi. |
+| `GET /platform/claim/continue` dan `POST /platform/claim/switch-account` | Mengarahkan kembali ke konfirmasi setelah login atau ganti akun. |
+| `POST /platform/claim` | Mengonsumsi klaim sekali pakai setelah konfirmasi oleh akun aktif. |
+| `GET /platform/ownership` | Pemilik saat ini dan riwayat dari terbaru ke terlama. |
+| `GET /platform/ownership/candidates?search={teks}` | Maksimal 12 akun pusat aktif yang cocok dengan nama atau email, selain pemilik. |
+| `POST /platform/ownership/transfer` | Mengalihkan kepemilikan setelah memverifikasi kata sandi pemilik saat ini. |
+
+Penetapan disimpan di baris tunggal `platform_access_state`. Klaim, pengalihan, dan pemulihan memakai pengunci akses pusat dan mencatat peristiwa di `platform_audit_events` pada transaksi yang sama. Akun pemilik dilindungi dari perubahan melalui Manajemen Pengguna maupun penghapusan profil. Sistem mengecek kepemilikan setiap kali membuka halaman, mencari penerima, atau mengirim pengalihan.
 
 ## Tabel Database
 

@@ -21,6 +21,7 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MiningReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Platform\SystemOwnershipController;
 use App\Http\Controllers\ProfitLossReportController;
 use App\Http\Controllers\ReceivableController;
 use App\Http\Controllers\RecurringInvoiceController;
@@ -90,11 +91,32 @@ Route::prefix('platform')->name('platform.')->middleware(['auth', 'verified', En
 
 require __DIR__.'/platform-admins.php';
 
+Route::prefix('platform/claim')->name('platform.claim.')->group(function () {
+    Route::get('/', [SystemOwnershipController::class, 'showClaim'])->name('show');
+    Route::post('/stage', [SystemOwnershipController::class, 'stageClaim'])
+        ->middleware('throttle:10,1,owner-claim-stage')->name('stage');
+    Route::get('/continue', [SystemOwnershipController::class, 'continueClaim'])
+        ->middleware('auth')->name('continue');
+    Route::post('/switch-account', [SystemOwnershipController::class, 'switchClaimAccount'])
+        ->middleware(['auth', 'throttle:10,1,owner-claim-switch'])->name('switch-account');
+    Route::post('/', [SystemOwnershipController::class, 'claim'])
+        ->middleware(['auth', 'throttle:5,1,owner-claim'])->name('store');
+});
+
+Route::prefix('platform/ownership')->name('platform.ownership.')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [SystemOwnershipController::class, 'index'])->name('index');
+    Route::get('/candidates', [SystemOwnershipController::class, 'candidates'])
+        ->middleware('throttle:60,1,owner-candidate-search')->name('candidates');
+    Route::post('/transfer', [SystemOwnershipController::class, 'transfer'])
+        ->middleware('throttle:5,1,owner-transfer')->name('transfer');
+});
+
 // Walkthrough pemasangan baru: aktif hanya selama berkas token dari `deploy.sh` (mode
 // instalasi) ada. Membuat akun admin + perusahaan pertama, lalu diarahkan ke profil.
 Route::get('/setup', [SetupController::class, 'show'])->name('setup');
 Route::post('/setup', [SetupController::class, 'store'])->name('setup.store');
-Route::get('/setup/{token}', [SetupController::class, 'unlock'])->where('token', '[a-f0-9]{32}')->name('setup.unlock');
+Route::post('/setup/unlock', [SetupController::class, 'unlock'])->middleware('throttle:12,1,setup-unlock')->name('setup.unlock');
+Route::get('/setup/{token}', [SetupController::class, 'unlockLegacy'])->where('token', '[a-f0-9]{32}')->middleware('throttle:12,1,setup-unlock');
 
 // ============================================================================
 // AUTHENTICATED ROUTES — konteks perusahaan aktif (/c/{company}/...)

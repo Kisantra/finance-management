@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\User;
+use App\Services\SetupToken;
+use App\Services\SystemOwnerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -91,7 +93,9 @@ class WalkthroughPemasanganTest extends TestCase
     {
         Event::fake([TenantCreated::class]);
 
-        $this->get("/setup/{$this->token}")->assertRedirect('/setup');
+        $token = app(SetupToken::class)->issue();
+        $this->assertStringStartsWith('sha256:'.hash('sha256', $token).':', file_get_contents($this->tokenPath));
+        $this->post('/setup/unlock', ['setup_token' => $token])->assertNoContent();
         $this->post('/setup', $this->isian())->assertRedirect("/c/{$this->slug}/settings/company");
 
         $admin = User::where('email', 'admin@perusahaan-baru.test')->firstOrFail();
@@ -99,6 +103,8 @@ class WalkthroughPemasanganTest extends TestCase
         $this->assertNotNull($admin->organization_id);
         $this->assertTrue($admin->companies()->whereKey($this->slug)->exists());
         $this->assertTrue($admin->isPlatformAdmin());
+        $this->assertTrue(app(SystemOwnerService::class)->isOwner($admin));
+        $this->assertDatabaseCount('platform_access_grants', 0);
 
         $perusahaan = Company::findOrFail($this->slug);
         $this->assertSame('NSJ', $perusahaan->abbreviation);
@@ -118,6 +124,54 @@ class WalkthroughPemasanganTest extends TestCase
 
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('platform_access_grants', 0);
+        $this->assertNull(app(SystemOwnerService::class)->ownerId());
+    }
+
+    public function test_rotasi_tautan_membatalkan_sesi_setup_yang_sebelumnya_dibuka(): void
+    {
+        $firstToken = app(SetupToken::class)->issue();
+        $this->post('/setup/unlock', ['setup_token' => $firstToken])->assertNoContent();
+        $this->get('/setup')->assertInertia(fn (Assert $page) => $page->where('unlocked', true));
+
+        app(SetupToken::class)->issue();
+
+        $this->post('/setup', $this->isian())->assertForbidden();
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_tautan_setup_dan_sesi_yang_terbuka_kedaluwarsa_setelah_24_jam(): void
+    {
+        $token = app(SetupToken::class)->issue();
+        $this->post('/setup/unlock', ['setup_token' => $token])->assertNoContent();
+
+        $this->travel(24)->hours();
+
+        $this->get('/setup')->assertInertia(fn (Assert $page) => $page->where('unlocked', false));
+        $this->post('/setup', $this->isian())->assertForbidden();
+        $this->assertNull(app(SetupToken::class)->digest());
+    }
+
+    public function test_validasi_setup_tidak_menyimpan_sandi_di_sesi(): void
+    {
+        $this->get("/setup/{$this->token}");
+
+        $this->post('/setup', $this->isian(['admin_password_confirmation' => 'tidak-sama']))
+            ->assertSessionHasErrors('admin_password')
+            ->assertSessionMissing('_old_input.admin_password')
+            ->assertSessionMissing('_old_input.admin_password_confirmation');
+    }
+
+    public function test_penanda_tertinggal_setelah_pemilik_dibuat_tidak_mengunci_login_atau_membuka_setup(): void
+    {
+        $admin = User::factory()->create();
+        app(SystemOwnerService::class)->bootstrap($admin, 'setup');
+
+        $this->assertFileExists($this->tokenPath);
+        $this->get('/login')->assertOk();
+        $this->get('/setup')->assertRedirect('/login');
+        $this->get("/setup/{$this->token}")->assertNotFound();
+        $this->post('/setup/unlock', ['setup_token' => $this->token])->assertNotFound();
+        $this->assertSame($admin->id, app(SystemOwnerService::class)->ownerId());
     }
 
     public function test_kode_url_yang_databasenya_sudah_ada_di_server_ditolak(): void

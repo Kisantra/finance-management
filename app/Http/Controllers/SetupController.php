@@ -8,6 +8,8 @@ use App\Models\Company;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\PlatformAccessService;
+use App\Services\SetupToken;
+use App\Services\SystemOwnerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +18,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use SensitiveParameter;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Throwable;
 
 /**
@@ -26,50 +30,66 @@ use Throwable;
  */
 class SetupController extends Controller
 {
-    public function show(Request $request): Response|RedirectResponse
+    public function show(Request $request, SetupToken $setup): Response|RedirectResponse
     {
-        if (! is_file(RedirectToFirstRunSetup::tokenPath())) {
+        if (! RedirectToFirstRunSetup::isPending()) {
             return redirect('/login');
         }
 
         return Inertia::render('setup/index', [
-            'unlocked' => (bool) $request->session()->get('setup_unlocked'),
+            'unlocked' => $setup->matches($request->session()->get('setup_token_digest')),
             'appUrl' => rtrim((string) config('app.url'), '/'),
         ]);
     }
 
-    public function unlock(Request $request, string $token): RedirectResponse
+    public function unlock(Request $request, SetupToken $setup): HttpResponse
     {
-        $path = RedirectToFirstRunSetup::tokenPath();
-
-        if (is_file($path) && hash_equals(trim((string) file_get_contents($path)), $token)) {
-            $request->session()->put('setup_unlocked', true);
+        $body = $request->isJson() ? $request->json() : $request->request;
+        $token = $body->all()['setup_token'] ?? null;
+        $body->remove('setup_token');
+        abort_unless(RedirectToFirstRunSetup::isPending(), 404);
+        if (is_string($token) && preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+            $this->rememberSetupToken($request, $setup, $token);
         }
 
-        return redirect('/setup');
+        return response()->noContent();
     }
 
-    public function store(SetupRequest $request, PlatformAccessService $platformAccess): RedirectResponse
+    public function unlockLegacy(Request $request, SetupToken $setup, #[SensitiveParameter] string $token): RedirectResponse
+    {
+        abort_unless(RedirectToFirstRunSetup::isPending(), 404);
+        $this->rememberSetupToken($request, $setup, $token);
+
+        return redirect('/setup')->header('Referrer-Policy', 'no-referrer');
+    }
+
+    public function store(SetupRequest $request, PlatformAccessService $platformAccess, SystemOwnerService $owners): RedirectResponse
     {
         $tokenPath = RedirectToFirstRunSetup::tokenPath();
-        abort_unless(is_file($tokenPath) && ! User::query()->exists(), 404);
         $data = $request->validated();
 
-        $organization = Organization::firstOrCreate(
-            ['slug' => Str::slug($data['company_name'])],
-            ['name' => $data['company_name'], 'company_quota' => 10],
-        );
+        [$organization, $admin] = $platformAccess->withAccessLock(function () use ($owners, $request, $data) {
+            abort_unless($owners->canBootstrap() && $request->authorize(), 404);
 
-        $admin = new User;
-        $admin->fill([
-            'name' => $data['admin_name'],
-            'email' => $data['admin_email'],
-            'password' => Hash::make($data['admin_password']),
-        ]);
-        // organization_id sengaja tidak fillable (lihat CentralBootstrap).
-        $admin->organization_id = $organization->id;
-        $admin->email_verified_at = now();
-        $admin->save();
+            $organization = Organization::firstOrCreate(
+                ['slug' => Str::slug($data['company_name'])],
+                ['name' => $data['company_name'], 'company_quota' => 10],
+            );
+
+            $admin = new User;
+            $admin->fill([
+                'name' => $data['admin_name'],
+                'email' => $data['admin_email'],
+                'password' => Hash::make($data['admin_password']),
+                'status' => 'active',
+            ]);
+            // organization_id sengaja tidak fillable (lihat CentralBootstrap).
+            $admin->organization_id = $organization->id;
+            $admin->email_verified_at = now();
+            $admin->save();
+
+            return [$organization, $admin];
+        });
 
         try {
             $company = Company::create([
@@ -78,6 +98,19 @@ class SetupController extends Controller
                 'name' => $data['company_name'],
                 'abbreviation' => $data['abbreviation'],
             ]);
+            $platformAccess->withAccessLock(function () use ($owners, $company, $admin) {
+                $admin->companies()->syncWithoutDetaching([$company->getTenantKey()]);
+                $timSebelumnya = getPermissionsTeamId();
+                setPermissionsTeamId($company->getTenantKey());
+                try {
+                    $admin->unsetRelation('roles');
+                    $admin->assignRole('admin');
+                } finally {
+                    setPermissionsTeamId($timSebelumnya);
+                }
+
+                $owners->bootstrap($admin, 'setup');
+            });
         } catch (Throwable $e) {
             report($e);
             // Ulang dari awal tanpa sisa. Database tujuan dipastikan belum ada saat validasi
@@ -94,27 +127,27 @@ class SetupController extends Controller
             }
 
             return back()
-                ->withInput($request->except('admin_password', 'admin_password_confirmation'))
+                ->withInput($request->except('admin_password', 'admin_password_confirmation', 'setup_token'))
                 ->with('error', __('Database perusahaan gagal dibuat: :pesan Pastikan pengguna MySQL di .env boleh membuat database, lalu coba lagi.', [
                     'pesan' => Str::limit($e->getMessage(), 160),
                 ]));
         }
 
-        $admin->companies()->syncWithoutDetaching([$company->getTenantKey()]);
-        $timSebelumnya = getPermissionsTeamId();
-        setPermissionsTeamId($company->getTenantKey());
-        $admin->unsetRelation('roles');
-        $admin->assignRole('admin');
-        setPermissionsTeamId($timSebelumnya);
-
-        $platformAccess->grant($admin->id, 'setup', firstOnly: true);
-
         File::delete($tokenPath);
-        $request->session()->forget('setup_unlocked');
+        $request->session()->forget('setup_token_digest');
         Auth::login($admin);
         $request->session()->regenerate();
 
         return redirect("/c/{$company->getTenantKey()}/settings/company")
             ->with('success', __('Akun admin dan perusahaan pertama siap. Lengkapi profil perusahaan untuk mulai bekerja.'));
+    }
+
+    private function rememberSetupToken(Request $request, SetupToken $setup, #[SensitiveParameter] string $token): void
+    {
+        $digest = hash('sha256', $token);
+        if ($setup->matches($digest)) {
+            $request->session()->regenerate();
+            $request->session()->put('setup_token_digest', $digest);
+        }
     }
 }

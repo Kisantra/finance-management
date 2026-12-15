@@ -14,7 +14,7 @@ cocok untuk menjawab pertanyaan Anda, misalnya "berapa invoice yang lewat tempo 
 | Bisa | Tidak bisa |
 |------|-----------|
 | Membaca invoice, pembayaran, rekening & mutasi, arus kas, laba rugi, klien, layanan, invoice berulang, reimbursement, pengajuan dana, utang, piutang | Menambah, mengubah, menghapus, menyetujui, atau membayar apa pun. Semua alat **hanya membaca**. |
-| Membandingkan beberapa perusahaan dalam satu grup | Membaca perusahaan yang Anda bukan anggotanya |
+| Membandingkan beberapa perusahaan yang bisa Anda buka | Membaca perusahaan di luar akses akun Anda |
 | Menghitung, merangkum, membuat tabel, dan menjelaskan angka | Membuka berkas lampiran (bukti transfer, faktur). Claude hanya tahu ada atau tidaknya lampiran. |
 
 Claude membaca data **dengan hak akses akun Anda**. Peran dengan izin terbatas akan mendapat
@@ -27,6 +27,7 @@ data yang sama terbatasnya dengan yang terlihat di aplikasi.
    **Add custom connector**.
 2. **Izin `use claude`** di perusahaan yang ingin dibaca. Bawaannya dimiliki peran **Admin** dan
    **Finance Manager**. Peran lain bisa diberi lewat **Administrasi › Izin & Peran** (bagian Claude).
+   **Pemilik Sistem** memperoleh izin ini di semua perusahaan aktif selama masih menjadi pemilik.
 3. **Server sudah disiapkan** (sekali saja, oleh admin server): blok `/.well-known` di vhost
    CloudPanel harus meneruskan permintaan ke aplikasi. Lihat [Mengatasi masalah](#mengatasi-masalah).
    Kunci keamanan OAuth **tidak perlu dibuat manual**: kunci dibuat otomatis saat pemegang izin
@@ -114,7 +115,7 @@ Tombol **Izinkan** tidak muncul bila akun Anda belum punya izin `use claude` di 
 
 - **Hanya membaca.** Tidak ada alat yang bisa mengubah data, sekalipun Claude diminta.
 - **Mengikuti izin per perusahaan.** Setiap alat memeriksa ulang izin Anda di perusahaan yang
-  diminta. Perubahan izin di Izin & Peran berlaku pada panggilan berikutnya.
+  diminta. Perubahan izin dan pengalihan kepemilikan berlaku pada panggilan berikutnya, termasuk dari sambungan yang sudah aktif.
 - **Data yang dibaca masuk ke percakapan** dan diproses oleh Anthropic. Perlakukan percakapan
   itu seperti laporan keuangan: jangan dibagikan ke orang yang tidak berhak.
 - **Masa berlaku**: token akses 1 jam (diperbarui otomatis); bila konektor tidak dipakai 30 hari,

@@ -303,7 +303,7 @@ class ErrorReportService
         [$homeUrl, $homeLabel] = match (true) {
             $user === null => [route('login'), __('Masuk', [], $locale)],
             $status === 403 && $company !== null && $user->isPlatformAdmin()
-                && ! $user->companies()->whereKey($company)->where('status', 'active')->exists() => [route('platform.features.index'), __('Ke Fitur perusahaan', [], $locale)],
+                && ! $user->accessibleCompanies()->whereKey($company)->exists() => [route('platform.features.index'), __('Ke Fitur perusahaan', [], $locale)],
             $company !== null => [route('dashboard', ['company' => $company]), __('Ke Ringkasan', [], $locale)],
             default => [route('choose-company'), __('Pilih Perusahaan', [], $locale)],
         };

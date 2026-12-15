@@ -10,6 +10,7 @@ use App\Models\Reimbursement;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Lensa grup "Semua perusahaan": satu layar yang membaca beberapa perusahaan sekaligus
@@ -29,7 +30,7 @@ use Illuminate\Support\Collection;
 class GroupOverviewService
 {
     /**
-     * Perusahaan aktif tempat pengguna menjadi anggota, urut nama, beserta peran & izin
+     * Perusahaan aktif yang dapat dibuka pengguna, urut nama, beserta peran & izin
      * yang menentukan isi kartunya.
      *
      * @param  Collection<int, Company>  $companies  hasil companies()
@@ -37,27 +38,37 @@ class GroupOverviewService
      */
     public function memberships(User $user, Collection $companies): Collection
     {
-        $actions = app(ActionCountService::class);
+        // Baca hak pemilik sekali untuk daftar ini. Prop angka yang ditunda
+        // tetap memeriksa izin kembali di masing-masing perusahaan pada request-nya.
+        $ownerPermissions = $user->isSystemOwner()
+            ? app(PermissionRegistrar::class)->getPermissions(['guard_name' => 'web'])->pluck('name')
+            : null;
 
-        return $companies->map(fn (Company $company) => $this->dalamTim($user, $company, fn () => [
-            'slug' => $company->getTenantKey(),
-            'name' => $company->name,
-            'abbreviation' => $company->abbreviation,
-            'role' => $user->getRoleNames()->first(),
-            'can' => [
-                'dashboard' => $user->can('view dashboard'),
-                'invoices' => $user->can('view invoices'),
-                'reimbursements' => $user->can('view reimbursements'),
-                'fund_requests' => $user->can('view fund requests'),
-                'act' => $actions->canAct($user),
-            ],
-        ]))->values();
+        return $companies
+            ->filter(fn (Company $company) => $company->isActive())
+            ->map(fn (Company $company) => $this->dalamTim($user, $company, function () use ($user, $company, $ownerPermissions) {
+                $permissions = $ownerPermissions ?? $user->getAssignedPermissions()->where('guard_name', 'web')->pluck('name');
+
+                return [
+                    'slug' => $company->getTenantKey(),
+                    'name' => $company->name,
+                    'abbreviation' => $company->abbreviation,
+                    'role' => $user->getRoleNames()->first(),
+                    'can' => [
+                        'dashboard' => $permissions->contains('view dashboard'),
+                        'invoices' => $permissions->contains('view invoices'),
+                        'reimbursements' => $permissions->contains('view reimbursements'),
+                        'fund_requests' => $permissions->contains('view fund requests'),
+                        'act' => $permissions->intersect(ActionCountService::IZIN)->isNotEmpty(),
+                    ],
+                ];
+            }))->values();
     }
 
     /** @return Collection<int, Company> */
     public function companies(User $user): Collection
     {
-        return $user->companies()->where('status', 'active')->orderBy('name')->get();
+        return $user->accessibleCompanies()->orderBy('name')->get();
     }
 
     /**

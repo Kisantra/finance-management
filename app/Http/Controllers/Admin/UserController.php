@@ -10,6 +10,8 @@ use App\Models\Company;
 use App\Models\PlatformAccessGrant;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\PlatformAccessService;
+use App\Services\SystemOwnerService;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -43,6 +45,7 @@ class UserController extends Controller
             ? $request->input('sort')
             : 'created_at';
         $direction = $request->input('direction', 'desc');
+        $ownerId = app(SystemOwnerService::class)->ownerId();
 
         $users = User::query()
             ->memberOfCurrentCompany()
@@ -69,7 +72,7 @@ class UserController extends Controller
                 'initials' => $user->initials(),
                 'created_at' => $user->created_at?->toIso8601String(),
                 'is_current' => $user->id === auth()->id(),
-                'is_platform_protected' => $user->is_platform_protected,
+                'is_platform_protected' => $user->is_platform_protected || $user->getKey() === $ownerId,
                 // Keanggotaan lintas perusahaan ditampilkan di daftar supaya admin grup
                 // bisa melihat sekilas siapa yang bekerja di lebih dari satu PT.
                 'companies' => $user->companies
@@ -131,7 +134,7 @@ class UserController extends Controller
             'email_verified_at' => now(),
         ]);
 
-        $user->organization()->associate(auth()->user()->organization_id)->save();
+        $user->organization()->associate($request->user()->companyAdministrationOrganizationId())->save();
 
         $this->terapkanKeanggotaan($user, $validated['companies'] ?? null, $validated['role']);
 
@@ -263,14 +266,15 @@ class UserController extends Controller
      */
     private function withMutableTenantUser(User $user, Closure $operation): void
     {
-        $user->getConnection()->transaction(function () use ($user, $operation) {
+        app(PlatformAccessService::class)->withAccessLock(function () use ($user, $operation) {
+            $this->authorize('manage users');
             $target = User::query()->memberOfCurrentCompany()->lockForUpdate()->findOrFail($user->id);
 
             // Pemberian akses platform juga mengunci akun ini sebelum menulis grant.
             abort_if($target->hasProtectedPlatformAccess(), 403, __('Akun dengan akses platform tidak dapat diubah atau dihapus dari Manajemen Pengguna.'));
 
             $operation($target);
-        }, 3);
+        });
     }
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
@@ -322,10 +326,12 @@ class UserController extends Controller
         // adalah penghapusan massal lintas perusahaan: satu request bisa
         // menghapus seluruh pengguna PT lain, dan pesan suksesnya akan
         // melaporkan jumlah yang tidak sesuai dengan yang benar-benar terhapus.
-        $count = (new User)->getConnection()->transaction(function () use ($validated) {
+        $count = app(PlatformAccessService::class)->withAccessLock(function () use ($validated) {
+            $this->authorize('manage users');
+            $excluded = [auth()->id(), app(SystemOwnerService::class)->ownerId()];
             $ids = User::query()
                 ->memberOfCurrentCompany()
-                ->whereIn('id', array_diff($validated['ids'], [auth()->id()]))
+                ->whereIn('id', array_diff($validated['ids'], $excluded))
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->pluck('id');
@@ -336,7 +342,7 @@ class UserController extends Controller
                 ->pluck('user_id');
 
             return User::query()->whereKey($ids->diff($protected)->all())->delete();
-        }, 3);
+        });
 
         if ($count === 0) {
             return redirect()->back()->with('error', __('Tidak ada pengguna yang dapat dihapus.'));

@@ -686,5 +686,7 @@
     "Nonaktifkan fitur yang bergantung pada fitur ini terlebih dahulu.": "Disable the features that depend on this feature first.",
     "Pilih akun aktif untuk memberikan akses Platform Admin.": "Select an active account to grant Platform Admin access.",
     "Status fitur perusahaan diperbarui.": "Company feature status updated.",
-    "Susun laporan pertambangan triwulanan dan ekspor matriks 20a–20f.": "Prepare quarterly mining reports and export matrices 20a–20f."
+    "Susun laporan pertambangan triwulanan dan ekspor matriks 20a–20f.": "Prepare quarterly mining reports and export matrices 20a–20f.",
+    "Akses platform Pemilik Sistem hanya dapat diubah melalui pengalihan kepemilikan.": "Platform access for the System Owner can only change through an ownership transfer.",
+    "Alihkan kepemilikan sistem sebelum menghapus akun Anda.": "Transfer system ownership before deleting your account."
 }

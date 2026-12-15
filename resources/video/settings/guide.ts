@@ -60,8 +60,9 @@ export const guide: ModuleGuide = {
             title: 'Menghapus akun sendiri',
             role: ROLES.staff,
             steps: [
-                'Di **Profil**, klik **Hapus Akun**, isi kata sandi Anda, lalu **Hapus Akun Saya**.',
+                'Jika Anda Pemilik Sistem, alihkan kepemilikan terlebih dahulu di **Kepemilikan Sistem**.',
                 'Cabut akses platform atau operator modul sebelum menghapus akun yang memiliki akses tersebut.',
+                'Di **Profil**, klik **Hapus Akun**, isi kata sandi Anda, lalu **Hapus Akun Saya**.',
                 'Akun dan data milik Anda (reimbursement, pengajuan dana, masukan, notifikasi) terhapus permanen dan Anda langsung keluar.',
             ],
         },
@@ -69,7 +70,7 @@ export const guide: ModuleGuide = {
             title: 'Menghubungkan Claude ke data keuangan',
             role: ROLES.fm,
             steps: [
-                'Buka **Pengaturan** › **Koneksi Claude**, lalu klik **Salin** di samping **Alamat konektor**. Menu ini hanya tampil bila peran Anda punya izin **use claude** di perusahaan yang sedang dibuka.',
+                'Buka **Pengaturan** › **Koneksi Claude**, lalu klik **Salin** di samping **Alamat konektor**. Menu ini tampil jika Anda punya izin **use claude** di perusahaan yang sedang dibuka.',
                 'Di Claude (web atau desktop), buka **Settings › Connectors**, pilih **Add custom connector**, beri nama **Kisantra Finance**, tempel alamatnya, lalu klik **Connect**.',
                 'Halaman aplikasi ini terbuka: masuk bila diminta, periksa daftar perusahaan yang akan terbaca, lalu pilih **Izinkan**.',
                 'Di percakapan, aktifkan konektor **Kisantra Finance** lalu bertanyalah, mis. "Berapa invoice yang lewat jatuh tempo bulan ini?"',
@@ -148,7 +149,7 @@ export const guide: ModuleGuide = {
             tone: 'neutral',
             items: [
                 'Claude hanya **membaca**: tidak bisa menambah, mengubah, atau menghapus data apa pun.',
-                'Yang terbaca mengikuti izin peran pengguna di tiap perusahaan; perusahaan tempat perannya tidak punya **use claude** tidak terbaca.',
+                'Yang terbaca mengikuti akses perusahaan dan izin akun. Pemilik Sistem bisa memakai Koneksi Claude untuk semua perusahaan aktif selama masih menjadi pemilik.',
                 'Sambungan berakhir sendiri setelah 30 hari tidak dipakai; **Cabut** memutusnya seketika.',
                 'Saat pemegang **use claude** pertama kali membuka **Koneksi Claude**, server menyiapkan kunci keamanan OAuth secara otomatis. Sekali saja: kunci yang sudah ada tidak pernah diganti, karena menggantinya memutus semua sambungan Claude.',
             ],
@@ -202,7 +203,7 @@ export const guide: ModuleGuide = {
         },
         {
             title: 'Hapus akun sendiri tidak bisa dibatalkan',
-            body: 'Cabut akses platform atau operator modul sebelum menghapus akun. Penghapusan akun juga menghapus reimbursement, pengajuan dana, masukan, notifikasi, dan riwayat pembayaran reimbursement yang dicatat akun tersebut. Transaksi bank tetap tersimpan.',
+            body: 'Alihkan kepemilikan jika Anda Pemilik Sistem, lalu cabut akses Platform Admin atau operator modul jika masih ada. Penghapusan akun juga menghapus reimbursement, pengajuan dana, masukan, notifikasi, dan riwayat pembayaran reimbursement yang dicatat akun tersebut. Transaksi bank tetap tersimpan.',
         },
         {
             title: 'Data yang dibaca Claude ikut diproses Anthropic',
@@ -220,7 +221,7 @@ export const guide: ModuleGuide = {
     matrixRoles: [ROLES.staff, ROLES.fm, ROLES.admin],
     matrix: [
         { action: 'Mengubah profil & kata sandi sendiri', cells: [true, true, true] },
-        { action: 'Menghapus akun sendiri setelah akses platform dicabut', cells: [true, true, true] },
+        { action: 'Menghapus akun sendiri setelah mengalihkan kepemilikan atau mencabut akses platform yang dimiliki', cells: [true, true, true] },
         { action: 'Menghubungkan Claude (hanya baca)', cells: [false, true, true] },
         { action: 'Memakai fitur AI (bila dinyalakan)', cells: [false, true, true] },
         { action: 'Mengubah profil perusahaan', cells: [false, true, true] },

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\SystemOwnerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\PendingCommand;
@@ -50,6 +51,8 @@ class CentralBootstrapTest extends TestCase
         $admin = User::where('email', 'admin@nusantara.test')->firstOrFail();
         $this->assertSame($organization->id, $admin->organization_id);
         $this->assertTrue($admin->isPlatformAdmin());
+        $this->assertTrue(app(SystemOwnerService::class)->isOwner($admin));
+        $this->assertDatabaseCount('platform_access_grants', 0);
         $this->assertTrue(
             Hash::check('RahasiaBaru2026!', $admin->password),
             'Admin pertama harus bisa login dengan sandi yang diberikan operator.'
@@ -67,6 +70,7 @@ class CentralBootstrapTest extends TestCase
         $this->assertSame(3, Organization::where('slug', 'kisantra-group')->value('company_quota'));
         $this->assertSame(0, User::count(),
             'Cutover tidak boleh membuat akun: ID user lama harus tetap kosong untuk central:import-users.');
+        $this->assertNull(app(SystemOwnerService::class)->ownerId());
     }
 
     public function test_menolak_jalan_bila_sudah_ada_user(): void

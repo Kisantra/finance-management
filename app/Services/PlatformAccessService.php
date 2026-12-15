@@ -26,7 +26,15 @@ class PlatformAccessService
                 throw new PlatformAccessException(__('Pilih akun aktif untuk memberikan akses Platform Admin.'));
             }
 
-            if ($user->isPlatformAdmin()) {
+            if ($user->isSystemOwner()) {
+                if ($firstOnly) {
+                    return;
+                }
+
+                $this->rejectOwnerGrantChange();
+            }
+
+            if ($user->platformAccessGrants()->where('role', PlatformAccessGrant::ADMIN)->exists()) {
                 return;
             }
 
@@ -44,6 +52,10 @@ class PlatformAccessService
         $this->withAccessLock(function (Connection $central) use ($userId, $source, $actor, $role) {
             $this->authorizeActor($actor);
 
+            if (app(SystemOwnerService::class)->ownerId() === $userId && $actor?->id !== $userId) {
+                $this->rejectOwnerGrantChange();
+            }
+
             $grant = $central->table('platform_access_grants')->where('user_id', $userId)->where('role', $role);
 
             if (! $grant->exists()) {
@@ -52,7 +64,7 @@ class PlatformAccessService
 
             $userIsActive = User::query()->whereKey($userId)->where('status', 'active')->exists();
 
-            if ($role === PlatformAccessGrant::ADMIN && $userIsActive
+            if ($role === PlatformAccessGrant::ADMIN && $userIsActive && ! $this->hasActiveSystemOwner()
                 && ! User::query()->whereKeyNot($userId)->where('status', 'active')
                     ->whereHas('platformAccessGrants', fn ($query) => $query->where('role', PlatformAccessGrant::ADMIN))
                     ->exists()) {
@@ -77,10 +89,22 @@ class PlatformAccessService
         }, 3);
     }
 
+    public function hasActiveSystemOwner(): bool
+    {
+        $ownerId = app(SystemOwnerService::class)->ownerId();
+
+        return $ownerId !== null && User::query()->whereKey($ownerId)->where('status', 'active')->exists();
+    }
+
     private function authorizeActor(?User $actor): void
     {
         if ($actor !== null) {
             abort_unless($actor->fresh()?->isPlatformAdmin(), 403);
         }
+    }
+
+    private function rejectOwnerGrantChange(): never
+    {
+        throw new PlatformAccessException(__('Akses platform Pemilik Sistem hanya dapat diubah melalui pengalihan kepemilikan.'));
     }
 }

@@ -45,6 +45,7 @@ class HandleInertiaRequests extends Middleware
                     'name' => $user->name,
                     'email' => $user->email,
                     'avatar' => $user->avatar ?? null,
+                    'is_system_owner' => fn () => $user->isSystemOwner(),
                 ] : null,
                 // Closure (lazy): dievaluasi saat render — SETELAH middleware
                 // tenancy + SetPermissionsTeam men-set konteks perusahaan aktif
@@ -58,8 +59,7 @@ class HandleInertiaRequests extends Middleware
                 'abbreviation' => tenant('abbreviation'),
             ] : null,
             'companies' => fn () => $user
-                ? $user->companies()
-                    ->where('status', 'active')
+                ? $user->accessibleCompanies()
                     ->get(['companies.id', 'name', 'abbreviation'])
                     ->map(fn ($company) => [
                         'slug' => $company->getTenantKey(),

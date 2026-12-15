@@ -350,6 +350,10 @@ main() {
     # Bentuk database: lama (satu-database), pusat (multi-perusahaan berjalan), kosong (belum
     # terpasang, termasuk instalasi yang terputus atau walkthrough-nya belum dituntaskan),
     # atau asing (berisi tabel lain: ditolak, jangan sampai migrate menulis ke database lain).
+    system_owner_schema_exists() {
+        [[ "$(sql "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='platform_access_state' AND COLUMN_NAME='owner_assigned_at'" "$1")" == 1 ]]
+    }
+
     db_arch() {
         local users=0
         if table_exists "$1" users; then users=$(sql "SELECT COUNT(*) FROM users" "$1"); fi
@@ -357,6 +361,11 @@ main() {
             echo lama
         elif ((users > 0)); then
             if table_exists "$1" companies; then echo pusat; else echo asing; fi
+        elif table_exists "$1" companies && [[ "$(sql 'SELECT EXISTS (SELECT 1 FROM companies)' "$1")" == 1 ]]; then
+            echo pusat
+        elif system_owner_schema_exists "$1" && [[ "$(sql 'SELECT 1 FROM platform_access_state WHERE id=1 AND owner_assigned_at IS NOT NULL' "$1")" == 1 ]]; then
+            # Akun pemilik yang hilang tidak boleh membuka ulang walkthrough instalasi.
+            echo pusat
         elif [[ "$(db_table_count "$1")" == 0 ]] || table_exists "$1" migrations; then
             echo kosong
         else
@@ -459,6 +468,38 @@ main() {
         npm run build
     }
 
+    show_private_link() {
+        local action=$1
+        if [[ -v CI || ! -t 0 || ! -t 1 ]]; then
+            say "  Buka terminal privat di server untuk menjalankan: php artisan central:system-owner ${action}"
+            return 0
+        fi
+
+        # Langsung ke terminal. step/say menyimpan output ke log deploy.
+        if ! php artisan central:system-owner "$action"; then
+            say "  Terbitkan tautan dari terminal privat: php artisan central:system-owner ${action}"
+        fi
+    }
+
+    offer_owner_link() {
+        local database owner_setup_state=""
+        database=$(env_get DB_DATABASE)
+        # Jalur tanpa perubahan juga dijalankan bila migrasi belum pernah dipasang.
+        if system_owner_schema_exists "$database"; then
+            owner_setup_state=$(sql "SELECT CASE WHEN owner_assigned_at IS NOT NULL THEN 'assigned' WHEN EXISTS (SELECT 1 FROM users) THEN 'ready' ELSE 'setup' END FROM platform_access_state WHERE id=1" "$database")
+        fi
+
+        if [[ "$owner_setup_state" == assigned ]]; then
+            return 0
+        fi
+
+        if [[ -f storage/app/setup-token ]]; then
+            show_private_link setup-link
+        elif [[ "$owner_setup_state" == ready ]]; then
+            show_private_link issue-claim
+        fi
+    }
+
     # ── Pembaruan rutin (server multi-perusahaan) ──────────────────────────────
     run_routine() {
         TOTAL_STEPS=14
@@ -474,6 +515,7 @@ main() {
             say ""
             say "${GREEN}Server sudah versi terbaru${RESET} (${PREV_COMMIT:0:7}). Tidak ada yang perlu dideploy."
             say "${DIM}Jalankan ./deploy.sh --force untuk mengulang semua langkah (mis. build ulang).${RESET}"
+            offer_owner_link
             return 0
         fi
         show_incoming "$incoming"
@@ -513,6 +555,7 @@ main() {
         say "  Backup : ${BACKUP_DIR}"
         say "  Log    : ${LOG}"
         php artisan central:tenants-status 2>&1 | tee -a "$LOG" | sed 's/^/  /' || true
+        offer_owner_link
     }
 
     # ── Instalasi baru (database kosong) ───────────────────────────────────────
@@ -532,12 +575,12 @@ main() {
         php artisan storage:link
     }
 
-    # Tautan sekali pakai untuk walkthrough di website; berkasnya dihapus begitu admin pertama dibuat.
-    # Instalasi yang dilanjutkan memakai tautan yang sama.
+    # Penanda walkthrough dibuat sebelum migrasi. Tautan diterbitkan terpisah ke terminal privat.
     arm_setup_wizard() {
-        if [[ ! -s storage/app/setup-token ]]; then php -r 'echo bin2hex(random_bytes(16));' >storage/app/setup-token; fi
+        if [[ ! -e storage/app/setup-token ]]; then
+            (umask 077; printf '%s\n' pending >storage/app/setup-token)
+        fi
         chmod 600 storage/app/setup-token
-        echo "tautan pemasangan disiapkan"
     }
 
     # Tiap perusahaan = satu database baru berawalan TENANT_PREFIX. User MySQL buatan panel hosting
@@ -578,20 +621,18 @@ main() {
         step "Memasang paket JS sesuai package-lock.json" npm ci --no-audit --no-fund
         step "Membangun aset frontend (npm run build)" build_assets
         step "Menyiapkan .env (kunci aplikasi, awalan database perusahaan)" prepare_install_env
+        step "Mengaktifkan walkthrough pemasangan" arm_setup_wizard
         step "Menyiapkan database pusat: struktur, peran & izin" setup_fresh_central
-        step "Menyiapkan tautan pemasangan di website" arm_setup_wizard
         step "Membuat cache Laravel (optimize)" refresh_caches
         step "Me-restart worker antrean" php artisan queue:restart
 
         trap - ERR INT TERM
-        local url
-        url=$(env_get APP_URL)
         say ""
         say "${GREEN}${BOLD}INSTALASI DASAR SELESAI${RESET} dalam $(fmt_dur $((SECONDS - DEPLOY_START)))"
         say ""
-        say "${BOLD}Lanjutkan di website:${RESET} ${url}/setup/$(<storage/app/setup-token)"
         say "  Tautan sekali pakai: membuat akun admin dan perusahaan pertama, lalu memandu"
         say "  pengisian profil perusahaan. Jangan bagikan tautan ini."
+        show_private_link setup-link
         say "  Log: ${LOG}"
     }
 
@@ -918,6 +959,7 @@ main() {
         say "     Sampai itu selesai, user lain melihat \"perusahaan belum disiapkan\"."
         say "  2. Cek: buat draft invoice → terbitkan → nomornya melanjutkan nomor terakhir → hapus draft itu."
         say "  Pembaruan berikutnya cukup: ./deploy.sh"
+        offer_owner_link
     }
 
     # ── Mulai: pilih mode dari bentuk database ─────────────────────────────────
