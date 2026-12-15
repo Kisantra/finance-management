@@ -56,7 +56,7 @@ Catatan: form update profil di controller saat ini hanya memvalidasi `name` dan 
 **Alur step-by-step (hapus akun):**
 1. User klik "Hapus Akun" → dialog konfirmasi meminta password.
 2. `DELETE /settings/profile` memvalidasi `password` dengan rule `current_password`.
-3. Controller mengunci baris akun di database pusat. Akun dengan akses Platform Admin atau operator modul lama harus mencabut akses itu terlebih dahulu.
+3. Controller mengunci status akses platform dan baris akun di database pusat. Pemilik Sistem wajib mengalihkan kepemilikan dulu. Tombol Hapus Akun disembunyikan untuk pemilik. Jika akun juga memiliki akses Platform Admin atau operator modul lama, cabut akses itu sebelum menghapus akun.
 4. Akun dihapus secara permanen. Sesi diakhiri dan token CSRF diperbarui, lalu pengguna diarahkan ke `/`.
 
 ### Ganti Kata Sandi (`GET/PUT /settings/password`)
@@ -76,7 +76,7 @@ Route `settings.claude` dan `settings.claude.revoke` **sengaja tanpa gate `can:`
 **Alur step-by-step:**
 1. Hub › **Akun** › **Koneksi Claude** → `KoneksiClaudeController::index()` merender `settings/claude` dengan:
    - `connectorUrl` = `url('/mcp/keuangan')`, absolut mengikuti skema & host request (sama dengan endpoint discovery OAuth).
-   - `readableCompanies` = `AksesClaude::perusahaan($user)` dipetakan ke `{kode, nama}`, sumber yang sama dengan halaman persetujuan dan alat MCP. (Bukan `companies`: nama itu prop bersama `HandleInertiaRequests` untuk pemilih perusahaan dan akan tertimpa.)
+   - `readableCompanies` = `AksesClaude::perusahaan($user)` dipetakan ke `{kode, nama}`, sumber yang sama dengan halaman persetujuan dan alat MCP. Pemilik Sistem melihat semua perusahaan aktif selama masih memegang kepemilikan. Prop `companies` tetap dipakai untuk pemilih perusahaan melalui `HandleInertiaRequests`.
    - `canUse` = perusahaan aktif ada di daftar itu, artinya user memegang `use claude` di perusahaan ini.
    - `connections` = sambungan aktif per klien OAuth `{id, name, connectedAt, lastActiveAt, expiresAt}` (definisi di bawah).
    - `oauthKeyStatus` = status kunci OAuth server dari `KunciOAuth` (lihat [koneksi-claude.md](koneksi-claude.md)). Bila `readableCompanies` tidak kosong (user memegang `use claude` di perusahaan mana pun), kunci yang belum lengkap **dibuat saat itu juga** (`baru`), kalau sudah ada `siap`, kalau gagal (mis. `storage/` tidak bisa ditulis) `gagal` + log error dan halaman tetap terbuka. User lain hanya membaca status (`siap`/`belum`), tanpa membuat apa pun.

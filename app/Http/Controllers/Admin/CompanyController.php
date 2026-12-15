@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DestroyCompanyRequest;
 use App\Http\Requests\Admin\StoreCompanyRequest;
 use App\Models\Company;
+use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\CompanyLifecycleService;
@@ -25,7 +26,7 @@ class CompanyController extends Controller
 {
     public function index(Request $request): Response
     {
-        $organization = $request->user()->organization;
+        $organization = Organization::find($request->user()->companyAdministrationOrganizationId());
 
         abort_if($organization === null, 403, __('Akun Anda tidak terikat ke organisasi mana pun.'));
 
@@ -37,6 +38,7 @@ class CompanyController extends Controller
 
         $peran = $this->peranAnggota($daftar->map(fn (Company $company) => (string) $company->getTenantKey())->all());
         $saya = $request->user()->id;
+        $owner = $request->user()->isSystemOwner();
         $operator = $request->user()->isModuleOperator();
 
         $companies = $daftar->map(fn (Company $company) => [
@@ -52,7 +54,7 @@ class CompanyController extends Controller
             ])->values(),
             'created_at' => $company->created_at?->format('Y-m-d'),
             'is_current' => tenant()?->getTenantKey() === $company->getTenantKey(),
-            'is_member' => $company->members->contains('id', $saya),
+            'is_member' => ($owner && $company->isActive()) || $company->members->contains('id', $saya),
             'enabledFeatures' => $operator ? $company->enabledModuleKeys() : [],
         ]);
 
@@ -112,7 +114,8 @@ class CompanyController extends Controller
      */
     public function store(StoreCompanyRequest $request): RedirectResponse
     {
-        $organization = $request->user()->organization;
+        $owner = $request->user()->isSystemOwner();
+        $organization = Organization::find($request->user()->companyAdministrationOrganizationId());
 
         abort_if($organization === null, 403, __('Akun Anda tidak terikat ke organisasi mana pun.'));
 
@@ -136,15 +139,18 @@ class CompanyController extends Controller
             return back()->withErrors(['slug' => __('Penyiapan perusahaan gagal di tengah jalan — gunakan tombol Coba Ulang. Detail ada di log.')]);
         }
 
-        $this->grantCreatorAccess($request, $company);
+        if (! $owner) {
+            $this->grantCreatorAccess($request->user(), $company);
+        }
 
         return back()->with('success', __('Perusahaan :nama siap dipakai di /c/:kode.', ['nama' => $company->name, 'kode' => $company->getTenantKey()]));
     }
 
     public function retry(Request $request, Company $targetCompany): RedirectResponse
     {
+        $owner = $request->user()->isSystemOwner();
         abort_unless($targetCompany->status === 'failed', 403, __('Hanya perusahaan yang penyiapannya gagal yang bisa dicoba ulang.'));
-        abort_unless($targetCompany->organization_id === $request->user()->organization_id, 403);
+        abort_unless($targetCompany->organization_id === $request->user()->companyAdministrationOrganizationId(), 403);
 
         $attributes = [
             'id' => $targetCompany->getTenantKey(),
@@ -170,7 +176,9 @@ class CompanyController extends Controller
             return back()->withErrors(['slug' => __('Coba ulang masih gagal — periksa log server.')]);
         }
 
-        $this->grantCreatorAccess($request, $company);
+        if (! $owner) {
+            $this->grantCreatorAccess($request->user(), $company);
+        }
 
         return back()->with('success', __('Perusahaan :nama berhasil disiapkan ulang.', ['nama' => $company->name]));
     }
@@ -223,14 +231,13 @@ class CompanyController extends Controller
     /** Satu organisasi dengan pengguna, dan bukan perusahaan yang sedang dibuka (di URL). */
     private function guardTarget(Request $request, Company $targetCompany): void
     {
-        abort_unless($targetCompany->organization_id === $request->user()->organization_id, 403);
+        abort_unless($targetCompany->organization_id === $request->user()->companyAdministrationOrganizationId(), 403);
         abort_if(tenant()?->getTenantKey() === $targetCompany->getTenantKey(), 403, __('Perusahaan yang sedang dibuka tidak bisa diubah dari sini. Buka perusahaan lain dulu.'));
     }
 
-    /** Pembuat otomatis menjadi anggota + admin perusahaan baru (tanpa ini tidak ada yang bisa masuk). */
-    private function grantCreatorAccess(Request $request, Company $company): void
+    /** Pemilik sistem sudah memiliki akses dinamis. Pembuat lainnya perlu keanggotaan + peran admin. */
+    private function grantCreatorAccess(User $user, Company $company): void
     {
-        $user = $request->user();
         $user->companies()->syncWithoutDetaching([$company->getTenantKey()]);
 
         $previousTeamId = getPermissionsTeamId();

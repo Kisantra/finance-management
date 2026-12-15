@@ -2,15 +2,19 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Middleware\RedirectToFirstRunSetup;
 use App\Models\Company;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\PlatformAccessService;
+use App\Services\SystemOwnerService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 use Throwable;
 
@@ -38,7 +42,7 @@ class CentralBootstrap extends Command
 
     protected $description = 'Instalasi baru: buat organization, admin pertama, dan (opsional) perusahaan pertama';
 
-    public function handle(PlatformAccessService $platformAccess): int
+    public function handle(PlatformAccessService $platformAccess, SystemOwnerService $owners): int
     {
         if ($this->option('tanpa-admin')) {
             return $this->organizationSaja();
@@ -84,26 +88,40 @@ class CentralBootstrap extends Command
             return self::FAILURE;
         }
 
-        $organization = Organization::create([
-            'name' => $namaOrganization,
-            'slug' => Str::slug($namaOrganization),
-            'company_quota' => (int) $this->option('quota'),
-        ]);
-        $this->info("Organization dibuat: {$organization->name} (kuota {$organization->company_quota} perusahaan)");
+        try {
+            [$organization, $admin] = $platformAccess->withAccessLock(function () use ($owners, $namaOrganization, $namaAdmin, $emailAdmin, $sandi) {
+                if (! $owners->canBootstrap()) {
+                    throw ValidationException::withMessages(['owner' => __('Instalasi ini sudah memiliki akun atau sudah pernah memiliki Pemilik Sistem.')]);
+                }
 
-        $admin = new User;
-        $admin->fill([
-            'name' => $namaAdmin,
-            'email' => $emailAdmin,
-            'password' => Hash::make($sandi),
-        ]);
-        // organization_id sengaja tidak fillable supaya tak bisa dititipkan
-        // lewat request — mass assignment membuangnya diam-diam, dan admin
-        // tanpa organization langsung 403 di halaman Perusahaan.
-        $admin->organization_id = $organization->id;
-        $admin->email_verified_at = now();
-        $admin->save();
-        $platformAccess->grant($admin->id, 'bootstrap', firstOnly: true);
+                $organization = Organization::create([
+                    'name' => $namaOrganization,
+                    'slug' => Str::slug($namaOrganization),
+                    'company_quota' => (int) $this->option('quota'),
+                ]);
+
+                $admin = new User;
+                $admin->fill([
+                    'name' => $namaAdmin,
+                    'email' => $emailAdmin,
+                    'password' => Hash::make($sandi),
+                    'status' => 'active',
+                ]);
+                $admin->organization_id = $organization->id;
+                $admin->email_verified_at = now();
+                $admin->save();
+                $owners->bootstrap($admin, 'bootstrap');
+
+                return [$organization, $admin];
+            });
+        } catch (ValidationException $exception) {
+            $this->error($exception->errors()['owner'][0]);
+
+            return self::FAILURE;
+        }
+
+        File::delete(RedirectToFirstRunSetup::tokenPath());
+        $this->info("Organization dibuat: {$organization->name} (kuota {$organization->company_quota} perusahaan)");
         $this->info("Admin pertama dibuat: {$admin->email}");
 
         $namaPerusahaan = $this->option('company');

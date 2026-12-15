@@ -5,6 +5,8 @@ import { initI18n } from '@/i18n';
 import { installCompanyUrlPrefix, setActiveCompany } from '@/lib/company';
 import { trackNavigation } from './lib/navigation';
 import { installResourceModal } from './lib/resource-modal';
+import './lib/stage-owner-claim';
+import './lib/unlock-first-run-setup';
 
 const appName = document.querySelector<HTMLMetaElement>('meta[name="app-name"]')?.content
     ?? 'Finance Management';

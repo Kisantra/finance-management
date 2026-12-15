@@ -51,6 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        $exceptions->dontFlash(['claim_token', 'setup_token', 'admin_password', 'admin_password_confirmation']);
         $exceptions->context(fn () => ['error_id' => ErrorReportService::referenceId(request())]);
 
         // Token Claude yang kedaluwarsa atau dicabut: 401 biasa, bukan error (Watchpost #20).

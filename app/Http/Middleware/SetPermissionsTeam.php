@@ -11,7 +11,7 @@ class SetPermissionsTeam
     /**
      * Menetapkan konteks team Spatie (= perusahaan aktif) sebelum permission
      * check apa pun. Sumber konteks: tenant yang sedang terinisialisasi
-     * (routing /c/{company}, Tahap 2), fallback keanggotaan pertama user.
+     * (routing /c/{company}, Tahap 2), fallback perusahaan aktif pertama yang bisa dibuka.
      * WAJIB terdaftar sebelum HandleInertiaRequests di web group.
      */
     public function handle(Request $request, Closure $next): Response
@@ -20,12 +20,10 @@ class SetPermissionsTeam
 
         if ($user) {
             $companyId = tenant()?->getTenantKey()
-                ?? $user->companies()->value('companies.id');
+                ?? $user->accessibleCompanies()->value('companies.id');
 
-            if ($companyId !== null) {
-                setPermissionsTeamId($companyId);
-                $user->unsetRelation('roles')->unsetRelation('permissions');
-            }
+            setPermissionsTeamId($companyId);
+            $user->unsetRelation('roles')->unsetRelation('permissions');
         }
 
         return $next($request);

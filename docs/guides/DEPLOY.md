@@ -137,15 +137,15 @@ Mengulang dari nol: hapus database pusat baru, database perusahaan utama, dan fo
 
 1. Di panel (CloudPanel): buat situs dan **database kosong**. Taruh kode di folder situs dan isi `.env` (salinan `.env.example`): `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`, kredensial `DB_*`.
 2. Hak MySQL untuk membuat database perusahaan (sekali, sebagai root): `` GRANT ALL PRIVILEGES ON `<db>\_%`.* TO '<user_app>'@'<host>'; `` (host mengikuti user itu; di CloudPanel `%`). User buatan panel biasanya hanya berhak atas satu database; `deploy.sh` memeriksanya lebih dulu (membuat lalu menghapus database uji `<db>_tenant_cek<angka>`) dan berhenti sambil mencetak perintah GRANT ini bila haknya belum ada.
-3. Jalankan `./deploy.sh`. Ia memasang paket, membangun aset, membuat `APP_KEY` bila kosong, mengisi `TENANCY_DB_PREFIX=<db>_tenant_`, menyiapkan database pusat (struktur, peran, izin), lalu mencetak **tautan pemasangan** `https://domain/setup/<token>`.
+3. Jalankan `./deploy.sh` dari terminal privat. Ia memasang paket, membangun aset, membuat `APP_KEY` bila kosong, mengisi `TENANCY_DB_PREFIX=<db>_tenant_`, menyiapkan database pusat, lalu menampilkan **tautan pemasangan** berbentuk `https://domain/setup#<token>`.
 4. Buka tautan itu. Walkthrough meminta:
-   - **Akun admin**: nama, email, kata sandi.
+   - **Akun Pemilik Sistem**: nama, email, kata sandi. Akun ini juga menjadi admin perusahaan pertama.
    - **Perusahaan pertama**: nama, **kode URL** (permanen, dengan pratinjau alamat), **singkatan**. Kode URL & singkatan disarankan otomatis dari nama.
 5. Sesudah disimpan, Anda langsung masuk dan dibawa ke **Profil Perusahaan** yang wajib dilengkapi (alamat, kontak, penanggung jawab keuangan). Setelah itu aplikasi siap.
 
-Tautan itu sekali pakai: berkasnya terhapus begitu admin pertama dibuat. Selama belum dipakai, semua halaman situs diarahkan ke walkthrough.
+Tautan yang baru diterbitkan berlaku selama 24 jam dan hanya dapat dipakai sekali. Aplikasi menutup walkthrough setelah Pemilik Sistem ditetapkan. Jika penanda `storage/app/setup-token` tertinggal, periksa hak tulis di `storage/app` dan hapus penanda setelah memverifikasi akun pemilik yang telah dibuat. Tautan dari versi lama tetap bisa digunakan selama walkthrough masih aktif dan tautannya belum diganti.
 
-Instalasi yang terputus (atau tautannya hilang sebelum walkthrough selesai): jalankan `./deploy.sh` lagi. Selama database pusat belum punya user, skrip tetap memilih mode instalasi, mengulang langkah yang aman diulang, dan mencetak tautan yang sama. Bila pembuatan database perusahaan gagal di walkthrough, sisa percobaan itu dibuang sehingga kode URL yang sama bisa langsung dicoba lagi.
+Jika instalasi terputus, jalankan `./deploy.sh` lagi. Jika deploy dijalankan melalui CI atau tautannya kedaluwarsa, buka terminal privat di server dan jalankan `php artisan central:system-owner setup-link`. Tambahkan `--rotate` jika tautan yang masih berlaku hilang atau perlu diganti. Rotasi membatalkan akses walkthrough dari tautan dan sesi lama. Bila pembuatan database perusahaan gagal di walkthrough, sisa percobaan itu dibuang sehingga kode URL yang sama bisa langsung dicoba lagi.
 
 `deploy.sh` menolak jalan bila `DB_DATABASE` berisi tabel yang bukan milik aplikasi ini (mis. salah menunjuk database aplikasi lain).
 
@@ -169,16 +169,38 @@ Tambahkan juga nama permission ke `MasterPermissionSeeder` agar instalasi baru i
 
 **Role admin tidak perlu diurus.** Tiap deploy menjalankan `php artisan central:sync-admin-permissions`, yang memberi role `admin` semua permission yang ada. Halaman Izin & Peran mengunci role admin (tidak bisa dicabut izinnya atau diganti namanya), supaya admin tidak bisa mengunci dirinya sendiri keluar.
 
-## Bootstrap dan pemulihan Platform Admin
+## Pemilik Sistem
 
-Untuk instalasi baru, akun pertama dari tautan setup atau `central:bootstrap` menerima akses platform. Untuk instalasi yang sudah memiliki pengguna, pilih akun aktif yang pemilik dan kredensialnya sudah diperiksa. Masukkan ID atau email persis lalu periksa identitas yang ditampilkan sebelum mengonfirmasi.
+Instalasi baru mendapatkan Pemilik Sistem dari walkthrough atau `central:bootstrap`. Pada instalasi yang sudah berisi akun, deploy dari terminal privat menampilkan tautan klaim ketika kepemilikan belum ditetapkan. Perintah yang sama tersedia sesudah deploy, termasuk ketika pembaruan tidak membawa commit baru.
+
+```bash
+php artisan central:system-owner issue-claim
+```
+
+Tautan dari `APP_URL` berbentuk `/platform/claim#<token>` dan berlaku selama 24 jam. Berikan secara privat kepada pemegang akun aktif yang akan menjadi Pemilik Sistem. Pemegang tautan masuk dan mengonfirmasi identitas pada halaman klaim. Tautan hanya tampil di terminal interaktif dan token tersimpan sebagai hash. Jalankan `issue-claim --rotate` dari terminal privat untuk membatalkan tautan yang masih berlaku dan menerbitkan penggantinya. Deploy biasa mempertahankan tautan yang masih berlaku.
+
+Pemilik aktif dapat memindahkan kepemilikan dari **Platform Admin › Kepemilikan Sistem**. Bila akun pemilik dinonaktifkan atau hilang, operator server memverifikasi akun pengganti yang aktif dan memulihkan kepemilikan secara eksplisit. Pemulihan tercatat di riwayat kepemilikan.
+
+```bash
+php artisan central:system-owner recover pengganti@example.test
+```
+
+Jika pemilik lupa kata sandi dan masih menguasai email akunnya, gunakan **Lupa kata sandi** di halaman masuk. Jika akun pemilik masih aktif tetapi semua sarana masuk dan pemulihan akun sudah hilang, berikan email pemilik saat ini dari terminal privat. Periksa alamat instalasi dan kedua akun di layar, lalu konfirmasikan pemulihan. Tindakan ini langsung mengalihkan kepemilikan ke akun pengganti dan tercatat sebagai pemulihan darurat.
+
+```bash
+php artisan central:system-owner recover pengganti@example.test --from=pemilik-lama@example.test
+```
+
+## Akses Platform Admin
+
+Untuk mendelegasikan administrasi platform, pilih akun aktif yang pemilik dan kredensialnya sudah diperiksa. Masukkan ID atau email persis lalu periksa identitas yang ditampilkan sebelum mengonfirmasi.
 
 ```bash
 php artisan central:platform-admin list
 php artisan central:platform-admin grant operator@example.test
 ```
 
-Gunakan **Platform Admin › Akses platform** untuk perubahan harian. Jika pemegang akses tidak bisa masuk, `central:platform-admin grant` dapat memberi akses ke akun aktif lain. `central:platform-admin revoke <id-atau-email>` tersedia dari terminal. Akses Platform Admin aktif terakhir tidak dapat dicabut. Gunakan `--force` hanya untuk otomasi yang sudah memverifikasi akun tujuan.
+Gunakan **Platform Admin › Akses platform** untuk perubahan harian. Jika pemegang akses tidak bisa masuk, `central:platform-admin grant` dapat memberi akses ke akun aktif lain. `central:platform-admin revoke <id-atau-email>` tersedia dari terminal. Akses Platform Admin aktif terakhir hanya dapat dicabut selama ada Pemilik Sistem yang aktif. Gunakan `--force` hanya untuk otomasi yang sudah memverifikasi akun tujuan.
 
 Saat memperbarui instalasi yang memakai `MODULE_OPERATOR_IDS`, biarkan nilai lama tersedia sampai migrasi pusat selesai. Bersihkan cache konfigurasi dengan `php artisan config:clear` sebelum migrasi pertama agar daftar operator ikut terbaca. Migrasi menyalin pengguna aktif yang memiliki organisasi ke grant operator terbatas. Mereka tetap bisa mengubah aktivasi Pertambangan di perusahaan aktif dalam organisasinya dengan izin `manage companies`. Setelah diperiksa lewat `central:platform-admin list`, hapus `MODULE_OPERATOR_IDS` dari lingkungan dan bangun lagi cache konfigurasi. Gunakan `central:platform-admin revoke-legacy <id-atau-email>` untuk mencabut hak operator lama. Pemberian dan pencabutan akses tercatat di audit pusat.
 

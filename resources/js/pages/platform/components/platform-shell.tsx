@@ -8,12 +8,15 @@ import { cn } from '@/lib/utils';
 import { GroupShell } from '@/pages/group/components/shell';
 import type { SharedProps } from '@/types';
 
-export function PlatformShell({ tab, children }: { tab: 'features' | 'admins'; children: ReactNode }) {
-    const { companies } = usePage<SharedProps>().props;
+export function PlatformShell({ tab, children }: { tab: 'features' | 'admins' | 'ownership'; children: ReactNode }) {
+    const { auth, companies } = usePage<SharedProps>().props;
     const sections = [
         { key: 'features', label: t('Fitur perusahaan'), href: '/platform/features' },
         { key: 'admins', label: t('Akses platform'), href: '/platform/admins' },
     ];
+    if (auth.user?.is_system_owner) {
+        sections.push({ key: 'ownership', label: t('Kepemilikan Sistem'), href: '/platform/ownership' });
+    }
 
     return (
         <GroupShell platform>

@@ -10,8 +10,7 @@ class EnsureUserBelongsToCompany
 {
     /**
      * Jalankan SETELAH InitializeTenancyByPath: memastikan user yang login
-     * terdaftar sebagai anggota perusahaan aktif (pivot company_user) dan
-     * perusahaannya berstatus aktif. Bukan anggota → 403, tanpa kecuali.
+     * punya akses ke perusahaan aktif lewat keanggotaan atau kepemilikan sistem.
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -20,12 +19,7 @@ class EnsureUserBelongsToCompany
         abort_if($company === null, 404);
         abort_unless($company->isActive(), 403, __('Perusahaan ini sedang tidak aktif.'));
 
-        $isMember = $request->user()
-            ->companies()
-            ->whereKey($company->getTenantKey())
-            ->exists();
-
-        abort_unless($isMember, 403, __('Anda tidak memiliki akses ke perusahaan ini.'));
+        abort_unless($request->user()->canAccessCompany($company), 403, __('Anda tidak memiliki akses ke perusahaan ini.'));
 
         return $next($request);
     }

@@ -221,6 +221,14 @@ export const guide: ModuleGuide = {
             body: 'Buka **Admin Platform › Akses Platform** untuk memberi akses kepada akun aktif atau mencabutnya. Satu Platform Admin aktif harus tetap memegang akses. Gunakan **Fitur perusahaan** untuk mengelola fitur di setiap perusahaan. Jika akun Platform Admin membuka perusahaan di luar keanggotaan aktifnya, pilih **Ke Fitur perusahaan** pada halaman **Akses ditolak** untuk kembali ke panel pusat.',
         },
         {
+            title: 'Aktivasi Pemilik Sistem',
+            body: 'Buka tautan aktivasi yang dikirim operator server. Masuk dengan akun aktif yang akan menjadi pemilik, periksa nama dan emailnya, lalu pilih **Aktifkan kepemilikan**. Gunakan **Masuk dengan akun lain** bila akun yang ditampilkan berbeda.',
+        },
+        {
+            title: 'Mengalihkan kepemilikan sistem',
+            body: 'Sebagai Pemilik Sistem, buka **Platform Admin › Kepemilikan Sistem**, lalu pilih **Alihkan kepemilikan**. Cari akun aktif, periksa nama dan email penerima, lalu masukkan kata sandi Anda untuk mengonfirmasi. Kepemilikan berpindah langsung dan tercatat di **Riwayat kepemilikan**. Akses terpisah dari keanggotaan atau grant Platform Admin mengikuti penetapannya sendiri.',
+        },
+        {
             title: 'Menghapus pengguna ikut menghapus datanya',
             body: 'Reimbursement, pengajuan dana, masukan, dan notifikasinya hilang permanen. Untuk karyawan yang keluar, nonaktifkan dan ganti kata sandinya.',
         },

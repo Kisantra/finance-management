@@ -1,6 +1,6 @@
 # Kelola Fitur Perusahaan
 
-Administrator Platform dapat membuka **Fitur perusahaan** di `/platform/features`, memilih perusahaan dari daftar lintas organisasi, dan mengubah status setiap modul opsional. Halaman ini membaca nama organisasi, identitas perusahaan, status, dan konfigurasi fitur dari database pusat. Keanggotaan perusahaan tetap diperlukan untuk membuka halaman dan data operasional di `/c/{company}`. Jika akun Platform Admin membuka perusahaan di luar keanggotaan aktifnya, halaman **Akses ditolak** menyediakan tombol **Ke Fitur perusahaan**.
+Administrator Platform dan [Pemilik Sistem](admin-users-permissions.md#pemilik-sistem) dapat membuka **Fitur perusahaan** di `/platform/features`, memilih perusahaan dari daftar lintas organisasi, dan mengubah status setiap modul opsional. Halaman ini membaca nama organisasi, identitas perusahaan, status, dan konfigurasi fitur dari database pusat. Akses ke halaman dan data operasional di `/c/{company}` berlaku untuk anggota perusahaan aktif dan Pemilik Sistem. Jika akun dengan grant Platform Admin membuka perusahaan di luar keanggotaan aktifnya, halaman **Akses ditolak** menyediakan tombol **Ke Fitur perusahaan**.
 
 ## Akses dan penggunaan
 

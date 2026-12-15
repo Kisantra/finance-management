@@ -32,7 +32,7 @@ interface Props extends SharedProps {
 }
 
 export default function ProfileSettings() {
-    const { user, status } = usePage<Props>().props;
+    const { auth, user, status } = usePage<Props>().props;
 
     const { data, setData, patch, processing, errors, recentlySuccessful } = useForm({
         name: user.name,
@@ -123,7 +123,7 @@ export default function ProfileSettings() {
                     </div>
                 </form>
 
-                <DeleteAccountSection />
+                {!auth.user?.is_system_owner && <DeleteAccountSection />}
             </SettingsLayout>
         </>
     );

@@ -5,6 +5,7 @@ namespace App\Mcp;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Satu-satunya penentu "boleh membaca lewat Claude": dipakai alat MCP dan halaman
@@ -20,24 +21,32 @@ class AksesClaude
     public const IZIN = 'use claude';
 
     /**
-     * Perusahaan aktif tempat user menjadi anggota DAN memegang izin koneksi Claude.
+     * Perusahaan aktif yang bisa dibuka user dengan izin koneksi Claude.
      *
      * @return Collection<int, Company>
      */
     public function perusahaan(User $user): Collection
     {
-        return $user->companies()
-            ->where('status', 'active')
-            ->orderBy('name')
-            ->get()
-            ->filter(fn (Company $company) => $this->boleh($user, $company))
+        $permission = app(PermissionRegistrar::class)
+            ->getPermissions(['name' => self::IZIN, 'guard_name' => 'web'], onlyOne: true)->first();
+        if ($permission === null) {
+            return new Collection;
+        }
+
+        if ($user->isSystemOwner()) {
+            return Company::query()->where('status', 'active')->orderBy('name')->get();
+        }
+
+        return $user->companies()->where('status', 'active')->orderBy('name')->get()
+            ->filter(fn (Company $company) => $this->dalamTim($user, (string) $company->getKey(),
+                fn () => $user->hasAssignedPermissionTo($permission)))
             ->values();
     }
 
     /** Anggota perusahaan + izin koneksi Claude + (bila diberikan) izin modul di perusahaan itu. */
     public function boleh(User $user, Company $company, ?string $izinModul = null): bool
     {
-        if ($company->status !== 'active' || ! $user->companies()->whereKey($company->getKey())->exists()) {
+        if (! $user->canAccessCompany($company)) {
             return false;
         }
 

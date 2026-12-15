@@ -15,7 +15,7 @@ non-teknis): [`docs/guides/KONEKSI-CLAUDE.md`](../guides/KONEKSI-CLAUDE.md). Per
 |--------|--------|-----|
 | Rute | `routes/ai.php` (dimuat otomatis laravel/mcp) | `POST /mcp/keuangan` (`auth:api`, `throttle:120,1`) + discovery `/.well-known/oauth-*` + `POST /oauth/register` (pendaftaran klien dinamis, `throttle:20,1`). Semua rute PUSAT (di luar `/c/{company}`). |
 | Server | `app/Mcp/Servers/KeuanganServer.php` | Daftar alat + `instructions` (konvensi: panggil `daftar-perusahaan` dulu, rupiah integer, tanggal Y-m-d, paginasi). |
-| Penentu akses | `app/Mcp/AksesClaude.php` | Satu-satunya jawaban "boleh membaca": anggota aktif perusahaan + izin `use claude` + izin modul, semuanya **di team perusahaan itu** (Spatie teams). Dipakai alat dan halaman persetujuan. |
+| Penentu akses | `app/Mcp/AksesClaude.php` | Memeriksa akses ke perusahaan aktif, izin `use claude`, dan izin modul **di team perusahaan itu** (Spatie teams). Pemilik Sistem memperoleh akses dan izin secara dinamis selama kepemilikan berlaku. Dipakai alat dan halaman persetujuan. |
 | Dasar alat | `app/Mcp/Tools/AlatKeuangan.php` | Validasi `perusahaan`, cek akses, log `mcp.alat`, pasang tenancy + team izin, `jalankan()`, lalu **selalu** memulihkan keduanya di `finally`. Menimpa `annotations()` agar setiap alat mengumumkan `readOnlyHint`. |
 | Persetujuan OAuth | `app/Mcp/PersetujuanClaude.php` + `resources/js/pages/oauth/authorize.tsx` | Halaman `GET /oauth/authorize` (Passport). Form Izinkan/Tolak = form HTML biasa (Passport menjawab redirect ke domain Claude). Tombol Izinkan disembunyikan bila tidak ada perusahaan yang boleh dibaca. |
 | Pengaturan | `/c/{company}/settings/claude` (lihat [settings.md](settings.md)) | Alamat konektor, cara menghubungkan, status kunci OAuth, sambungan aktif + Cabut. |
@@ -26,7 +26,7 @@ non-teknis): [`docs/guides/KONEKSI-CLAUDE.md`](../guides/KONEKSI-CLAUDE.md). Per
 
 ## Alur
 
-1. Admin/FM menambah *custom connector* di Claude dengan URL `https://<domain>/mcp/keuangan`.
+1. Pengguna dengan izin `use claude` menambah *custom connector* di Claude dengan URL `https://<domain>/mcp/keuangan`.
 2. Claude memanggil server tanpa token → `401` + `WWW-Authenticate` (middleware `AddWwwAuthenticateHeader` dari `Mcp::web`) → Claude membaca `/.well-known/oauth-protected-resource` & `/.well-known/oauth-authorization-server`, mendaftar diri di `/oauth/register`, lalu membuka `/oauth/authorize` (PKCE S256, scope `mcp:use`).
 3. Belum login → halaman login aplikasi; `redirect()->intended()` mengembalikan ke persetujuan. Pengguna klik **Izinkan** → Passport mengarahkan kembali ke Claude dengan kode → Claude menukar token di `/oauth/token`.
 4. Di chat, Claude memanggil `daftar-perusahaan`, lalu alat lain dengan argumen `perusahaan`.
@@ -35,7 +35,7 @@ non-teknis): [`docs/guides/KONEKSI-CLAUDE.md`](../guides/KONEKSI-CLAUDE.md). Per
 ## Alat
 
 Setiap alat (kecuali `daftar-perusahaan`) mewajibkan argumen `perusahaan` dan izin modul di bawah,
-di samping `use claude`. Penolakan memakai satu pesan yang sama untuk "tidak ada", "bukan anggota",
+di samping `use claude`. Penolakan memakai satu pesan yang sama untuk "tidak ada", "tidak bisa diakses",
 dan "tanpa izin" (keberadaan perusahaan lain tidak dibocorkan).
 
 Semua daftar: `halaman`, maks. 50 baris per halaman; ringkasan/total selalu menghitung SELURUH hasil

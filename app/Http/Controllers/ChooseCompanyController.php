@@ -17,8 +17,7 @@ class ChooseCompanyController extends Controller
     public function __invoke(Request $request): RedirectResponse
     {
         $companies = $request->user()
-            ->companies()
-            ->where('status', 'active')
+            ->accessibleCompanies()
             ->get(['companies.id']);
 
         if ($companies->isEmpty() && $request->user()->isPlatformAdmin()) {

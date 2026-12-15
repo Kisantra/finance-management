@@ -3,6 +3,7 @@ export interface User {
     name: string;
     email: string;
     avatar?: string | null;
+    is_system_owner?: boolean;
 }
 
 export interface Auth {
