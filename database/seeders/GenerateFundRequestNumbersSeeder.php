@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\CompanyProfile;
 use App\Models\FundRequest;
 use Illuminate\Database\Seeder;
 
@@ -18,6 +19,7 @@ class GenerateFundRequestNumbersSeeder extends Seeder
 
         if ($fundRequests->isEmpty()) {
             $this->command->info('No fund requests without request numbers found.');
+
             return;
         }
 
@@ -35,7 +37,7 @@ class GenerateFundRequestNumbersSeeder extends Seeder
 
     private function generateRequestNumber($createdAt): string
     {
-        $companyProfile = \App\Models\CompanyProfile::current();
+        $companyProfile = CompanyProfile::current();
         $companyAbbreviation = $companyProfile->abbreviation ?? 'KSN';
 
         $year = $createdAt->year;
@@ -60,7 +62,7 @@ class GenerateFundRequestNumbersSeeder extends Seeder
             12 => 'XII', 11 => 'XI', 10 => 'X',
             9 => 'IX', 8 => 'VIII', 7 => 'VII',
             6 => 'VI', 5 => 'V', 4 => 'IV',
-            3 => 'III', 2 => 'II', 1 => 'I'
+            3 => 'III', 2 => 'II', 1 => 'I',
         ];
 
         return $map[$number] ?? 'I';

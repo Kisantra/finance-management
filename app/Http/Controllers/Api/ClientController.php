@@ -14,13 +14,13 @@ class ClientController extends Controller
         $search = $request->get('search');
         $selected = $request->get('selected', []);
 
-        if (!empty($selected)) {
+        if (! empty($selected)) {
             return Client::whereIn('id', (array) $selected)
                 ->get(['id', 'name']);
         }
 
         return Client::query()
-            ->when($search, fn($q) => $q->where('name', 'like', "%{$search}%"))
+            ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%"))
             ->limit(10)
             ->get(['id', 'name']);
     }

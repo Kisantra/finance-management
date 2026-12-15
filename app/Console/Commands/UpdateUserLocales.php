@@ -35,6 +35,7 @@ class UpdateUserLocales extends Command
 
         if ($invalidUsers->isEmpty()) {
             $this->info('✓ No users with invalid locales found.');
+
             return Command::SUCCESS;
         }
 

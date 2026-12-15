@@ -13,7 +13,7 @@ class InvoiceFactory extends Factory
     public function definition(): array
     {
         return [
-            'invoice_number' => 'INV-' . $this->faker->unique()->numerify('######'),
+            'invoice_number' => 'INV-'.$this->faker->unique()->numerify('######'),
             'billed_to_id' => Client::factory(),
             'total_amount' => $this->faker->randomFloat(2, 1000000, 50000000),
             'issue_date' => $this->faker->dateTimeBetween('-6 months', 'now'),
@@ -24,21 +24,21 @@ class InvoiceFactory extends Factory
 
     public function draft()
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'status' => 'draft',
         ]);
     }
 
     public function sent()
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'status' => 'sent',
         ]);
     }
 
     public function paid()
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'status' => 'paid',
         ]);
     }

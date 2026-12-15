@@ -4,13 +4,13 @@ namespace App\Exports;
 
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class InvoicesExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths
+class InvoicesExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles
 {
     protected $invoices;
 
@@ -38,14 +38,14 @@ class InvoicesExport implements FromCollection, WithHeadings, WithMapping, WithS
             'Total',
             'Terbayar',
             'Sisa',
-            'Dibuat'
+            'Dibuat',
         ];
     }
 
     public function map($invoice): array
     {
         $remainingAmount = $invoice->total_amount - $invoice->amount_paid;
-        
+
         return [
             $invoice->invoice_number,
             $invoice->client_name,
@@ -53,12 +53,12 @@ class InvoicesExport implements FromCollection, WithHeadings, WithMapping, WithS
             $invoice->issue_date->format('d/m/Y'),
             $invoice->due_date->format('d/m/Y'),
             ucfirst($invoice->status),
-            'Rp ' . number_format($invoice->subtotal, 0, ',', '.'),
-            'Rp ' . number_format($invoice->discount_amount, 0, ',', '.'),
-            'Rp ' . number_format($invoice->total_amount, 0, ',', '.'),
-            'Rp ' . number_format($invoice->amount_paid, 0, ',', '.'),
-            'Rp ' . number_format($remainingAmount, 0, ',', '.'),
-            $invoice->created_at->format('d/m/Y H:i')
+            'Rp '.number_format($invoice->subtotal, 0, ',', '.'),
+            'Rp '.number_format($invoice->discount_amount, 0, ',', '.'),
+            'Rp '.number_format($invoice->total_amount, 0, ',', '.'),
+            'Rp '.number_format($invoice->amount_paid, 0, ',', '.'),
+            'Rp '.number_format($remainingAmount, 0, ',', '.'),
+            $invoice->created_at->format('d/m/Y H:i'),
         ];
     }
 

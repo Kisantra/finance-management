@@ -6,7 +6,6 @@ use App\Models\CompanyProfile;
 use App\Models\FundRequest;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
 class FundRequestExportService
@@ -15,8 +14,7 @@ class FundRequestExportService
      * Generate PDF for fund requests based on filters.
      *
      * @param  array  $filters  ['month' => 'YYYY-MM', 'status' => string|null, 'priority' => string|null, 'user_id' => int|null, 'search' => string|null]
-     * @param  bool   $showRequestor  Whether to show requestor column (for AllRequests view)
-     * @return \Barryvdh\DomPDF\PDF
+     * @param  bool  $showRequestor  Whether to show requestor column (for AllRequests view)
      */
     public function generate(array $filters, bool $showRequestor = false): \Barryvdh\DomPDF\PDF
     {
@@ -27,7 +25,7 @@ class FundRequestExportService
         if (! empty($filters['month'])) {
             $date = Carbon::parse($filters['month']);
             $query->whereYear('created_at', $date->year)
-                  ->whereMonth('created_at', $date->month);
+                ->whereMonth('created_at', $date->month);
         }
 
         // Apply status filter
@@ -50,8 +48,8 @@ class FundRequestExportService
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('purpose', 'like', "%{$search}%")
-                  ->orWhere('request_number', 'like', "%{$search}%");
+                    ->orWhere('purpose', 'like', "%{$search}%")
+                    ->orWhere('request_number', 'like', "%{$search}%");
             });
         }
 
@@ -62,10 +60,10 @@ class FundRequestExportService
 
         // Status label
         $statusLabels = [
-            'draft'     => 'Draft',
-            'pending'   => 'Menunggu Review',
-            'approved'  => 'Disetujui',
-            'rejected'  => 'Ditolak',
+            'draft' => 'Draft',
+            'pending' => 'Menunggu Review',
+            'approved' => 'Disetujui',
+            'rejected' => 'Ditolak',
             'disbursed' => 'Dicairkan',
         ];
 
@@ -77,15 +75,15 @@ class FundRequestExportService
         }
 
         $data = [
-            'company'             => CompanyProfile::current(),
-            'fundRequests'        => $fundRequests,
-            'periodLabel'         => $periodLabel,
-            'filterStatus'        => $filters['status'] ?? null,
-            'filterStatusLabel'   => $statusLabels[$filters['status'] ?? ''] ?? null,
-            'filterRequestor'     => $filters['user_id'] ?? null,
+            'company' => CompanyProfile::current(),
+            'fundRequests' => $fundRequests,
+            'periodLabel' => $periodLabel,
+            'filterStatus' => $filters['status'] ?? null,
+            'filterStatusLabel' => $statusLabels[$filters['status'] ?? ''] ?? null,
+            'filterRequestor' => $filters['user_id'] ?? null,
             'filterRequestorName' => $filterRequestorName,
-            'showRequestor'       => $showRequestor,
-            'printedBy'           => auth()->user()?->name ?? 'System',
+            'showRequestor' => $showRequestor,
+            'printedBy' => auth()->user()?->name ?? 'System',
         ];
 
         $pdf = Pdf::loadView('pdf.fund-requests', $data)
@@ -98,6 +96,7 @@ class FundRequestExportService
     {
         if (! empty($filters['month'])) {
             $date = Carbon::parse($filters['month']);
+
             return $date->translatedFormat('F Y');
         }
 
