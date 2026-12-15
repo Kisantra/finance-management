@@ -1,0 +1,93 @@
+{
+  "module": "mining-spacing",
+  "title": "Keterbacaan laporan pertambangan",
+  "date": "14 Desember 2026",
+  "environment": "Chrome di Windows, MySQL QC lokal, perusahaan contoh dan penyedia AI simulasi.",
+  "scope": "Jarak teks, tepi dialog, lebar tabel, panel Ringkasan dan fokus keyboard pada usulan AI.",
+  "summary": [
+    "Regresi mencakup login, pemuatan ulang, HMR, halaman grup, serta Laba Rugi di dua perusahaan uji."
+  ],
+  "honesty": "Pengujian dilakukan oleh tim implementasi. Ukuran ponsel diuji melalui emulasi Chrome. Tabel lebar dapat digulir di dalam kartu pada layar sempit.",
+  "bugs": [
+    {
+      "id": "N01",
+      "title": "Persentase terpotong",
+      "gejala": "Kolom terakhir melampaui lebar kartu pada tampilan awal hasil penataan.",
+      "perbaikan": "Sesuaikan lebar uraian dan padding berdasarkan lebar tabel."
+    },
+    {
+      "id": "A01",
+      "title": "Tombol menutupi fokus",
+      "gejala": "Saat bukti dibuka, kotak centang yang terfokus berada di balik footer.",
+      "perbaikan": "Pisahkan bidang gulir dari tombol dan judul dialog."
+    }
+  ],
+  "tooling_problems": [],
+  "shots_per_row": 1,
+  "shots_src": "../evidence/mining-spacing",
+  "shots_dst": "../evidence/mining-spacing",
+  "report_out": "../report/Laporan-QA-Tata-Letak-Matriks.pdf",
+  "evidence_into": "../test-cases/mining-spacing.md",
+  "cases": [
+    {
+      "id": "N01",
+      "title": "Matriks dan Ringkasan",
+      "attempts": "fp",
+      "verdict": "Lulus",
+      "note": "Lebar tabel sesuai area tersedia pada 1280, 1366 dan 1440 piksel dengan data uji.",
+      "steps": [
+        {
+          "img": "space-b",
+          "cap": "Sebelum perbaikan, sisi kanan persentase terpotong pada lebar 1366 piksel."
+        },
+        {
+          "img": "done-b",
+          "cap": "Setelah perbaikan, semua kolom terlihat dan kedua kartu sejajar."
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Isian kosong di HP",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Pada 320 dan 390 piksel, sisa ruang di kiri dan kanan dialog masing-masing 16 piksel.",
+      "steps": [
+        {
+          "img": "done-src390",
+          "cap": "Judul dan filter berada pada garis kiri yang sama."
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "title": "Navigasi keyboard",
+      "attempts": "fp",
+      "verdict": "Lulus",
+      "note": "Delapan sasaran fokus keyboard terlihat di desktop. Escape mengembalikan fokus ke Isi dengan AI.",
+      "steps": [
+        {
+          "img": "FINAL-1280-checkbox-focus",
+          "cap": "Sebelum perbaikan, fokus kotak centang berada di balik tombol pada lebar 1280 piksel."
+        },
+        {
+          "img": "done-focus",
+          "cap": "Sesudah perbaikan, kotak centang mendapat fokus di atas area tombol."
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "title": "Gulir usulan pada layar kecil",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Pada 320 dan 390 piksel, isi dapat digulir tanpa menutupi tombol dan fokus kembali ke pemicu.",
+      "steps": [
+        {
+          "img": "LATEST-320-footer",
+          "cap": "Judul dua baris, catatan akhir dan tombol tetap terbaca pada lebar 320 piksel."
+        }
+      ]
+    }
+  ]
+}

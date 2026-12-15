@@ -1,0 +1,192 @@
+{
+  "module": "mining-ai",
+  "title": "Isi dengan AI pada laporan pertambangan",
+  "date": "14 Desember 2026",
+  "environment": "Chrome melalui Playwright di Windows, MySQL 8.0, dua perusahaan contoh, Vite, desktop dan emulasi ponsel",
+  "scope": "Dari pemeriksaan transaksi hingga penyimpanan pemetaan dan unduhan Excel. Pengujian mencakup izin, respons gagal dan perubahan konteks perusahaan.",
+  "summary": [
+    "Semua angka dan nama pada tangkapan layar berasal dari data contoh. Aplikasi memakai penyedia AI simulasi untuk memeriksa persetujuan, perhitungan, dan penyimpanan secara konsisten."
+  ],
+  "bugs": [
+    {
+      "id": "BUG-01",
+      "title": "Permintaan pertama setelah login gagal",
+      "cases": "N01",
+      "gejala": "Server mengembalikan HTTP 419 saat meminta usulan langsung setelah login.",
+      "sebab": "Meta halaman memuat token sesi sebelumnya setelah navigasi Inertia.",
+      "perbaikan": "Fungsi api membaca cookie XSRF terbaru. Uji ulang usulan dan validasi invoice berhasil tanpa memuat ulang halaman."
+    }
+  ],
+  "tooling_problems": [
+    "Profil perusahaan uji perlu dilengkapi sebelum halaman laporan bisa dibuka. Satu pengujian login melewati batas waktu ketika build berjalan dan berhasil pada putaran terpisah.",
+    "Uji PHP awal membandingkan model baru dengan hasil baca ulang yang juga memuat kolom bawaan. Perbandingan kini memakai dua salinan dari database."
+  ],
+  "honesty": "Tim implementasi juga menguji fitur ini. Pengujian menggunakan pengganti transport AI dan tidak mengukur ketepatan model langsung atau biaya aktual. Ponsel diuji melalui emulasi Chrome.",
+  "shots_per_row": 1,
+  "shots_src": "../evidence/mining-ai",
+  "shots_dst": "../evidence/mining-ai",
+  "report_out": "../report/Laporan-QA-Pertambangan-AI.pdf",
+  "evidence_into": "../test-cases/mining-ai.md",
+  "cases": [
+    {
+      "id": "N01",
+      "title": "Usulan setelah login",
+      "attempts": "fp",
+      "verdict": "Lulus",
+      "note": "Tiga usulan tampil tanpa centang. Lima transaksi bahan bakar menghasilkan arus keluar neto Rp5.500.000. Hanya tiga bukti terbaru ditampilkan.",
+      "steps": [
+        {
+          "img": "N01-1",
+          "cap": "Buka draf TW II tanpa memuat ulang halaman setelah login."
+        },
+        {
+          "img": "N01-2",
+          "cap": "Tinjau alasan dan baris tujuan. Satu transaksi tanpa kategori dan satu kategori tanpa usulan perlu diperiksa."
+        },
+        {
+          "img": "N01-3",
+          "cap": "Buka bukti dan setujui biaya bahan bakar. Koreksi masuk Rp200.000 mengurangi biaya."
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Simpan dan ekspor",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "MySQL dan lembar 20c memuat Rp2.000.000 di E10 dan Rp3.500.000 di F10. I10 bernilai Rp5.500.000. Biaya pemeliharaan kosong.",
+      "steps": [
+        {
+          "img": "N02-1",
+          "cap": "Pemetaan masih lokal. Tombol AI nonaktif sampai perubahan tersimpan."
+        },
+        {
+          "img": "N02-2",
+          "cap": "Muat ulang draf dan periksa baris bahan bakar. File Excel yang diunduh berisi enam lembar dan nilai yang sama."
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "title": "Nilai manual nol",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Dialog menyebut Triwulan III. Nilai otomatis Rp800.000 tetap tercatat di database, sedangkan matriks menampilkan nol.",
+      "steps": [
+        {
+          "img": "N03-1",
+          "cap": "Peringatan muncul tepat di bawah pos yang memiliki isian manual."
+        },
+        {
+          "img": "N03-2",
+          "cap": "Setelah penyimpanan dan pemuatan ulang, TW III tetap nol."
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "title": "Gagal lalu coba lagi",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Respons kuota ditampilkan. Percobaan berikutnya mencapai endpoint dan menampilkan satu usulan. Pengujian PHP memeriksa batas kuota di server.",
+      "steps": [
+        {
+          "img": "A01-1",
+          "cap": "Permintaan pertama mendapat respons kuota yang disimulasikan di browser."
+        },
+        {
+          "img": "A01-2",
+          "cap": "Percobaan berikutnya memakai endpoint aplikasi dengan penyedia simulasi."
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "title": "Koreksi di ponsel",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Centang dihapus saat pos diganti. Alasan dan keyakinan awal dibedakan dari pilihan manual. Membatalkan dialog menjaga draf tetap bersih.",
+      "steps": [
+        {
+          "img": "C01-1",
+          "cap": "Tombol AI di samping pemetaan manual pada lebar ponsel."
+        },
+        {
+          "img": "C01-2",
+          "cap": "Tidak ada usulan yang dipilih otomatis."
+        },
+        {
+          "img": "C01-3",
+          "cap": "Pilih satu usulan dan buka bukti pendukung."
+        },
+        {
+          "img": "C01-4",
+          "cap": "Ganti pos, periksa label pilihan manual dan centang ulang. Batalkan untuk kembali tanpa perubahan."
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Periode kosong",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Tampilan kosong sesuai respons server. Tidak ada permintaan model untuk periode kosong.",
+      "steps": [
+        {
+          "img": "C02-1",
+          "cap": "Periode kosong dapat ditutup tanpa membuat draf tersimpan."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Regresi lintas modul",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "POST pratinjau invoice dengan input tidak valid mencapai validasi 422. Notifikasi memberi 200. Modul nonaktif memberi 404. HMR dan pemuatan ulang berjalan tanpa overlay.",
+      "steps": [
+        {
+          "img": "regression-01-group",
+          "cap": "Masuk ke Semua perusahaan."
+        },
+        {
+          "img": "regression-02-first-company",
+          "cap": "Pratinjau invoice menolak data uji yang salah pada perusahaan pertama."
+        },
+        {
+          "img": "regression-03-notifications",
+          "cap": "Laci notifikasi memakai konteks perusahaan pertama."
+        },
+        {
+          "img": "regression-04-second-company",
+          "cap": "Menu laporan perusahaan kedua tidak memuat pertambangan."
+        },
+        {
+          "img": "regression-05-disabled-route",
+          "cap": "Alamat langsung laporan di perusahaan kedua mengembalikan 404."
+        },
+        {
+          "img": "C03-1",
+          "cap": "Halaman grup setelah pembaruan Vite dan pemuatan ulang."
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "Sakelar AI",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Pemetaan biasa tetap tersedia di kedua kondisi.",
+      "steps": [
+        {
+          "img": "C04-1",
+          "cap": "Perusahaan dengan AI nonaktif."
+        },
+        {
+          "img": "C04-2",
+          "cap": "Perusahaan dengan AI aktif pada periode dan akun yang sama."
+        }
+      ]
+    }
+  ]
+}

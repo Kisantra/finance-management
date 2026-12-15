@@ -30,3 +30,139 @@ Penguji terpisah dari pelaksana. Pemeriksaan ini mencakup pembukaan laporan, fok
 | ID | Skenario | Langkah | Hasil Diharapkan | Lapisan | Hasil Aktual | Status |
 |---|---|---|---|---|---|---|
 | C01 | Dari daftar isian kosong ke sel tersembunyi | Pada 390 × 844, lipat Aset Lancar saat Triwulan II tampil. Pilih Sumber data, Hanya isian kosong, lalu alamat D9. | Filter menyisakan isian kosong yang bisa dibuka. Tabel membuka Aset Lancar dan Rencana Tahunan, lalu memfokuskan D9. | FE | Piutang Usaha tersembunyi pada awal uji. Dialog ditutup, bagian Aset Lancar terbuka dan Rencana Tahunan tampil. Fokus keyboard berada pada sel D9. | Pass |
+
+<!-- qa-evidence:start -->
+
+## Bukti visual langkah per langkah
+
+Tangkapan layar mengikuti urutan tindakan di browser Chrome pada lingkungan QC. Temuan awal dan hasil uji ulang tampil pada kasus yang mengalami perbaikan.
+
+### N01 · Aksi utama dan status draf — Pass
+
+**1.** Pada pratinjau awal, pesan kesiapan muncul saat Neraca menampilkan 5/79 isian terisi.
+
+[Lihat N01-0 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=3)
+
+**2.** Desktop final menempatkan tindakan Ajukan peninjauan dan status bersama periode. Hitungan isian ada pada tab.
+
+[Lihat N01-1 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=4)
+
+**3.** Ponsel final menampilkan satu tindakan utama dan langsung membuka kolom Triwulan II.
+
+[Lihat N01-2 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=5)
+
+### N02 · Navigasi tab dan kepala tabel tetap — Pass
+
+**1.** Panah kanan memilih dan memfokuskan Laba Rugi.
+
+[Lihat N02-1 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=6)
+
+**2.** End memilih dan memfokuskan Penerimaan Negara.
+
+[Lihat N02-2 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=6)
+
+**3.** Home kembali ke Neraca. Kepala kolom tetap berada di atas rincian setelah digulir.
+
+[Lihat N02-3 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=7)
+
+### N03 · Pemilih kolom dan Ringkasan di ponsel — Pass
+
+**1.** Judul Triwulan II tetap terlihat setelah tabel digulir 185 piksel.
+
+[Lihat N03-1 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=8)
+
+**2.** Pilih kolom menampilkan Rencana Tahunan sebagai satu-satunya kolom angka.
+
+[Lihat N03-2 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=9)
+
+**3.** Semua kolom dapat digeser sementara Uraian tetap di tepi kiri.
+
+[Lihat N03-3 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=10)
+
+**4.** Ringkasan menampilkan kas akhir triwulan tanpa mengubah data laporan.
+
+[Lihat N03-4 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=11)
+
+### N04 · Login dan muat ulang melalui Tailscale — Pass
+
+**1.** Setelah autentikasi dan muat ulang melalui Tailscale, desktop menampilkan periode dan angka yang sama.
+
+[Lihat N04-2 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=12)
+
+**2.** Setelah autentikasi dan muat ulang melalui Tailscale, ponsel menampilkan periode serta angka yang sama.
+
+[Lihat N04-4 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=13)
+
+### A01 · Batas dan peralihan lebar halaman — Pass
+
+**1.** Pada 320 × 740, tombol terbungkus di kartu dan hanya Triwulan II ditampilkan.
+
+[Lihat A01-1 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=14)
+
+**2.** Pada 768 × 960, tabel memuat tiga kolom nilai tanpa gulir mendatar halaman.
+
+[Lihat A01-2 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=15)
+
+**3.** Pada 1024 × 900, sidebar terbuka dan tabel tetap muat.
+
+[Lihat A01-3 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=16)
+
+**4.** Pada 1280 × 900, seluruh tab dan kolom Neraca terlihat.
+
+[Lihat A01-4 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=17)
+
+### A02 · Tema gelap setelah muat ulang — Pass
+
+**1.** Tema gelap dan kolom Triwulan II setelah muat ulang.
+
+[Lihat A02-2 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=18)
+
+### A03 · Angka tetap dapat diakses dan formulir Masukan — Pass
+
+**1.** Pada versi awal 1366 × 768, tombol melayang menutupi total 31.000.000 di akhir gulir Neraca.
+
+[Lihat A03-1 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=18)
+
+**2.** Pada versi final 1366 × 768, total 31.000.000 terlihat di ujung Neraca.
+
+[Lihat A03-2 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=19)
+
+**3.** Pada posisi akhir yang sama, persentase Laba Bersih 19,49% terlihat.
+
+[Lihat A03-3 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=19)
+
+**4.** Pada 390 × 844, Harga Pokok Penjualan Triwulan II 3.000.000 tampak di awal Laba Rugi.
+
+[Lihat A03-4 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=20)
+
+**5.** Opsi laporan di ponsel memuat tindakan Kirim Masukan.
+
+[Lihat A03-5 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=21)
+
+**6.** Formulir Kirim Masukan dapat dibuka dari layar laporan.
+
+[Lihat A03-6 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=22)
+
+**7.** Tombol Masukan tetap tersedia di dasbor perusahaan contoh.
+
+[Lihat A03-7 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=23)
+
+### C01 · Dari daftar isian kosong ke sel tersembunyi — Pass
+
+**1.** Aset Lancar terlipat dan tabel sedang menampilkan Triwulan II.
+
+[Lihat C01-1 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=24)
+
+**2.** Sumber data mula-mula memperlihatkan ringkasan per kolom.
+
+[Lihat C01-2 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=25)
+
+**3.** Hanya isian kosong aktif. Tautan Rencana Tahunan (D9) berada dalam daftar Piutang Usaha.
+
+[Lihat C01-3 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=26)
+
+**4.** Aset Lancar terbuka kembali. Garis fokus menunjuk Piutang Usaha di Rencana Tahunan.
+
+[Lihat C01-4 di PDF](../report/Laporan-QA-Penyempurnaan-Pertambangan.pdf#page=27)
+
+<!-- qa-evidence:end -->
