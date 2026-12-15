@@ -22,8 +22,9 @@ class InvoiceSeeder extends Seeder
         $clients = Client::all();
         $bankAccount = BankAccount::first();
 
-        if ($clients->isEmpty() || !$bankAccount) {
+        if ($clients->isEmpty() || ! $bankAccount) {
             $this->command->error('⚠ Please run ClientSeeder and BankAccountSeeder first!');
+
             return;
         }
 
@@ -130,7 +131,7 @@ class InvoiceSeeder extends Seeder
             'amount' => $paymentAmount,
             'payment_date' => $paymentDate,
             'payment_method' => 'bank_transfer',
-            'reference_number' => 'PAY-' . $paymentDate->format('Ymd') . '-' . $invoice->id,
+            'reference_number' => 'PAY-'.$paymentDate->format('Ymd').'-'.$invoice->id,
         ]);
 
         // Update invoice status

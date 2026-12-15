@@ -10,6 +10,7 @@ export type InputSource = 'finance' | 'unmapped' | 'unavailable' | 'manual' | 'o
 export type Source = InputSource | 'formula';
 export type CellValues = Record<string, CellValue>;
 export type Mapping = Record<string, string>;
+export type TransactionChanges = Record<string, { target: string | null; fingerprint: string; label?: string }>;
 
 export interface ReportColumn {
     id: string;
@@ -40,6 +41,7 @@ export interface ReportMatrix {
     originalSources?: Record<string, InputSource>;
     formulas: Record<string, string>;
     issues: string[];
+    transactionSources?: Record<string, { category: number; transaction: number }>;
 }
 
 export interface ReportRevision {
@@ -58,6 +60,16 @@ export interface ReportProps extends SharedProps {
     categories: { id: number; name: string }[];
     targets: { id: string; label: string }[];
     mapping: Mapping;
+    transactionMapping?: Mapping;
+    transactionCoverage?: {
+        total: number;
+        mapped: number;
+        overridden: number;
+        excluded: number;
+        unmapped: number;
+        stale: number;
+        from?: string;
+    } | null;
     manual: CellValues;
     automatic: Record<string, number>;
     matrix: ReportMatrix;

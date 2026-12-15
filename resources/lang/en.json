@@ -711,5 +711,7 @@
     "Tautan aktivasi tidak tersedia. Buka kembali tautan dari operator server.": "The activation link is unavailable. Reopen the link from the server operator.",
     "Kepemilikan sistem telah diaktifkan.": "System ownership has been activated.",
     "Akun penerima tidak tersedia. Pilih akun aktif lain.": "The recipient account is unavailable. Choose another active account.",
-    "Kepemilikan sistem telah dialihkan.": "System ownership has been transferred."
+    "Kepemilikan sistem telah dialihkan.": "System ownership has been transferred.",
+    "Periksa kembali transaksi dan kesesuaian arah mutasi dengan pos tujuan.": "Review the transaction and confirm that its direction matches the selected report line.",
+    "Bukti transaksi telah berubah atau tidak tersedia. Periksa kembali pemetaan transaksi sebelum melanjutkan.": "The transaction evidence has changed or is unavailable. Review the transaction mappings before continuing."
 }

@@ -2,14 +2,16 @@
 
 namespace App\Exports;
 
+use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class PaymentsExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths
+class PaymentsExport implements FromCollection, WithColumnWidths, WithHeadings, WithMapping, WithStyles
 {
     protected $payments;
 
@@ -36,14 +38,14 @@ class PaymentsExport implements FromCollection, WithHeadings, WithMapping, WithS
             'Rekening',
             'Status Invoice',
             'No. Referensi',
-            'Dibuat Pada'
+            'Dibuat Pada',
         ];
     }
 
     public function map($payment): array
     {
         return [
-            \Carbon\Carbon::parse($payment->payment_date)->format('d/m/Y'),
+            Carbon::parse($payment->payment_date)->format('d/m/Y'),
             $payment->invoice_number,
             $payment->client_name,
             $payment->client_type === 'individual' ? 'Individu' : 'Perusahaan',
@@ -51,7 +53,7 @@ class PaymentsExport implements FromCollection, WithHeadings, WithMapping, WithS
             $payment->payment_method === 'bank_transfer' ? 'Transfer Bank' : 'Tunai',
             $payment->bank_name,
             $payment->account_name,
-            match($payment->invoice_status) {
+            match ($payment->invoice_status) {
                 'paid' => 'Lunas',
                 'partially_paid' => 'Sebagian Dibayar',
                 'sent' => 'Terkirim',
@@ -59,7 +61,7 @@ class PaymentsExport implements FromCollection, WithHeadings, WithMapping, WithS
                 default => ucfirst($payment->invoice_status)
             },
             $payment->reference_number ?: '-',
-            $payment->created_at->format('d/m/Y H:i')
+            $payment->created_at->format('d/m/Y H:i'),
         ];
     }
 
@@ -69,11 +71,11 @@ class PaymentsExport implements FromCollection, WithHeadings, WithMapping, WithS
             1 => ['font' => ['bold' => true, 'size' => 12]],
             'A1:K1' => [
                 'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => '3b82f6']
+                    'fillType' => Fill::FILL_SOLID,
+                    'startColor' => ['rgb' => '3b82f6'],
                 ],
-                'font' => ['color' => ['rgb' => 'FFFFFF']]
-            ]
+                'font' => ['color' => ['rgb' => 'FFFFFF']],
+            ],
         ];
     }
 
@@ -90,7 +92,7 @@ class PaymentsExport implements FromCollection, WithHeadings, WithMapping, WithS
             'H' => 20, // Rekening
             'I' => 15, // Status
             'J' => 15, // Referensi
-            'K' => 15  // Created
+            'K' => 15,  // Created
         ];
     }
 }

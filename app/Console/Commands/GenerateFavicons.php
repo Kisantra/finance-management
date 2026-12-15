@@ -46,6 +46,7 @@ class GenerateFavicons extends Command
                     $this->warn('No logo in Company Profile. Using default kisantra.png');
                 } else {
                     $this->error('No logo found in Company Profile and kisantra.png not found. Please upload a logo first or specify --source option.');
+
                     return 1;
                 }
             }

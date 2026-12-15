@@ -13,6 +13,7 @@ use App\Models\TransactionCategory;
 use App\Models\User;
 use App\Services\Ai\AiTidakTersedia;
 use App\Services\Ai\KlienAi;
+use App\Services\Mining\MiningSources;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -43,6 +44,7 @@ class MiningAdvisorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
 
         $this->editor = User::factory()->create(['locale' => 'id']);
         foreach (self::PERMISSIONS as $permission) {
@@ -132,6 +134,45 @@ class MiningAdvisorTest extends TestCase
 
         $this->assertNoAiCall();
         $this->assertDatabaseCount('mining_reports', 0);
+    }
+
+    public function test_category_suggestions_use_only_transactions_without_individual_decisions(): void
+    {
+        $fuel = $this->fuelCategory();
+        $fallback = $this->transaction($fuel, '2026-06-25', 123_000);
+        $override = $this->transaction($fuel, '2026-06-26', 270_000);
+        $excluded = $this->transaction($fuel, '2026-06-27', 600_000, ['transaction_type' => 'credit']);
+        $uncategorized = $this->transaction(null, '2026-06-28', 100_000);
+        $sources = app(MiningSources::class);
+
+        $this->postJson(self::URL, self::PERIOD + [
+            'action' => 'save', 'token' => $this->token(), 'manual' => [], 'mapping' => [],
+            'transaction_mapping' => [
+                $override->id => 'c11',
+                $excluded->id => MiningSources::EXCLUDE_TRANSACTION,
+                $uncategorized->id => MiningSources::EXCLUDE_TRANSACTION,
+            ],
+            'transaction_evidence' => [
+                $override->id => $sources->transactionFingerprint($override),
+                $excluded->id => $sources->transactionFingerprint($excluded),
+                $uncategorized->id => $sources->transactionFingerprint($uncategorized),
+            ],
+        ])->assertRedirect();
+        $saved = MiningReport::sole();
+        $this->client->jawab(['suggestions' => [[
+            'category' => 1, 'target' => 'c10', 'confidence' => 'high', 'reason' => 'Bahan bakar produksi.',
+        ]]]);
+
+        $response = $this->suggestions($saved->token)->assertOk()
+            ->assertJsonPath('uncategorized', 0)->assertJsonPath('suggestions.0.count', 1)
+            ->assertJsonPath('suggestions.0.net', -123_000)->assertJsonCount(1, 'suggestions.0.evidence')
+            ->assertJsonPath('suggestions.0.evidence.0.id', $fallback->id);
+
+        $this->save([], [$fuel->id => $response->json('suggestions.0.target')], $saved->token)->assertSessionHasNoErrors();
+        $applied = $saved->fresh();
+        $this->assertSame(123_000, $applied->automatic['cF10']);
+        $this->assertSame(270_000, $applied->automatic['cF11']);
+        $this->assertEquals($saved->transaction_mapping, $applied->transaction_mapping);
     }
 
     public function test_ambiguous_category_is_counted_as_unresolved_without_calling_ai(): void

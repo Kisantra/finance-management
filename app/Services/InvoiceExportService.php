@@ -2,9 +2,10 @@
 
 namespace App\Services;
 
+use App\Exports\InvoicesExport;
 use App\Models\Invoice;
-use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
 
 class InvoiceExportService
 {
@@ -13,8 +14,8 @@ class InvoiceExportService
         $invoices = $this->getFilteredInvoices($filters);
 
         return Excel::download(
-            new \App\Exports\InvoicesExport($invoices),
-            'invoices-' . now()->format('Y-m-d') . '.xlsx'
+            new InvoicesExport($invoices),
+            'invoices-'.now()->format('Y-m-d').'.xlsx'
         );
     }
 
@@ -25,7 +26,7 @@ class InvoiceExportService
         return Pdf::loadView('exports.invoices-pdf', [
             'invoices' => $invoices,
             'filters' => $filters,
-            'exportDate' => now()
+            'exportDate' => now(),
         ])->setPaper('A4', 'landscape');
     }
 
@@ -38,7 +39,7 @@ class InvoiceExportService
                 'invoices.*',
                 'clients.name as client_name',
                 'clients.type as client_type',
-                \DB::raw('COALESCE(SUM(payments.amount), 0) as amount_paid')
+                \DB::raw('COALESCE(SUM(payments.amount), 0) as amount_paid'),
             ])
             ->groupBy([
                 'invoices.id',
@@ -56,26 +57,26 @@ class InvoiceExportService
                 'invoices.discount_value',
                 'invoices.discount_reason',
                 'clients.name',
-                'clients.type'
+                'clients.type',
             ]);
 
         // Apply same filters as table
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
                 $q->where('invoices.invoice_number', 'like', "%{$filters['search']}%")
                     ->orWhere('clients.name', 'like', "%{$filters['search']}%");
             });
         }
 
-        if (!empty($filters['statusFilter'])) {
+        if (! empty($filters['statusFilter'])) {
             $query->where('invoices.status', $filters['statusFilter']);
         }
 
-        if (!empty($filters['clientFilter'])) {
+        if (! empty($filters['clientFilter'])) {
             $query->where('invoices.billed_to_id', $filters['clientFilter']);
         }
 
-        if (!empty($filters['dateRange']) && count($filters['dateRange']) >= 2) {
+        if (! empty($filters['dateRange']) && count($filters['dateRange']) >= 2) {
             $query->whereDate('invoices.issue_date', '>=', $filters['dateRange'][0])
                 ->whereDate('invoices.issue_date', '<=', $filters['dateRange'][1]);
         }

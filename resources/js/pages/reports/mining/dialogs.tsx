@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatTanggal, t } from '@/i18n';
 import { formatCell, SOURCE_LABEL, STATUS_LABEL, type CellValue, type EditableCell, type Mapping, type ReportProps, type Status } from './report';
 import { sourceHint } from './sources';
+import { TransactionContributors } from './transaction-contributors';
 
 const STATUS_VARIANT = { draft: 'outline', review: 'yellow', final: 'green' } as const;
 export function RevisionStatus({ status }: { status: Status }) {
@@ -23,13 +24,14 @@ export function RevisionStatus({ status }: { status: Status }) {
 interface CellDialogProps {
     cell: EditableCell;
     manual: CellValue | undefined;
-    automatic: number | undefined;
+    report: ReportProps;
+    dirty: boolean;
     onClose: () => void;
     onApply: (value: CellValue | undefined) => void;
     trigger: HTMLButtonElement | null;
 }
 
-export function CellDialog({ cell, manual, automatic, onClose, onApply, trigger }: CellDialogProps) {
+export function CellDialog({ cell, manual, report, dirty, onClose, onApply, trigger }: CellDialogProps) {
     const valueId = useId();
     const [amount, setAmount] = useState<number | null>(() => (manual === undefined ? null : Math.abs(Number(manual))));
     const [sign, setSign] = useState<'positive' | 'negative'>(() => (Number(manual) < 0 ? 'negative' : 'positive'));
@@ -40,6 +42,7 @@ export function CellDialog({ cell, manual, automatic, onClose, onApply, trigger 
     const [error, setError] = useState('');
     const canBeNegative = !(cell.sheetId === 'b' && [7, 8, 9].includes(cell.row.id));
     const unit = cell.column.unit ?? cell.row.unit;
+    const automatic = report.automatic[cell.key];
 
     function submit() {
         if (cell.input === 'money') {
@@ -94,9 +97,13 @@ export function CellDialog({ cell, manual, automatic, onClose, onApply, trigger 
                 <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
                     <div className="flex flex-col gap-4 px-6 py-5">
                         {automatic !== undefined && (
-                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ob-inner px-3 py-2.5 text-sm">
-                                <span className="text-ob-ink-2">{t('Nilai otomatis')}</span>
-                                <strong className="tabular-nums">{formatCell(automatic, cell.sheetId, cell.column.id)}</strong>
+                            <div className="grid gap-2 rounded-xl bg-ob-inner px-3 py-2.5 text-sm">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="text-ob-ink-2">{t('Nilai otomatis')}</span>
+                                    <strong className="tabular-nums">{formatCell(automatic, cell.sheetId, cell.column.id)}</strong>
+                                </div>
+                                <TransactionContributors report={report} cell={cell.key} row={cell.row.label} column={cell.column.label}
+                                    dirty={dirty} manualOverride={manual !== undefined} />
                             </div>
                         )}
 

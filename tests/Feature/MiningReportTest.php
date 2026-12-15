@@ -10,6 +10,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\TransactionCategory;
 use App\Models\User;
+use App\Services\Mining\MiningSources;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -26,6 +27,7 @@ class MiningReportTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
         $this->editor = User::factory()->create();
         foreach (['view mining reports', 'edit mining reports', 'finalize mining reports', 'manage companies'] as $name) {
             $this->editor->givePermissionTo(Permission::firstOrCreate(['name' => $name]));
@@ -176,6 +178,132 @@ class MiningReportTest extends TestCase
         $this->submit('save', [], [$category->id => 'e9'])->assertSessionHasNoErrors();
         $this->assertSame(70, $record->fresh()->automatic['eE9']);
         $this->assertSame(10, $record->fresh()->automatic['eG9']);
+    }
+
+    public function test_transaction_mapping_splits_category_without_touching_bank_data_or_double_counting(): void
+    {
+        $this->editor->givePermissionTo(Permission::findOrCreate('view bank-accounts'));
+        $bank = $this->bank();
+        $category = TransactionCategory::create(['label' => 'Beban gabungan', 'type' => 'expense']);
+        $fallback = $this->transaction($bank, 70, $category->id);
+        $reclassified = $this->transaction($bank, 20, $category->id);
+        $excluded = $this->transaction($bank, 30, $category->id);
+        $refund = $this->transaction($bank, 10, $category->id, 'credit');
+        $uncategorized = $this->transaction($bank, 15, null, 'credit');
+        $mapping = [$category->id => 'c10'];
+        $rows = [$reclassified, $excluded, $uncategorized, $refund];
+
+        $this->classify([
+            $reclassified->id => 'e9', $excluded->id => MiningSources::EXCLUDE_TRANSACTION,
+            $uncategorized->id => 'b22', $refund->id => 'c10',
+        ], $rows, $mapping)->assertRedirect();
+
+        $report = MiningReport::sole();
+        $this->assertSame(60, $report->automatic['cE10']);
+        $this->assertSame(20, $report->automatic['eE9']);
+        $this->assertSame(15, $report->automatic['bF22']);
+        $this->assertSame(905, $report->automatic['aE8']);
+        $this->assertSame('category', $report->transaction_snapshot['entries'][$fallback->id]['source']);
+        $this->assertSame('eE9', $report->transaction_snapshot['entries'][$reclassified->id]['cell']);
+        $this->assertDatabaseHas('mining_transaction_mapping_changes', ['mining_report_id' => $report->id, 'user_id' => $this->editor->id]);
+        $this->assertSame($category->id, $reclassified->fresh()->category_id);
+        $this->assertNull($uncategorized->fresh()->category_id);
+
+        $this->submit('save', ['cE10' => 0], $mapping)->assertSessionHasNoErrors();
+        $this->assertSame(0, $report->fresh()->matrix['values']['cE10']);
+        $this->assertCount(4, $report->fresh()->transaction_mapping);
+        $this->classify([$reclassified->id => null], [], $mapping)->assertRedirect();
+        $this->assertSame(80, $report->fresh()->automatic['cE10']);
+        $this->assertArrayNotHasKey('eE9', $report->fresh()->automatic);
+        $this->assertDatabaseCount('mining_transaction_mapping_changes', 2);
+
+        $props = $this->get(self::URL.'?year=2026&quarter=1')->assertOk()->viewData('page')['props'];
+        $this->assertSame(4, $props['transactionCoverage']['mapped']);
+        $this->assertSame(['category' => 2, 'transaction' => 1], ((array) $props['matrix']['transactionSources'])['cE10']);
+        $this->editor->revokePermissionTo('view bank-accounts');
+        $props = $this->get(self::URL.'?year=2026&quarter=1')->assertOk()->viewData('page')['props'];
+        $this->assertSame([], (array) $props['transactionMapping']);
+        $this->assertNull($props['transactionCoverage']);
+        $this->assertArrayNotHasKey('transactionSources', $props['matrix']);
+    }
+
+    public function test_transaction_mapping_rejects_ineligible_direction_period_and_unverified_evidence(): void
+    {
+        $bank = $this->bank();
+        $transfer = TransactionCategory::create(['label' => 'Transfer contoh', 'type' => 'transfer']);
+        $adjustment = TransactionCategory::create(['label' => 'Penyesuaian contoh', 'type' => 'adjustment']);
+        $eligible = $this->transaction($bank, 20);
+        $nextQuarter = $this->transaction($bank, 40, date: '2026-04-01');
+        $transferLeg = $this->transaction($bank, 50, $transfer->id);
+        $referenceLeg = $this->transaction($bank, 50);
+        $referenceLeg->update(['reference_number' => 'TRF-CONTOH']);
+        $adjustmentRow = $this->transaction($bank, 50, $adjustment->id);
+        $this->classify([$eligible->id => 'c10'], [$eligible])->assertForbidden();
+
+        $this->editor->givePermissionTo(Permission::findOrCreate('view bank-accounts'));
+        foreach ([$nextQuarter, $transferLeg, $referenceLeg, $adjustmentRow] as $row) {
+            $this->classify([$row->id => 'c10'], [$row])->assertUnprocessable()->assertJsonValidationErrors('report');
+        }
+        $this->classify([$eligible->id => 'b22'], [$eligible])->assertUnprocessable()->assertJsonValidationErrors('report');
+        $this->classify([$eligible->id => 'c10'])->assertUnprocessable()->assertJsonValidationErrors('report');
+        $this->assertDatabaseCount('mining_reports', 0);
+    }
+
+    public function test_changed_or_deleted_evidence_requires_review_and_preserves_the_final_revision(): void
+    {
+        $this->editor->givePermissionTo(Permission::findOrCreate('view bank-accounts'));
+        $transaction = $this->transaction($this->bank(), 20);
+        $cells = ['aE41' => 1000, 'bF7' => 0, 'bF8' => 0];
+        $this->classify([$transaction->id => 'c10'], [$transaction])->assertRedirect();
+        $this->submit('review', $cells)->assertSessionHasNoErrors();
+        $changed = $transaction->fresh();
+        $changed->update(['amount' => 25]);
+        $this->submit('finalize')->assertSessionHasErrors('report');
+        $this->assertSame('review', MiningReport::sole()->status);
+
+        $this->submit('reopen')->assertSessionHasNoErrors();
+        $this->submit('refresh')->assertSessionHasNoErrors();
+        $stale = MiningReport::sole();
+        $this->assertSame('changed', $stale->transaction_snapshot['entries'][$transaction->id]['reason']);
+        $this->assertArrayNotHasKey('cE10', $stale->automatic);
+        $this->submit('review', $cells)->assertSessionHasErrors('report');
+        $this->classify([$transaction->id => 'c10'], [$transaction])->assertUnprocessable();
+        $this->classify([$changed->id => 'c10'], [$changed])->assertRedirect();
+        $this->submit('review', $cells)->assertSessionHasNoErrors();
+        $this->submit('finalize')->assertSessionHasNoErrors();
+        $this->submit('revise')->assertSessionHasNoErrors();
+
+        $changed->delete();
+        $this->submit('refresh')->assertSessionHasNoErrors();
+        $revised = MiningReport::where('revision', 2)->sole();
+        $this->assertSame('missing', $revised->transaction_snapshot['entries'][$transaction->id]['reason']);
+        $this->classify([$transaction->id => null])->assertRedirect();
+        $this->assertSame([], $revised->fresh()->transaction_mapping);
+        $original = MiningReport::where('revision', 1)->sole();
+        $this->assertSame(25, $original->automatic['cE10']);
+        $this->assertSame('transaction', $original->transaction_snapshot['entries'][$transaction->id]['source']);
+    }
+
+    private function classify(array $decisions, array $rows = [], array $mapping = [])
+    {
+        $sources = app(MiningSources::class);
+        $evidence = [];
+        foreach ($rows as $row) {
+            $evidence[$row->id] = $sources->transactionFingerprint($row);
+        }
+
+        return $this->postJson(self::URL, self::PERIOD + [
+            'token' => $this->token(), 'action' => 'save', 'manual' => [], 'mapping' => $mapping,
+            'transaction_mapping' => $decisions, 'transaction_evidence' => $evidence,
+        ]);
+    }
+
+    private function transaction(BankAccount $bank, int $amount, ?int $category = null, string $direction = 'debit', string $date = '2026-01-08'): BankTransaction
+    {
+        return BankTransaction::create([
+            'bank_account_id' => $bank->id, 'category_id' => $category, 'transaction_date' => $date,
+            'amount' => $amount, 'transaction_type' => $direction, 'description' => 'Mutasi contoh',
+        ]);
     }
 
     private function bank(): BankAccount

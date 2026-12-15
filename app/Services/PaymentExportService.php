@@ -2,9 +2,10 @@
 
 namespace App\Services;
 
+use App\Exports\PaymentsExport;
 use App\Models\Payment;
-use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PaymentExportService
 {
@@ -13,8 +14,8 @@ class PaymentExportService
         $payments = $this->getFilteredPayments($filters);
 
         return Excel::download(
-            new \App\Exports\PaymentsExport($payments),
-            'payments-' . now()->format('Y-m-d') . '.xlsx'
+            new PaymentsExport($payments),
+            'payments-'.now()->format('Y-m-d').'.xlsx'
         );
     }
 
@@ -27,7 +28,7 @@ class PaymentExportService
             'payments' => $payments,
             'stats' => $stats,
             'filters' => $filters,
-            'exportDate' => now()
+            'exportDate' => now(),
         ])->setPaper('A4', 'landscape');
     }
 
@@ -48,7 +49,7 @@ class PaymentExportService
             ]);
 
         // Apply filters
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
                 $q->where('invoices.invoice_number', 'like', "%{$filters['search']}%")
                     ->orWhere('clients.name', 'like', "%{$filters['search']}%")
@@ -56,19 +57,19 @@ class PaymentExportService
             });
         }
 
-        if (!empty($filters['paymentMethodFilter'])) {
+        if (! empty($filters['paymentMethodFilter'])) {
             $query->where('payments.payment_method', $filters['paymentMethodFilter']);
         }
 
-        if (!empty($filters['bankAccountFilter'])) {
+        if (! empty($filters['bankAccountFilter'])) {
             $query->where('payments.bank_account_id', $filters['bankAccountFilter']);
         }
 
-        if (!empty($filters['invoiceStatusFilter'])) {
+        if (! empty($filters['invoiceStatusFilter'])) {
             $query->where('invoices.status', $filters['invoiceStatusFilter']);
         }
 
-        if (!empty($filters['dateRange']) && count($filters['dateRange']) >= 2) {
+        if (! empty($filters['dateRange']) && count($filters['dateRange']) >= 2) {
             $query->whereDate('payments.payment_date', '>=', $filters['dateRange'][0])
                 ->whereDate('payments.payment_date', '<=', $filters['dateRange'][1]);
         }
@@ -88,7 +89,7 @@ class PaymentExportService
             'by_status' => [
                 'paid' => $payments->where('invoice_status', 'paid')->sum('amount'),
                 'partially_paid' => $payments->where('invoice_status', 'partially_paid')->sum('amount'),
-            ]
+            ],
         ];
     }
 }

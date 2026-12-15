@@ -21,18 +21,25 @@ class MiningWorkflow
         $mapping = $previous?->mapping ?? MiningReport::where('year', '<', $year)
             ->where('status', 'final')->orderByDesc('year')->orderByDesc('quarter')->orderByDesc('revision')->value('mapping') ?? [];
         $mapping = array_intersect_key($mapping, array_flip(array_column($this->sources->categories(), 'id')));
-        $automatic = $this->sources->collect($year, $quarter, $mapping);
+        $decisions = $previous?->transaction_mapping ?? [];
+        $previousSnapshot = $previous?->transaction_snapshot;
+        ['automatic' => $automatic, 'snapshot' => $snapshot] = $this->sources->collect(
+            $year, $quarter, $mapping, $decisions, $previousSnapshot['fingerprints'] ?? [],
+            $previousSnapshot['entries'] ?? [], $previous?->quarter ?? 0,
+        );
         $manual = $previous?->manual ?? [];
         if ($previous) {
             // Gunakan nilai yang sudah ditutup sampai pengguna memilih sinkronisasi.
             $automatic = array_replace(array_diff_key($automatic, $previous->matrix['inputs']), $previous->automatic);
+            $snapshot['from'] = $previousSnapshot['from'] ?? $snapshot['from'];
         }
         $matrix = $this->engine->build($year, $quarter, $automatic, $manual);
-        $token = hash('sha256', json_encode([tenant('id'), $year, $quarter, $manual, $mapping, $automatic], JSON_THROW_ON_ERROR));
+        $token = hash('sha256', json_encode([tenant('id'), $year, $quarter, $manual, $mapping, $automatic, $decisions, $previous?->token], JSON_THROW_ON_ERROR));
 
         return new MiningReport([
             'year' => $year, 'quarter' => $quarter, 'revision' => 0, 'status' => 'draft',
             'token' => $token, 'manual' => $manual, 'mapping' => $mapping, 'automatic' => $automatic, 'matrix' => $matrix,
+            'transaction_mapping' => $decisions, 'transaction_snapshot' => $snapshot,
         ]);
     }
 
@@ -64,6 +71,7 @@ class MiningWorkflow
             throw ValidationException::withMessages(['report' => __('Tindakan tidak tersedia untuk status laporan ini.')]);
         }
 
+        $changes = [];
         if ($action === 'revise') {
             $report = $report->replicate();
             $report->revision++;
@@ -72,18 +80,24 @@ class MiningWorkflow
                 $mapping = $data['mapping'];
                 $this->sources->validateMapping($mapping, $report->matrix['sheets']);
                 $report->manual = $this->manual($data['manual'], $report->matrix['inputs']);
-                if ($mapping != $report->mapping) {
+                $patched = $this->sources->patchTransactions($report, $mapping, $data['transaction_mapping'] ?? [], $data['transaction_evidence'] ?? []);
+                $changes = $patched['changes'];
+                if ($mapping != $report->mapping || $changes !== []) {
                     $report->mapping = $mapping;
-                    $report->automatic = $this->sources->collect($year, $quarter, $mapping);
+                    $report->transaction_mapping = $patched['mapping'];
+                    $this->refreshSources($report, $patched['fingerprints']);
                 }
             }
             if ($action === 'refresh') {
-                $this->sources->validateMapping($report->mapping, $report->matrix['sheets']);
-                $report->automatic = $this->sources->collect($year, $quarter, $report->mapping);
+                $report->mapping = array_intersect_key($report->mapping, array_flip(array_column($this->sources->categories(), 'id')));
+                $this->refreshSources($report, $report->transaction_snapshot['fingerprints'] ?? []);
             }
             $report->matrix = $this->engine->build($year, $quarter, $report->automatic, $report->manual);
         }
 
+        if ($action === 'review' || $action === 'finalize') {
+            $this->sources->validateTransactionEvidence($report);
+        }
         if ($action === 'finalize' && $report->matrix['issues'] !== []) {
             throw ValidationException::withMessages(['report' => __('Selesaikan semua selisih dan isian wajib sebelum finalisasi.')]);
         }
@@ -97,7 +111,26 @@ class MiningWorkflow
         $report->updated_by = $userId;
         $report->save();
 
+        if ($changes !== []) {
+            DB::table('mining_transaction_mapping_changes')->insert([
+                'mining_report_id' => $report->getKey(),
+                'user_id' => $userId,
+                'changes' => json_encode($changes, JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+            ]);
+        }
+
         return $report;
+    }
+
+    private function refreshSources(MiningReport $report, array $fingerprints): void
+    {
+        $sources = $this->sources->collect(
+            $report->year, $report->quarter, $report->mapping, $report->transaction_mapping ?? [],
+            $fingerprints, $report->transaction_snapshot['entries'] ?? [],
+        );
+        $report->automatic = $sources['automatic'];
+        $report->transaction_snapshot = $sources['snapshot'];
     }
 
     private function manual(array $cells, array $inputs): array

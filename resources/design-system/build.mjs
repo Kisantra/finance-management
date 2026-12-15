@@ -283,6 +283,9 @@ async function css() {
     const { compile } = await import(pathToFileURL(path.join(ROOT, 'node_modules/@tailwindcss/node/dist/index.mjs')).href);
     const { Scanner } = await import(pathToFileURL(path.join(ROOT, 'node_modules/@tailwindcss/oxide/index.js')).href).then((m) => m.default ?? m);
     let src = rd('resources/css/app.css');
+    const font = fs.readFileSync(path.join(ROOT, 'resources/css/fonts/plus-jakarta-sans.woff2')).toString('base64');
+    const fontCss = rd('resources/css/fonts/plus-jakarta-sans.css').replace('./plus-jakarta-sans.woff2', `data:font/woff2;base64,${font}`);
+    src = src.replace("@import './fonts/plus-jakarta-sans.css';", fontCss);
     src = src.replace(/^@source .*$/gm, '');
     src = src.replace(/@custom-variant dark .*;/, '@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));');
     // Token terang/gelap datang dari tokens.css (data-theme); di sini hanya kelas pemaksa .ob-light dan .dark.
@@ -301,7 +304,6 @@ async function css() {
     let out = compiler.build(candidates);
     out +=
         '\nbody{margin:0;background:var(--ob-page);color:var(--ob-ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}\n';
-    out = `@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');\n` + out;
     if (/<\/style/i.test(out)) out = out.replace(/<\/style/gi, '<\\/style');
     wr('components/bundle.css', out);
     log('bundle.css', (out.length / 1024).toFixed(0), 'KB,', candidates.length, 'kandidat');

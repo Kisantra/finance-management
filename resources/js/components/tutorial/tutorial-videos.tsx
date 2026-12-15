@@ -2,8 +2,10 @@ import { usePage } from '@inertiajs/react';
 import { Player, type PlayerRef } from '@remotion/player';
 import type { Tutorial, Tutorials } from '@video/components/tutorial';
 import type { RoleKey } from '@video/roles';
+import { prefetchTutorialAudio } from '@video/sfx';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { t } from '@/i18n';
 import { roleLabel } from '@/lib/roles';
 import { cn } from '@/lib/utils';
@@ -40,6 +42,23 @@ export default function TutorialVideos({ tutorials, autoPlay = false, fitViewpor
     const tabs: string[] = [...(leading ? [leading.key] : []), ...keys];
     const fallback = leading?.key ?? (roleKeys ? keys[0] : keys.includes(primaryRoleKey(roles)) ? primaryRoleKey(roles) : keys.at(-1));
     const [tab, setTab] = React.useState<string | undefined>(initial && tabs.includes(initial) ? initial : fallback);
+    const [audioReady, setAudioReady] = React.useState(false);
+    const showsRoleVideo = Boolean(tab && tutorials[tab as RoleKey]);
+
+    React.useEffect(() => {
+        if (!showsRoleVideo) return;
+
+        let mounted = true;
+        const assets = prefetchTutorialAudio();
+        void Promise.allSettled(assets.map((asset) => asset.waitUntilDone())).then(() => {
+            if (mounted) setAudioReady(true);
+        });
+
+        return () => {
+            mounted = false;
+            assets.forEach((asset) => asset.free());
+        };
+    }, [showsRoleVideo]);
 
     // Di layar sempit daftar tab menggulir ke samping: geser agar tab aktif terlihat (tanpa menggulir halaman).
     const tablist = React.useRef<HTMLDivElement>(null);
@@ -62,13 +81,23 @@ export default function TutorialVideos({ tutorials, autoPlay = false, fitViewpor
                 variant="ghost"
                 role="tab"
                 aria-selected={on}
-                onClick={() => setTab(key)}
+                onClick={() => {
+                    if (key === leading?.key) setAudioReady(false);
+                    setTab(key);
+                }}
                 className={cn(PILL, on ? 'bg-ob-invert font-semibold text-ob-invert-ink hover:bg-ob-invert hover:text-ob-invert-ink' : 'font-medium text-ob-ink-2 hover:bg-transparent hover:text-ob-ink')}
             >
                 {label} <span className={cn('tabular-nums', on ? 'opacity-70' : 'text-ob-ink-3')}>· {meta}</span>
             </Button>
         );
     };
+
+    let content = <Skeleton className="aspect-video w-full rounded-2xl" />;
+    if (leading && tab === leading.key) {
+        content = <>{leading.render()}</>;
+    } else if (audioReady) {
+        content = <TutorialPlayer key={tab} tutorial={tutorials[tab as RoleKey]!} autoPlay={autoPlay} fitViewport={fitViewport} />;
+    }
 
     return (
         <div>
@@ -78,7 +107,7 @@ export default function TutorialVideos({ tutorials, autoPlay = false, fitViewpor
                     {keys.map((key) => tabButton(key, roleLabel(tutorials[key]!.role.spatie), duration(tutorials[key]!.frames)))}
                 </div>
             )}
-            {leading && tab === leading.key ? leading.render() : <TutorialPlayer key={tab} tutorial={tutorials[tab as RoleKey]!} autoPlay={autoPlay} fitViewport={fitViewport} />}
+            {content}
         </div>
     );
 }
@@ -122,6 +151,8 @@ function TutorialPlayer({ tutorial, autoPlay, fitViewport }: { tutorial: Tutoria
                     // Tanpa autoplay, tampilkan frame saat judul intro sudah muncul (frame 0 masih kosong karena fade-in).
                     initialFrame={autoPlay ? 0 : Math.min(60, tutorial.frames - 1)}
                     clickToPlay
+                    // CSP pratinjau mengizinkan Blob dari aset audio lokal. Tag bersama Remotion memakai data:.
+                    numberOfSharedAudioTags={0}
                 />
             </div>
 

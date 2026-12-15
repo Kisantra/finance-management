@@ -1,9 +1,6 @@
-import { loadFont } from '@remotion/google-fonts/PlusJakartaSans';
 import type * as React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { cn } from '@/lib/utils';
-
-loadFont('normal', { weights: ['400', '500', '600', '700', '800'], subsets: ['latin'] });
 
 /** Ukuran "layar" aplikasi; video 1920×1080 menampilkannya ×1,5 agar komponen tampil seukuran aslinya. */
 export const STAGE = { width: 1280, height: 720, scale: 1.5 } as const;

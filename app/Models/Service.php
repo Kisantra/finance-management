@@ -18,7 +18,7 @@ class Service extends Model
     // Format currency for display
     public function getFormattedPriceAttribute(): string
     {
-        return 'Rp ' . number_format($this->price, 0, ',', '.');
+        return 'Rp '.number_format($this->price, 0, ',', '.');
     }
 
     // Convert rupiah string to integer (remove formatting)

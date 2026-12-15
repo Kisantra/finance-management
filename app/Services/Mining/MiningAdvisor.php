@@ -78,7 +78,48 @@ class MiningAdvisor
         'pph 4', 'pph pasal 4', 'depresiasi', 'amortisasi', 'bunga lainnya',
     ];
 
+    /** Istilah tambahan untuk mutasi individual, tanpa mengubah aturan usulan kategori. */
+    private const TRANSACTION_CUES = [
+        'b16' => ['atk', 'alat tulis kantor', 'biaya kantor', 'internet kantor', 'konsumsi rapat', 'gaji administrasi'],
+        'b17' => ['ongkos angkut', 'biaya angkut', 'ongkir', 'bensin truk', 'solar pengiriman', 'bbm pengiriman'],
+        'b24' => ['biaya admin bank', 'biaya administrasi rekening', 'biaya materai'],
+        'c8' => ['sewa excavator', 'sewa ekskavator', 'sewa bulldozer'],
+        'c9' => ['bahan peledak tambang', 'material produksi'],
+        'c10' => ['solar alat berat', 'bbm alat berat', 'bbm produksi', 'bbm genset'],
+        'c11' => ['service excavator', 'servis excavator', 'service ekskavator', 'servis ekskavator', 'servis alat berat', 'service alat berat', 'servis bulldozer', 'service bulldozer', 'sparepart', 'spare part'],
+        'c12' => ['upah produksi', 'gaji operator', 'upah operator', 'upah pekerja tambang'],
+        'c13' => ['jasa konsultan tambang', 'konsultan produksi'],
+        'e10' => ['pembelian excavator', 'pembelian ekskavator', 'pembelian bulldozer'],
+    ];
+
     public function __construct(private readonly AiGateway $ai) {}
+
+    /** Pilih kosakata baku per mutasi. Teks asli tetap di aplikasi. */
+    public function transactionCues(string $description, string $categoryLabel, array $targetIds): array
+    {
+        $description = $this->normalize($description, 1000);
+        $excluded = [...array_diff(self::EXCLUDED_CUES, ['transfer']), 'transfer internal', 'antar rekening sendiri'];
+        if ($this->extractCues($description, $excluded) !== []) {
+            return [];
+        }
+
+        $matches = $categoryHints = [];
+        $categoryLabel = $this->normalize($categoryLabel);
+        foreach ($targetIds as $target) {
+            $terms = [...(self::TARGET_CUES[$target][1] ?? []), ...(self::TRANSACTION_CUES[$target] ?? [])];
+            $descriptionTerms = $this->extractCues($description, $terms);
+            if ($descriptionTerms !== []) {
+                $matches[$target] = $descriptionTerms;
+            }
+            $categoryHints = [...$categoryHints, ...$this->extractCues($categoryLabel, $terms)];
+        }
+
+        return [
+            'description_hints' => $matches,
+            'context_hints' => $this->extractCues($description, self::CONTEXT_CUES),
+            'category_hints' => array_values(array_unique($categoryHints)),
+        ];
+    }
 
     /**
      * @param  list<array{id: int, label: string, type: string, pl_group: ?string, count: int, credits: int, debits: int, samples?: list<string|null>}>  $categories
@@ -248,9 +289,9 @@ class MiningAdvisor
         return array_values(array_unique($hints));
     }
 
-    private function normalize(string $label): string
+    private function normalize(string $label, int $length = 255): string
     {
-        $label = mb_strtolower(mb_substr($label, 0, 255));
+        $label = mb_strtolower(mb_substr($label, 0, $length));
 
         return ' '.trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', $label) ?? '').' ';
     }

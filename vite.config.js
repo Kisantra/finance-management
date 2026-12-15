@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
         // Remotion dimuat lazy (tutorial); prebundle sejak awal agar Vite dev tidak re-optimize di tengah
         // sesi dan memuat React dua kali ("Invalid hook call").
         optimizeDeps: {
-            include: ['remotion', '@remotion/player', '@remotion/google-fonts/PlusJakartaSans'],
+            include: ['remotion', '@remotion/player'],
         },
         server: tailscaleHost
             ? {

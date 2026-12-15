@@ -26,7 +26,7 @@ class MiningReportExport
         'unmapped' => [
             'fill' => 'FFFFF2C2',
             'title' => 'Kuning | Belum dipetakan',
-            'prompt' => 'Pos ini bisa diisi dari mutasi. Petakan kategori pada laporan di Finance Management, lalu simpan draf.',
+            'prompt' => 'Pos ini bisa diisi dari mutasi. Petakan kategori atau transaksi di Finance Management, lalu simpan draf.',
         ],
         'unavailable' => [
             'fill' => 'FFFFE1C9',

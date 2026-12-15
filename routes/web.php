@@ -19,6 +19,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MiningReportController;
+use App\Http\Controllers\MiningTransactionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Platform\SystemOwnershipController;
@@ -594,6 +595,15 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
         Route::post('/suggestions', [MiningReportController::class, 'suggestions'])
             ->middleware(['can:edit mining reports', 'can:view bank-accounts', 'can:use ai', 'throttle:10,1'])
             ->name('suggestions');
+        Route::get('/transactions', [MiningTransactionController::class, 'index'])
+            ->middleware(['can:edit mining reports', 'can:view bank-accounts'])
+            ->name('transactions');
+        Route::get('/transaction-contributors', [MiningTransactionController::class, 'contributors'])
+            ->middleware('can:view bank-accounts')
+            ->name('transaction-contributors');
+        Route::post('/transaction-suggestions', [MiningTransactionController::class, 'suggestions'])
+            ->middleware(['can:edit mining reports', 'can:view bank-accounts', 'can:use ai', 'throttle:10,1,mining-transaction-suggestions'])
+            ->name('transaction-suggestions');
         Route::get('/export', [MiningReportController::class, 'export'])->middleware('locale.dokumen')->name('export');
     });
 

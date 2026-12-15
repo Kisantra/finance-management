@@ -21,8 +21,9 @@ import { SuggestionDialog } from './ai-dialog';
 import { sheetCoverage } from './coverage';
 import { CellDialog, HistoryDialog, IssuesDialog, MappingDialog, RevisionStatus } from './dialogs';
 import { MiningMatrix } from './matrix';
-import { sameValues, type Action, type CellValue, type CellValues, type EditableCell, type Mapping, type Quarter, type ReportProps } from './report';
+import { sameValues, type Action, type CellValue, type CellValues, type EditableCell, type Mapping, type Quarter, type ReportProps, type TransactionChanges } from './report';
 import { PeriodMetrics, ReportSummary } from './summary';
+import { TransactionDialog } from './transaction-dialog';
 
 const REPORT_PATH = '/reports/mining';
 const QUARTERS: Quarter[] = [1, 2, 3, 4];
@@ -55,9 +56,9 @@ const PENDING_LABEL = {
     period: tk('Membuka periode laporan…'),
 };
 
-type Panel = 'history' | 'mapping' | 'issues' | 'suggestions' | 'feedback';
+type Panel = 'history' | 'mapping' | 'transactions' | 'issues' | 'suggestions' | 'feedback';
 type Period = { year: number; quarter: Quarter; revision?: number };
-type Draft = { manual: CellValues; mapping: Mapping; token: string };
+type Draft = { manual: CellValues; mapping: Mapping; transactionChanges: TransactionChanges; token: string };
 type Confirmation = { action: keyof typeof CONFIRM_ACTIONS } | { leave: () => void };
 
 function PeriodSelector({ report, busy, onSelect }: { report: ReportProps; busy: boolean; onSelect: (period: Period) => void }) {
@@ -133,6 +134,7 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
     const latestRevision = Math.max(revision, ...history.map((entry) => entry.revision));
     const historical = revision < latestRevision;
     const editable = !historical && status === 'draft' && report.canEdit;
+    const showTransactions = editable && report.canViewBank;
     const showAi = editable && report.aiAktif && report.canViewBank;
     const issues = matrix.issues.length;
     const { can } = useCan();
@@ -147,8 +149,10 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
         return () => media.removeEventListener('change', update);
     }, []);
 
-    const [draft, setDraft] = useState<Draft>({ manual: report.manual, mapping: report.mapping, token: report.token });
-    const dirty = editable && (!sameValues(draft.manual, report.manual) || !sameValues(draft.mapping, report.mapping));
+    const [draft, setDraft] = useState<Draft>({ manual: report.manual, mapping: report.mapping, transactionChanges: {}, token: report.token });
+    const transactionCount = Object.keys(draft.transactionChanges).length;
+    const mappingDirty = !sameValues(draft.mapping, report.mapping);
+    const dirty = editable && (transactionCount > 0 || !sameValues(draft.manual, report.manual) || mappingDirty);
     const [activeSheet, setActiveSheet] = useState(matrix.sheets[0]?.id ?? '');
     const [panel, setPanel] = useState<Panel | null>(null);
     const [cell, setCell] = useState<EditableCell | null>(null);
@@ -230,6 +234,12 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
             token: draft.token,
             manual: draft.manual,
             mapping: draft.mapping,
+            ...(transactionCount > 0 && {
+                transaction_mapping: Object.fromEntries(Object.entries(draft.transactionChanges).map(([id, change]) => [id, change.target])),
+                transaction_evidence: Object.fromEntries(Object.entries(draft.transactionChanges)
+                    .filter(([, change]) => change.target !== null)
+                    .map(([id, change]) => [id, change.fingerprint])),
+            }),
             action,
         }, {
             preserveScroll: true,
@@ -240,7 +250,7 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
             onSuccess: (page) => {
                 const saved = page.props as typeof page.props & Pick<ReportProps, 'year' | 'quarter' | 'revision' | 'manual' | 'mapping' | 'token'>;
                 if (saved.year === year && saved.quarter === quarter && saved.revision === revision) {
-                    setDraft({ manual: saved.manual, mapping: saved.mapping, token: saved.token });
+                    setDraft({ manual: saved.manual, mapping: saved.mapping, transactionChanges: {}, token: saved.token });
                     setAppliedCount(0);
                 }
             },
@@ -279,6 +289,26 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
         });
     }
 
+    function changeTransactions(changes: TransactionChanges) {
+        setDraft((current) => {
+            const transactionChanges = { ...current.transactionChanges };
+            for (const [id, change] of Object.entries(changes)) {
+                const savedTarget = report.transactionMapping?.[id] ?? null;
+                if (change.target === null && savedTarget === null) delete transactionChanges[id];
+                else transactionChanges[id] = change;
+            }
+            return { ...current, transactionChanges };
+        });
+    }
+
+    function undoTransactionChange(id: string) {
+        setDraft((current) => {
+            const transactionChanges = { ...current.transactionChanges };
+            delete transactionChanges[id];
+            return { ...current, transactionChanges };
+        });
+    }
+
     const confirmAction = confirmation && 'action' in confirmation ? CONFIRM_ACTIONS[confirmation.action] : null;
     const closePanel = () => setPanel(null);
 
@@ -294,6 +324,7 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
 
     let nextStep = '';
     if (pending) nextStep = t(PENDING_LABEL[pending]);
+    else if (transactionCount > 0) nextStep = t('{{count}} pemetaan transaksi menunggu disimpan.', { count: transactionCount });
     else if (dirty && appliedCount > 0) nextStep = t('{{count}} pemetaan ditambahkan. Simpan draf untuk memperbarui angka.', { count: appliedCount });
     else if (dirty) nextStep = t('Perubahan belum disimpan. Simpan untuk memperbarui rumus dan validasi.');
     else if (firstSave) nextStep = t('Simpan draf untuk membuat revisi pertama.');
@@ -458,11 +489,18 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
                                     <ChevronDown className="size-3.5" aria-hidden="true" />
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="max-w-[calc(100vw-2rem)]">
+                            <DropdownMenuContent align="end" className="max-w-[calc(100vw-2rem)]" onCloseAutoFocus={(event) => {
+                                if (panel === 'transactions') event.preventDefault();
+                            }}>
                                 <DropdownMenuGroup>
                                     <DropdownMenuItem onSelect={() => setPanel('mapping')}>
                                         <GitFork className="size-4" aria-hidden="true" />{t('Pemetaan kategori')}
                                     </DropdownMenuItem>
+                                    {showTransactions && (
+                                        <DropdownMenuItem onSelect={() => setPanel('transactions')}>
+                                            {t('Analisis transaksi')}
+                                        </DropdownMenuItem>
+                                    )}
                                     {editable && (
                                         <DropdownMenuItem disabled={dirty} onSelect={() => post('refresh')}>
                                             <RefreshCw className="size-4" aria-hidden="true" />{t('Sinkronkan data')}
@@ -519,6 +557,7 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
                     <MiningMatrix
                         report={report}
                         manual={editable ? draft.manual : report.manual}
+                        dirty={dirty}
                         activeSheet={activeSheet}
                         onSheetChange={setActiveSheet}
                         editable={editable && !busy}
@@ -543,7 +582,8 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
                 <CellDialog
                     key={cell.key}
                     cell={cell}
-                    automatic={report.automatic[cell.key]}
+                    report={report}
+                    dirty={dirty}
                     manual={draft.manual[cell.key]}
                     onClose={() => setCell(null)}
                     onApply={changeCell}
@@ -570,6 +610,21 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
             {panel === 'suggestions' && showAi && (
                 <SuggestionDialog key={report.token} report={report} mapping={draft.mapping} fallbackFocus={dataTrigger}
                     onClose={closePanel} onApply={applySuggestions} />
+            )}
+            {panel === 'transactions' && showTransactions && (
+                <TransactionDialog
+                    report={report}
+                    token={draft.token}
+                    mapping={draft.mapping}
+                    mappingDirty={mappingDirty}
+                    manual={draft.manual}
+                    changes={draft.transactionChanges}
+                    showAi={showAi}
+                    fallbackFocus={dataTrigger}
+                    onClose={closePanel}
+                    onChange={changeTransactions}
+                    onUndo={undoTransactionChange}
+                />
             )}
 
             {confirmation && (
