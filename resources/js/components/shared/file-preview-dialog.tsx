@@ -152,7 +152,7 @@ export function FilePreviewDialog({ open, onOpenChange, fileName, fileUrl }: Fil
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent size="4xl">
+            <DialogContent size="4xl" aria-describedby={undefined}>
                 {/* Pratinjau sudah berbingkai kartu-dalam sendiri, jadi garis di bawah header dilepas. */}
                 <DialogHeader className="border-b-0">
                     <div className="flex items-center justify-between gap-4 py-1">

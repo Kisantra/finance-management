@@ -101,7 +101,7 @@ export function QuickAddCategoryDialog({ open, onOpenChange, type, parentOptions
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent size="sm">
+            <DialogContent size="sm" aria-describedby={undefined}>
                 <DialogHeader>
                     <div className="flex items-center gap-3 py-1">
                         <div className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0 bg-ob-chip text-ob-ink-2">
