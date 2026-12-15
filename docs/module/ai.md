@@ -77,6 +77,14 @@ Isi permintaan dan jawaban **tidak** disimpan. Harga di `config/ai.php` harus di
 
 Satu permintaan mencakup maksimal 40 kandidat. Kategori tanpa petunjuk yang memadai, pendanaan, transfer, atau arah kas yang bertentangan tidak diusulkan. Bila tidak ada kandidat, layanan melewati panggilan model. Hasil diperiksa terhadap pilihan yang sesuai per kategori. Alias ganda, pos asing dan keyakinan tinggi untuk tujuan ambigu ditolak. Keyakinan merupakan penilaian model, bukan probabilitas terukur. Kategori tersisa dapat ditangani lewat pemetaan manual. Persetujuan mengisi pemetaan lokal dan tetap memerlukan penyimpanan melalui alur laporan yang sama.
 
+## Klasifikasi mutasi untuk Laporan Pertambangan
+
+`POST /c/{company}/reports/mining/transaction-suggestions` menerima tahun, triwulan, token draf terbaru, dan maksimal 25 ID mutasi berbeda. Route mensyaratkan izin `view mining reports`, `edit mining reports`, `view bank-accounts`, dan `use ai`. Batas permintaan 10 per menit berlaku terpisah dari usulan kategori. Sakelar dan kuota mengikuti `AiGateway`. Kode biaya di `ai_requests` adalah `mining-transaction-classification`.
+
+`MiningTransactionAdvisor` memeriksa setiap uraian secara terpisah, sehingga dua mutasi dengan kategori campur dapat memperoleh usulan yang berbeda. Contohnya, servis ekskavator dapat mengarah ke biaya pemeliharaan dan alat tulis kantor ke beban umum. Data ke model hanya berisi nomor urut sementara, istilah baku dari uraian dan kategori, arah kas, jenis dan grup kategori baku, serta pilihan pos. Uraian asli, nama rekening atau rekanan, nominal, tanggal, nomor referensi, ID asli, dan lampiran tetap di aplikasi.
+
+Batch memakai sumber transaksi periode aktif dan melewati pilihan per mutasi yang sudah disimpan. Mutasi tanpa petunjuk yang memadai, tidak memenuhi arah, atau terindikasi sebagai koreksi dapat dikembalikan tanpa usulan. Server menolak alias ganda, tujuan di luar pilihan mutasi, serta keyakinan tinggi saat lebih dari satu tujuan memungkinkan. Respons memuat pos, keyakinan, alasan, dan sidik data mutasi untuk dicocokkan saat meninjau. Pengguna memilih sendiri usulan yang ingin diterapkan dan menyimpannya melalui draf. Lihat [pemetaan Laporan Pertambangan](mining.md).
+
 ## Baca struk/nota (Fase 1)
 
 Mengisi formulir pengeluaran dari foto/PDF struk, nota, faktur, kuitansi, atau bukti transfer. Dipakai di
@@ -185,6 +193,7 @@ sama**, kalau tidak AI menjelaskan aturan lama. Isinya tetap (tanpa tanggal/vari
 | `resources/js/pages/settings/company.tsx` (bagian Fitur AI) | Sakelar & pemakaian |
 | `app/Services/Ai/SaranKategoriService.php`, `SaranKategoriController`, `components/shared/saran-kategori.tsx`, `app/Console/Commands/UjiSaranKategori.php` | Saran kategori (Fase 1) + pengukur akurasi |
 | `app/Services/Ai/BacaStrukService.php`, `BacaStrukController`, `BacaStrukRequest`, `components/shared/baca-struk.tsx` | Baca struk/nota (Fase 1) |
+| `app/Services/Mining/MiningTransactionAdvisor.php`, `app/Http/Controllers/MiningTransactionController.php` | Daftar mutasi dan klasifikasi AI per batch untuk Laporan Pertambangan |
 
 ## Pengujian
 
@@ -200,3 +209,4 @@ sama**, kalau tidak AI menjelaskan aturan lama. Isinya tetap (tanpa tanggal/vari
   API, izin & validasi berkas, prop bersama `aiAktif`.
 - `tests/Feature/Ai/KesiapanDataTest.php` — umur piutang, lewat tempo tanpa pembayaran, belum diklasifikasi,
   tanpa kategori, pengeluaran tanpa bukti, perintah konsol.
+- `tests/Feature/MiningTransactionClassificationTest.php` — daftar dan filter mutasi, izin, batas batch/rute, isolasi data yang dikirim ke model, abstain, validasi usulan, dan pemulihan pilihan tersimpan.

@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { t, tk } from '@/i18n';
 import { displayedValue, isBlank } from './coverage';
 import { SOURCE_LABEL, type CellValues, type ReportColumn, type ReportProps, type ReportSheet, type Source } from './report';
+import { TransactionContributors, TransactionCoverageNote } from './transaction-contributors';
 
 const SOURCE_HINT = {
     finance: tk('Nilai berasal dari saldo atau mutasi Kas & Bank di Finance Management (FM).'),
@@ -117,10 +118,14 @@ function addressLabel(cell: SourceCell) {
 export function SourceDetails({
     title,
     sources: { columns, counts, groups },
+    report,
+    dirty,
     onJump,
 }: {
     title: string;
     sources: SheetSources;
+    report: ReportProps;
+    dirty: boolean;
     onJump: (cell: SourceCell) => void;
 }) {
     const [onlyEmpty, setOnlyEmpty] = useState(false);
@@ -128,6 +133,9 @@ export function SourceDetails({
 
     const visible = SOURCE_ORDER.filter((source) => groups.has(source));
     const pending = visible.filter((source) => source !== 'formula' && groups.get(source)?.some(({ missing }) => missing.length));
+    const hasContributors = report.canViewBank && Array.from(groups.values()).some((rows) =>
+        rows.some(({ filled }) => filled.some(({ key }) => report.matrix.transactionSources?.[key])),
+    );
 
     return (
         <Dialog onOpenChange={(open) => { if (open) setOnlyEmpty(false); }}>
@@ -153,6 +161,10 @@ export function SourceDetails({
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex flex-col gap-5 px-6 py-5 text-sm">
+                    {report.canViewBank && <TransactionCoverageNote report={report} />}
+                    {hasContributors && (
+                        <p className="text-xs leading-relaxed text-ob-ink-2">{t('Pilih alamat sel terisi yang bergaris bawah untuk melihat transaksi sumber.')}</p>
+                    )}
                     {pending.length > 0 && (
                         <Label className="flex w-fit cursor-pointer items-center gap-2.5 leading-5">
                             <Checkbox checked={onlyEmpty} onCheckedChange={(checked) => setOnlyEmpty(checked === true)} />
@@ -214,7 +226,15 @@ export function SourceDetails({
                                                         </div>
                                                     )}
                                                     {!onlyEmpty && !!filled.length && (
-                                                        <p><span className="font-medium text-ob-pos">{t('Terisi')}</span> · {filled.map(addressLabel).join(', ')}</p>
+                                                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                                            <span className="font-medium text-ob-pos">{t('Terisi')}</span>
+                                                            {filled.map((cell) => report.canViewBank && report.matrix.transactionSources?.[cell.key] ? (
+                                                                <TransactionContributors key={cell.key} report={report} cell={cell.key}
+                                                                    row={row} column={cell.column.label} dirty={dirty} manualOverride={source === 'override'}>
+                                                                    <span className="underline underline-offset-2">{addressLabel(cell)}</span>
+                                                                </TransactionContributors>
+                                                            ) : <span key={cell.key}>{addressLabel(cell)}</span>)}
+                                                        </div>
                                                     )}
                                                 </>
                                             )}

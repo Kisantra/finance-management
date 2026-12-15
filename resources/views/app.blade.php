@@ -7,10 +7,6 @@
 
         <title inertia>{{ config('app.name', 'Finance Management') }}</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net" />
-        <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
-
         <!-- Dark mode init — must run before React to avoid FOUC -->
         <script>
             (function () {

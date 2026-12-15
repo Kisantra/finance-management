@@ -123,8 +123,9 @@ function MatrixTable({
     sheet,
     sources,
     coverage,
+    dirty,
     ...cellProps
-}: MatrixProps & { sources: SheetSources; coverage: SheetCoverage }) {
+}: MatrixProps & { sources: SheetSources; coverage: SheetCoverage; dirty: boolean }) {
     const [collapsed, setCollapsed] = useState<Set<number>>(() => new Set());
     const [compactColumn, setCompactColumn] = useState<string>();
     const [jump, setJump] = useState<SourceCell | null>(null);
@@ -177,7 +178,7 @@ function MatrixTable({
                     </p>
                 )}
                 <div className="flex flex-wrap items-center gap-1.5">
-                    <SourceDetails title={sheet.title} sources={sources} onJump={jumpToCell} />
+                    <SourceDetails title={sheet.title} sources={sources} report={cellProps.report} dirty={dirty} onJump={jumpToCell} />
                     <CoverageDetails title={sheet.title} coverage={coverage} />
                 </div>
                 {columns.length > 1 && (
@@ -324,11 +325,12 @@ function MatrixTable({
 export function MiningMatrix({
     report,
     manual,
+    dirty,
     editable,
     activeSheet,
     onSheetChange,
     onEdit,
-}: Omit<MatrixProps, 'sheet'> & { activeSheet: string; onSheetChange: (sheet: string) => void }) {
+}: Omit<MatrixProps, 'sheet'> & { activeSheet: string; onSheetChange: (sheet: string) => void; dirty: boolean }) {
     const { sheets } = report.matrix;
     const sheet = sheets.find(({ id }) => id === activeSheet) ?? sheets[0];
     if (!sheet) return <EmptyState title={t('Matriks laporan belum tersedia')} />;
@@ -356,6 +358,7 @@ export function MiningMatrix({
                     report={report}
                     sheet={sheet}
                     manual={manual}
+                    dirty={dirty}
                     editable={editable}
                     onEdit={onEdit}
                 />

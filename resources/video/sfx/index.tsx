@@ -1,4 +1,4 @@
-import { Html5Audio, interpolate, Sequence, useVideoConfig } from 'remotion';
+import { Html5Audio, interpolate, prefetch, Sequence, useVideoConfig } from 'remotion';
 import click from './click.wav';
 import music from './music.mp3';
 import pop from './pop.wav';
@@ -20,6 +20,11 @@ export const SFX = {
 } as const;
 
 const MUSIC_VOLUME = 0.45;
+
+/** Aset audio lokal tetap bisa dicari posisinya saat server tidak mendukung byte range. */
+export function prefetchTutorialAudio() {
+    return [music, ...Object.values(SFX).map(({ src }) => src)].map((src) => prefetch(src, { method: 'blob-url' }));
+}
 
 /** Mainkan efek di frame `at` (relatif ke Sequence induk); `frames` memotong bunyi panjang seperti ketikan. */
 export function Sfx({ name, at, frames = 30 }: { name: keyof typeof SFX; at: number; frames?: number }) {

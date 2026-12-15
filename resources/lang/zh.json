@@ -731,5 +731,7 @@
     "Tautan aktivasi tidak tersedia. Buka kembali tautan dari operator server.": "激活链接不可用。请重新打开服务器操作员提供的链接。",
     "Kepemilikan sistem telah diaktifkan.": "系统所有权已激活。",
     "Akun penerima tidak tersedia. Pilih akun aktif lain.": "接收账户不可用。请选择其他已启用账户。",
-    "Kepemilikan sistem telah dialihkan.": "系统所有权已转移。"
+    "Kepemilikan sistem telah dialihkan.": "系统所有权已转移。",
+    "Periksa kembali transaksi dan kesesuaian arah mutasi dengan pos tujuan.": "请检查交易，并确认交易方向与所选报表项目相符。",
+    "Bukti transaksi telah berubah atau tidak tersedia. Periksa kembali pemetaan transaksi sebelum melanjutkan.": "交易凭证已变更或不可用。请重新检查交易映射后再继续。"
 }

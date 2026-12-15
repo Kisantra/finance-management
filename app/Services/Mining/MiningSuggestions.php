@@ -22,6 +22,7 @@ class MiningSuggestions
         // Satu pembacaan untuk nominal dan bukti. Batasi cuplikan di database,
         // tetapi hitung jumlah dan mutasi neto atas seluruh transaksi periode.
         $ranked = $this->sources->transactions($draft->year, $draft->quarter)
+            ->whereIntegerNotInRaw('id', array_keys($draft->transaction_mapping ?? []))
             ->where(fn ($q) => $q->whereNull('category_id')->orWhereIn('category_id', $categories->keys()))
             ->select(['id', 'category_id', 'transaction_date'])
             ->selectRaw("CASE WHEN transaction_type = 'credit' THEN amount ELSE -amount END AS movement")
@@ -59,7 +60,7 @@ class MiningSuggestions
             $details[$id] ??= ['categoryId' => $id, 'count' => (int) $row->total, 'net' => (int) $row->net];
             $details[$id]['evidence'][] = [
                 'id' => $row->id,
-                'date' => $row->transaction_date,
+                'date' => substr($row->transaction_date, 0, 10),
                 'amount' => (int) $row->movement,
                 'description' => (string) $row->description,
             ];

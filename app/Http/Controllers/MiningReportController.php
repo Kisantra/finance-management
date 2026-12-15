@@ -39,9 +39,15 @@ class MiningReportController extends Controller
 
         Inertia::encryptHistory();
         $matrix = $this->matrixWithSources($report, $sources);
+        $canViewBank = $request->user()->can('view bank-accounts');
+        $snapshot = $canViewBank ? $report->transaction_snapshot : null;
+        $transactionMapping = $report->transaction_mapping ?? [];
+        if ($snapshot !== null) {
+            $matrix['transactionSources'] = (object) $sources->transactionCellCounts($snapshot);
+        }
         if ($report->manual !== []) {
             $matrix['originalSources'] = array_intersect_key(
-                $sources->cellSources($matrix, $report->automatic, $report->mapping, []),
+                $sources->cellSources($matrix, $report->automatic, $report->mapping, [], $transactionMapping),
                 $report->manual,
             );
         }
@@ -53,11 +59,13 @@ class MiningReportController extends Controller
             'manual' => (object) $report->manual,
             'automatic' => (object) $report->automatic,
             'mapping' => (object) $report->mapping,
+            'transactionMapping' => (object) ($canViewBank ? $transactionMapping : []),
+            'transactionCoverage' => $snapshot !== null ? $sources->transactionCoverage($snapshot) : null,
             'categories' => $sources->categories(),
             'targets' => $sources->targets($matrix['sheets']),
             'history' => $history,
             'canEdit' => $request->user()->can('edit mining reports'),
-            'canViewBank' => $request->user()->can('view bank-accounts'),
+            'canViewBank' => $canViewBank,
             'canFinalize' => $request->user()->can('finalize mining reports'),
         ]);
     }
@@ -65,7 +73,9 @@ class MiningReportController extends Controller
     private function matrixWithSources(MiningReport $report, MiningSources $sources): array
     {
         $matrix = $report->matrix;
-        $matrix['sources'] = $sources->cellSources($matrix, $report->automatic, $report->mapping, $report->manual);
+        $matrix['sources'] = $sources->cellSources(
+            $matrix, $report->automatic, $report->mapping, $report->manual, $report->transaction_mapping ?? [],
+        );
 
         return $matrix;
     }
@@ -114,11 +124,16 @@ class MiningReportController extends Controller
     public function update(Request $request, MiningWorkflow $workflow): RedirectResponse
     {
         abort_unless($request->user()->can($request->input('action') === 'finalize' ? 'finalize mining reports' : 'edit mining reports'), 403);
+        if ($request->input('transaction_mapping') || $request->input('transaction_evidence')) {
+            abort_unless($request->user()->can('view bank-accounts'), 403);
+        }
         $data = $request->validate(self::PERIOD + [
             'action' => 'required|string|in:save,refresh,review,reopen,finalize,revise',
             'token' => 'required|string|max:64',
             'mapping' => 'present_if:action,save,review|array|max:2000',
             'manual' => 'present_if:action,save,review|array|max:1000',
+            'transaction_mapping' => 'sometimes|prohibited_unless:action,save,review|array|max:5000',
+            'transaction_evidence' => 'sometimes|prohibited_unless:action,save,review|array|max:5000',
         ]);
         $report = $workflow->apply($data, $request->user()->getKey());
 

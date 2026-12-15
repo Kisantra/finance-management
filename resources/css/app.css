@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './fonts/plus-jakarta-sans.css';
 
 @plugin '@tailwindcss/forms';
 

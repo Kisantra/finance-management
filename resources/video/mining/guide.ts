@@ -14,7 +14,7 @@ export const guide: ModuleGuide = {
         {
             role: ROLES.fm,
             who: 'Penyusun laporan',
-            can: ['Mengisi draf dan memetakan kategori', 'Mengajukan peninjauan dan membuka kembali draf', 'Mengunduh Excel dan membuat revisi dari laporan final'],
+            can: ['Mengisi draf dan memetakan kategori atau transaksi', 'Mengajukan peninjauan dan membuka kembali draf', 'Mengunduh Excel dan membuat revisi dari laporan final'],
         },
         {
             role: ROLES.admin,
@@ -43,11 +43,23 @@ export const guide: ModuleGuide = {
                 'Lihat saldo kas, pendapatan, dan laba bersih sejak Januari pada kartu laporan. Di HP, buka **Ringkasan** untuk melihatnya. Periksa **Temuan validasi** dan **Kelengkapan isian** sebelum mengajukan peninjauan.',
                 'Buka tab yang ingin diisi dan klik sel yang bisa dipilih. Masukkan Rupiah bulat, volume hingga tiga angka desimal, atau catatan sesuai jenis sel. Klik **Terapkan** untuk memasukkan nilai ke draf.',
                 'Gunakan **Gunakan nilai otomatis** untuk menghapus pengganti manual pada sel yang memiliki sumber otomatis. Gunakan **Kosongkan isian** untuk mengosongkan sel manual lainnya.',
-                'Klik **Simpan draf** untuk memperbarui hasil rumus dan validasi. Isi nol secara eksplisit bila tidak ada produksi, penjualan, atau biaya yang perlu dilaporkan.',
+                'Klik **Simpan draf** setelah semua pemetaan dan isian manual selesai. Rumus serta validasi akan diperbarui. Isi nol secara eksplisit bila tidak ada produksi, penjualan, atau biaya yang perlu dilaporkan.',
             ],
         },
         {
-            title: 'Meninjau usulan AI',
+            title: 'Menganalisis transaksi',
+            role: ROLES.fm,
+            steps: [
+                'Pada draf terbaru, pilih **Kelola data › Analisis transaksi**. Anda memerlukan izin menyunting laporan dan melihat Kas & Bank.',
+                'Cari keterangan atau kategori dan gunakan **Status tersimpan** untuk menemukan mutasi yang belum dipetakan atau perlu ditinjau ulang. Periksa arah, nilai, rekening, dan lampiran yang tersedia.',
+                'Pilih **Pos laporan** untuk setiap mutasi. Gunakan **Ikuti pemetaan kategori** untuk kembali ke kategori atau **Kecualikan dari pemetaan** untuk melepas kontribusi ke realisasi. Pilihan hanya berlaku pada draf laporan.',
+                'Jika AI aktif, pilih hingga 25 transaksi lalu klik **Minta usulan AI**. Periksa bukti, alasan, dan keyakinan, kemudian centang **Setujui pemetaan**. Jika pos diubah, centang kembali setelah memeriksanya. Klik **Terapkan pilihan**.',
+                'Tinjau **Perubahan draf** dan batalkan pilihan yang perlu diperbaiki. Klik **Selesai** lalu **Simpan draf** untuk memperbarui angka. Gunakan **Lepas pemetaan tersebut** bila transaksi sumber sudah hilang dari periode.',
+                'Buka rincian sel dan pilih **Lihat transaksi sumber** untuk memeriksa kontribusi tiap mutasi ke nilai otomatis. Dari **Sumber data**, pilih alamat sel terisi yang bergaris bawah untuk membuka daftar yang sama, termasuk pada revisi final.',
+            ],
+        },
+        {
+            title: 'Meninjau usulan AI untuk kategori',
             role: ROLES.fm,
             steps: [
                 'Pada draf terbaru, simpan perubahan yang tertunda lalu pilih **Kelola data › Usulan AI**. Pilihan ini memerlukan akses AI, Kas & Bank dan izin menyunting laporan.',
@@ -94,7 +106,7 @@ export const guide: ModuleGuide = {
             tone: 'act',
             items: [
                 '**Kas & Bank** mengisi saldo awal tahun dan saldo akhir triwulan di Neraca dari rekening, pembayaran invoice, dan mutasi bank.',
-                '**Pemetaan kategori** mengisi realisasi dari transaksi ke pos Laba Rugi, HPP, Investasi, dan Penerimaan Negara yang dipilih. Transfer antar rekening dikecualikan dari realisasi yang dipetakan.',
+                '**Pemetaan kategori** dan **Analisis transaksi** mengisi realisasi dari mutasi ke pos Laba Rugi, HPP, Investasi, dan Penerimaan Negara yang dipilih. Pilihan per transaksi diutamakan, lalu kategori. Isian manual tetap dipakai. Transfer antar rekening dan penyesuaian dikecualikan dari realisasi yang dipetakan.',
                 '**Volume dan harga jual** menentukan pendapatan usaha. HPP mengambil hasil tab Harga Pokok Penjualan. Laba bersih mengalir ke Neraca dan Arus Kas.',
             ],
         },
@@ -102,7 +114,7 @@ export const guide: ModuleGuide = {
             title: 'Saat menyiapkan triwulan berikutnya',
             tone: 'wait',
             items: [
-                'Draf triwulan berikutnya membawa isian dan angka yang sudah final dari triwulan sebelumnya dalam tahun yang sama.',
+                'Draf triwulan berikutnya membawa pemetaan transaksi, isian, dan angka yang sudah final dari triwulan sebelumnya dalam tahun yang sama.',
                 'Draf tahun berikutnya membawa pemetaan kategori yang masih tersedia. Isi rencana dan realisasi tahun baru sesuai datanya.',
             ],
         },

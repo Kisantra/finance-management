@@ -12,6 +12,8 @@ class MiningReport extends Model
     protected $casts = [
         'manual' => 'array',
         'mapping' => 'array',
+        'transaction_mapping' => 'array',
+        'transaction_snapshot' => 'array',
         'automatic' => 'array',
         'matrix' => 'array',
         'year' => 'integer',
