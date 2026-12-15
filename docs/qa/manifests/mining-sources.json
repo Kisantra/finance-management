@@ -1,0 +1,87 @@
+{
+  "module": "mining-sources",
+  "title": "Sumber data matriks pertambangan",
+  "date": "14 Desember 2026",
+  "environment": "Chrome di Windows, MySQL lokal dan data sintetis, desktop dan emulasi ponsel.",
+  "scope": "Sumber sel, jumlah per kolom, pemetaan kategori, nilai manual, filter isian kosong dan petunjuk Excel.",
+  "summary": [
+    "Uji regresi juga mencakup login, pemuatan ulang, HMR, halaman grup, serta Laba Rugi di dua perusahaan uji."
+  ],
+  "honesty": "Tim implementasi menguji alur dengan penyedia AI simulasi. Petunjuk, warna, nilai dan rumus diperiksa pada struktur workbook. Tampilan di Microsoft Excel belum diuji langsung.",
+  "bugs": [],
+  "tooling_problems": [
+    "Uji awal mencari usulan AI dalam dialog. Pengujian diulang melalui panel yang digunakan di desktop."
+  ],
+  "shots_per_row": 1,
+  "shots_src": "../evidence/mining-sources",
+  "shots_dst": "../evidence/mining-sources",
+  "report_out": "../report/Laporan-QA-Sumber-Matriks.pdf",
+  "evidence_into": "../test-cases/mining-sources.md",
+  "cases": [
+    {
+      "id": "N01",
+      "title": "Asal angka dalam satu kolom",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Di kolom Triwulan II ada 1 saldo, 25 isian manual dan 9 rumus.",
+      "steps": [
+        {
+          "img": "src-main",
+          "cap": "Ikon dan jumlah pada kepala kolom mengikuti sumber setiap sel."
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Pemetaan kategori",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "E10 dan F10 yang semula belum dipetakan menjadi otomatis. Petunjuk F10 di workbook sesuai dengan layar.",
+      "steps": [
+        {
+          "img": "src-mapped",
+          "cap": "Biaya Bahan Bakar terhubung ke mutasi. Rencana tahunan tetap manual."
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "title": "Nol sebagai pengganti manual",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Sel G14 berisi nol dan petunjuk Pengganti manual. Menghapus isian mengembalikan status Belum dipetakan.",
+      "steps": [
+        {
+          "img": "src-zero",
+          "cap": "Pada revisi uji, hitungan naik dari 18 menjadi 19 isian."
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "title": "Daftar pekerjaan",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "G14 muncul di kelompok Belum dipetakan. Produksi G7 yang sudah terisi tidak tercantum.",
+      "steps": [
+        {
+          "img": "src-filter",
+          "cap": "Alamat sel membedakan rencana E14 dari realisasi F14 dan G14."
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "title": "Layar ponsel",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Daftar kosong dapat dibuka pada tab Penerimaan Negara tanpa memperlebar halaman.",
+      "steps": [
+        {
+          "img": "src-mobile-detail",
+          "cap": "Pada lebar 390 piksel, filter menampilkan pos yang masih perlu dilengkapi."
+        }
+      ]
+    }
+  ]
+}

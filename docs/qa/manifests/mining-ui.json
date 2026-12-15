@@ -1,0 +1,218 @@
+{
+  "module": "mining-ui",
+  "title": "Tampilan laporan pertambangan",
+  "date": "14 Desember 2026",
+  "environment": "Chrome di Windows, MySQL 8.0.45, Vite dan build produksi. Dua lingkungan QC lokal terpisah dengan data contoh.",
+  "scope": "Matriks 20a–20f, ringkasan, bukti transaksi, penyimpanan, otorisasi, ekspor, ponsel dan regresi navigasi.",
+  "summary": [
+    "Pada layar 1366 × 900, kolom persentase Laba Rugi untuk contoh Triwulan II terlihat bersama ringkasan. Muat ulang dan HMR berhasil.",
+    "Regresi backend mencakup 28 tes dengan 1.105 asersi."
+  ],
+  "bugs": [
+    {
+      "id": "BUG-01",
+      "title": "Kolom mendatang menutupi total dan persentase",
+      "cases": "N01",
+      "gejala": "Pada lebar laptop, kolom III dan IV yang kosong mendorong persentase ke luar layar.",
+      "sebab": "Tabel web menampilkan semua periode dalam templat.",
+      "perbaikan": "Batasi kolom web hingga periode terpilih. Pertahankan semua kolom ekspor."
+    },
+    {
+      "id": "BUG-02",
+      "title": "Tombol bantuan menutupi sebagian tindakan AI",
+      "cases": "N04",
+      "gejala": "Tombol bantuan menghalangi sudut tombol Terapkan pilihan.",
+      "sebab": "Tindakan berada di sudut bawah kanan panel.",
+      "perbaikan": "Batasi tinggi panel dan ratakan tindakan ke kiri pada desktop."
+    }
+  ],
+  "tooling_problems": [
+    "Pemeriksaan awal memakai selektor label lama dan menunggu respons biasa untuk unduhan. Pengujian diulang dengan peran elemen dan event unduhan."
+  ],
+  "honesty": "Tim implementasi juga menjalankan QA. Data dan penyedia AI disimulasikan. Ponsel memakai ukuran viewport Chrome. Uji ini tidak mengukur akurasi model langsung.",
+  "shots_per_row": 1,
+  "shots_src": "../evidence/mining-ui",
+  "shots_dst": "../evidence/mining-ui",
+  "report_out": "../report/Laporan-QA-UI-Pertambangan.pdf",
+  "evidence_into": "../test-cases/mining-ui.md",
+  "cases": [
+    {
+      "id": "N01",
+      "title": "Laba Rugi pada laptop",
+      "attempts": "fp",
+      "verdict": "Lulus",
+      "note": "Kolom rencana, realisasi I–II, total, dan persentase muat dalam lebar 738 piksel. Selisih pendapatan Rp7.500.000 sesuai tabel.",
+      "steps": [
+        {
+          "img": "before",
+          "cap": "Sebelum perubahan, tabel dimulai setelah tiga kartu."
+        },
+        {
+          "img": "desktop",
+          "cap": "Tabel dan ringkasan saat ini. Judul kolom tetap terlihat saat digulir."
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Rincian dan subtotal",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Beban Umum tersembunyi. Jumlah Beban Operasi tetap tampil dan rincian dapat dibuka kembali.",
+      "steps": [
+        {
+          "img": "desktop",
+          "cap": "Rincian terbuka."
+        },
+        {
+          "img": "fold",
+          "cap": "Tabel melebar dan subtotal tetap terlihat."
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "title": "Pergantian periode",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Tahun 1950 ditolak. Memilih Triwulan I meminta konfirmasi. Kolom Triwulan II hilang setelah pindah.",
+      "steps": [
+        {
+          "img": "guard",
+          "cap": "Konfirmasi saat draf berubah."
+        },
+        {
+          "img": "period",
+          "cap": "Triwulan I tanpa kolom triwulan mendatang."
+        }
+      ]
+    },
+    {
+      "id": "N04",
+      "title": "Bukti dan pemetaan",
+      "attempts": "fp",
+      "verdict": "Lulus",
+      "note": "Setelah disimpan dan dimuat ulang, nilai otomatis Rp2.000.000 dan Rp3.000.000 menghasilkan Rp5.000.000.",
+      "steps": [
+        {
+          "img": "ai",
+          "cap": "Tombol penerapan bebas dari tombol bantuan. Dua mutasi mendukung pilihan."
+        },
+        {
+          "img": "saved",
+          "cap": "Biaya bahan bakar di 20c setelah muat ulang."
+        }
+      ]
+    },
+    {
+      "id": "N05",
+      "title": "Revisi final dan Excel",
+      "attempts": "tp",
+      "verdict": "Lulus",
+      "note": "Enam lembar XLSX tetap memuat judul hingga akhir tahun. Tabel Investasi menampilkan Januari sampai Juni dan kedua kolom catatan.",
+      "steps": [
+        {
+          "img": "N01-2",
+          "cap": "Revisi final hanya baca."
+        },
+        {
+          "img": "N01-5",
+          "cap": "Awal rincian investasi."
+        },
+        {
+          "img": "N01-6",
+          "cap": "Bulan terakhir di web diikuti kolom catatan."
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "title": "Gagal dan coba lagi",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Tombol Coba lagi menghasilkan HTTP 200 dan usulan bisa diterapkan.",
+      "steps": [
+        {
+          "img": "retry",
+          "cap": "Respons gagal yang disengaja di browser."
+        },
+        {
+          "img": "saved",
+          "cap": "Hasil simpan setelah mencoba kembali."
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Izin dan status modul",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Halaman dan ekspor mengembalikan 404 saat modul nonaktif serta 403 untuk staf tanpa izin.",
+      "steps": [
+        {
+          "img": "A01-1",
+          "cap": "Perusahaan dengan modul nonaktif."
+        },
+        {
+          "img": "A02-2",
+          "cap": "Staf tanpa izin laporan."
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "title": "Tampilan ponsel",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Gulir horizontal terbatas pada tabel. Posisi kolom uraian tetap. Dialog temuan validasi dapat dibuka dan ditutup.",
+      "steps": [
+        {
+          "img": "mobile",
+          "cap": "Menu dan akses panel di atas tabel."
+        },
+        {
+          "img": "sticky",
+          "cap": "Uraian dan persentase terlihat bersama."
+        },
+        {
+          "img": "mobile-summary",
+          "cap": "Perbandingan dan temuan di layar sempit."
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Koreksi tujuan di ponsel",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Centang terlepas, tombol penerapan nonaktif dan Batal mengembalikan fokus ke Isi dengan AI.",
+      "steps": [
+        {
+          "img": "correction",
+          "cap": "Pos yang diganti ditandai sebagai pilihan manual."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Bahasa dan navigasi",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Tema gelap dan bahasa Inggris tetap aktif setelah muat ulang. Grup, Kas & Bank dan perusahaan kedua terbuka.",
+      "steps": [
+        {
+          "img": "N02-3",
+          "cap": "Laporan dalam bahasa Inggris dan tema gelap."
+        },
+        {
+          "img": "C01-2",
+          "cap": "Navigasi ke Kas & Bank."
+        },
+        {
+          "img": "C01-3",
+          "cap": "Perusahaan kedua."
+        }
+      ]
+    }
+  ]
+}

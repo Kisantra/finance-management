@@ -1,0 +1,86 @@
+{
+  "module": "mining-coverage",
+  "title": "Kelengkapan isian matriks pertambangan",
+  "date": "14 Desember 2026",
+  "environment": "Chrome di Windows, MySQL lokal, perusahaan uji, desktop dan emulasi ponsel.",
+  "scope": "Status tab, rincian per pos, nol, kesesuaian Excel dengan halaman dan navigasi di layar sempit.",
+  "summary": [
+    "Semua gambar memakai data sintetis. Aplikasi juga diuji lewat Vite, muat ulang dan HMR. Halaman grup dan Laba Rugi dapat dibuka lintas dua perusahaan uji."
+  ],
+  "honesty": "Pengujian dilakukan tim implementasi. Warna tab dibaca dari XML workbook. Tidak dilakukan inspeksi visual di aplikasi Excel. Kelengkapan mengukur isian dan tidak menentukan apakah angka dapat difinalisasi.",
+  "bugs": [],
+  "tooling_problems": [
+    "Gerbang profil aktif saat pertama membuka perusahaan uji yang baru. Setelah profil sintetis dilengkapi, pengujian dapat berjalan."
+  ],
+  "shots_per_row": 1,
+  "shots_src": "../evidence/mining-coverage",
+  "shots_dst": "../evidence/mining-coverage",
+  "report_out": "../report/Laporan-QA-Kelengkapan-Matriks.pdf",
+  "evidence_into": "../test-cases/mining-coverage.md",
+  "cases": [
+    {
+      "id": "N01",
+      "title": "Status enam tab",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "HPP lengkap, Investasi tanpa data, empat tab lain sebagian. XML setiap tab sesuai dengan status layar.",
+      "steps": [
+        {
+          "img": "cov-three",
+          "cap": "Ketiga status muncul pada satu laporan uji. HPP memiliki 20 dari 20 isian."
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Rincian per pos",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Nomor periode, rencana dan nama pos tampil pada kelompok yang benar. Subtotal tidak masuk hitungan.",
+      "steps": [
+        {
+          "img": "cov-main",
+          "cap": "Buka jumlah isian pada bagian bawah tabel."
+        },
+        {
+          "img": "cov-dialog",
+          "cap": "Periksa kolom yang tersedia dan kosong di tiap baris."
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "title": "Nol dan kosong",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Jumlah naik dari 18 ke 19. Setelah simpan dan muat ulang, G14 bernilai angka nol pada lembar 20b.",
+      "steps": [
+        {
+          "img": "cov-b",
+          "cap": "Sebelum memasukkan angka nol."
+        },
+        {
+          "img": "cov-zero",
+          "cap": "Angka nol terhitung meskipun rumus menunggu penyimpanan."
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "title": "Layar sempit",
+      "attempts": "p",
+      "verdict": "Lulus",
+      "note": "Tab Penerimaan Negara dan rincian isian dapat dibuka pada lebar 390 piksel.",
+      "steps": [
+        {
+          "img": "cov-mobile",
+          "cap": "Tab terakhir terpilih."
+        },
+        {
+          "img": "cov-mobile-detail",
+          "cap": "Rincian PPh Pasal 25 membedakan periode yang terisi dan kosong."
+        }
+      ]
+    }
+  ]
+}
