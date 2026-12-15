@@ -50,6 +50,7 @@ class HandleInertiaRequests extends Middleware
                 // tenancy + SetPermissionsTeam men-set konteks perusahaan aktif
                 'permissions' => fn () => $user ? $user->getAllPermissions()->pluck('name')->toArray() : [],
                 'roles' => fn () => $user ? $user->getRoleNames()->toArray() : [],
+                'isPlatformAdmin' => fn () => $user?->isPlatformAdmin() ?? false,
             ],
             'company' => fn () => tenant() ? [
                 'slug' => tenant()->getTenantKey(),
@@ -69,7 +70,7 @@ class HandleInertiaRequests extends Middleware
             // Tombol AI di halaman (mis. Baca struk) hanya tampil bila AI aktif untuk pengguna ini di
             // perusahaan aktif. Pemeriksaan ringan tanpa kuota; kuota diperiksa saat AI dipanggil.
             'aiAktif' => fn () => tenant() !== null && AiGateway::aktifUntuk($user),
-            'miningEnabled' => fn () => tenant()?->hasModule('mining') ?? false,
+            'enabledModules' => fn () => tenant()?->enabledModuleKeys() ?? [],
             'locale' => app()->getLocale(),
             'timezone' => config('app.timezone'),
             'flash' => [

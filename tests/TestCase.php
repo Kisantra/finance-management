@@ -82,7 +82,7 @@ abstract class TestCase extends BaseTestCase
         // Package kisantra/watchpost-laravel: skrip browser + laporan klien.
         '/watchpost',
         // Semua perusahaan (GroupOverviewController), ringkasan lintas perusahaan.
-        '/grup',
+        '/grup', '/platform',
         // Catatan: '/storage' TIDAK lagi central — berkas perusahaan dilayani
         // route /c/{company}/storage/{path} (lihat TenantStorageController).
     ];

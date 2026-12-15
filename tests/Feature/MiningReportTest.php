@@ -49,13 +49,24 @@ class MiningReportTest extends TestCase
     public function test_disabled_company_and_unauthorized_members_cannot_access_any_endpoint(): void
     {
         $company = Company::findOrFail(self::TEST_COMPANY);
+        $this->editor->givePermissionTo([
+            Permission::findOrCreate('view bank-accounts'),
+            Permission::findOrCreate('use ai'),
+        ]);
+        $this->submit('save', ['aE41' => 1000])->assertSessionHasNoErrors()->assertRedirect();
+        $draftToken = $this->token();
         $company->setModule('mining', false);
+        tenancy()->end();
         $this->get(self::URL)->assertNotFound();
+        $this->postJson(self::URL.'/suggestions')->assertNotFound();
+        $this->assertDatabaseCount('mining_reports', 1);
         $this->get(self::URL.'/export')->assertNotFound();
         $this->post(self::URL)->assertNotFound();
         $this->post('/admin/companies/'.self::TEST_COMPANY.'/mining', ['enabled' => true])->assertForbidden();
         $this->artisan('central:module', ['company' => self::TEST_COMPANY, 'module' => 'mining', 'state' => 'on'])->assertSuccessful();
         $this->assertTrue($company->fresh()->hasModule('mining'));
+        tenancy()->end();
+        $this->assertSame($draftToken, $this->token());
         $this->actingAs(User::factory()->create());
         $this->get(self::URL)->assertForbidden();
         $this->get(self::URL.'/export')->assertForbidden();

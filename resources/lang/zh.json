@@ -693,5 +693,17 @@
     "Jumlah Penerimaan Negara": "国家财政收入合计",
     "Rp": "Rp",
     "m³": "立方米",
-    "Rp/m³": "印尼盾/立方米"
+    "Rp/m³": "印尼盾/立方米",
+    "Akses Platform Admin diberikan.": "已授予平台管理员权限。",
+    "Akses Platform Admin dicabut.": "已撤销平台管理员权限。",
+    "Akses Platform Admin terakhir tidak dapat dicabut.": "无法撤销最后一位在用平台管理员的权限。",
+    "Aktifkan fitur prasyarat terlebih dahulu.": "请先启用所需功能。",
+    "Akun dengan akses platform tidak dapat diubah atau dihapus dari Manajemen Pengguna.": "无法在用户管理中编辑或删除具有平台权限的账号。",
+    "Cabut akses platform sebelum menghapus akun Anda.": "删除账号前，请先撤销平台权限。",
+    "Laporan": "报表",
+    "Laporan Pertambangan": "矿业报表",
+    "Nonaktifkan fitur yang bergantung pada fitur ini terlebih dahulu.": "请先停用依赖此功能的其他功能。",
+    "Pilih akun aktif untuk memberikan akses Platform Admin.": "请选择在用账号以授予平台管理员权限。",
+    "Status fitur perusahaan diperbarui.": "公司功能状态已更新。",
+    "Susun laporan pertambangan triwulanan dan ekspor matriks 20a–20f.": "编制季度矿业报表并导出矩阵 20a–20f。"
 }

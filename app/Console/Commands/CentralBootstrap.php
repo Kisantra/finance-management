@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Company;
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\PlatformAccessService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -37,7 +38,7 @@ class CentralBootstrap extends Command
 
     protected $description = 'Instalasi baru: buat organization, admin pertama, dan (opsional) perusahaan pertama';
 
-    public function handle(): int
+    public function handle(PlatformAccessService $platformAccess): int
     {
         if ($this->option('tanpa-admin')) {
             return $this->organizationSaja();
@@ -102,6 +103,7 @@ class CentralBootstrap extends Command
         $admin->organization_id = $organization->id;
         $admin->email_verified_at = now();
         $admin->save();
+        $platformAccess->grant($admin->id, 'bootstrap', firstOnly: true);
         $this->info("Admin pertama dibuat: {$admin->email}");
 
         $namaPerusahaan = $this->option('company');

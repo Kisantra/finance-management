@@ -54,7 +54,8 @@ interface NavItem {
     /** Array = item aktif bila URL cocok dengan salah satu prefix. */
     matchPrefix: string | string[];
     badgeKey?: BadgeKey;
-    requiresMining?: boolean;
+    requiredModule?: string;
+    requiresPlatformAdmin?: boolean;
 }
 
 interface NavGroup {
@@ -144,7 +145,7 @@ const NAV: NavGroup[] = [
         icon: <BarChart3 className={ICON} />,
         items: [
             { label: tk('Laba Rugi', 'menu'), href: '/reports/profit-loss', permission: 'view profit-loss', matchPrefix: '/reports/profit-loss' },
-            { label: tk('Laporan Pertambangan', 'menu'), href: '/reports/mining', permission: 'view mining reports', matchPrefix: '/reports/mining', requiresMining: true },
+            { label: tk('Laporan Pertambangan', 'menu'), href: '/reports/mining', permission: 'view mining reports', matchPrefix: '/reports/mining', requiredModule: 'mining' },
         ],
     },
     {
@@ -155,6 +156,7 @@ const NAV: NavGroup[] = [
             { label: tk('Pengguna', 'menu'), href: '/admin/users', permission: 'manage users', matchPrefix: '/admin/users' },
             { label: tk('Perusahaan', 'menu'), href: '/admin/companies', permission: 'manage companies', matchPrefix: '/admin/companies' },
             { label: tk('Izin & Peran', 'menu'), href: '/admin/permissions', permission: 'view permissions', matchPrefix: '/admin/permissions' },
+            { label: tk('Platform Admin', 'menu'), href: '/platform/features', matchPrefix: '/platform', requiresPlatformAdmin: true },
             { label: tk('Masukan', 'menu'), href: '/feedbacks', permission: 'view feedbacks', matchPrefix: '/feedbacks' },
         ],
     },
@@ -206,7 +208,7 @@ function RailTooltip({ label, hint }: { label: string; hint?: string }) {
 }
 
 export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, onToggleDark }: SidebarProps) {
-    const { auth, actionCounts, miningEnabled } = usePage<SharedProps>().props;
+    const { auth, actionCounts, enabledModules } = usePage<SharedProps>().props;
     const permissions = auth.permissions;
     const currentUrl = appPath(usePage().url);
 
@@ -221,10 +223,14 @@ export function Sidebar({ open, collapsed, onClose, onToggleCollapse, darkMode, 
         () =>
             NAV.map((g) => ({
                 ...g,
-                items: g.items.filter((i) => can(i.permission) && (!i.requiresMining || miningEnabled)),
+                items: g.items.filter((i) =>
+                    can(i.permission) &&
+                    (!i.requiredModule || enabledModules?.includes(i.requiredModule)) &&
+                    (!i.requiresPlatformAdmin || auth.isPlatformAdmin),
+                ),
             })).filter((g) => (g.href ? can(g.permission) : g.items.length > 0)),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [permissions, miningEnabled],
+        [permissions, enabledModules, auth.isPlatformAdmin],
     );
 
     const activeGroupKey = React.useMemo(() => {

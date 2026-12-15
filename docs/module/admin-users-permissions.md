@@ -4,7 +4,15 @@
 
 ## Izin modul opsional
 
-Tiga izin [Laporan Pertambangan](mining.md) hanya tampil jika modul aktif untuk perusahaan yang sedang dibuka. Jumlah izin per peran dan tindakan massal hanya mencakup izin yang terlihat. Menonaktifkan modul menyembunyikan izinnya dan mempertahankan pengaturan lama. Operator mengatur aktivasi melalui **Administrasi › Perusahaan**. Pemberian izin kepada peran tidak mengaktifkan modul.
+Tiga izin [Laporan Pertambangan](mining.md) hanya tampil jika modul aktif untuk perusahaan yang sedang dibuka. Jumlah izin per peran dan tindakan massal hanya mencakup izin yang terlihat. Menonaktifkan modul menyembunyikan izinnya dan mempertahankan pengaturan lama. Administrator Platform mengatur aktivasi melalui [Kelola Fitur Perusahaan](company-features.md). Operator lama dapat memakai **Administrasi › Perusahaan** sesuai lingkup organisasinya. Pemberian izin kepada peran tidak mengaktifkan modul.
+
+## Platform Admin
+
+**Platform Admin › Fitur perusahaan** (`/platform/features`) mengelola aktivasi fitur lintas perusahaan. **Akses platform** (`/platform/admins`) memberi atau mencabut akses untuk pengguna aktif dari database pusat. Pengguna yang menjadi Platform Admin tanpa keanggotaan perusahaan langsung diarahkan ke panel pusat setelah login. Untuk membuka halaman bisnis suatu perusahaan, pengguna tetap memerlukan keanggotaan perusahaan dan izin Spatie yang berlaku.
+
+Akses pusat disimpan dalam `platform_access_grants`. Middleware `EnsurePlatformAdmin` memeriksa grant dan status akun untuk setiap permintaan panel pusat. Perubahan akses diserialkan lewat baris pengunci pusat dan masuk ke `platform_audit_events` dalam transaksi yang sama. Platform Admin terakhir yang masih aktif tidak dapat dicabut. Akun yang masih punya akses pusat dilindungi dari perubahan data atau penghapusan melalui **Administrasi › Pengguna**, termasuk hapus massal. Pengguna tetap bisa mengubah profil dan sandinya sendiri, dan harus mencabut akses pusatnya sebelum menghapus akun.
+
+Pada instalasi baru, akun dari walkthrough bertoken atau `central:bootstrap` menjadi Platform Admin pertama. Pada instalasi yang sudah berjalan, operator server menetapkan akun secara eksplisit lewat `central:platform-admin grant <email-atau-id>`. Perintah menampilkan identitas akun untuk dikonfirmasi. Rincian pemulihan dan migrasi operator lama ada di [panduan deploy](../guides/DEPLOY.md#bootstrap-dan-pemulihan-platform-admin).
 
 ## Tabel Database
 
@@ -239,6 +247,8 @@ $user->assignRole($validated['role']);
 4. `$user->syncRoles([$validated['role']])` mengganti role lama dengan role baru (single-role model — setiap user hanya punya satu role efektif).
 5. Redirect back + flash success.
 
+Akun dengan grant platform dilindungi dari seluruh perubahan di endpoint ini, termasuk status dan kata sandi. Tombol edit dan hapus digantikan penanda akun terlindungi.
+
 ### Hapus User (`DELETE /admin/users/{user}`)
 
 **Alur step-by-step:**
@@ -259,18 +269,7 @@ $user->assignRole($validated['role']);
 1. Admin mencentang beberapa baris di tabel (akun sendiri tidak bisa dicentang) lalu klik **Hapus** di bilah mengambang → konfirmasi **Hapus Semua**.
 2. `POST /admin/users/bulk-delete` dengan body `{ ids: number[] }` → validasi `BulkDestroyUserRequest` (`ids.*` integer, exists di `users`).
 3. Controller membuang id milik sendiri dari daftar: `array_diff($validated['ids'], [auth()->id()])`. Jika hasilnya kosong → flash error "Tidak ada pengguna yang dapat dihapus."
-4. `User::whereIn('id', $ids)->delete()` lalu flash `"Berhasil menghapus {$count} pengguna."`.
-
-**Penjelasan kode:**
-
-```php
-$ids = array_diff($validated['ids'], [auth()->id()]);
-$count = count($ids);
-if ($count === 0) {
-    return redirect()->back()->with('error', 'Tidak ada pengguna yang dapat dihapus.');
-}
-User::whereIn('id', $ids)->delete();
-```
+4. Controller menyaring anggota perusahaan aktif yang tidak punya grant platform, menghapus hasil saringan, lalu menampilkan jumlah pengguna yang terhapus.
 
 ### Halaman Permission Matrix (`GET /admin/permissions`)
 

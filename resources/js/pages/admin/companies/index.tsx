@@ -6,10 +6,9 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
 import { AppLayout } from '@/layouts/app-layout';
 import { companyUrl } from '@/lib/company';
 import { t, tk, Trans } from '@/i18n';
@@ -17,6 +16,7 @@ import { suggestAbbreviation, suggestSlug } from '@/lib/company-name';
 import { roleLabel } from '@/lib/roles';
 import { cn, toastErrors } from '@/lib/utils';
 import { CARD, initials, longDate } from '@/pages/invoices/components/ob';
+import { CompanyFeatureSettings, type CompanyFeature } from '@/pages/platform/components/company-feature-settings';
 
 interface Member {
     id: number;
@@ -25,7 +25,7 @@ interface Member {
 }
 
 interface CompanyRow {
-    mining: boolean | null;
+    enabledFeatures: string[];
     slug: string;
     name: string;
     abbreviation: string;
@@ -54,6 +54,8 @@ interface Props {
     quota: Quota;
     organizationName: string;
     preview: Preview;
+    featureCatalog: CompanyFeature[];
+    canAccessPlatformFeatures: boolean;
 }
 
 interface CompanyForm {
@@ -117,7 +119,7 @@ function nomorInvoicePertama(format: string, padding: number, singkatan: string,
     return format.replace(/\{[A-Z0-9_]+\}/g, (token) => nilai[token] ?? token);
 }
 
-export default function CompaniesIndex({ organizationCompanies: companies, quota, organizationName, preview }: Props) {
+export default function CompaniesIndex({ organizationCompanies: companies, quota, organizationName, preview, featureCatalog, canAccessPlatformFeatures }: Props) {
     const [createOpen, setCreateOpen] = React.useState(false);
     const [retryingSlug, setRetryingSlug] = React.useState<string | null>(null);
     const [busySlug, setBusySlug] = React.useState<string | null>(null);
@@ -176,6 +178,8 @@ export default function CompaniesIndex({ organizationCompanies: companies, quota
                         <CompanyCard
                             key={company.slug}
                             company={company}
+                            featureCatalog={featureCatalog}
+                            canAccessPlatformFeatures={canAccessPlatformFeatures}
                             retrying={retryingSlug === company.slug}
                             busy={busySlug === company.slug}
                             onRetry={() => retry(company.slug)}
@@ -213,6 +217,8 @@ CompaniesIndex.layout = (page: React.ReactNode) => <AppLayout>{page}</AppLayout>
 
 interface CardProps {
     company: CompanyRow;
+    featureCatalog: CompanyFeature[];
+    canAccessPlatformFeatures: boolean;
     retrying: boolean;
     busy: boolean;
     onRetry: () => void;
@@ -221,11 +227,10 @@ interface CardProps {
     onDelete: () => void;
 }
 
-function CompanyCard({ company, retrying, busy, onRetry, onActivate, onDeactivate, onDelete }: CardProps) {
+function CompanyCard({ company, featureCatalog, canAccessPlatformFeatures, retrying, busy, onRetry, onActivate, onDeactivate, onDelete }: CardProps) {
     const [showMembers, setShowMembers] = React.useState(false);
     const status = STATUS[company.status];
     const titleId = `perusahaan-${company.slug}`;
-    const [changingModule, setChangingModule] = React.useState(false);
     const listId = `anggota-${company.slug}`;
     const faces = company.members.slice(0, 5);
     const more = company.members_count - faces.length;
@@ -295,22 +300,18 @@ function CompanyCard({ company, retrying, busy, onRetry, onActivate, onDeactivat
                 )}
             </div>
 
-            {company.status === 'active' && company.mining != null && (
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-ob-inner p-4">
-                    <span className="text-sm font-medium text-ob-ink">{t('Laporan Pertambangan')}</span>
-                    <Switch
-                        aria-label={t('Laporan pertambangan untuk {{name}}', { name: company.name })}
-                        checked={company.mining}
-                        disabled={changingModule}
-                        onCheckedChange={(enabled) => {
-                            setChangingModule(true);
-                            router.post(companyUrl(`/admin/companies/${company.slug}/mining`), { enabled }, {
-                                preserveScroll: true,
-                                onError: toastErrors,
-                                onFinish: () => setChangingModule(false),
-                            });
-                        }}
-                    />
+            {company.status === 'active' && (canAccessPlatformFeatures || featureCatalog.length > 0) && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ob-inner p-4">
+                    <h3 className="text-sm font-medium text-ob-ink">{t('Fitur tambahan')}</h3>
+                    {canAccessPlatformFeatures ? (
+                        <Button variant="outline" size="sm" asChild>
+                            <AppLink href={`/platform/features?company=${encodeURIComponent(company.slug)}`} aria-label={t('Kelola fitur {{name}}', { name: company.name })}>
+                                {t('Kelola fitur')}
+                            </AppLink>
+                        </Button>
+                    ) : (
+                        <CompanyFeaturesDialog company={company} features={featureCatalog} />
+                    )}
                 </div>
             )}
 
@@ -414,6 +415,30 @@ function CompanyCard({ company, retrying, busy, onRetry, onActivate, onDeactivat
                 </div>
             )}
         </article>
+    );
+}
+
+function CompanyFeaturesDialog({ company, features }: { company: CompanyRow; features: CompanyFeature[] }) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="sm" aria-label={t('Kelola fitur {{name}}', { name: company.name })}>{t('Kelola fitur')}</Button>
+            </DialogTrigger>
+            <DialogContent size="lg">
+                <DialogHeader>
+                    <DialogTitle>{t('Fitur tambahan {{name}}', { name: company.name })}</DialogTitle>
+                    <DialogDescription>{t('Pengguna membuka fitur aktif sesuai izin perannya di perusahaan ini.')}</DialogDescription>
+                </DialogHeader>
+                <div className="px-6 py-5">
+                    <CompanyFeatureSettings
+                        companyName={company.name}
+                        features={features}
+                        enabledFeatures={company.enabledFeatures}
+                        updateUrl={(featureKey) => companyUrl(`/admin/companies/${encodeURIComponent(company.slug)}/features/${encodeURIComponent(featureKey)}`)}
+                    />
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 }
 

@@ -54,6 +54,7 @@ export const guide: ModuleGuide = {
                 'Ganti **Peran** atau **Status** (**Aktif** / **Tidak Aktif**).',
                 'Isi **Kata Sandi** + **Konfirmasi Kata Sandi** hanya bila ingin menggantinya; kosongkan bila tidak.',
                 'Klik **Simpan Perubahan**. Peran lama diganti; satu pengguna hanya punya satu peran.',
+                'Ikon gembok menandai akun dengan akses platform. Akun tersebut dikelola melalui panel pusat.',
             ],
         },
         {
@@ -213,7 +214,11 @@ export const guide: ModuleGuide = {
     warnings: [
         {
             title: 'Izin laporan pertambangan mengikuti perusahaan aktif',
-            body: 'Jika izin ini belum terlihat, minta operator memeriksa aktivasi modul di menu Perusahaan. Perubahan izin massal hanya berlaku pada izin yang terlihat.',
+            body: 'Jika izin ini belum terlihat, minta Platform Admin meninjau **Administrasi › Perusahaan › Kelola fitur**. Perubahan izin massal hanya berlaku pada izin yang terlihat.',
+        },
+        {
+            title: 'Akses Platform Admin',
+            body: 'Buka **Admin Platform › Akses Platform** untuk memberi akses kepada akun aktif atau mencabutnya. Satu Platform Admin aktif harus tetap memegang akses. Gunakan **Fitur perusahaan** untuk mengelola fitur di setiap perusahaan.',
         },
         {
             title: 'Menghapus pengguna ikut menghapus datanya',

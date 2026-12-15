@@ -9,6 +9,7 @@ export interface Auth {
     user: User | null;
     permissions: string[];
     roles: string[];
+    isPlatformAdmin?: boolean;
 }
 
 export interface Flash {
@@ -53,6 +54,6 @@ export type SharedProps = {
     actionCounts: { reimbursements: number; fund_requests: number } | null;
     /** AI aktif untuk pengguna ini di perusahaan aktif (instalasi + Profil perusahaan + izin `use ai`). */
     aiAktif: boolean;
-    miningEnabled?: boolean;
+    enabledModules?: string[];
     [key: string]: unknown;
 };

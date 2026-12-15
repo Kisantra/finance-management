@@ -25,7 +25,6 @@ class MiningReportController extends Controller
 
     public function index(Request $request, MiningWorkflow $workflow, MiningSources $sources): Response
     {
-        abort_unless(tenant()->hasModule('mining'), 404);
         $request->mergeIfMissing(['year' => now()->year, 'quarter' => now()->quarter]);
         $request->validate(self::PERIOD + ['revision' => 'sometimes|integer|min:1']);
         $year = $request->integer('year');
@@ -95,7 +94,6 @@ class MiningReportController extends Controller
 
     public function suggestions(Request $request, MiningWorkflow $workflow, MiningSuggestions $suggestions, AiGateway $ai): JsonResponse
     {
-        abort_unless(tenant()->hasModule('mining'), 404);
         $request->validate(self::PERIOD + ['token' => 'required|string|max:64']);
         $year = $request->integer('year');
         $quarter = $request->integer('quarter');
@@ -115,7 +113,6 @@ class MiningReportController extends Controller
 
     public function update(Request $request, MiningWorkflow $workflow): RedirectResponse
     {
-        abort_unless(tenant()->hasModule('mining'), 404);
         abort_unless($request->user()->can($request->input('action') === 'finalize' ? 'finalize mining reports' : 'edit mining reports'), 403);
         $data = $request->validate(self::PERIOD + [
             'action' => 'required|string|in:save,refresh,review,reopen,finalize,revise',
@@ -131,7 +128,6 @@ class MiningReportController extends Controller
 
     public function export(Request $request, MiningReportExport $export, MiningSources $sources): StreamedResponse
     {
-        abort_unless(tenant()->hasModule('mining'), 404);
         $request->validate(self::PERIOD + ['revision' => 'required|integer|min:1']);
         $report = MiningReport::forPeriod($request->integer('year'), $request->integer('quarter'))
             ->where('revision', $request->integer('revision'))->firstOrFail();

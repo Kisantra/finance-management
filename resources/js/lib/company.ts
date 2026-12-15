@@ -59,6 +59,7 @@ const CENTRAL_PATHS = [
     '/email',
     '/choose-company',
     '/panduan',
+    '/platform',
     '/language',
     // Walkthrough pemasangan baru (sebelum ada perusahaan).
     '/setup',

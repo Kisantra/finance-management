@@ -1,0 +1,299 @@
+{
+  "module": "company-features",
+  "title": "Fitur perusahaan dan Akses platform",
+  "date": "15 Desember 2026",
+  "environment": "Chrome 158 melalui Playwright, 1366×900 pada skala 2×, emulasi sentuh 390×844 dan 360×844. Aplikasi lokal 8198 memakai database isolasi, sedangkan pratinjau berada pada 8197.",
+  "scope": "Aktivasi dan audit fitur, akses platform, regresi tenant, kegagalan jaringan dan tata letak.",
+  "shots_src": "../evidence/company-features",
+  "shots_dst": "../evidence/company-features",
+  "evidence_into": "../test-cases/company-features.md",
+  "report_out": "../report/Laporan-QA-company-features.pdf",
+  "shots_per_row": 1,
+  "summary": [
+    "Administrator Platform mengatur status fitur per perusahaan. Draf yang sudah disimpan tetap tersedia setelah reaktivasi.",
+    "Grant serta pencabutan langsung berlaku pada sesi berjalan. Server melindungi administrator aktif terakhir.",
+    "Perusahaan dan tab akses dapat digunakan pada viewport 1366 px, 390 px, dan 360 px. Penguji lingkungan dev terisolasi (PHP 8200 dan Vite 5184) memverifikasi login, reload HTTP 200, dua pembaruan WebSocket saat edit dan pemulihan atribut React, serta tindakan pilih perusahaan. Konsol dan jaringan bersih."
+  ],
+  "bugs": [
+    {
+      "id": "QA-01",
+      "title": "Perubahan fitur tidak menampilkan pesan saat sambungan terputus",
+      "sifat": "Sedang",
+      "cases": "A04",
+      "gejala": "Saat koneksi putus, status tersimpan tetap, tetapi UI tidak menampilkan pesan dan Inertia melempar galat global.",
+      "sebab": "Permintaan Inertia belum menangani kegagalan jaringan pada pengolah formulir.",
+      "cakupan": "Sakelar fitur serta dialog pemberian dan pencabutan akses Platform Admin.",
+      "perbaikan": "Setelah perbaikan, PUT sakelar, POST grant, dan DELETE revoke menunjukkan pesan koneksi, memulihkan kontrol, dan berhasil pada percobaan ulang.",
+      "status": "SUDAH DIPERBAIKI"
+    }
+  ],
+  "cases": [
+    {
+      "section": "A. ALUR UTAMA"
+    },
+    {
+      "id": "N01",
+      "title": "Aktifkan satu fitur pada satu perusahaan",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Sakelar dan audit tersimpan setelah muat ulang. DB menyimpan mining=true khusus PT Satu. PT Dua memakai nilai bawaan nonaktif.",
+      "steps": [
+        {
+          "img": "N01-6",
+          "cap": "Daftar versi akhir menampilkan status perusahaan dan tombol Atur fitur setelah uji aktivasi."
+        },
+        {
+          "img": "N01-2",
+          "cap": "Pilih PT Satu memakai keyboard. Pertambangan masih nonaktif."
+        },
+        {
+          "img": "N01-3",
+          "cap": "Aktivasi memunculkan notifikasi dan riwayat dengan pelaku."
+        },
+        {
+          "img": "N01-4",
+          "cap": "Muat ulang mempertahankan status dan riwayat."
+        },
+        {
+          "img": "N01-5",
+          "cap": "PT Dua tetap nonaktif dan belum memiliki riwayat."
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "title": "Batalkan penonaktifan dan pertahankan draf",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Batal tanpa PUT. Status nonaktif bertahan setelah muat ulang. GET halaman, POST draf dan saran, serta GET Excel memberi 404. Draf 2026 triwulan 4 revisi 1 pulih dan tersimpan di DB tenant.",
+      "steps": [
+        {
+          "img": "N02-1",
+          "cap": "Administrator perusahaan membuka laporan dan melihat tombol Simpan draf."
+        },
+        {
+          "img": "N02-2",
+          "cap": "Draf revisi 1 tersimpan dan tautan unduh menghasilkan berkas .xlsx."
+        },
+        {
+          "img": "N02-3",
+          "cap": "Dialog menjelaskan dampak bagi PT Satu dan nasib data tersimpan."
+        },
+        {
+          "img": "N02-4",
+          "cap": "Batal menutup dialog dengan status aktif tetap."
+        },
+        {
+          "img": "N02-5",
+          "cap": "Konfirmasi mengubah status dan merekam perubahan."
+        },
+        {
+          "img": "N02-6",
+          "cap": "URL langsung laporan memberi 404 setelah fitur mati."
+        },
+        {
+          "img": "N02-7",
+          "cap": "Menu Laporan masih menampilkan Laba Rugi."
+        },
+        {
+          "img": "N02-8",
+          "cap": "Reaktivasi membuka kembali draf revisi 1."
+        }
+      ]
+    },
+    {
+      "section": "B. BATAS AKSES DAN KEADAAN GAGAL"
+    },
+    {
+      "id": "A01",
+      "title": "Tolak akses pusat untuk admin perusahaan",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "GET pusat, PUT pusat, POST grant, PUT fitur tenant lama, dan POST pertambangan lama memberi 403. Akun platform tanpa keanggotaan juga menerima 403 saat membuka dashboard tenant.",
+      "steps": [
+        {
+          "img": "A01-1",
+          "cap": "URL fitur pusat menolak kunjungan dari admin perusahaan tanpa grant."
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Tolak status tidak valid, fitur tak dikenal, dan perusahaan nonaktif",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Seluruh status sesuai. Sakelar perusahaan nonaktif tidak tersedia. PT Dua dipulihkan aktif dan DB tidak menghadirkan konfigurasi Pertambangan untuk perusahaan ini.",
+      "steps": [
+        {
+          "img": "A02-1",
+          "cap": "Detail PT Dua nonaktif menjelaskan kapan pengaturan tersedia."
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Cari perusahaan dan kosongkan hasil dengan keyboard",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Nama dan singkatan menemukan satu perusahaan; pencarian organisasi menemukan keduanya. Escape mengembalikan fokus dan Enter memilih hasil.",
+      "steps": [
+        {
+          "img": "A03-1",
+          "cap": "Pencarian tanpa hasil menampilkan pesan di pemilih."
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Coba ulang perubahan setelah koneksi terputus",
+      "verdict": "Pass (setelah perbaikan)",
+      "attempts": "fp",
+      "note": "Saat koneksi putus, status tersimpan tetap, tetapi UI tidak menampilkan pesan dan Inertia melempar galat global. Setelah perbaikan, PUT sakelar, POST grant, dan DELETE revoke menunjukkan pesan koneksi, memulihkan kontrol, dan berhasil pada percobaan ulang.",
+      "steps": [
+        {
+          "img": "A04-1",
+          "cap": "Percobaan awal. Koneksi terputus tanpa umpan balik pada baris fitur."
+        },
+        {
+          "img": "A04-2",
+          "cap": "Sakelar mempertahankan status aktif dan menampilkan pesan saat koneksi terputus ketika menonaktifkan."
+        },
+        {
+          "img": "A04-3",
+          "cap": "Percobaan ulang menonaktifkan fitur dan menampilkan notifikasi."
+        },
+        {
+          "img": "A04-4",
+          "cap": "Dialog grant menampilkan pesan koneksi dengan akun pilihan tetap ada."
+        },
+        {
+          "img": "A04-5",
+          "cap": "Dialog revoke tetap terbuka dan menampilkan pesan kegagalan."
+        }
+      ]
+    },
+    {
+      "section": "C. ALUR LINTAS AKUN DAN REGRESI"
+    },
+    {
+      "id": "C01",
+      "title": "Berikan lalu cabut akses Platform Admin",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Sesi staf semula 403, mendapat akses dan dapat kembali ke tenant, lalu 403 setelah dicabut. DELETE admin terakhir memberi 422. DB menyisakan satu admin aktif dan mencatat grant serta revoke dengan aktor dan waktu.",
+      "steps": [
+        {
+          "img": "C01-1",
+          "cap": "Daftar menandai administrator aktif terakhir."
+        },
+        {
+          "img": "C01-2",
+          "cap": "Pilih akun aktif untuk diberikan akses."
+        },
+        {
+          "img": "C01-3",
+          "cap": "Akun penerima muncul pada daftar setelah perubahan."
+        },
+        {
+          "img": "C01-4",
+          "cap": "Sesi penerima membuka panel dan dapat kembali ke perusahaan."
+        },
+        {
+          "img": "C01-5",
+          "cap": "Konfirmasi mencantumkan akun dan dampak pencabutan."
+        },
+        {
+          "img": "C01-6",
+          "cap": "Notifikasi dan daftar setelah pencabutan."
+        },
+        {
+          "img": "C01-7",
+          "cap": "Muat ulang sesi penerima. Server menolak akses pusat."
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Regresi navigasi tenant, laporan lama, dan matriks izin",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Hanya tiga izin Pertambangan yang berubah (79 menjadi 82). Desktop dan HP membuka dasbor dan Laba Rugi; muat ulang berhasil. PT Dua tidak menampilkan Pertambangan. Penguji lingkungan dev terisolasi (PHP 8200 dan Vite 5184) memverifikasi login, reload HTTP 200, dua pembaruan WebSocket saat edit dan pemulihan atribut React, serta tindakan pilih perusahaan. Konsol dan jaringan bersih.",
+      "steps": [
+        {
+          "img": "C02-1",
+          "cap": "Dasbor contoh PT Satu terbuka di desktop."
+        },
+        {
+          "img": "C02-2",
+          "cap": "Laba Rugi terbuka saat Pertambangan nonaktif."
+        },
+        {
+          "img": "C02-3",
+          "cap": "Matriks izin PT Satu sebelum aktivasi ulang."
+        },
+        {
+          "img": "C02-4",
+          "cap": "Matriks izin PT Satu setelah aktivasi ulang."
+        },
+        {
+          "img": "C02-5",
+          "cap": "Pengalih perusahaan membuka PT Dua dengan menu sesuai fitur."
+        },
+        {
+          "img": "C02-6",
+          "cap": "Ringkasan perusahaan pada layar 390 px."
+        },
+        {
+          "img": "C02-7",
+          "cap": "Menu HP memuat Pertambangan saat fitur aktif."
+        },
+        {
+          "img": "C02-8",
+          "cap": "Laporan Laba Rugi tetap terbuka pada HP."
+        },
+        {
+          "img": "C02-9",
+          "cap": "Daftar perusahaan tampil kembali pada lingkungan dev setelah reload dan pembaruan HMR."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Tata letak platform pada desktop dan HP",
+      "verdict": "Pass",
+      "attempts": "p",
+      "note": "Lebar dokumen sama dengan viewport. Navigasi, status, dan dialog terbaca. Konsol dan jaringan pratinjau bersih.",
+      "steps": [
+        {
+          "img": "C03-1",
+          "cap": "Daftar dan tombol Atur fitur pada HP 390 px."
+        },
+        {
+          "img": "C03-2",
+          "cap": "Detail dan sakelar perusahaan pada HP."
+        },
+        {
+          "img": "C03-3",
+          "cap": "Status dan sakelar di tema gelap."
+        },
+        {
+          "img": "C03-4",
+          "cap": "Akses platform dan perlindungan administrator aktif terakhir."
+        },
+        {
+          "img": "C03-5",
+          "cap": "Dialog pemberian akses di HP."
+        },
+        {
+          "img": "C03-6",
+          "cap": "Daftar perusahaan pada HP 360 px."
+        }
+      ]
+    }
+  ],
+  "tooling_problems": [
+    "Beberapa langkah diulang untuk menyelaraskan penantian dengan navigasi Inertia dan mencocokkan elemen yang tepat.",
+    "Satu percobaan pratinjau terhubung ke 8198 karena pengaturan alat. Bukti pratinjau akhir diambil ulang dan asal asetnya terverifikasi dari 8197."
+  ],
+  "honesty": "Penguji browser berbeda dari pelaksana kode. Pengujian HP dilakukan pada emulasi sentuh Chrome."
+}

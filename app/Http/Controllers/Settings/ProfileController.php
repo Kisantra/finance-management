@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -65,8 +66,17 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        $user->getConnection()->transaction(function () use ($user) {
+            $target = User::query()->lockForUpdate()->findOrFail($user->id);
+
+            if ($target->hasProtectedPlatformAccess()) {
+                throw ValidationException::withMessages(['password' => __('Cabut akses platform sebelum menghapus akun Anda.')]);
+            }
+
+            $target->delete();
+        }, 3);
+
         Auth::logout();
-        $user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -673,5 +673,17 @@
     "Jumlah Penerimaan Negara": "Total Government Revenue",
     "Rp": "Rp",
     "m³": "m³",
-    "Rp/m³": "Rp/m³"
+    "Rp/m³": "Rp/m³",
+    "Akses Platform Admin diberikan.": "Platform Admin access granted.",
+    "Akses Platform Admin dicabut.": "Platform Admin access revoked.",
+    "Akses Platform Admin terakhir tidak dapat dicabut.": "The last active Platform Admin’s access cannot be revoked.",
+    "Aktifkan fitur prasyarat terlebih dahulu.": "Enable the required features first.",
+    "Akun dengan akses platform tidak dapat diubah atau dihapus dari Manajemen Pengguna.": "Accounts with platform access cannot be edited or deleted in User Management.",
+    "Cabut akses platform sebelum menghapus akun Anda.": "Revoke platform access before deleting your account.",
+    "Laporan": "Reports",
+    "Laporan Pertambangan": "Mining Report",
+    "Nonaktifkan fitur yang bergantung pada fitur ini terlebih dahulu.": "Disable the features that depend on this feature first.",
+    "Pilih akun aktif untuk memberikan akses Platform Admin.": "Select an active account to grant Platform Admin access.",
+    "Status fitur perusahaan diperbarui.": "Company feature status updated.",
+    "Susun laporan pertambangan triwulanan dan ekspor matriks 20a–20f.": "Prepare quarterly mining reports and export matrices 20a–20f."
 }
