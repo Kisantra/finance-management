@@ -40,11 +40,11 @@ function CompanyHead({ m }: { m: Membership }) {
                     </a>
                 </h3>
                 {m.role && (
-                    <p className="flex min-w-0 items-center gap-2 text-xs text-ob-ink-3">
+                    <div className="flex min-w-0 items-center gap-2 text-xs text-ob-ink-3">
                         {/* Di layar sempit tombol Buka memakan tempat: label cukup untuk pembaca layar, badge tidak patah. */}
                         <span className="sr-only sm:not-sr-only">{t('Peran Anda')}</span>
                         <Badge variant="zinc" size="sm" className="truncate whitespace-nowrap">{roleLabel(m.role)}</Badge>
-                    </p>
+                    </div>
                 )}
             </div>
             {/* Aksi utama kartu (halaman ini menggantikan "Pilih Perusahaan"), jadi tombol primer. */}

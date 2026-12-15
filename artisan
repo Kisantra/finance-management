@@ -9,6 +9,15 @@ define('LARAVEL_START', microtime(true));
 // Register the Composer autoloader...
 require __DIR__.'/vendor/autoload.php';
 
+if (in_array('wayfinder:generate', $_SERVER['argv'] ?? [], true)) {
+    // Vite dapat memulai beberapa generator saat banyak berkas PHP berubah.
+    // Tahan kunci sampai proses berakhir agar cache Blade dan berkas TS tidak ditulis bersamaan.
+    $wayfinderLock = fopen(__DIR__.'/storage/framework/cache/wayfinder.lock', 'c');
+    if ($wayfinderLock === false || ! flock($wayfinderLock, LOCK_EX)) {
+        throw new RuntimeException('Gagal mengunci proses pembuatan tipe Wayfinder.');
+    }
+}
+
 // Bootstrap Laravel and handle the command...
 /** @var Application $app */
 $app = require_once __DIR__.'/bootstrap/app.php';
