@@ -124,6 +124,7 @@ export const guide: ModuleGuide = {
                 'Tagihan **USD**: isi **Diterima (USD)** dan **Kurs saat diterima** (terisi kurs invoice; ganti dengan kurs saat uang dikonversi). Aplikasi menghitung **Masuk ke rekening: Rp …** dan mencatatnya ke rekening Rupiah yang dipilih. Batas sisa dihitung dalam USD.',
                 'Kotak **Jurnal · Pratinjau** menunjukkan pembagiannya: rekening didebit penuh; kreditnya menutup **Titipan Pajak Klien** dulu, lalu **PPN Keluaran**, sisanya **Pendapatan dari Invoice** — sama dengan cara Laba Rugi mengakui pendapatan. Uang muka kecil bisa seluruhnya masuk titipan. Pembayaran **Debit Note talangan** seluruhnya dikredit ke **Talangan Biaya Klien**; Debit Note tagihan jasa dijurnal seperti invoice.',
                 'Isi **Nomor referensi** dan unggah bukti transfer (JPG, PNG, PDF, maks 5 MB) bila ada, lalu klik **Simpan pembayaran**.',
+                'Jika ada penerimaan dengan rekening dan nominal sama dalam selisih paling lama tiga hari, pilih **Periksa kembali**. Pembayaran invoice sudah menambah saldo. Pilih **Simpan terpisah** hanya untuk uang yang belum tercatat.',
                 'Status otomatis menjadi **Sebagian** atau **Lunas**. Pembayaran yang salah bisa diubah (ikon pensil) atau dihapus (ikon tempat sampah) di kartu **Pembayaran**, tetapi hanya oleh Finance manager / Admin.',
             ],
         },

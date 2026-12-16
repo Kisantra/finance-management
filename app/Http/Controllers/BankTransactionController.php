@@ -13,6 +13,7 @@ use App\Models\BankTransaction;
 use App\Models\Payment;
 use App\Models\TransactionCategory;
 use App\Services\JournalService;
+use App\Services\PeriksaPenerimaan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -215,14 +216,20 @@ class BankTransactionController extends Controller
             'reference_number' => $validated['reference_number'] ?? null,
         ];
 
-        if ($request->hasFile('attachment')) {
-            $file = $request->file('attachment');
-            $path = $file->store('transaction-attachments', 'public');
-            $data['attachment_path'] = $path;
-            $data['attachment_name'] = $file->getClientOriginalName();
-        }
+        DB::transaction(function () use ($request, $data) {
+            if ($data['transaction_type'] === 'credit') {
+                PeriksaPenerimaan::cek($request, $data['bank_account_id'], $data['amount']);
+            }
 
-        BankTransaction::create($data);
+            if ($request->hasFile('attachment')) {
+                $file = $request->file('attachment');
+                $path = $file->store('transaction-attachments', 'public');
+                $data['attachment_path'] = $path;
+                $data['attachment_name'] = $file->getClientOriginalName();
+            }
+
+            BankTransaction::create($data);
+        });
 
         $pesan = $validated['transaction_type'] === 'credit'
             ? __('Pemasukan berhasil dicatat.')
@@ -298,27 +305,34 @@ class BankTransactionController extends Controller
         $data = [
             'transaction_date' => $validated['transaction_date'],
             'description' => $validated['description'],
-            'amount' => $validated['amount'],
-            'category_id' => $validated['category_id'],
+            'amount' => $validated['amount'] ?? $bankTransaction->amount,
+            'category_id' => $validated['category_id'] ?? $bankTransaction->category_id,
             'reference_number' => $validated['reference_number'] ?? null,
         ];
 
-        if ($request->boolean('remove_attachment')) {
-            if ($bankTransaction->attachment_path) {
-                Storage::disk('public')->delete($bankTransaction->attachment_path);
+        DB::transaction(function () use ($request, $data, $bankTransaction) {
+            $bankTransaction = BankTransaction::query()->lockForUpdate()->findOrFail($bankTransaction->id);
+            if ($bankTransaction->transaction_type === 'credit') {
+                PeriksaPenerimaan::cek($request, $bankTransaction->bank_account_id, $data['amount'], lama: $bankTransaction);
             }
-            $data['attachment_path'] = null;
-            $data['attachment_name'] = null;
-        } elseif ($request->hasFile('attachment')) {
-            if ($bankTransaction->attachment_path) {
-                Storage::disk('public')->delete($bankTransaction->attachment_path);
-            }
-            $file = $request->file('attachment');
-            $data['attachment_path'] = $file->store('transaction-attachments', 'public');
-            $data['attachment_name'] = $file->getClientOriginalName();
-        }
 
-        $bankTransaction->update($data);
+            if ($request->boolean('remove_attachment')) {
+                if ($bankTransaction->attachment_path) {
+                    Storage::disk('public')->delete($bankTransaction->attachment_path);
+                }
+                $data['attachment_path'] = null;
+                $data['attachment_name'] = null;
+            } elseif ($request->hasFile('attachment')) {
+                if ($bankTransaction->attachment_path) {
+                    Storage::disk('public')->delete($bankTransaction->attachment_path);
+                }
+                $file = $request->file('attachment');
+                $data['attachment_path'] = $file->store('transaction-attachments', 'public');
+                $data['attachment_name'] = $file->getClientOriginalName();
+            }
+
+            $bankTransaction->update($data);
+        });
 
         return redirect()->back()->with('success', __('Transaksi berhasil diperbarui'));
     }

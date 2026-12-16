@@ -47,6 +47,7 @@ class UpdateBankTransactionRequest extends FormRequest
             // Hanya dibaca untuk kaki transfer (nominal transfer = amount, biaya admin = admin_fee).
             'admin_fee' => ['nullable', 'integer', 'min:0'],
             'category_id' => ['nullable', 'exists:transaction_categories,id'],
+            'konfirmasi_penerimaan' => ['nullable', 'string', 'max:64'],
             'reference_number' => ['nullable', 'string', 'max:255'],
             'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'remove_attachment' => ['nullable', 'boolean'],

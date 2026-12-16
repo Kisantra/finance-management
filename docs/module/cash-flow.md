@@ -2,6 +2,10 @@
 
 > Modul monitoring dan pencatatan arus kas dalam dua menu: **Pemasukan & Pengeluaran** — satu halaman bertab **Semua** (`/cash-flow/all`, pemasukan + pengeluaran) | **Pemasukan** (`/cash-flow/income`) | **Pengeluaran** (`/cash-flow/expenses`) — dan **Transfer & Penyesuaian** (`/cash-flow/transfers`, halaman bertab **Transfer** = pindah dana antar rekening | **Penyesuaian** = koreksi saldo rekening, `?tab=adjustments`). Route prefix `/cash-flow` untuk halaman, sedangkan mutasi memakai endpoint bersama `/bank-transactions/*`. Permission granular per fitur: `view|create|edit|delete income`, `view|create|edit|delete expense`, `view|create|edit|delete transfer` — tab **Semua** butuh `view income` **dan** `view expense`; otorisasi mutasi dilakukan di FormRequest/Gate (bukan middleware route), sehingga endpoint bersama bisa dipakai user cash-flow yang tidak punya akses `bank-accounts`. Ketiga tab punya kolom & filter **Diinput oleh** (`created_by`). Sejak 9 Nov 2026 ketiga tab juga memuat **pendanaan** (kategori `financing`: setoran modal, prive, setor PPN, setor titipan pajak klien, pokok utang/piutang) berpenanda **Pendanaan** dan dirinci di kartu ringkasan karena tidak masuk Laba Rugi — lihat [Pendanaan](#pendanaan--dicatat-ditandai-tidak-masuk-laba-rugi). Setiap transaksi & pembayaran invoice juga menampilkan kotak **Jurnal** (debit/kredit yang diturunkan dari rekening & kategori, tidak disimpan, bukan buku besar) — lihat [Jurnal tampilan](#jurnal-tampilan-cara-a--debitkredit-dari-rekening--kategori). Ekspor PDF digate `can:view bank-accounts`; ekspor Excel tab Semua mengikuti izin tab Semua.
 
+## Konfirmasi pemasukan
+
+Formulir tambah dan ubah pemasukan memakai [pemeriksaan Kas & Bank](bank-accounts.md#konfirmasi-penerimaan-yang-mirip). Pilih **Periksa kembali** bila uangnya mungkin sudah tercatat, atau **Simpan terpisah** untuk penerimaan berbeda. Nominal berbeda, termasuk kredit penuh yang tumpang tindih dengan alokasi sebagian ke invoice, tidak terdeteksi.
+
 ## Tabel Database
 
 ### `bank_transactions` (tabel utama)

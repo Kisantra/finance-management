@@ -1,3 +1,4 @@
+import { KonfirmasiPenerimaan } from '@/components/shared/konfirmasi-penerimaan';
 import { useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { ArrowDownLeft, ArrowUpRight, Plus, Sparkles } from 'lucide-react';
@@ -98,7 +99,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
         setQuickAddOpen(false);
     };
 
-    const { data, setData, post, processing, errors, clearErrors } = useForm<FormShape>(
+    const { data, setData, post, transform, processing, errors, clearErrors } = useForm<FormShape>(
         emptyForm(accountId, type),
     );
 
@@ -138,6 +139,11 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        simpan();
+    };
+
+    const simpan = (token?: string) => {
+        transform((nilai) => token ? { ...nilai, konfirmasi_penerimaan: token } : nilai);
         post(bankTransactionsRoutes.store.url(), {
             forceFormData: true,
             preserveScroll: true,
@@ -147,8 +153,8 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                 // dan form dikosongkan lagi saat dibuka berikutnya.
                 onOpenChange(false);
             },
-            onError: () => {
-                toast.error(t('Periksa kembali isian form'));
+            onError: (errs) => {
+                if (!errs.penerimaan) toast.error(t('Periksa kembali isian form'));
             },
         });
     };
@@ -181,6 +187,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
+            <KonfirmasiPenerimaan errors={errors} loading={processing} onCancel={() => clearErrors()} onConfirm={simpan} />
             <DialogContent size="lg">
                 <DialogHeader>
                     <div className="flex items-center gap-4 py-2">

@@ -2852,5 +2852,8 @@
     "Isian manual di draf akan menggantikan nilai otomatis ini setelah disimpan.": "The draft's manual entry will replace this automatic value when you save.",
     "Nominal menunjukkan kontribusi ke sel.": "Amounts show the contribution to the cell.",
     "Pemetaan per transaksi": "Individual transaction mapping",
-    "Tidak ada transaksi sumber di halaman ini.": "No source transactions on this page."
+    "Tidak ada transaksi sumber di halaman ini.": "No source transactions on this page.",
+    "Penerimaan sudah tercatat?": "Already recorded?",
+    "Periksa kembali": "Review",
+    "Simpan terpisah": "Save separately"
 }

@@ -713,5 +713,9 @@
     "Akun penerima tidak tersedia. Pilih akun aktif lain.": "The recipient account is unavailable. Choose another active account.",
     "Kepemilikan sistem telah dialihkan.": "System ownership has been transferred.",
     "Periksa kembali transaksi dan kesesuaian arah mutasi dengan pos tujuan.": "Review the transaction and confirm that its direction matches the selected report line.",
-    "Bukti transaksi telah berubah atau tidak tersedia. Periksa kembali pemetaan transaksi sebelum melanjutkan.": "The transaction evidence has changed or is unavailable. Review the transaction mappings before continuing."
+    "Bukti transaksi telah berubah atau tidak tersedia. Periksa kembali pemetaan transaksi sebelum melanjutkan.": "The transaction evidence has changed or is unavailable. Review the transaction mappings before continuing.",
+    "Data penerimaan berubah. Periksa kembali lalu simpan ulang.": "The receipt details changed. Review them and save again.",
+    "pembayaran invoice pada :tanggal": "invoice payment on :tanggal",
+    "kredit bank pada :tanggal": "bank credit on :tanggal",
+    "Di rekening ini sudah ada :jumlah catatan senilai Rp :nominal, termasuk :contoh. Saldo bisa terhitung dua kali. Lanjutkan hanya jika uang ini belum tercatat.": "This account has :jumlah matching entries for Rp :nominal, including :contoh. Saving again may double-count the money. Continue only if this receipt has not been recorded yet."
 }

@@ -33,6 +33,7 @@ class StoreBankTransactionRequest extends FormRequest
             'transaction_date' => ['required', 'date'],
             'transaction_type' => ['required', 'in:credit,debit'],
             'description' => ['required', 'string', 'max:255'],
+            'konfirmasi_penerimaan' => ['nullable', 'string', 'max:64'],
             'reference_number' => ['nullable', 'string', 'max:255'],
             'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];

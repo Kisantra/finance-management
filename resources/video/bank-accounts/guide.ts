@@ -89,7 +89,8 @@ export const guide: ModuleGuide = {
                 'Kotak **Jurnal · Pratinjau** di bawah Kategori menunjukkan akun yang didebit & dikredit (pemasukan: akun ini didebit; pengeluaran: akun ini dikredit). Kas ditulis dengan namanya saja, rekening bank "nama — bank".',
                 'Isi **Nomor Referensi** (opsional) dan **Lampiran Bukti** (PDF, JPG, atau PNG, maksimal 5 MB).',
                 'Bila fitur AI dinyalakan untuk perusahaan dan peran Anda, **Lampiran Bukti** ada di paling atas dialog dengan penanda **Isi otomatis dengan AI**. Unggah struk lebih dulu: kartu **Terbaca dari struk** muncul, dan **Isi ke formulir** mengisi **Jumlah**, **Tanggal**, **Deskripsi**, dan **Kategori** (formulir sudah terisi? klik **Baca struk**). Periksa lagi sebelum menyimpan.',
-                'Klik **Simpan Pengeluaran** / **Simpan Pemasukan**. Dialog tertutup dan saldo serta daftar transaksi rekening diperbarui.',
+                'Klik **Simpan Pengeluaran** atau **Simpan Pemasukan**.',
+                'Jika ada penerimaan dengan rekening dan nominal sama dalam selisih paling lama tiga hari, pilih **Periksa kembali**. Pembayaran invoice sudah menambah saldo. Pilih **Simpan terpisah** hanya untuk uang yang belum tercatat.',
             ],
         },
         {

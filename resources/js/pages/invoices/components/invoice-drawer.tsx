@@ -1,3 +1,4 @@
+import { KonfirmasiPenerimaan } from '@/components/shared/konfirmasi-penerimaan';
 import { router } from '@inertiajs/react';
 import { format } from 'date-fns';
 import { Check, Hash, Link2, MoreHorizontal, Pencil, Printer, ReceiptText, RotateCcw, Send, Trash2, Wallet, X } from 'lucide-react';
@@ -866,12 +867,12 @@ function PaymentDialog({
           )
         : null;
 
-    const submit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const simpan = async (token?: string) => {
         if (overMessage) return;
         setSaving(true);
         setErrors({});
         const fd = new FormData();
+        if (token) fd.append('konfirmasi_penerimaan', token);
         if (isForeign) {
             fd.append('foreign_amount', String(form.foreign_amount));
             fd.append('exchange_rate', String(form.exchange_rate));
@@ -896,7 +897,7 @@ function PaymentDialog({
                     ? Object.fromEntries(Object.entries(data.errors as Record<string, string[]>).map(([k, v]) => [k, v[0]]))
                     : { _: data.message ?? t('Server membalas {{status}}.', { status: res.status }) };
                 setErrors(errs);
-                toastErrors(errs, 'PaymentSubmit');
+                if (!errs.penerimaan) toastErrors(errs, 'PaymentSubmit');
                 return;
             }
             toast.success(payment ? t('Pembayaran diperbarui.') : t('Pembayaran {{amount}} dicatat.', { amount: isForeign ? usd(form.foreign_amount) : rp(form.amount) }));
@@ -925,13 +926,14 @@ function PaymentDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
+            <KonfirmasiPenerimaan errors={errors} loading={saving} onCancel={() => setErrors({})} onConfirm={simpan} />
             <DialogContent size="lg" hideClose className={DIALOG}>
                 <DialogHead
                     title={payment ? t('Ubah pembayaran', { context: 'invoice' }) : t('Catat pembayaran', { context: 'invoice' })}
                     sub={t('{{number}} · sisa {{amount}}', { number: detail.invoice_number ?? t('Draft'), amount: isForeign ? usd(remainingUsd) : rp(remaining) })}
                     onClose={() => onOpenChange(false)}
                 />
-                <form onSubmit={submit} className="flex flex-col gap-4">
+                <form onSubmit={(e) => { e.preventDefault(); void simpan(); }} className="flex flex-col gap-4">
                     {errors._ && <p role="alert" className="rounded-xl border border-ob-late/35 bg-ob-late/10 px-3 py-2 text-[13px] text-ob-late">{errors._}</p>}
                     <div ref={amountRef}>
                         {isForeign ? (

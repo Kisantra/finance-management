@@ -6,90 +6,66 @@ use App\Http\Requests\StorePaymentRequest;
 use App\Http\Requests\UpdatePaymentRequest;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Services\PeriksaPenerimaan;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class PaymentController extends Controller
 {
     public function store(StorePaymentRequest $request, Invoice $invoice): JsonResponse
     {
-        $validated = $request->validated();
-
-        if (in_array($invoice->status, ['draft', 'paid'])) {
-            return response()->json(['message' => __('Invoice tidak dapat menerima pembayaran.')], 422);
-        }
-
-        $nominal = $this->nominal($invoice, $validated);
-
-        if ($error = $this->exceedsRemaining($invoice, $nominal)) {
-            return $error;
-        }
-
-        $attachmentPath = null;
-        $attachmentName = null;
-
-        if ($request->hasFile('attachment')) {
-            $file = $request->file('attachment');
-            $attachmentPath = $file->store('payments', 'public');
-            $attachmentName = $file->getClientOriginalName();
-        }
-
-        $payment = Payment::create([
-            'invoice_id' => $invoice->id,
-            ...$nominal,
-            'payment_date' => $validated['payment_date'],
-            'payment_method' => $validated['payment_method'],
-            'bank_account_id' => $validated['bank_account_id'] ?? null,
-            'reference_number' => $validated['reference_number'] ?? null,
-            'attachment_path' => $attachmentPath,
-            'attachment_name' => $attachmentName,
-        ]);
-
-        $invoice->updateStatus();
-
-        return response()->json($this->formatPayment($payment->fresh(['bankAccount'])));
+        return $this->simpan($request, $invoice);
     }
 
     public function update(UpdatePaymentRequest $request, Payment $payment): JsonResponse
     {
-        $validated = $request->validated();
+        return $this->simpan($request, $payment->invoice, $payment);
+    }
 
-        $nominal = $this->nominal($payment->invoice, $validated);
-
-        if ($error = $this->exceedsRemaining($payment->invoice, $nominal, $payment)) {
-            return $error;
-        }
-
-        $attachmentPath = $payment->attachment_path;
-        $attachmentName = $payment->attachment_name;
-
-        if ($request->boolean('remove_attachment') || $request->hasFile('attachment')) {
-            if ($payment->attachment_path && Storage::disk('public')->exists($payment->attachment_path)) {
-                Storage::disk('public')->delete($payment->attachment_path);
+    private function simpan(StorePaymentRequest $request, Invoice $invoice, ?Payment $payment = null): JsonResponse
+    {
+        return DB::transaction(function () use ($request, $invoice, $payment) {
+            $validated = $request->validated();
+            $invoice = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
+            if (! $payment && in_array($invoice->status, ['draft', 'paid'])) {
+                return response()->json(['message' => __('Invoice tidak dapat menerima pembayaran.')], 422);
             }
-            $attachmentPath = null;
-            $attachmentName = null;
-        }
 
-        if ($request->hasFile('attachment')) {
-            $file = $request->file('attachment');
-            $attachmentPath = $file->store('payments', 'public');
-            $attachmentName = $file->getClientOriginalName();
-        }
+            $payment = $payment ? Payment::query()->lockForUpdate()->findOrFail($payment->id) : null;
+            $nominal = $this->nominal($invoice, $validated);
+            PeriksaPenerimaan::cek($request, $validated['bank_account_id'], $nominal['amount'], $invoice->id, $payment);
 
-        $payment->update([
-            ...$nominal,
-            'payment_date' => $validated['payment_date'],
-            'payment_method' => $validated['payment_method'],
-            'bank_account_id' => $validated['bank_account_id'] ?? null,
-            'reference_number' => $validated['reference_number'] ?? null,
-            'attachment_path' => $attachmentPath,
-            'attachment_name' => $attachmentName,
-        ]);
+            if ($error = $this->exceedsRemaining($invoice, $nominal, $payment)) {
+                return $error;
+            }
 
-        $payment->invoice->updateStatus();
+            $payment ??= new Payment(['invoice_id' => $invoice->id]);
+            if ($request->boolean('remove_attachment') || $request->hasFile('attachment')) {
+                if ($payment->attachment_path) {
+                    Storage::disk('public')->delete($payment->attachment_path);
+                }
+                $payment->attachment_path = null;
+                $payment->attachment_name = null;
+            }
 
-        return response()->json($this->formatPayment($payment->fresh(['bankAccount'])));
+            if ($file = $request->file('attachment')) {
+                $payment->attachment_path = $file->store('payments', 'public');
+                $payment->attachment_name = $file->getClientOriginalName();
+            }
+
+            $payment->fill([
+                ...$nominal,
+                'payment_date' => $validated['payment_date'],
+                'payment_method' => $validated['payment_method'],
+                'bank_account_id' => $validated['bank_account_id'],
+                'reference_number' => $validated['reference_number'] ?? null,
+            ])->save();
+
+            $invoice->updateStatus();
+
+            return response()->json($this->formatPayment($payment->fresh(['bankAccount'])));
+        });
     }
 
     public function destroy(Payment $payment): JsonResponse

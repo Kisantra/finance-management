@@ -2726,5 +2726,8 @@
     "Isian manual di draf akan menggantikan nilai otomatis ini setelah disimpan.": "保存草稿后，手工填报值将取代此自动值。",
     "Nominal menunjukkan kontribusi ke sel.": "金额代表每笔交易对该单元格数值的贡献。",
     "Pemetaan per transaksi": "单笔交易映射",
-    "Tidak ada transaksi sumber di halaman ini.": "此页没有源交易。"
+    "Tidak ada transaksi sumber di halaman ini.": "此页没有源交易。",
+    "Penerimaan sudah tercatat?": "这笔收款已入账吗？",
+    "Periksa kembali": "返回核对",
+    "Simpan terpisah": "单独保存"
 }
