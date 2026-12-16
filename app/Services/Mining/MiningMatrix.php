@@ -241,6 +241,17 @@ class MiningMatrix
         ],
     ];
 
+    /** @return array{unit: string, total: bool} */
+    public static function numericCell(string $sheet, string $column, int $row): array
+    {
+        $definition = self::ROWS[$sheet][$row] ?? [];
+
+        return [
+            'unit' => $column === self::SHEETS[$sheet][3] ? '%' : ($definition[2] ?? 'Rp'),
+            'total' => ($definition[1] ?? 'item') === 'total',
+        ];
+    }
+
     public function build(int $year, int $quarter, array $automatic = [], array $manual = []): array
     {
         if ($year < 1 || $quarter < 1 || $quarter > 4) {

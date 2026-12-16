@@ -71,7 +71,7 @@ Jika memiliki izin melihat Kas & Bank, pilih alamat sel terisi yang bergaris baw
 | Data FM belum tersedia | Jingga | Periksa saldo atau mutasi untuk periode terkait, kemudian sinkronkan. |
 | Pengganti manual | Merah muda | Pos ini bisa terhubung ke FM dan sedang memakai angka manual. Hapus isian untuk memulihkan sumber sebelumnya. |
 | Perlu verifikasi | Abu-abu | Khusus draf dengan olahan tambahan. Periksa perhitungan dan bukti sumber. |
-| Rumus | Format templat | Lengkapi sel penyusun perhitungan. |
+| Rumus | Warna templat | Lengkapi sel penyusun perhitungan. |
 
 Pilih sel berwarna di Excel untuk membaca petunjuk. Penanda merekam sumber saat ekspor dan tetap sama jika angka diedit langsung di Excel. Untuk menelusuri keterbatasan sistem, lihat [peta sumber per pos dan peluang integrasi](mining-sources.md).
 
@@ -148,3 +148,5 @@ Draf dapat disimpan dan diajukan untuk ditinjau walau masih memiliki temuan. Fin
 Berkas unduhan bernama `Matriks-Keuangan-{tahun}-TW{triwulan}-R{revisi}.xlsx`. Lembar ekspor memakai nama `Matriks 20a` hingga `Matriks 20f`. Template menyimpan struktur workbook. Rumus dan angka berasal dari revisi tersimpan, sehingga revisi lama dapat diunduh kembali setelah saldo, kategori, atau isian laporan terbaru berubah.
 
 Pada 20c, tujuh gabungan vertikal di D15:J17 dipisahkan agar depresiasi, amortisasi, dan subtotal dapat menyimpan nilai masing-masing. Realisasi setelah batas periode tetap kosong. [Lihat hasil QA dan bukti layar](../qa/test-cases/mining.md).
+
+Di seluruh periode, Rupiah dan harga jual per m³ tampil sebagai bilangan bulat dengan pemisah ribuan. Volume memakai tiga desimal dan persentase dua desimal. Untuk Rupiah dan volume, angka negatif memakai tanda kurung dan nol tampil sebagai tanda hubung. Pemisah ribuan dan desimal mengikuti pengaturan Excel. Baris total dicetak tebal. Lebar kolom angka disesuaikan agar nilai miliaran terbaca.

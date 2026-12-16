@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Services\Mining\MiningMatrix;
 use DOMDocument;
 use DOMElement;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -86,26 +87,29 @@ class MiningReportExport
         }
 
         try {
-            $styles = null;
-            $sourceStyles = [];
-            if (! empty($matrix['sources']) && ! empty($matrix['inputs'])) {
-                $xml = $archive->getFromName('xl/styles.xml');
-                $styles = new DOMDocument;
-                if ($xml === false || ! $styles->loadXML($xml, LIBXML_NONET)) {
-                    throw new RuntimeException('Invalid style definitions in the mining report template.');
-                }
+            $xml = $archive->getFromName('xl/styles.xml');
+            $styles = new DOMDocument;
+            if ($xml === false || ! $styles->loadXML($xml, LIBXML_NONET)) {
+                throw new RuntimeException('Invalid style definitions in the mining report template.');
             }
+
+            $numberFormats = [
+                'Rp' => $this->numberFormat($styles, '#,##0;\(#,##0\);\-'),
+                'm³' => $this->numberFormat($styles, '#,##0.000;\(#,##0.000\);\-'),
+                '%' => 10,
+            ];
+            $cache = [];
 
             foreach (range('a', 'f') as $index => $sheet) {
                 $name = 'xl/worksheets/sheet'.($index + 1).'.xml';
                 $xml = $archive->getFromName($name);
-                if ($xml === false || ! $archive->addFromString($name, $this->fillSheet($xml, $sheet, $matrix, $year, $styles, $sourceStyles))) {
+                if ($xml === false || ! $archive->addFromString($name, $this->fillSheet($xml, $sheet, $matrix, $year, $styles, $numberFormats, $cache))) {
                     throw new RuntimeException("Failed to write matrix 20{$sheet}.");
                 }
             }
 
-            if ($styles !== null && $sourceStyles !== [] && ! $archive->addFromString('xl/styles.xml', $styles->saveXML())) {
-                throw new RuntimeException('Failed to write the mining report source styles.');
+            if (! $archive->addFromString('xl/styles.xml', $styles->saveXML())) {
+                throw new RuntimeException('Failed to write the mining report styles.');
             }
         } finally {
             $saved = $archive->close();
@@ -116,7 +120,26 @@ class MiningReportExport
         }
     }
 
-    private function fillSheet(string $xml, string $sheet, array $matrix, int $year, ?DOMDocument $styles, array &$sourceStyles): string
+    private function numberFormat(DOMDocument $styles, string $code): int
+    {
+        $formats = $styles->getElementsByTagNameNS(self::WORKSHEET_NS, 'numFmts')->item(0);
+        $id = 164;
+        foreach ($formats->getElementsByTagNameNS(self::WORKSHEET_NS, 'numFmt') as $format) {
+            if ($format->getAttribute('formatCode') === $code) {
+                return (int) $format->getAttribute('numFmtId');
+            }
+            $id = max($id, (int) $format->getAttribute('numFmtId') + 1);
+        }
+
+        $format = $formats->appendChild($styles->createElementNS(self::WORKSHEET_NS, 'numFmt'));
+        $format->setAttribute('numFmtId', (string) $id);
+        $format->setAttribute('formatCode', $code);
+        $formats->setAttribute('count', (string) $formats->childElementCount);
+
+        return $id;
+    }
+
+    private function fillSheet(string $xml, string $sheet, array $matrix, int $year, DOMDocument $styles, array $numberFormats, array &$cache): string
     {
         $document = new DOMDocument;
         if (! $document->loadXML($xml, LIBXML_NONET)) {
@@ -131,6 +154,9 @@ class MiningReportExport
             $label->textContent = str_replace('{year}', (string) $year, $label->textContent);
         }
 
+        // TW III–IV dan beberapa bulan tanpa lebar khusus menampilkan ### untuk nilai miliaran.
+        $this->ensurePeriodWidths($document, $sheet);
+
         $sourceCells = [];
         foreach ($document->getElementsByTagNameNS(self::WORKSHEET_NS, 'c') as $cell) {
             if ($cell->hasChildNodes()) {
@@ -141,6 +167,32 @@ class MiningReportExport
             $key = $sheet.$address;
             $value = $matrix['values'][$key] ?? null;
             $formula = $matrix['formulas'][$key] ?? null;
+
+            if ($formula !== null || is_int($value) || is_float($value)) {
+                $meta = MiningMatrix::numericCell($sheet, $address[0], (int) substr($address, 1));
+                // Indeks font isi dan total dari TW I templat. Lembar 20d memakai tebal 20b.
+                $fontId = match ($sheet) {
+                    'a' => $meta['total'] ? 7 : 6,
+                    'b' => $meta['total'] ? 20 : 17,
+                    'd' => $meta['total'] ? 20 : 14,
+                    'e' => 9,
+                    default => $meta['total'] ? 11 : 10,
+                };
+                // Ikuti perataan vertikal total TW I (20a E13) agar angka sejajar dengan label pada baris tinggi.
+                $horizontal = match ($sheet) {
+                    'b' => $meta['unit'] === '%' ? 'right' : 'center',
+                    'e' => 'center',
+                    default => 'right',
+                };
+                $this->applyStyle($cell, $styles, $cache, [
+                    'fontId' => $fontId, 'applyFont' => 1,
+                    'numFmtId' => $numberFormats[$meta['unit']] ?? $numberFormats['Rp'], 'applyNumberFormat' => 1,
+                    'applyAlignment' => 1,
+                ], [
+                    'horizontal' => $horizontal,
+                    'vertical' => 'center',
+                ]);
+            }
 
             if ($formula !== null) {
                 // The report engine supplies the Excel formula and its cached result.
@@ -155,8 +207,9 @@ class MiningReportExport
             }
 
             $source = $matrix['sources'][$key] ?? null;
-            if ($styles !== null && isset($matrix['inputs'][$key]) && is_string($source) && isset(self::SOURCE_INFO[$source])) {
-                $this->setSourceStyle($cell, $styles, $source, $sourceStyles);
+            if (isset($matrix['inputs'][$key]) && is_string($source) && isset(self::SOURCE_INFO[$source])) {
+                $fill = $cache['fills'][$source] ??= $this->appendSourceFill($styles, self::SOURCE_INFO[$source]['fill']);
+                $this->applyStyle($cell, $styles, $cache, ['fillId' => $fill, 'applyFill' => 1]);
                 $sourceCells[$source][] = $address;
             }
         }
@@ -168,12 +221,27 @@ class MiningReportExport
         return $document->saveXML();
     }
 
-    private function setSourceStyle(DOMElement $cell, DOMDocument $styles, string $source, array &$sourceStyles): void
+    private function ensurePeriodWidths(DOMDocument $document, string $sheet): void
     {
-        $originalIndex = (int) $cell->getAttribute('s');
-        $fillIndex = $sourceStyles[$source]['fill'] ??= $this->appendSourceFill($styles, self::SOURCE_INFO[$source]['fill']);
-        $styleIndex = $sourceStyles[$source]['formats'][$originalIndex] ??= $this->appendSourceFormat($styles, $originalIndex, $fillIndex);
-        $cell->setAttribute('s', (string) $styleIndex);
+        [$first, $last] = match ($sheet) {
+            'b', 'd' => [5, 10],
+            'e' => [4, 16],
+            'a' => [4, 8],
+            default => [4, 9],
+        };
+        // Teruskan lebar kolom sebelumnya ke periode yang belum memiliki definisi kolom.
+        $columns = $document->getElementsByTagNameNS(self::WORKSHEET_NS, 'col');
+        foreach (array_reverse(iterator_to_array($columns)) as $column) {
+            $min = (int) $column->getAttribute('min');
+            if ($min < $first || $min > $last) {
+                continue;
+            }
+            $column->setAttribute('max', (string) $last);
+            if ((float) $column->getAttribute('width') < 16) {
+                $column->setAttribute('width', '16');
+            }
+            $last = $min - 1;
+        }
     }
 
     private function appendSourceFill(DOMDocument $styles, string $color): int
@@ -190,17 +258,28 @@ class MiningReportExport
         return $index;
     }
 
-    private function appendSourceFormat(DOMDocument $styles, int $originalIndex, int $fillIndex): int
+    private function applyStyle(DOMElement $cell, DOMDocument $styles, array &$cache, array $attributes, array $alignment = []): void
     {
-        $formats = $styles->getElementsByTagNameNS(self::WORKSHEET_NS, 'cellXfs')->item(0);
-        $index = $formats->childElementCount;
-        $original = $formats->getElementsByTagNameNS(self::WORKSHEET_NS, 'xf')->item($originalIndex);
-        $format = $formats->appendChild($original->cloneNode(true));
-        $format->setAttribute('fillId', (string) $fillIndex);
-        $format->setAttribute('applyFill', '1');
-        $formats->setAttribute('count', (string) $formats->childElementCount);
-
-        return $index;
+        $originalIndex = (int) $cell->getAttribute('s');
+        $key = $originalIndex.':'.json_encode([$attributes, $alignment], JSON_THROW_ON_ERROR);
+        if (! isset($cache['formats'][$key])) {
+            $formats = $styles->getElementsByTagNameNS(self::WORKSHEET_NS, 'cellXfs')->item(0);
+            $cache['formats'][$key] = $formats->childElementCount;
+            $original = $formats->getElementsByTagNameNS(self::WORKSHEET_NS, 'xf')->item($originalIndex);
+            $format = $formats->appendChild($original->cloneNode(true));
+            foreach ($attributes as $name => $value) {
+                $format->setAttribute($name, (string) $value);
+            }
+            if ($alignment !== []) {
+                $node = $format->getElementsByTagNameNS(self::WORKSHEET_NS, 'alignment')->item(0)
+                    ?? $format->insertBefore($styles->createElementNS(self::WORKSHEET_NS, 'alignment'), $format->firstChild);
+                foreach ($alignment as $name => $value) {
+                    $node->setAttribute($name, $value);
+                }
+            }
+            $formats->setAttribute('count', (string) $formats->childElementCount);
+        }
+        $cell->setAttribute('s', (string) $cache['formats'][$key]);
     }
 
     private function addSourcePrompts(DOMElement $worksheet, array $sourceCells): void

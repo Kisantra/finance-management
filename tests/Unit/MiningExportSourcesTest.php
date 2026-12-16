@@ -10,6 +10,86 @@ use ZipArchive;
 
 class MiningExportSourcesTest extends TestCase
 {
+    public function test_numeric_cells_follow_the_sheet_font_alignment_and_unit_across_all_periods(): void
+    {
+        $engine = new MiningMatrix;
+        $inputs = $engine->build(2034, 4)['inputs'];
+        $matrix = $engine->build(2034, 4, [], array_map(fn ($type) => match ($type) {
+            'volume' => 1234.567,
+            'text' => 'Contoh',
+            default => 125000,
+        }, $inputs));
+        $matrix['sources'] = array_fill_keys(array_keys($inputs), 'manual');
+        $parts = $this->workbookParts($matrix);
+        $styles = $this->xml($parts['xl/styles.xml']);
+        $codes = [10 => '0.00%'];
+        foreach ($styles->numFmts->numFmt as $format) {
+            $codes[(int) $format['numFmtId']] = (string) $format['formatCode'];
+        }
+
+        $template = new ZipArchive;
+        $this->assertTrue($template->open(__DIR__.'/../../resources/templates/mining/matriks-20.xlsx'));
+        try {
+            $original = $this->xml($template->getFromName('xl/styles.xml'));
+            foreach ($matrix['sheets'] as $index => $sheet) {
+                $part = 'xl/worksheets/sheet'.($index + 1).'.xml';
+                $before = $this->xml($template->getFromName($part));
+                $after = $this->xml($parts[$part]);
+                $widths = [];
+                foreach ($after->cols->col as $col) {
+                    foreach (range((int) $col['min'], (int) $col['max']) as $position) {
+                        $widths[chr(64 + $position)] = (float) $col['width'];
+                    }
+                }
+                foreach ($sheet['columns'] as $column) {
+                    if (! isset($column['unit'])) {
+                        $this->assertGreaterThanOrEqual(16, $widths[$column['id']] ?? 0, $sheet['id'].$column['id']);
+                    }
+                }
+                [$name, $size] = match ($sheet['id']) {
+                    'b', 'd' => ['Bookman Old Style', 8],
+                    'e' => ['Bookman Old Style', 9],
+                    default => ['Arial', 9],
+                };
+                foreach ($sheet['rows'] as $row) {
+                    if ($row['kind'] === 'section') {
+                        continue;
+                    }
+                    foreach ($sheet['columns'] as $column) {
+                        $unit = $column['unit'] ?? $row['unit'];
+                        if ($unit === '') {
+                            continue;
+                        }
+                        $address = $column['id'].$row['id'];
+                        $key = $sheet['id'].$address;
+                        $base = $original->cellXfs->xf[(int) $this->cell($before, $address)['s']];
+                        $style = $styles->cellXfs->xf[(int) $this->cell($after, $address)['s']];
+                        $font = $styles->fonts->font[(int) $style['fontId']];
+                        $expected = match ($unit) {
+                            '%' => '0.00%',
+                            'm³' => '#,##0.000;\(#,##0.000\);\-',
+                            default => '#,##0;\(#,##0\);\-',
+                        };
+                        $this->assertSame($expected, $codes[(int) $style['numFmtId']] ?? null, $key);
+                        $horizontal = in_array($sheet['id'], ['b', 'e'], true) && $unit !== '%' ? 'center' : 'right';
+                        $this->assertSame('1', (string) $style['applyAlignment'], $key);
+                        $this->assertSame($horizontal, (string) $style->alignment['horizontal'], $key);
+                        $this->assertSame('center', (string) $style->alignment['vertical'], $key);
+                        $this->assertSame([$name, $size, $row['kind'] === 'total'], [
+                            (string) $font->name['val'], (int) $font->sz['val'], isset($font->b),
+                        ], $key);
+                        $this->assertSame((string) $base['borderId'], (string) $style['borderId'], $key);
+                        if (isset($matrix['formulas'][$key])) {
+                            $this->assertSame((string) $base['fillId'], (string) $style['fillId'], $key);
+                        }
+                    }
+                }
+            }
+        } finally {
+            $template->close();
+        }
+    }
+
     public function test_each_source_marks_only_the_input_cell_and_explains_what_to_do(): void
     {
         $matrix = (new MiningMatrix)->build(2034, 1, ['aE8' => 0, 'dF40' => 347, 'fE8' => 900], [
@@ -104,6 +184,22 @@ class MiningExportSourcesTest extends TestCase
                 }
             }
 
+            // Penambahan warna dapat menggeser indeks gaya berikutnya tanpa mengubah isinya.
+            foreach ($sheet->sheetData->row as $row) {
+                foreach ($row->c as $cell) {
+                    $address = (string) $cell['r'];
+                    if (! isset($cell['s']) || isset($markedCells[$address])) {
+                        continue;
+                    }
+                    $previous = $this->cell($original, $address);
+                    $this->assertSame(
+                        $originalStyles->cellXfs->xf[(int) $previous['s']]->asXML(),
+                        $styles->cellXfs->xf[(int) $cell['s']]->asXML(),
+                        $address,
+                    );
+                    $cell['s'] = $previous['s'];
+                }
+            }
             unset($sheet->dataValidations);
             $this->assertSame($original->asXML(), $sheet->asXML(), $name);
         }
