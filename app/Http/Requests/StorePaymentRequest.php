@@ -46,6 +46,7 @@ class StorePaymentRequest extends FormRequest
             'payment_date' => ['required', 'date'],
             'payment_method' => ['required', 'in:cash,bank_transfer'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+            'konfirmasi_penerimaan' => ['nullable', 'string', 'max:64'],
             'reference_number' => ['nullable', 'string', 'max:100'],
             'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ];

@@ -2,6 +2,16 @@
 
 > Modul inti untuk menagih klien: membuat invoice berisi item layanan (dengan HPP/COGS dan titipan pajak) — atau, untuk perusahaan bertemplate Debit Note (PT SLU, PT BAS, PT MKB, PT BCB, PT AOE, PT NBM), **Debit Note** yang menagih kembali talangan atau menagih jasa —, mengirimkannya (penomoran resmi), mencatat pembayaran ke rekening bank, serta mengekspor rekap (Excel/PDF) dan mencetak invoice per-lembar (PDF klasik maupun template builder). Route prefix: `/invoices` (CRUD + export), `/payments` (update/hapus pembayaran), `/invoice/{invoice}/download|preview` (PDF), `POST /invoices/preview` (PDF pratinjau editor dari data belum tersimpan). Semua route digate permission Spatie: `view invoices` (grup), plus `create invoices`, `edit invoices`, `delete invoices` per aksi; `send`, `rollback`, dan ubah nomor (`PUT /invoices/{invoice}/number`) ikut digate `edit invoices` (lihat `routes/web.php`).
 
+## Konfirmasi penerimaan yang mirip
+
+Pembayaran invoice sudah menambah saldo rekening. Jangan masukkan lagi uang yang sama sebagai pemasukan di Kas & Bank atau Arus Kas. Saat menyimpan atau mengubah rekening, tanggal, atau nominal, sistem memeriksa rekening yang sama dan nominal Rupiah yang sama dalam rentang **tiga hari kalender sebelum sampai tiga hari sesudah** tanggal input. Untuk pembayaran USD, pembandingnya Rupiah yang masuk setelah konversi.
+
+- Pembayaran dibandingkan dengan kredit manual dan pembayaran pada invoice yang sama. Alokasi satu transfer ke beberapa invoice berbeda tidak saling memicu peringatan.
+- Kredit manual dibandingkan dengan pembayaran semua invoice dan kredit lain. Debit, transfer internal berpasangan, dan penyesuaian saldo tidak termasuk. Saat mengubah catatan, sistem mengabaikan baris itu sendiri.
+- Jika ada kecocokan, dialog menampilkan jumlah catatan dan contoh sumber beserta tanggal, dimulai dari hari yang sama. Pilih **Periksa kembali** untuk kembali tanpa menyimpan. Pilih **Simpan terpisah** hanya jika penerimaannya memang berbeda atau bagiannya belum pernah dicatat. Batas sisa tagihan tetap berlaku.
+
+**Batas deteksi.** Nominal berbeda tidak memicu peringatan. Contohnya, dari uang muka Rp300 juta, pembayaran invoice Rp175 juta dan kredit Rp125 juta sah. Jika kredit dicatat penuh Rp300 juta di samping pembayaran Rp175 juta, sistem tidak mengenali tumpang tindih itu. Cocokkan total alokasi dengan bukti bank.
+
 ## Tabel Database
 
 ### `invoices`

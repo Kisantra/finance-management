@@ -4,6 +4,18 @@
 >
 > Modul CRUD akun sekaligus pusat monitoring kas per akun: daftar akun dengan saldo terkini, statistik income/expense per periode, chart 12 bulan, breakdown kategori pengeluaran, tab riwayat transaksi & pembayaran invoice, serta export laporan kas PDF. Route prefix utama `/bank-accounts` (halaman single-page Inertia `bank-accounts/index`). Seluruh grup digate `can:view bank-accounts`; mutasi digate granular `can:create|edit|delete bank-accounts`. **Saldo TIDAK PERNAH disimpan di database** — selalu dihitung dinamis dari `initial_balance + payments + transaksi credit − transaksi debit`.
 
+## Konfirmasi penerimaan yang mirip
+
+Pembayaran invoice sudah menambah saldo rekening. Jangan masukkan lagi uang yang sama sebagai pemasukan di Kas & Bank atau Arus Kas. Saat menyimpan atau mengubah rekening, tanggal, atau nominal, sistem memeriksa rekening yang sama dan nominal Rupiah yang sama dalam rentang **tiga hari kalender sebelum sampai tiga hari sesudah** tanggal input. Untuk pembayaran USD, pembandingnya Rupiah yang masuk setelah konversi.
+
+- Pembayaran dibandingkan dengan kredit manual dan pembayaran pada invoice yang sama. Alokasi satu transfer ke beberapa invoice berbeda tidak saling memicu peringatan.
+- Kredit manual dibandingkan dengan pembayaran semua invoice dan kredit lain. Debit, transfer internal berpasangan, dan penyesuaian saldo tidak termasuk. Saat mengubah catatan, sistem mengabaikan baris itu sendiri.
+- Jika ada kecocokan, dialog menampilkan jumlah catatan dan contoh sumber beserta tanggal, dimulai dari hari yang sama. Pilih **Periksa kembali** untuk kembali tanpa menyimpan. Pilih **Simpan terpisah** hanya jika penerimaannya memang berbeda atau bagiannya belum pernah dicatat. Batas sisa tagihan tetap berlaku.
+
+**Batas deteksi.** Nominal berbeda tidak memicu peringatan. Contohnya, dari uang muka Rp300 juta, pembayaran invoice Rp175 juta dan kredit Rp125 juta sah. Jika kredit dicatat penuh Rp300 juta di samping pembayaran Rp175 juta, sistem tidak mengenali tumpang tindih itu. Cocokkan total alokasi dengan bukti bank.
+
+`PeriksaPenerimaan` mengunci rekening dalam transaksi penyimpanan. Token HMAC mengikat perusahaan, pengguna, tujuan, isian, bukti, dan kandidat yang ditemukan. Server menghitung ulang token saat konfirmasi, tanpa menyimpan persetujuan di sesi. Perubahan isian atau kandidat menuntut pemeriksaan ulang. Tidak ada penghapusan otomatis atau perubahan rumus saldo.
+
 ## Tabel Database
 
 ### `bank_accounts`

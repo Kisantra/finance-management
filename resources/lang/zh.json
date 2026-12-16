@@ -733,5 +733,9 @@
     "Akun penerima tidak tersedia. Pilih akun aktif lain.": "接收账户不可用。请选择其他已启用账户。",
     "Kepemilikan sistem telah dialihkan.": "系统所有权已转移。",
     "Periksa kembali transaksi dan kesesuaian arah mutasi dengan pos tujuan.": "请检查交易，并确认交易方向与所选报表项目相符。",
-    "Bukti transaksi telah berubah atau tidak tersedia. Periksa kembali pemetaan transaksi sebelum melanjutkan.": "交易凭证已变更或不可用。请重新检查交易映射后再继续。"
+    "Bukti transaksi telah berubah atau tidak tersedia. Periksa kembali pemetaan transaksi sebelum melanjutkan.": "交易凭证已变更或不可用。请重新检查交易映射后再继续。",
+    "Data penerimaan berubah. Periksa kembali lalu simpan ulang.": "收款信息已更改。请核对后重新保存。",
+    "pembayaran invoice pada :tanggal": ":tanggal 的发票收款",
+    "kredit bank pada :tanggal": ":tanggal 的银行入账",
+    "Di rekening ini sudah ada :jumlah catatan senilai Rp :nominal, termasuk :contoh. Saldo bisa terhitung dua kali. Lanjutkan hanya jika uang ini belum tercatat.": "此账户已有 :jumlah 笔金额为 Rp :nominal 的记录，包括:contoh。再次保存可能会重复计算余额。请确认这笔款项尚未入账再继续。"
 }

@@ -1,3 +1,4 @@
+import { KonfirmasiPenerimaan } from '@/components/shared/konfirmasi-penerimaan';
 import { useForm } from '@inertiajs/react';
 import {
     ArrowDownLeft,
@@ -149,7 +150,7 @@ export function TransactionDetailDialog({ open, onOpenChange, data, categoryOpti
         });
     };
 
-    const { data: form, setData, post, processing, errors, clearErrors } = useForm<EditForm>({
+    const { data: form, setData, post, transform, processing, errors, clearErrors } = useForm<EditForm>({
         _method: 'put',
         amount: 0,
         admin_fee: 0,
@@ -195,6 +196,11 @@ export function TransactionDetailDialog({ open, onOpenChange, data, categoryOpti
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        simpan();
+    };
+
+    const simpan = (token?: string) => {
+        transform((nilai) => token ? { ...nilai, konfirmasi_penerimaan: token } : nilai);
         if (!data || data.kind === 'payment') return;
 
         // PUT + multipart/form-data is unparseable by PHP, so POST with _method spoofing.
@@ -212,7 +218,9 @@ export function TransactionDetailDialog({ open, onOpenChange, data, categoryOpti
                 toast.success(t('Transaksi berhasil diperbarui'));
                 onOpenChange(false);
             },
-            onError: (errs) => toastErrors(errs, 'Gagal menyimpan perubahan'),
+            onError: (errs) => {
+                if (!errs.penerimaan) toastErrors(errs, 'Gagal menyimpan perubahan');
+            },
         });
     };
 
@@ -223,6 +231,7 @@ export function TransactionDetailDialog({ open, onOpenChange, data, categoryOpti
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
+            <KonfirmasiPenerimaan errors={errors} loading={processing} onCancel={() => clearErrors()} onConfirm={simpan} />
             {/* Ubah = satu kolom selebar dialog Catat (lg); rincian lain tetap 2xl. */}
             <DialogContent size={isTransaction && !readOnly ? 'lg' : '2xl'}>
                 {readOnly && (data.kind === 'income' || data.kind === 'expense') ? (
