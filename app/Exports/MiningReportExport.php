@@ -178,9 +178,19 @@ class MiningReportExport
                     'e' => 9,
                     default => $meta['total'] ? 11 : 10,
                 };
+                // Ikuti perataan vertikal total TW I (20a E13) agar angka sejajar dengan label pada baris tinggi.
+                $horizontal = match ($sheet) {
+                    'b' => $meta['unit'] === '%' ? 'right' : 'center',
+                    'e' => 'center',
+                    default => 'right',
+                };
                 $this->applyStyle($cell, $styles, $cache, [
                     'fontId' => $fontId, 'applyFont' => 1,
                     'numFmtId' => $numberFormats[$meta['unit']] ?? $numberFormats['Rp'], 'applyNumberFormat' => 1,
+                    'applyAlignment' => 1,
+                ], [
+                    'horizontal' => $horizontal,
+                    'vertical' => 'center',
                 ]);
             }
 
@@ -248,10 +258,10 @@ class MiningReportExport
         return $index;
     }
 
-    private function applyStyle(DOMElement $cell, DOMDocument $styles, array &$cache, array $attributes): void
+    private function applyStyle(DOMElement $cell, DOMDocument $styles, array &$cache, array $attributes, array $alignment = []): void
     {
         $originalIndex = (int) $cell->getAttribute('s');
-        $key = $originalIndex.':'.json_encode($attributes, JSON_THROW_ON_ERROR);
+        $key = $originalIndex.':'.json_encode([$attributes, $alignment], JSON_THROW_ON_ERROR);
         if (! isset($cache['formats'][$key])) {
             $formats = $styles->getElementsByTagNameNS(self::WORKSHEET_NS, 'cellXfs')->item(0);
             $cache['formats'][$key] = $formats->childElementCount;
@@ -259,6 +269,13 @@ class MiningReportExport
             $format = $formats->appendChild($original->cloneNode(true));
             foreach ($attributes as $name => $value) {
                 $format->setAttribute($name, (string) $value);
+            }
+            if ($alignment !== []) {
+                $node = $format->getElementsByTagNameNS(self::WORKSHEET_NS, 'alignment')->item(0)
+                    ?? $format->insertBefore($styles->createElementNS(self::WORKSHEET_NS, 'alignment'), $format->firstChild);
+                foreach ($alignment as $name => $value) {
+                    $node->setAttribute($name, $value);
+                }
             }
             $formats->setAttribute('count', (string) $formats->childElementCount);
         }

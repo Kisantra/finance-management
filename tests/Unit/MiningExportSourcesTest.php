@@ -10,7 +10,7 @@ use ZipArchive;
 
 class MiningExportSourcesTest extends TestCase
 {
-    public function test_numeric_cells_follow_the_sheet_font_and_unit_across_all_periods(): void
+    public function test_numeric_cells_follow_the_sheet_font_alignment_and_unit_across_all_periods(): void
     {
         $engine = new MiningMatrix;
         $inputs = $engine->build(2034, 4)['inputs'];
@@ -71,6 +71,10 @@ class MiningExportSourcesTest extends TestCase
                             default => '#,##0;\(#,##0\);\-',
                         };
                         $this->assertSame($expected, $codes[(int) $style['numFmtId']] ?? null, $key);
+                        $horizontal = in_array($sheet['id'], ['b', 'e'], true) && $unit !== '%' ? 'center' : 'right';
+                        $this->assertSame('1', (string) $style['applyAlignment'], $key);
+                        $this->assertSame($horizontal, (string) $style->alignment['horizontal'], $key);
+                        $this->assertSame('center', (string) $style->alignment['vertical'], $key);
                         $this->assertSame([$name, $size, $row['kind'] === 'total'], [
                             (string) $font->name['val'], (int) $font->sz['val'], isset($font->b),
                         ], $key);
