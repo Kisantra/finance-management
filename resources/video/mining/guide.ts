@@ -91,6 +91,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Pilih **Unduh Excel** pada revisi yang sudah disimpan. Pada draf tersimpan atau saat finalisasi, tombol unduh berada di samping **Kelola data**. Berkas berisi enam lembar untuk periode dan revisi yang sedang dibuka.',
+                'Rupiah dan harga jual per m³ tampil tanpa desimal, volume dengan tiga desimal, dan persentase dengan dua desimal. Pada nominal dan volume, tanda hubung berarti nol dan tanda kurung berarti nilai negatif.',
                 'Di Excel, tab hijau berarti **Lengkap**, kuning tua berarti **Sebagian**, dan abu-abu berarti **Tidak ada data**. Periksa juga temuan validasi sebelum menetapkan laporan final.',
                 'Pilih sel berwarna di Excel untuk membaca petunjuk sumber. Hijau berarti otomatis dari FM, biru untuk isian manual, kuning untuk kategori yang belum dipetakan, jingga jika data belum tersedia, dan merah muda untuk pengganti manual. Penanda mengikuti revisi saat diunduh.',
                 'Jika tautan laporan meminta Anda masuk, gunakan akun yang berizin untuk perusahaan itu. Setelah masuk, Anda bisa langsung mengunduh laporan.',
