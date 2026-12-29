@@ -22,6 +22,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
@@ -35,6 +37,7 @@ import { FileUpload } from '@/components/shared/file-upload';
 import { FormSection } from '@/components/shared/form-section';
 import { AppLayout } from '@/layouts/app-layout';
 import { SettingsLayout } from '@/layouts/settings-layout';
+import { api } from '@/lib/api';
 import { BANKS, bankDescription } from '@/lib/banks';
 import { companyUrl } from '@/lib/company';
 import { cn } from '@/lib/utils';
@@ -98,7 +101,7 @@ interface Props extends SharedProps {
     /** Perusahaan punya template Debit Note: sakelar Debit Note ditampilkan. */
     debitNoteTemplate: boolean;
     /** AI aktif di instalasi ini (null = bagian Fitur AI disembunyikan) + pemakaian bulan berjalan. */
-    ai: { permintaan: number; biaya_usd: number; batas_usd: number } | null;
+    ai: { provider: string; company_key: boolean; server_key: boolean; permintaan: number; biaya_usd: number; batas_usd: number } | null;
 }
 
 interface CompanyFormData {
@@ -166,6 +169,86 @@ const COLOR_MAP: Record<string, { bg: string; text: string }> = {
     orange: { bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
 };
 
+function OpenAiKey({ ai, onRemove }: { ai: NonNullable<Props['ai']>; onRemove: () => void }) {
+    const input = React.useRef<HTMLInputElement>(null);
+    const [dialog, setDialog] = React.useState<'edit' | 'delete' | null>(null);
+    const [busy, setBusy] = React.useState(false);
+    const action = ai.company_key ? t('Ganti kunci') : t('Tambah kunci');
+
+    async function save() {
+        if (busy) return;
+        const remove = dialog === 'delete';
+        setBusy(true);
+        try {
+            const response = await api('/settings/company/openai-key', {
+                method: remove ? 'DELETE' : 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: remove ? undefined : JSON.stringify({ openai_api_key: input.current?.value.trim() }),
+                redirect: 'error',
+            });
+            if (response.status === 422) {
+                toast.error(t('Periksa format kunci API OpenAI. Kunci harus diawali sk-.'));
+                return;
+            }
+            if (!response.ok || (await response.json()).saved !== !remove) throw new Error();
+            if (remove) onRemove();
+            setDialog(null);
+            toast.success(remove ? t('Kunci dihapus dan fitur AI dimatikan.') : t('Kunci API OpenAI tersimpan.'));
+            router.reload({ only: ['ai', 'companyProfile', 'aiAktif'] });
+        } catch {
+            toast.error(t('Gagal memperbarui kunci API. Muat ulang halaman dan coba lagi.'));
+        } finally {
+            if (input.current) input.current.value = '';
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-ob-inner p-3">
+            <div className="mr-auto">
+                <p className="text-sm font-semibold text-ob-ink">{t('Kunci API OpenAI')}</p>
+                <p className="text-[13px] text-ob-ink-2">
+                    {ai.company_key ? t('Kunci perusahaan tersimpan') : ai.server_key ? t('Kunci server tersedia') : t('Tambahkan kunci untuk mengaktifkan AI.')}
+                </p>
+            </div>
+            <div className="flex gap-2">
+                <Button type="button" size="sm" variant={ai.company_key ? 'outline' : 'primary'} onClick={() => setDialog('edit')}>{action}</Button>
+                {ai.company_key && (
+                    <Button type="button" size="sm" variant="red" onClick={() => setDialog('delete')}>{t('Hapus kunci')}</Button>
+                )}
+            </div>
+            <Dialog open={dialog === 'edit'} onOpenChange={(open) => !open && !busy && setDialog(null)}>
+                <DialogContent size="sm">
+                    <DialogHeader>
+                        <DialogTitle>{action}</DialogTitle>
+                        <DialogDescription>{t('Kunci disimpan terenkripsi untuk perusahaan ini dan tidak ditampilkan kembali.')}</DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-2 px-6 py-4">
+                        <Label htmlFor="openai-key">{t('Kunci API OpenAI')}</Label>
+                        <Input id="openai-key" ref={input} type="password" autoComplete="new-password" spellCheck={false}
+                            disabled={busy} maxLength={512} onKeyDown={(event) => {
+                                if (event.key === 'Enter') {
+                                    event.preventDefault();
+                                    void save();
+                                }
+                            }} />
+                        <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer" className="text-sm text-ob-act hover:underline">
+                            {t('Buat kunci di OpenAI')}
+                        </a>
+                    </div>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" disabled={busy} onClick={() => setDialog(null)}>{t('Batal')}</Button>
+                        <Button type="button" loading={busy} onClick={save}>{t('Simpan kunci')}</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            <ConfirmDialog open={dialog === 'delete'} onOpenChange={(open) => !open && !busy && setDialog(null)}
+                title={t('Hapus kunci API OpenAI?')} description={t('Fitur AI perusahaan akan dimatikan. Kunci tetap berlaku di OpenAI.')}
+                loading={busy} onConfirm={save} />
+        </div>
+    );
+}
+
 export default function CompanySettings() {
     const { companyProfile: company, missingFields, lastInvoiceNumber, debitNoteTemplate, ai } = usePage<Props>().props;
 
@@ -182,7 +265,7 @@ export default function CompanySettings() {
         pph_rate: String(company?.pph_rate ?? 2),
         foreign_currency_enabled: company?.foreign_currency_enabled ?? false,
         debit_note_enabled: company?.debit_note_enabled ?? false,
-        ai_enabled: company?.ai_enabled ?? false,
+        ai_enabled: ai && !ai.company_key && !ai.server_key ? false : company?.ai_enabled ?? false,
         finance_manager_name: company?.finance_manager_name ?? '',
         finance_manager_position: company?.finance_manager_position ?? '',
         signature_city: company?.signature_city ?? '',
@@ -413,15 +496,16 @@ export default function CompanySettings() {
                             title={t('Fitur AI')}
                             description={t('Saran dan analisis dari AI untuk perusahaan ini. AI hanya mengusulkan; semua perubahan data tetap disetujui pengguna.')}
                         >
+                            {ai.provider === 'OpenAI' && company && <OpenAiKey ai={ai} onRemove={() => setData('ai_enabled', false)} />}
                             <div className="flex flex-col gap-1.5">
                                 <Label className="flex items-center gap-3 cursor-pointer leading-normal">
-                                    <Checkbox checked={data.ai_enabled} onCheckedChange={(c) => setData('ai_enabled', Boolean(c))} />
+                                    <Checkbox disabled={!ai.company_key && !ai.server_key} checked={data.ai_enabled} onCheckedChange={(c) => setData('ai_enabled', Boolean(c))} />
                                     <span className="text-sm text-ob-ink">
                                         <Trans i18nKey="Nyalakan <b>fitur AI</b> untuk perusahaan ini" components={{ b: <strong /> }} />
                                     </span>
                                 </Label>
                                 <p className="pl-7 text-[13px] text-ob-ink-2">
-                                    {t('Data yang diperlukan dikirim ke penyedia AI (Anthropic) saat fitur dipakai, sebisa mungkin dalam bentuk ringkasan. Hanya peran berizin "Pakai fitur AI" yang bisa memakainya.')}
+                                    {t('Data yang diperlukan dikirim ke penyedia AI ({{provider}}) saat fitur dipakai, sebisa mungkin dalam bentuk ringkasan. Hanya peran berizin "Pakai fitur AI" yang bisa memakainya.', { provider: ai.provider })}
                                 </p>
                                 <p className="pl-7 text-[13px] text-ob-ink-3">
                                     {ai.batas_usd > 0

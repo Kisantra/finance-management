@@ -9,16 +9,16 @@
 #   (satu perusahaan)          utama (/c/utama); identitasnya dilengkapi admin di website.
 #   Database multi-perusahaan → PEMBARUAN rutin.
 #
-#   ./deploy.sh            tampilkan rencana, minta konfirmasi, lalu jalankan
-#   ./deploy.sh --yes      tanpa konfirmasi
-#   ./deploy.sh --force    pembaruan rutin walau tidak ada commit baru (mis. build ulang)
+#   composer run deploy             tampilkan rencana, minta konfirmasi, lalu jalankan
+#   composer run deploy -- --yes    tanpa konfirmasi
+#   composer run deploy -- --force  pembaruan rutin walau tidak ada commit baru (mis. build ulang)
 #
-# deploy.sh memperbarui dirinya: bila deploy.sh di origin/main berbeda dari yang ada di server,
+# deploy.sh memperbarui dirinya: bila deploy/deploy.sh di origin/main berbeda dari yang ada di server,
 # versi terbaru itu yang dijalankan, jadi langkah baru berlaku pada deploy yang sama.
 # Server yang masih memakai deploy.sh lama: jalankan versi baru ini satu kali dari folder
-# aplikasi:  git fetch origin && bash <(git show origin/main:deploy.sh)
+# aplikasi:  git fetch origin && bash <(git show origin/main:deploy/deploy.sh)
 # Konversi yang berhenti di tengah dilanjutkan dengan perintah yang sama.
-# Detail & jalan mundur: docs/guides/DEPLOY.md. Log tiap perintah: storage/logs/deploy-<waktu>.log
+# Detail & jalan mundur: deploy/README.md. Log tiap perintah: storage/logs/deploy-<waktu>.log
 #
 # Seluruh isi dibungkus main() dan dipanggil di baris terakhir: bash mem-parse fungsi utuh
 # sebelum menjalankannya, jadi `git merge` yang mengubah file ini di tengah jalan aman.
@@ -43,12 +43,12 @@ main() {
         esac
     done
 
-    # Folder aplikasi = folder skrip ini bila berisi artisan; selain itu folder kerja
-    # (versi baru dijalankan lewat `bash <(git show origin/main:deploy.sh)` dari folder aplikasi).
+    # Skrip di deploy/ memakai root aplikasi. Skrip dari Git memakai folder kerja
+    # (versi baru dijalankan lewat `bash <(git show origin/main:deploy/deploy.sh)` dari folder aplikasi).
     local self_path self_dir
     self_path=$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo .)
     self_dir=$(dirname "$self_path")
-    if [[ -f "$self_dir/artisan" ]]; then cd "$self_dir"; fi
+    if [[ -f "$self_path" && -f "$self_dir/../artisan" ]]; then cd "$self_dir/.."; fi
     if [[ ! -f artisan || ! -f .env ]]; then
         echo "Jalankan dari folder aplikasi (berisi artisan dan .env)."
         return 1
@@ -89,15 +89,15 @@ main() {
     fi
 
     # Pembaruan mandiri: bash menjalankan deploy.sh yang ada di disk, jadi tanpa ini langkah baru
-    # dari GitHub baru berlaku pada deploy BERIKUTNYA. Bila deploy.sh di origin/main berbeda,
+    # dari GitHub baru berlaku pada deploy BERIKUTNYA. Bila deploy/deploy.sh di origin/main berbeda,
     # versi itu yang dijalankan sekarang. Versi yang dijalankan lewat `bash <(...)` bukan berkas
     # biasa (-f gagal), jadi tidak memperbarui dirinya lagi.
     local newest=""
     if [[ -f "$self_path" && -z "${DEPLOY_SELF_UPDATED:-}" ]] && git fetch --quiet "$REMOTE" "$BRANCH" 2>/dev/null; then
-        newest=$(git rev-parse --verify --quiet "${REMOTE}/${BRANCH}:deploy.sh" || true)
+        newest=$(git rev-parse --verify --quiet "${REMOTE}/${BRANCH}:deploy/deploy.sh" || true)
     fi
     if [[ -n "$newest" && "$newest" != "$(git hash-object "$self_path")" ]]; then
-        echo "deploy.sh di ${REMOTE}/${BRANCH} berbeda dari yang ada di server: versi terbaru itu yang dijalankan."
+        echo "deploy/deploy.sh di ${REMOTE}/${BRANCH} berbeda dari yang ada di server: versi terbaru itu yang dijalankan."
         DEPLOY_SELF_UPDATED=1 bash <(git cat-file blob "$newest") "$@"
         return
     fi
@@ -172,7 +172,7 @@ main() {
     routine_recovery() {
         if ((IN_MAINTENANCE)); then
             say "${YELLOW}Situs MASIH dalam mode maintenance${RESET} supaya pengguna tidak melihat aplikasi setengah jadi."
-            say "  • Perbaiki masalahnya lalu ulangi: ./deploy.sh --force   (migration yang sudah tercatat tidak diulang)"
+            say "  • Perbaiki masalahnya lalu ulangi: composer run deploy -- --force   (migration yang sudah tercatat tidak diulang)"
             say "  • Atau buka kembali apa adanya:    php artisan up"
         fi
         if ((PULLED)); then
@@ -191,8 +191,8 @@ main() {
     }
 
     conversion_recovery() {
-        local resume="./deploy.sh"
-        if ((!PULLED)); then resume="git fetch origin && bash <(git show origin/main:deploy.sh)"; fi
+        local resume="composer run deploy"
+        if ((!PULLED)); then resume="git fetch origin && bash <(git show origin/main:deploy/deploy.sh)"; fi
         if ((IN_MAINTENANCE)); then
             say "${YELLOW}Situs MASIH maintenance.${RESET} Data database lama (${LEGACY_DB:-?}) TIDAK diubah oleh konversi."
         else
@@ -514,7 +514,7 @@ main() {
         if ((incoming == 0 && !FORCE)); then
             say ""
             say "${GREEN}Server sudah versi terbaru${RESET} (${PREV_COMMIT:0:7}). Tidak ada yang perlu dideploy."
-            say "${DIM}Jalankan ./deploy.sh --force untuk mengulang semua langkah (mis. build ulang).${RESET}"
+            say "${DIM}Jalankan composer run deploy -- --force untuk mengulang semua langkah (mis. build ulang).${RESET}"
             offer_owner_link
             return 0
         fi
@@ -594,7 +594,7 @@ main() {
         fi
         say ""
         say "${RED}User MySQL di .env tidak boleh membuat database ${TENANT_PREFIX}…${RESET} (satu per perusahaan)."
-        say "  Jalankan sekali sebagai root MySQL, lalu ulangi ./deploy.sh:"
+        say "  Jalankan sekali sebagai root MySQL, lalu ulangi composer run deploy:"
         say "  $(grant_sql "$1")"
         fail "Hak membuat database perusahaan belum ada."
     }
@@ -958,7 +958,7 @@ main() {
         say "     (singkatan dll.), lalu meninjau nomor invoice lama di Penomoran invoice."
         say "     Sampai itu selesai, user lain melihat \"perusahaan belum disiapkan\"."
         say "  2. Cek: buat draft invoice → terbitkan → nomornya melanjutkan nomor terakhir → hapus draft itu."
-        say "  Pembaruan berikutnya cukup: ./deploy.sh"
+        say "  Pembaruan berikutnya cukup: composer run deploy"
         offer_owner_link
     }
 

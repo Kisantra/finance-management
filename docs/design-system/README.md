@@ -1,10 +1,16 @@
 # Katalog komponen
 
-Katalog komponen React aplikasi Finance Management, satu berkas per komponen di [`komponen/`](komponen/). Aturan visual (token, radius, pola halaman, larangan) ada di [`DESIGN.md`](../../DESIGN.md); aturan proyek dan tabel Quick Decision di [`.agents/README.md`](../../.agents/README.md).
+Katalog komponen React aplikasi Finance Management, satu berkas per komponen di [`komponen/`](komponen/). Aturan visual (token, radius, pola halaman, larangan) ada di [`DESIGN.md`](../DESIGN.md); aturan proyek dan tabel Quick Decision di [`.agents/README.md`](../../.agents/README.md).
 
 Format tiap berkas: ringkasan satu kalimat, Impor, Kapan dipakai, Props (dari tipe TypeScript), Contoh (dengan rujukan `path:baris`), Varian & keadaan, Catatan. Bila kode dan dokumen berbeda, kode yang benar: perbarui dokumennya di commit yang sama.
 
 Aturan pakai: **sebelum menulis JSX mentah, cari elemennya di tabel ini.** Kolom "Menggantikan" menyebut elemen mentah yang dilarang. Bila tidak ada komponen yang cocok, jangan menulis UI sekali pakai: laporkan celah dan buat komponen reusable lebih dulu.
+
+## Sumber bersama
+
+- [Token Obsidian](../../resources/design-system/tokens.css) mengatur warna terang dan gelap, keluarga font, serta pemetaan kelas Tailwind. Ubah nilai di sini, lalu selaraskan front matter [panduan desain](../DESIGN.md).
+- [Aplikasi](../../resources/css/app.css) mengimpor token tersebut. [Playground](../../resources/design-system/playground/style.css) memakai CSS aplikasi dan komponen React yang sama.
+- [Pembuat katalog](../../resources/design-system/build.mjs) membaca token dan panduan untuk menghasilkan salinan di `storage/design-system/`. Jalankan `node resources/design-system/build.mjs --only=tokens,readme,css` setelah mengubah fondasi.
 
 ## Playground Obsidian
 
@@ -84,13 +90,13 @@ Playground memakai komponen React dan tema aplikasi dengan data fiktif. Navigasi
 
 ## Design System di Claude & sinkronisasi
 
-Katalog ini juga terbit sebagai artifact Claude bernama **"Kisantra Finance · Obsidian"** (tipe Design System): token tema terang/gelap, brand book (dari `DESIGN.md`), 50 komponen dengan pratinjau hidup (komponen React ASLI, bukan tiruan), bundel, dan aset (logo Kisantra + logo bank). Artifact adalah **salinan turunan**: sumber kebenaran tetap repo (`resources/css/app.css`, `DESIGN.md`, `docs/design-system/komponen/*.md`, `resources/js/components/**`). Jangan mengedit artifact lewat halamannya; ubah repo lalu sinkronkan ulang.
+Katalog ini juga terbit sebagai artifact Claude bernama **"Kisantra Finance · Obsidian"** (tipe Design System): token tema terang/gelap, brand book (dari `DESIGN.md`), 50 komponen dengan pratinjau hidup (komponen React ASLI, bukan tiruan), bundel, dan aset (logo Kisantra + logo bank). Artifact adalah **salinan turunan**: sumber kebenaran tetap repo (`resources/design-system/tokens.css`, `DESIGN.md`, `docs/design-system/komponen/*.md`, `resources/js/components/**`). Jangan mengedit artifact lewat halamannya; ubah repo lalu sinkronkan ulang.
 
 Berkas di `resources/design-system/`:
 
 | Berkas | Fungsi |
 |---|---|
-| `build.mjs` | Menghasilkan `storage/design-system/project/**` (di luar git): `tokens.json` dari `app.css`, `README.md` dari `DESIGN.md`, README komponen dari dokumen di atas, bundel esbuild (`bundle.js`, `bundle.css` hasil Tailwind 4, `index.d.ts` dari tabel Props, React 19 di `components/lib/`), pratinjau, cover, indeks. |
+| `build.mjs` | Menghasilkan `storage/design-system/project/**` (di luar git): `tokens.json` dari `tokens.css`, `README.md` dari `DESIGN.md`, README komponen dari dokumen di atas, bundel esbuild (`bundle.js`, `bundle.css` hasil Tailwind 4, `index.d.ts` dari tabel Props, React 19 di `components/lib/`), pratinjau, cover, indeks. |
 | `entry.tsx` | Daftar ekspor bundel (`window.KisantraObsidian`). Komponen baru WAJIB ditambahkan di sini. |
 | `previews/<Nama>.tsx`, `cover.html`, `previews/heights.json` | Sumber pratinjau (data contoh fiktif), cover, tinggi kartu hasil ukur. |
 | `stubs/inertia.tsx` | Pengganti `@inertiajs/react` (tautan jadi `<a>`, tanpa server). |

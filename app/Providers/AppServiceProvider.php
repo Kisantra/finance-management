@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Mcp\PersetujuanClaude;
 use App\Services\Ai\AnthropicKlienAi;
 use App\Services\Ai\KlienAi;
+use App\Services\Ai\OpenAiKlienAi;
 use App\Services\ErrorReportService;
 use Carbon\CarbonInterval;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
@@ -23,7 +24,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Transport AI; tes menggantinya dengan Tests\Fakes\KlienAiPalsu (tanpa panggilan API).
-        $this->app->singleton(KlienAi::class, AnthropicKlienAi::class);
+        $this->app->singleton(KlienAi::class, fn () => config('ai.provider') === 'openai'
+            ? new OpenAiKlienAi
+            : new AnthropicKlienAi);
     }
 
     public function boot(): void
@@ -67,7 +70,7 @@ class AppServiceProvider extends ServiceProvider
         // Pengaman cutover: kode multi-perusahaan tidak boleh menjalankan migration, maju
         // ATAU mundur, terhadap database deployment lama. Itu terjadi bila deploy.sh versi
         // lama menarik rilis ini lalu memanggil `migrate`, atau operator mengikuti saran
-        // `migrate:rollback` yang dicetaknya. Lihat docs/guides/DEPLOY.md.
+        // `migrate:rollback` yang dicetaknya. Lihat deploy/README.md.
         Event::listen(MigrationsStarted::class, function (): void {
             if (tenancy()->initialized || ! $this->databaseSatuPerusahaan()) {
                 return;
@@ -77,8 +80,8 @@ class AppServiceProvider extends ServiceProvider
                 'Database ini masih database satu-perusahaan (deployment lama). Migration DIHENTIKAN sebelum menyentuh apa pun.',
                 'Rollback juga ditolak: jangan ikuti saran migrate:rollback dari deploy.sh lama.',
                 'Kembalikan kode: git reset --hard <commit sebelumnya>, composer install, npm ci, npm run build, php artisan optimize:clear, php artisan up.',
-                'Lalu jalankan deploy.sh baru (mendeteksi server lama & mengonversinya otomatis): git fetch origin && bash <(git show origin/main:deploy.sh)',
-                'Panduan: docs/guides/DEPLOY.md',
+                'Lalu jalankan deploy.sh baru (mendeteksi server lama & mengonversinya otomatis): git fetch origin && bash <(git show origin/main:deploy/deploy.sh)',
+                'Panduan: deploy/README.md',
             ]));
         });
 

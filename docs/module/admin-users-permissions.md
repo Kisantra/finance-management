@@ -12,7 +12,7 @@ Tiga izin [Laporan Pertambangan](mining.md) hanya tampil jika modul aktif untuk 
 
 Akses pusat yang didelegasikan disimpan dalam `platform_access_grants`. Middleware `EnsurePlatformAdmin` memeriksa akses dan status akun untuk setiap permintaan panel pusat. Perubahan akses diserialkan lewat baris pengunci pusat dan masuk ke `platform_audit_events` dalam transaksi yang sama. Pencabutan grant Platform Admin aktif terakhir memerlukan Pemilik Sistem yang aktif. Akun yang masih punya akses pusat dilindungi dari perubahan data atau penghapusan melalui **Administrasi › Pengguna**, termasuk hapus massal. Pengguna tetap bisa mengubah profil dan sandinya sendiri, dan harus mencabut akses pusatnya sebelum menghapus akun.
 
-Operator server dapat mengelola grant Platform Admin lewat `central:platform-admin grant <email-atau-id>`. Perintah menampilkan identitas akun untuk dikonfirmasi. Rincian grant dan migrasi operator lama ada di [panduan deploy](../guides/DEPLOY.md#akses-platform-admin).
+Operator server dapat mengelola grant Platform Admin lewat `central:platform-admin grant <email-atau-id>`. Perintah menampilkan identitas akun untuk dikonfirmasi. Rincian grant dan migrasi operator lama ada di [panduan deploy](../../deploy/README.md#akses-platform-admin).
 
 ## Pemilik Sistem
 
@@ -60,7 +60,7 @@ Fitur **teams** Spatie AKTIF dengan `team_foreign_key = company_id` (**string** 
 - **Membuat role global** di kode: `setPermissionsTeamId(null)` dulu (pola di `MasterPermissionSeeder`).
 - **Keanggotaan perusahaan** hidup di pivot `company_user` (user_id, company_id) — TANPA kolom role; role selalu dari Spatie teams. `UserController@store` otomatis meng-attach user baru ke perusahaan aktif admin pembuatnya.
 - Di test, `Tests\TestCase::setUp()` men-set team default `test-company`; test isolasi lihat `tests/Feature/CompanyPermissionIsolationTest.php`.
-- Impor user deployment lama: `php artisan central:import-users {connection} --organization= --company=` (`app/Services/CentralUserImportService.php`, idempoten). **ID user lama dipertahankan** karena data bisnis di database perusahaan menyimpan ID user (pemilik/penyetuju reimbursement, fund request, receivable); bentrok ID → impor dibatalkan sebelum menulis apa pun. Dipakai otomatis oleh `deploy.sh --cutover`.
+- Impor user deployment lama: `php artisan central:import-users {connection} --organization= --company=` (`app/Services/CentralUserImportService.php`, idempoten). **ID user lama dipertahankan** karena data bisnis di database perusahaan menyimpan ID user (pemilik/penyetuju reimbursement, fund request, receivable); bentrok ID → impor dibatalkan sebelum menulis apa pun. Dipakai otomatis oleh `composer run deploy`.
 
 ### Provisioning Perusahaan (`/admin/companies`, sejak Tahap 4)
 

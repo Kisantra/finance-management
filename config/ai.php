@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Fitur AI (Claude API)
+| Fitur AI
 |--------------------------------------------------------------------------
 |
 | Sakelar tingkat INSTALASI: dikendalikan penyedia aplikasi lewat .env, bukan
@@ -12,14 +12,22 @@
 |
 */
 
+$provider = env('AI_PROVIDER', 'anthropic');
+$model = $provider === 'openai' ? 'gpt-5-mini' : env('AI_MODEL', 'claude-opus-5-5');
+
 return [
 
     'enabled' => (bool) env('AI_ENABLED', false),
 
-    'api_key' => env('ANTHROPIC_API_KEY'),
+    'provider' => $provider,
+    'api_key' => match ($provider) {
+        'openai' => env('OPENAI_API_KEY'),
+        'anthropic' => env('ANTHROPIC_API_KEY'),
+        default => null,
+    },
 
     // Model bawaan semua fitur; fitur bisa menimpanya di 'fitur' di bawah.
-    'model' => env('AI_MODEL', 'claude-opus-5-5'),
+    'model' => $model,
 
     'max_tokens' => (int) env('AI_MAX_TOKENS', 16000),
 
@@ -36,7 +44,7 @@ return [
     */
     'fitur' => [
         'saran-kategori' => [
-            'model' => env('AI_SARAN_KATEGORI_MODEL', env('AI_MODEL', 'claude-opus-5-5')),
+            'model' => $provider === 'openai' ? $model : env('AI_SARAN_KATEGORI_MODEL', $model),
             'effort' => 'low',
             'max_tokens' => 4096,
         ],
@@ -50,7 +58,7 @@ return [
         ],
         // Membaca foto/PDF struk: penglihatan, jawaban pendek.
         'baca-struk' => [
-            'model' => env('AI_BACA_STRUK_MODEL', env('AI_MODEL', 'claude-opus-5-5')),
+            'model' => $provider === 'openai' ? $model : env('AI_BACA_STRUK_MODEL', $model),
             'effort' => 'low',
             'max_tokens' => 4096,
         ],
@@ -63,6 +71,8 @@ return [
     | cache_tulis = 1,25× input (cache 5 menit).
     */
     'harga' => [
+        // https://developers.openai.com/api/docs/models/gpt-5-mini
+        'gpt-5-mini' => ['input' => 0.25, 'output' => 2.00, 'cache_baca' => 0.025, 'cache_tulis' => 0],
         'claude-opus-5-5' => ['input' => 4.00, 'output' => 20.00, 'cache_baca' => 0.20, 'cache_tulis' => 5.00],
         'claude-sonnet-5-5' => ['input' => 2.00, 'output' => 10.00, 'cache_baca' => 0.20, 'cache_tulis' => 2.50],
         'claude-haiku-5-5' => ['input' => 0.10, 'output' => 0.50, 'cache_baca' => 0.01, 'cache_tulis' => 0.125],

@@ -9,6 +9,7 @@ use App\Models\CompanyProfile;
 use App\Models\Invoice;
 use App\Services\Ai\AiGateway;
 use App\Services\CompanyInvoiceTemplate;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -31,6 +32,9 @@ class CompanyController extends Controller
             'debitNoteTemplate' => CompanyInvoiceTemplate::supportsDebitNote(),
             // Bagian Fitur AI hanya tampil bila penyedia aplikasi menyalakan AI di instalasi ini.
             'ai' => AiGateway::aktifDiInstalasi() ? [
+                'provider' => config('ai.provider') === 'openai' ? 'OpenAI' : 'Anthropic',
+                'company_key' => config('ai.provider') === 'openai' && filled($company?->getRawOriginal('openai_api_key')),
+                'server_key' => filled(config('ai.api_key')),
                 ...AiRequest::ringkasanBulanIni(),
                 'batas_usd' => (float) config('ai.batas_bulanan_usd'),
             ] : null,
@@ -72,6 +76,39 @@ class CompanyController extends Controller
         ]);
     }
 
+    public function saveOpenAiKey(Request $request): JsonResponse
+    {
+        abort_unless(config('ai.enabled') && config('ai.provider') === 'openai', 403);
+        abort_unless($request->isJson(), 415);
+        $data = validator($request->json()->all(), [
+            'openai_api_key' => ['required', 'string', 'min:20', 'max:512', 'regex:/^sk-[A-Za-z0-9_-]+$/D'],
+        ])->validate();
+
+        $company = CompanyProfile::firstOrFail();
+        if (! AiGateway::adaKunci($company)) {
+            $company->ai_enabled = false;
+        }
+        $company->openai_api_key = $data['openai_api_key'];
+        $company->save();
+
+        return response()->json(['saved' => true]);
+    }
+
+    public function deleteOpenAiKey(): JsonResponse
+    {
+        $company = CompanyProfile::firstOrFail();
+        if (filled($company->getRawOriginal('openai_api_key'))) {
+            $company->openai_api_key = null;
+            // Jangan beralih ke tagihan kunci server secara otomatis.
+            if (config('ai.provider') === 'openai') {
+                $company->ai_enabled = false;
+            }
+            $company->save();
+        }
+
+        return response()->json(['saved' => false]);
+    }
+
     public function update(UpdateCompanyRequest $request): RedirectResponse
     {
         $validated = $request->validated();
@@ -97,7 +134,8 @@ class CompanyController extends Controller
             'debit_note_enabled' => (bool) ($validated['debit_note_enabled'] ?? false),
             // Hanya berlaku bila AI juga aktif di instalasi; selama tidak, bagian ini disembunyikan
             // dan nilai lama ikut terkirim apa adanya dari form.
-            'ai_enabled' => (bool) ($validated['ai_enabled'] ?? false),
+            'ai_enabled' => (bool) ($validated['ai_enabled'] ?? false)
+                && (! AiGateway::aktifDiInstalasi() || AiGateway::adaKunci($company)),
             'finance_manager_name' => $validated['finance_manager_name'],
             'finance_manager_position' => $validated['finance_manager_position'],
             'signature_city' => $validated['signature_city'] ?? null,

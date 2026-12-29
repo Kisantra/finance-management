@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Penjaga design system Obsidian (tahap 2) — kode BARU yang melanggar DESIGN.md ditolak, pelanggaran lama
+ * Penjaga design system Obsidian (tahap 2) — kode BARU yang melanggar docs/DESIGN.md ditolak, pelanggaran lama
  * dibekukan di tests/design-check-baseline.json (hitungan per berkas per aturan).
  *
  *   npm run design:check                                  # seluruh resources/js, dibandingkan dengan baseline
@@ -30,7 +30,7 @@
  * di JSX) di baris yang sama atau tepat di atasnya bila baris itu murni komentar. Tanpa alasan = galat.
  *
  * Tidak dipindai: berkas hasil generator Wayfinder (routes/, actions/, wayfinder/), locales/, dan .d.ts.
- * pages/guide/** DIPINDAI (DESIGN.md tidak mengecualikannya; hanya kerangkanya yang terpisah).
+ * pages/guide/** DIPINDAI (docs/DESIGN.md tidak mengecualikannya; hanya kerangkanya yang terpisah).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -141,7 +141,7 @@ const POLA_RADIUS = new RegExp(
 );
 const RADIUS_SAH = new Set([undefined, 'none', 'sm', 'lg', 'xl', '2xl', '3xl', 'full']);
 
-/** Pemakaian white/black yang sah (lihat DESIGN.md › Components). */
+/** Pemakaian white/black yang sah (lihat docs/DESIGN.md › Components). */
 function putihHitamSah(awalan, warna, opasitas) {
     return (
         (awalan === 'text' && warna === 'white' && !opasitas) ||

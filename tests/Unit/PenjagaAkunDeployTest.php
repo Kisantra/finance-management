@@ -29,7 +29,8 @@ class PenjagaAkunDeployTest extends TestCase
 
         $this->sandbox = sys_get_temp_dir().'/deploy-penjaga-'.bin2hex(random_bytes(4));
         mkdir($this->sandbox.'/resources/js/pages/group/components', 0755, true);
-        copy(dirname(__DIR__, 2).'/deploy.sh', $this->sandbox.'/deploy.sh');
+        mkdir($this->sandbox.'/deploy');
+        copy(dirname(__DIR__, 2).'/deploy/deploy.sh', $this->sandbox.'/deploy/deploy.sh');
         touch($this->sandbox.'/artisan');
         file_put_contents(
             $this->sandbox.'/.env',
@@ -96,7 +97,7 @@ class PenjagaAkunDeployTest extends TestCase
      */
     private function deploy(array $env = []): Process
     {
-        $deploy = new Process(['bash', 'deploy.sh', '--yes'], $this->sandbox, ['DEPLOY_SELF_UPDATED' => '1'] + $env);
+        $deploy = new Process(['bash', 'deploy.sh', '--yes'], $this->sandbox.'/deploy', ['DEPLOY_SELF_UPDATED' => '1'] + $env);
         $deploy->setTimeout(60);
         $deploy->run();
 

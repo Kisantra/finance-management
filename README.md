@@ -62,9 +62,13 @@ npm run i18n:check                   # pemindai multi bahasa, harus 0 galat
 npm run build                        # build produksi
 ```
 
+## Design system Obsidian
+
+Baca [panduan desain](docs/DESIGN.md) dan [katalog komponen](docs/design-system/README.md). Aplikasi dan playground berbagi [token tema](resources/design-system/tokens.css). Setelah `npm ci`, jalankan `npm run playground` untuk membuka [katalog lokal](http://127.0.0.1:5199/).
+
 ## Deploy
 
-Deploy ke VPS memakai satu perintah, `./deploy.sh`, yang memilih mode (instalasi baru, konversi server lama, atau pembaruan rutin). Langkah dan persiapan server ada di [`docs/guides/DEPLOY.md`](docs/guides/DEPLOY.md).
+Jalankan `composer run deploy` dari folder aplikasi di VPS. Perintah ini menjalankan `deploy/deploy.sh` yang memilih mode instalasi baru, konversi server lama, atau pembaruan rutin. Lihat [panduan deploy](deploy/README.md) untuk persiapan server dan opsi perintah.
 
 ## Dokumentasi
 

@@ -1,6 +1,6 @@
 /*
  * Catatan pemakaian token & pasangan kontras untuk tokens.json. Nilai token TIDAK ditulis di sini:
- * build.mjs membacanya langsung dari resources/css/app.css (blok .ob-light dan .dark).
+ * build.mjs membacanya langsung dari resources/design-system/tokens.css (blok .ob-light dan .dark).
  */
 
 /** Catatan pakai per token --ob-*. `on` = pasangan teks/latar yang diperiksa kontrasnya (tiap tema). */

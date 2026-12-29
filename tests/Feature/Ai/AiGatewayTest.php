@@ -10,7 +10,9 @@ use App\Services\Ai\AiGateway;
 use App\Services\Ai\AiTidakTersedia;
 use App\Services\Ai\KlienAi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\Fakes\KlienAiPalsu;
@@ -38,7 +40,7 @@ class AiGatewayTest extends TestCase
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
         Permission::firstOrCreate(['name' => 'use ai']);
 
-        config(['ai.enabled' => true, 'ai.api_key' => 'sk-tes', 'ai.batas_bulanan_usd' => 10]);
+        config(['ai.enabled' => true, 'ai.api_key' => 'sk-tes', 'ai.batas_bulanan_usd' => 10, 'ai.model' => 'claude-opus-5-5']);
         CompanyProfile::factory()->create(['ai_enabled' => true]);
 
         $this->klien = new KlienAiPalsu;
@@ -52,6 +54,88 @@ class AiGatewayTest extends TestCase
     private function gateway(): AiGateway
     {
         return app(AiGateway::class);
+    }
+
+    private function gunakanOpenAi(): void
+    {
+        Http::preventStrayRequests();
+        config(['ai.provider' => 'openai', 'ai.model' => 'gpt-5-mini']);
+        $this->app->forgetInstance(KlienAi::class);
+    }
+
+    public function test_openai_memakai_kunci_perusahaan_terbaru_dengan_atau_tanpa_kunci_server(): void
+    {
+        $this->gunakanOpenAi();
+        Http::fake(['https://api.openai.com/v1/responses' => Http::response([
+            'status' => 'completed',
+            'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => '{"ringkasan":"OK"}']]]],
+            'usage' => ['input_tokens' => 10, 'output_tokens' => 5],
+        ])]);
+        $company = CompanyProfile::current();
+        foreach (['pertama', 'kedua'] as $key) {
+            $company->openai_api_key = $key;
+            $company->save();
+            $this->tanya();
+            Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer '.$key));
+            config(['ai.api_key' => null]);
+        }
+    }
+
+    public function test_openai_mengirim_skema_dan_lampiran_serta_menghitung_cache_sekali(): void
+    {
+        $this->gunakanOpenAi();
+        Http::fake(['https://api.openai.com/v1/responses' => Http::response([
+            'status' => 'completed',
+            'output' => [
+                ['type' => 'reasoning'],
+                ['type' => 'message', 'content' => [['type' => 'output_text', 'text' => '{"ringkasan":"OK"}']]],
+            ],
+            'usage' => ['input_tokens' => 3000, 'input_tokens_details' => ['cached_tokens' => 2000], 'output_tokens' => 100],
+        ])]);
+
+        $hasil = $this->gateway()->json('uji', 'Ringkas.', [], self::SKEMA, konteksTetap: ['kas'], lampiran: [
+            ['media_type' => 'image/png', 'data' => 'YWJj'],
+            ['media_type' => 'application/pdf', 'data' => 'ZGVm'],
+        ]);
+
+        $this->assertSame(['ringkasan' => 'OK'], $hasil);
+        Http::assertSent(function (Request $request) {
+            $isi = $request['input'][0]['content'];
+
+            return $request->hasHeader('Authorization', 'Bearer sk-tes')
+                && $request['store'] === false
+                && $request['model'] === 'gpt-5-mini'
+                && $request['instructions'] === AiGateway::pengetahuan()
+                && $request['text']['format']['strict'] === true
+                && $request['text']['format']['schema'] === self::SKEMA
+                && str_contains($isi[0]['text'], 'kas')
+                && $isi[1]['image_url'] === 'data:image/png;base64,YWJj'
+                && $isi[2]['file_data'] === 'data:application/pdf;base64,ZGVm'
+                && str_contains($isi[3]['text'], 'Ringkas.');
+        });
+        $log = AiRequest::sole();
+        $this->assertSame(1000, $log->input_tokens);
+        $this->assertSame(2000, $log->cache_baca_tokens);
+        $this->assertSame(500, $log->biaya_mikro_usd);
+    }
+
+    public function test_openai_menolak_jawaban_terpotong_dan_tidak_merekam_isi_galat(): void
+    {
+        $this->gunakanOpenAi();
+        Http::fakeSequence()
+            ->push(['error' => ['message' => 'rahasia']], 401)
+            ->push(['status' => 'incomplete', 'usage' => ['output_tokens' => 20]])
+            ->push(['status' => 'completed', 'output' => [
+                ['type' => 'message', 'content' => [['type' => 'refusal', 'refusal' => 'rahasia']]],
+            ]]);
+
+        $this->assertDitolak(AiTidakTersedia::LAYANAN_GAGAL);
+        $this->assertStringNotContainsString('rahasia', AiRequest::sole()->galat);
+        $this->assertDitolak(AiTidakTersedia::JAWABAN_TIDAK_VALID);
+        $this->assertSame(40, AiRequest::latest('id')->first()->biaya_mikro_usd);
+        $this->assertDitolak(AiTidakTersedia::JAWABAN_TIDAK_VALID);
+        $this->assertSame('stop: refusal', AiRequest::latest('id')->first()->galat);
+        Http::assertSentCount(3);
     }
 
     private function tanya(): array

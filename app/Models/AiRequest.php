@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * Satu panggilan ke Claude API dari perusahaan ini (dicatat AiGateway). Isi permintaan/jawaban
+ * Satu panggilan ke penyedia AI dari perusahaan ini (dicatat AiGateway). Isi permintaan/jawaban
  * tidak disimpan. `user_id` = id pengguna PUSAT tanpa relasi Eloquent (cari namanya di pusat lewat
  * whereIn).
  */

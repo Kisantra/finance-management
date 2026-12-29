@@ -4,7 +4,7 @@ description: Create distinctive, production-grade frontend interfaces with high 
 license: Complete terms in LICENSE.txt
 ---
 
-In this repository, follow [Obsidian](../../../DESIGN.md) and the [component catalog](../../../docs/design-system/README.md). Apply the design guidance below within those constraints.
+In this repository, follow [Obsidian](../../../docs/DESIGN.md) and the [component catalog](../../../docs/design-system/README.md). Apply the design guidance below within those constraints.
 
 The user provides frontend requirements: a component, page, application, or interface to build. They may include context about the purpose, audience, or technical constraints.
 
