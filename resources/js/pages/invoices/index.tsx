@@ -57,6 +57,7 @@ interface Stats {
     invoice_count: number;
     total_revenue: number;
     total_ppn: number;
+    client_tax_deposit: number;
     ppn_invoice_count: number;
     total_paid: number;
     total_outstanding: number;
@@ -285,7 +286,10 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
 
                 {/* ── ringkasan ── */}
                 <section aria-label={t('Ringkasan invoice')} className={cn(CARD, 'flex flex-col gap-5')}>
-                    <div className={cn('@container grid grid-cols-2 gap-y-5 [--stat-cols:2] [--stat-pad:0px] lg:divide-x lg:[--stat-pad:40px] xl:[--stat-pad:48px] lg:divide-ob-line', showPpn ? 'lg:grid-cols-5 lg:[--stat-cols:5]' : 'lg:grid-cols-4 lg:[--stat-cols:4]')}>
+                    <div className={cn(
+                        '@container grid grid-cols-2 gap-x-3 gap-y-5 [--stat-cols:2] [--stat-pad:12px] md:grid-cols-3 md:[--stat-cols:3] xl:gap-x-0 xl:divide-x xl:divide-ob-line xl:[--stat-pad:32px]',
+                        showPpn ? 'xl:grid-cols-6 xl:[--stat-cols:6]' : 'xl:grid-cols-5 xl:[--stat-cols:5]',
+                    )}>
                         <StatBlock label={t('Total ditagih')} value={rp(stats.total_revenue)} sub={t('{{count}} invoice terbit · tanpa draft', { count: stats.invoice_count })} />
                         {showPpn && (
                             <StatBlock
@@ -294,6 +298,7 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
                                 sub={stats.ppn_invoice_count > 0 ? t('{{count}} invoice ber-PPN · bagian dari total ditagih', { count: stats.ppn_invoice_count }) : t('Belum ada invoice ber-PPN')}
                             />
                         )}
+                        <StatBlock label={t('Titipan pajak')} value={rp(stats.client_tax_deposit)} sub={t('Bagian dari total ditagih')} />
                         <StatBlock label={t('Sudah dibayar')} value={rp(stats.total_paid)} valueClass="text-ob-pos" sub={t('{{percent}}% dari total', { percent: paidPct })} />
                         <StatBlock label={t('Belum dibayar')} value={rp(stats.total_outstanding)} sub={t('{{count}} invoice', { count: stats.outstanding_count })} />
                         <StatBlock
@@ -302,7 +307,7 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
                             valueClass={stats.overdue_count > 0 ? 'text-ob-late' : undefined}
                             sub={stats.overdue_count > 0 ? t('{{count}} invoice lewat jatuh tempo', { count: stats.overdue_count }) : t('Tidak ada yang lewat jatuh tempo')}
                             onClick={stats.overdue_count > 0 ? () => navigate({ status: 'overdue' }) : undefined}
-                            className={showPpn ? 'col-span-2 lg:col-span-1' : undefined}
+                            className={!showPpn ? 'col-span-2 md:col-span-1' : undefined}
                         />
                     </div>
                     {segmentTotal > 0 && (
@@ -510,7 +515,7 @@ function StatBlock({ label, value, sub, valueClass, onClick, className }: { labe
             <span className="text-xs text-ob-ink-2">{sub}</span>
         </>
     );
-    const cls = cn('flex min-w-0 flex-col gap-1 px-0 text-left lg:px-5 lg:first:pl-0 xl:px-6', className);
+    const cls = cn('flex min-w-0 flex-col gap-1 px-0 text-left xl:px-4 xl:first:pl-0', className);
     return onClick ? (
         <Button variant="ghost" size={null} type="button" onClick={onClick} className={cn('font-normal whitespace-normal hover:bg-transparent', cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
             {body}

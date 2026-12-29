@@ -314,6 +314,7 @@ class DebitNoteTest extends TestCase
         $this->actingAs($this->admin)->get(self::BASE.'/invoices?month=2026-11')->assertInertia(fn ($page) => $page
             ->where('stats.total_revenue', 24_000_000)
             ->where('stats.total_tax_deposit', 24_000_000)
+            ->where('stats.client_tax_deposit', 0)
             ->where('stats.gross_profit', 0)
             ->where('invoices.data.0.document_type', Invoice::TYPE_DEBIT_NOTE));
 

@@ -145,8 +145,14 @@ class InvoiceController extends Controller
             ->first();
 
         $itemStats = DB::table('invoice_items')
+            ->join('invoices', 'invoices.id', '=', 'invoice_items.invoice_id')
             ->whereIn('invoice_id', $statsIds)
-            ->selectRaw('COALESCE(SUM(CASE WHEN is_tax_deposit = 0 THEN cogs_amount ELSE 0 END), 0) as total_cogs, COALESCE(SUM(CASE WHEN is_tax_deposit = 1 THEN amount ELSE 0 END), 0) as total_tax_deposit')
+            ->selectRaw('
+                COALESCE(SUM(CASE WHEN is_tax_deposit = 0 THEN invoice_items.cogs_amount END), 0) as total_cogs,
+                COALESCE(SUM(CASE WHEN is_tax_deposit = 1 THEN invoice_items.amount END), 0) as total_tax_deposit,
+                COALESCE(SUM(CASE WHEN is_tax_deposit = 1 AND (document_type <> ? OR is_pass_through = 0)
+                    THEN invoice_items.amount END), 0) as client_tax_deposit
+            ', [Invoice::TYPE_DEBIT_NOTE])
             ->first();
 
         // Total payments received on the filtered invoices (follows the active
@@ -176,6 +182,7 @@ class InvoiceController extends Controller
             // tetapi bukan laba; potongan PPh 23 tidak ikut ditagih tetapi tetap pendapatan (kredit
             // pajak) — sama dengan laba kotor di drawer & editor.
             'total_tax_deposit' => (int) $itemStats->total_tax_deposit,
+            'client_tax_deposit' => (int) $itemStats->client_tax_deposit,
             'total_pph' => (int) $basicStats->total_pph,
             'gross_profit' => $totalRevenue + (int) $basicStats->total_pph - (int) $basicStats->total_ppn - (int) $itemStats->total_tax_deposit - $totalCogs,
             'total_paid' => $totalPaid,
