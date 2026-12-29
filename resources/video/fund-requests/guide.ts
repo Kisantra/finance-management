@@ -57,7 +57,7 @@ export const guide: ModuleGuide = {
             title: 'Membuat pengajuan dana',
             role: ROLES.staff,
             steps: [
-                'Buka **Operasional › Pengajuan Dana**, lalu klik **Buat Pengajuan**.',
+                'Buka **Operasional › Pengajuan Dana**. Kartu ringkasan menghitung semua pengajuan yang sesuai dengan tab dan filter, termasuk di halaman lain. Klik **Buat Pengajuan**.',
                 '**Nomor Pengajuan** terisi otomatis (mis. 001/KSN/X/2026) dan boleh diubah. Bila saat menyimpan muncul pesan nomor sudah dipakai, naikkan nomor urutnya.',
                 'Isi **Judul**, pilih **Prioritas** (Rendah, Sedang, Tinggi, Mendesak) dan **Dibutuhkan Sebelum** (paling cepat hari ini; tanggal lampau ditolak saat menyimpan), lalu tulis **Tujuan / Keterangan**.',
                 'Lampirkan penawaran atau nota bila ada (JPG, PNG, atau PDF, maksimal 5 MB).',

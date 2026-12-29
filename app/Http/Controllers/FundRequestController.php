@@ -41,8 +41,7 @@ class FundRequestController extends Controller
         $perPage = (int) $request->input('per_page', 15);
         $page = (int) $request->input('page', 1);
 
-        $query = FundRequest::with(['user', 'reviewer', 'disburser', 'items.category', 'bankTransaction.bankAccount'])
-            ->withCount('items');
+        $query = FundRequest::query();
 
         if ($tab === 'my') {
             $query->where('user_id', auth()->id());
@@ -68,22 +67,14 @@ class FundRequestController extends Controller
             $query->whereYear('created_at', $year)->whereMonth('created_at', $mon);
         }
 
-        $paginator = $query->orderBy('created_at', 'desc')
+        // Urutan, batas halaman dan hitungan item hanya berlaku untuk baris tabel.
+        $paginator = (clone $query)
+            ->with(['user', 'reviewer', 'disburser', 'items.category', 'bankTransaction.bankAccount'])
+            ->withCount('items')
+            ->orderBy('created_at', 'desc')
             ->paginate($perPage, ['*'], 'page', $page);
 
-        // Statistik dihitung dari query yang SUDAH difilter. Sebelumnya ia
-        // dibangun dari nol dan hanya menerapkan filter tab, sehingga kartu
-        // ringkasan tetap menampilkan angka global sementara tabel di bawahnya
-        // sudah tersaring — dua angka berbeda pada satu layar.
-        // Eager load dan withCount dilepas: keduanya bertabrakan dengan agregat
-        // (`only_full_group_by`), dan tidak diperlukan untuk menghitung.
-        $statsQuery = (clone $query)->withoutEagerLoads()->setQuery(
-            (clone $query->getQuery())->cloneWithout(['columns'])
-        );
-        if ($tab === 'my') {
-            $statsQuery->where('user_id', auth()->id());
-        }
-        $statsRow = $statsQuery->selectRaw("
+        $statsRow = $query->selectRaw("
             COUNT(*) as total,
             SUM(total_amount) as total_amount,
             SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
