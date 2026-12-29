@@ -13,8 +13,7 @@ use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
- * Sakelar Fitur AI di Profil perusahaan: hanya tampil bila AI aktif di instalasi (config ai.enabled +
- * kunci API), menyimpan company_profiles.ai_enabled, dan menampilkan pemakaian bulan berjalan.
+ * Sakelar Fitur AI di Profil perusahaan: hanya tampil bila AI aktif di instalasi, menyimpan company_profiles.ai_enabled, dan menampilkan pemakaian bulan berjalan.
  */
 class PengaturanAiTest extends TestCase
 {
@@ -41,7 +40,7 @@ class PengaturanAiTest extends TestCase
         $this->actingAs($this->admin)->get('/settings/company')
             ->assertInertia(fn ($page) => $page->where('ai', null));
 
-        config(['ai.enabled' => true, 'ai.api_key' => null]);
+        config(['ai.provider' => 'anthropic', 'ai.enabled' => true, 'ai.api_key' => null]);
 
         $this->actingAs($this->admin)->get('/settings/company')
             ->assertInertia(fn ($page) => $page->where('ai', null));
@@ -49,7 +48,7 @@ class PengaturanAiTest extends TestCase
 
     public function test_pemakaian_bulan_ini_dan_batas_dikirim_ke_halaman(): void
     {
-        config(['ai.enabled' => true, 'ai.api_key' => 'sk-tes', 'ai.batas_bulanan_usd' => 25]);
+        config(['ai.provider' => 'anthropic', 'ai.enabled' => true, 'ai.api_key' => 'sk-tes', 'ai.batas_bulanan_usd' => 25]);
         CompanyProfile::factory()->create(['ai_enabled' => true]);
         AiRequest::create(['fitur' => 'uji', 'model' => 'claude-opus-5-5', 'status' => 'ok', 'biaya_mikro_usd' => 80_000]);
         AiRequest::create(['fitur' => 'uji', 'model' => 'claude-opus-5-5', 'status' => 'gagal', 'biaya_mikro_usd' => 0]);
@@ -57,9 +56,62 @@ class PengaturanAiTest extends TestCase
         $this->actingAs($this->admin)->get('/settings/company')
             ->assertInertia(fn ($page) => $page
                 ->where('companyProfile.ai_enabled', true)
+                ->where('ai.provider', 'Anthropic')
+                ->missing('ai.api_key')
                 ->where('ai.permintaan', 2)
                 ->where('ai.biaya_usd', 0.08)
                 ->where('ai.batas_usd', 25));
+    }
+
+    public function test_profil_menampilkan_penyedia_openai_tanpa_kunci(): void
+    {
+        config(['ai.provider' => 'openai', 'ai.enabled' => true, 'ai.api_key' => 'kunci-tes-privat']);
+        CompanyProfile::factory()->create();
+
+        $this->actingAs($this->admin)->get('/settings/company')
+            ->assertDontSee('kunci-tes-privat')
+            ->assertInertia(fn ($page) => $page->where('ai.provider', 'OpenAI')->missing('ai.api_key'));
+    }
+
+    public function test_kunci_perusahaan_terenkripsi_dirahasiakan_dan_bisa_diganti_serta_dihapus(): void
+    {
+        config(['ai.provider' => 'openai', 'ai.enabled' => true, 'ai.api_key' => null]);
+        $company = CompanyProfile::factory()->create(['ai_enabled' => false]);
+        $url = '/settings/company/openai-key';
+        $key = 'sk-'.str_repeat('a', 32);
+        $this->actingAs($this->admin)->get('/settings/company')
+            ->assertInertia(fn ($page) => $page->where('ai.company_key', false)->where('ai.server_key', false));
+        $this->putJson($url, ['openai_api_key' => $key])->assertExactJson(['saved' => true]);
+        $this->assertSame($key, $company->refresh()->openai_api_key);
+        $this->assertNotSame($key, $company->getRawOriginal('openai_api_key'));
+        $this->assertArrayNotHasKey('openai_api_key', $company->toArray());
+        $this->assertFalse($company->ai_enabled);
+        $this->get('/settings/company')->assertDontSee($key)
+            ->assertInertia(fn ($page) => $page->where('ai.company_key', true)->missing('companyProfile.openai_api_key'));
+        $this->post('/settings/company', [...$this->payload(), 'ai_enabled' => '1'])->assertSessionHasNoErrors();
+        $this->putJson($url, ['openai_api_key' => 'invalid'])->assertUnprocessable();
+        $this->assertSame($key, $company->refresh()->openai_api_key);
+        $this->putJson($url, ['openai_api_key' => $key.'b'])->assertOk();
+        $this->assertSame($key.'b', $company->refresh()->openai_api_key);
+        $this->assertTrue($company->ai_enabled);
+        config(['ai.api_key' => 'server']);
+        $this->deleteJson($url)->assertExactJson(['saved' => false]);
+        $this->assertNull($company->refresh()->openai_api_key);
+        $this->assertFalse($company->ai_enabled);
+    }
+
+    public function test_kunci_memerlukan_izin_profil_dan_penyedia_openai_aktif(): void
+    {
+        config(['ai.provider' => 'openai', 'ai.enabled' => true]);
+        CompanyProfile::factory()->create();
+        $url = '/settings/company/openai-key';
+        $payload = ['openai_api_key' => 'sk-'.str_repeat('a', 32)];
+        $this->actingAs(User::factory()->create())->putJson($url, $payload)->assertForbidden();
+        $this->deleteJson($url)->assertForbidden();
+        config(['ai.enabled' => false]);
+        $this->actingAs($this->admin)->putJson($url, $payload)->assertForbidden();
+        config(['ai.enabled' => true, 'ai.provider' => 'anthropic']);
+        $this->putJson($url, $payload)->assertForbidden();
     }
 
     public function test_sakelar_ai_tersimpan_dan_bisa_dimatikan(): void

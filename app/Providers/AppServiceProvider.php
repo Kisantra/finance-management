@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Mcp\PersetujuanClaude;
 use App\Services\Ai\AnthropicKlienAi;
 use App\Services\Ai\KlienAi;
+use App\Services\Ai\OpenAiKlienAi;
 use App\Services\ErrorReportService;
 use Carbon\CarbonInterval;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
@@ -23,7 +24,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Transport AI; tes menggantinya dengan Tests\Fakes\KlienAiPalsu (tanpa panggilan API).
-        $this->app->singleton(KlienAi::class, AnthropicKlienAi::class);
+        $this->app->singleton(KlienAi::class, fn () => config('ai.provider') === 'openai'
+            ? new OpenAiKlienAi
+            : new AnthropicKlienAi);
     }
 
     public function boot(): void

@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
  *
  * 1. RIWAYAT dulu (gratis, tanpa AI): transaksi lama searah yang deskripsinya sama/mirip. Disarankan
  *    bila minimal 2 kecocokan dan ≥ 75% di antaranya berkategori sama.
- * 2. AI bila riwayat tidak cukup dan AI tersedia untuk pengguna ini: Claude memilih SATU kategori dari
+ * 2. AI bila riwayat tidak cukup dan AI tersedia untuk pengguna ini: model memilih SATU kategori dari
  *    opsi pemilih yang sama dengan dialog (TransactionCategory::opsiPemilih) — dipatok lewat enum skema,
  *    jadi tidak bisa mengarang kategori — dengan contoh transaksi lama yang paling mirip.
  *

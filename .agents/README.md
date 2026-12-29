@@ -273,7 +273,7 @@ Loading skeleton                  → Skeleton
 | Permissions/Roles | `/permissions` | Permissions + Roles CRUD |
 | Companies | `/admin/companies` | Provisioning perusahaan baru + anggota & peran tiap perusahaan (admin, kuota per organization; menu Administrasi › Perusahaan) + **Nonaktifkan / Aktifkan kembali** (`inactive`, data & keanggotaan utuh; aktifkan = migrasi tenant dulu) + **Hapus permanen** (hanya `inactive`/`failed`; ketik nama; cadangan database + data pusat dulu ke `storage/app/backups/hapus-{slug}-…`, baru drop; `CompanyLifecycleService`) |
 | Koneksi Claude | `/mcp/keuangan` (pusat), `/settings/claude` | Server MCP **hanya baca** untuk Claude + OAuth Passport; izin `use claude` (admin & FM). Lihat `docs/module/koneksi-claude.md` |
-| Fitur AI | Profil perusahaan › Fitur AI | Claude API lewat **satu pintu** `App\Services\Ai\AiGateway` (sakelar instalasi `AI_ENABLED` + perusahaan `ai_enabled` + izin `use ai`, kuota & log biaya `ai_requests`, jawaban JSON berskema). Angka dihitung server, AI hanya mengusulkan; tes memakai `Tests\Fakes\KlienAiPalsu`. Pengetahuan akuntansi: `resources/ai/pengetahuan-akuntansi.md` (skill `akuntansi-kisantra`). Kesiapan data: `php artisan keuangan:periksa-data`. Lihat `docs/module/ai.md` |
+| Fitur AI | Profil perusahaan › Fitur AI | OpenAI atau Anthropic lewat **satu pintu** `App\Services\Ai\AiGateway` (sakelar instalasi `AI_ENABLED` + perusahaan `ai_enabled` + izin `use ai`, kuota & log biaya `ai_requests`, jawaban JSON berskema). Angka dihitung server, AI hanya mengusulkan; tes memakai `Tests\Fakes\KlienAiPalsu`. Pengetahuan akuntansi: `resources/ai/pengetahuan-akuntansi.md` (skill `akuntansi-kisantra`). Kesiapan data: `php artisan keuangan:periksa-data`. Lihat `docs/module/ai.md` |
 
 ### Key Business Logic
 
@@ -483,7 +483,7 @@ Berlaku untuk: shadcn/ui components, library React (react-day-picker, cmdk, reac
 | `app/Http/Middleware/SetLocale.php` | Satu-satunya penentu bahasa per request; `SetDocumentLocale` = alias `locale.dokumen` |
 | `tests/i18n-check.mjs` | Pemindai teks multi bahasa frontend (`npm run i18n:check`) |
 | `tests/design-check.mjs` + `tests/design-check-baseline.json` | Penjaga design system Obsidian (`npm run design:check`); baseline pelanggaran lama hanya boleh turun |
-| `app/Services/Ai/AiGateway.php` | Satu-satunya pintu ke Claude API (sakelar, kuota, log biaya, jawaban JSON) — lihat `docs/module/ai.md` |
+| `app/Services/Ai/AiGateway.php` | Satu-satunya pintu ke API OpenAI atau Anthropic (sakelar, kuota, log biaya, jawaban JSON) — lihat `docs/module/ai.md` |
 | `resources/ai/pengetahuan-akuntansi.md` | Kebijakan pembukuan untuk AI (prompt sistem) & skill `akuntansi-kisantra`; WAJIB ikut diperbarui bila aturan Laba Rugi/Pendanaan/pajak berubah |
 | `database/seeders/MasterPermissionSeeder.php` | Permission structure |
 | `routes/web.php` | All route definitions |

@@ -38,7 +38,10 @@ class CompanyProfile extends Model
         'default_due_days',
     ];
 
+    protected $hidden = ['openai_api_key'];
+
     protected $casts = [
+        'openai_api_key' => 'encrypted',
         'bank_accounts' => 'array',
         'is_pkp' => 'boolean',
         'ppn_rate' => 'decimal:2',

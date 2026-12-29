@@ -6,6 +6,7 @@ use Anthropic\Core\Exceptions\AnthropicException;
 use App\Models\AiRequest;
 use App\Models\CompanyProfile;
 use App\Models\User;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -46,16 +47,26 @@ class AiGateway
      */
     public static function aktifUntuk(?User $pengguna): bool
     {
-        return $pengguna !== null
-            && self::aktifDiInstalasi()
-            && (bool) CompanyProfile::current()?->ai_enabled
+        if (! $pengguna || ! self::aktifDiInstalasi()) {
+            return false;
+        }
+
+        $profil = CompanyProfile::current();
+
+        return $profil?->ai_enabled && self::adaKunci($profil)
             && $pengguna->can('use ai');
     }
 
     /** AI aktif di tingkat instalasi (penyedia aplikasi menyalakannya lewat .env). */
     public static function aktifDiInstalasi(): bool
     {
-        return (bool) config('ai.enabled') && filled(config('ai.api_key'));
+        return (bool) config('ai.enabled') && (config('ai.provider') === 'openai' || filled(config('ai.api_key')));
+    }
+
+    public static function adaKunci(?CompanyProfile $profil): bool
+    {
+        return filled(config('ai.api_key'))
+            || (config('ai.provider') === 'openai' && filled($profil?->getRawOriginal('openai_api_key')));
     }
 
     /**
@@ -69,7 +80,12 @@ class AiGateway
             throw AiTidakTersedia::instalasi();
         }
 
-        if (! CompanyProfile::current()?->ai_enabled) {
+        $profil = CompanyProfile::current();
+        if (! self::adaKunci($profil)) {
+            throw AiTidakTersedia::instalasi();
+        }
+
+        if (! $profil?->ai_enabled) {
             throw AiTidakTersedia::perusahaan();
         }
 
@@ -126,7 +142,7 @@ class AiGateway
 
         try {
             $jawaban = $this->klien->kirim($permintaan);
-        } catch (AnthropicException $e) {
+        } catch (AnthropicException|HttpClientException $e) {
             $this->catat($fitur, $model, AiRequest::STATUS_GAGAL, $mulai, $pengguna, null, class_basename($e).': '.$e->getMessage());
             Log::warning('ai.gagal', ['fitur' => $fitur, 'galat' => $e->getMessage()]);
 

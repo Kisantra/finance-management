@@ -1,14 +1,14 @@
-# Modul: Fitur AI (Claude API)
+# Modul: Fitur AI (OpenAI atau Anthropic)
 
 > Fondasi semua fitur AI di aplikasi (Fase 0, 3 Des 2026). Satu pintu `App\Services\Ai\AiGateway` memeriksa
-> sakelar & kuota, mengirim permintaan ke Claude API lewat SDK resmi `anthropic-ai/sdk`, memaksa jawaban JSON
+> sakelar & kuota, mengirim permintaan ke penyedia yang dipilih, memaksa jawaban JSON
 > sesuai skema, dan mencatat setiap panggilan beserta perkiraan biayanya. Fitur pemakai (saran kategori,
 > penagihan, baca struk, Analisis Keuangan, rekonsiliasi pajak) dibangun di atasnya pada fase berikutnya.
 > Rencana lengkap fase 0–4: lihat bagian **Peta jalan** di bawah.
 
 Berbeda dengan [Koneksi Claude](koneksi-claude.md): itu server MCP baca-saja yang dipakai pengguna dari
 aplikasi Claude miliknya sendiri; modul ini adalah AI yang dipanggil **aplikasi** dengan kunci API milik
-penyedia aplikasi.
+perusahaan atau penyedia aplikasi.
 
 ## Prinsip (berlaku untuk setiap fitur AI)
 
@@ -24,7 +24,7 @@ penyedia aplikasi.
 
 | Lapis | Di mana | Dikendalikan | Bawaan |
 |-------|---------|--------------|--------|
-| Instalasi | `.env`: `AI_ENABLED=true` **dan** `ANTHROPIC_API_KEY` terisi (`config/ai.php`) | Penyedia aplikasi | mati |
+| Instalasi | `.env`: `AI_ENABLED=true` dan penyedia OpenAI atau Anthropic (Anthropic membutuhkan kunci server) (`config/ai.php`) | Penyedia aplikasi | mati |
 | Perusahaan | Pengaturan › Profil perusahaan › **Fitur AI** (`company_profiles.ai_enabled`) | Pemegang `manage company profile` | mati |
 | Pengguna | Izin `use ai` (Izin & Peran) | Admin | admin & finance manager |
 | Kuota | `AI_BATAS_BULANAN_USD` (bawaan 10; 0 = tanpa batas), dibandingkan Σ `ai_requests.biaya_mikro_usd` bulan kalender berjalan | Penyedia aplikasi | USD 10 / perusahaan / bulan |
@@ -48,10 +48,9 @@ tanpa kuota (kuota diperiksa saat permintaan dikirim, agar prop tidak menjalanka
      (`image/jpeg|png`) atau PDF (`application/pdf`) yang ditaruh di depan teks pesan sebagai blok
      gambar/dokumen; dipakai Baca struk;
    - **skema** JSON (structured outputs, `additionalProperties: false` + `required`);
-   - **model/effort/max_tokens** = `config('ai.fitur.<fitur>.*')` atau bawaan (`claude-opus-5-5`).
-3. Kirim lewat `KlienAi` (binding di `AppServiceProvider`, implementasi `AnthropicKlienAi`; SDK dibuat saat
-   pertama dipakai, timeout `AI_TIMEOUT` detik, SDK mencoba ulang 2× untuk 429/5xx).
-4. Periksa hasil: exception SDK (`Anthropic\Core\Exceptions\AnthropicException`) → dicatat `gagal`, dilempar
+   - **model/effort/max_tokens** = `config('ai.fitur.<fitur>.*')` atau bawaan penyedia.
+3. Kirim lewat `KlienAi` yang dipilih di `AppServiceProvider`. OpenAI memakai Responses API melalui klien HTTP Laravel. Anthropic memakai SDK resmi dengan dua percobaan ulang untuk 429/5xx. Keduanya memakai `AI_TIMEOUT` dalam detik.
+4. Periksa hasil. Galat layanan dicatat sebagai `gagal` dan dilempar sebagai
    `layanan()`; `stop_reason` selain `end_turn` (terpotong `max_tokens`, `refusal`) atau JSON tanpa kunci
    `required` → dicatat `gagal` (token tetap dihitung biayanya), dilempar `jawaban()`.
 5. Catat ke `ai_requests` lalu kembalikan array hasil.
@@ -173,10 +172,28 @@ sama**, kalau tidak AI menjelaskan aturan lama. Isinya tetap (tanpa tanggal/vari
 1. `composer install` memasang `anthropic-ai/sdk` (paket Gemini dilepas).
 2. `migrate` (izin `use ai`) + `tenants:migrate` (`ai_requests`, `company_profiles.ai_enabled`) — `deploy.sh`
    menjalankan keduanya.
-3. Untuk menyalakan: isi `ANTHROPIC_API_KEY`, set `AI_ENABLED=true` (opsional `AI_MODEL`,
-   `AI_BATAS_BULANAN_USD`), `php artisan config:cache`; lalu nyalakan per perusahaan di Profil perusahaan.
-4. Retensi data di sisi Anthropic mengikuti kebijakan API standar; bila kontrak klien mensyaratkan lain
-   (mis. zero data retention), atur dengan Anthropic sebelum menyalakan AI untuk perusahaan itu.
+
+### Memilih OpenAI
+
+Buat [kunci API proyek](https://platform.openai.com/api-keys). Jangan menaruhnya di Git, chat, atau variabel `VITE_*`. Untuk mengelola kunci per perusahaan, gunakan konfigurasi instalasi berikut.
+
+```dotenv
+AI_PROVIDER=openai
+OPENAI_API_KEY=
+AI_ENABLED=true
+AI_BATAS_BULANAN_USD=10
+```
+
+Jalankan migrasi tenant dan muat ulang konfigurasi server setelah mengubah konfigurasi instalasi. Mulai ulang worker yang berumur panjang.
+
+1. Di **Pengaturan → Profil Perusahaan → Fitur AI**, pengguna berizin `manage company profile` memilih **Tambah kunci** lalu **Simpan kunci**. Gunakan HTTPS di server. Aplikasi memeriksa format tanpa memanggil OpenAI. Kunci tersimpan terenkripsi di `company_profiles.openai_api_key` menggunakan `APP_KEY`. Jaga cadangan kunci enkripsi ini. Respons hanya menyatakan status penyimpanan.
+2. Setelah perusahaan menyetujui pemrosesan datanya, centang **Nyalakan fitur AI untuk perusahaan ini** lalu **Simpan Perubahan**. Pengguna memerlukan izin **Pakai fitur AI**.
+3. **Ganti kunci** berlaku pada permintaan berikutnya. Kunci perusahaan didahulukan dari `OPENAI_API_KEY` server yang opsional. **Hapus kunci** juga mematikan AI perusahaan untuk menghindari pemakaian kunci server otomatis. Untuk mencabut kunci di OpenAI, hapus juga di dasbor OpenAI.
+
+- Pilihan ini berlaku untuk seluruh instalasi, termasuk perusahaan yang sudah mengaktifkan AI. Tinjau persetujuan mereka sebelum beralih. Tanpa `AI_PROVIDER`, sistem memakai `anthropic` dan `ANTHROPIC_API_KEY` seperti sebelumnya. Tanpa kunci yang tersedia atau bila penyedia tidak dikenal, permintaan AI diblokir. Sistem tidak beralih otomatis bila permintaan gagal.
+- OpenAI memakai [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini) untuk seluruh fitur. Pengaturan `AI_MODEL`, `AI_SARAN_KATEGORI_MODEL`, dan `AI_BACA_STRUK_MODEL` berlaku untuk Anthropic. Biaya input biasa dihitung setelah mengurangi token cache. Batas bulanan adalah estimasi yang diperiksa sebelum setiap permintaan.
+- Teks, gambar, dan PDF dikirim ke Responses API dengan `store: false`. Ini tidak menjamin retensi nol. Tinjau [ketentuan data OpenAI](https://developers.openai.com/api/docs/guides/your-data) atau kebijakan Anthropic sesuai penyedia. Log aplikasi menyimpan status, pemakaian dan biaya tanpa isi dokumen. Koneksi Claude melalui MCP tetap terpisah.
+- Pengujian tanpa panggilan berbayar memakai `Http::fake()` di `tests/Feature/Ai/AiGatewayTest.php`.
 
 ## File kunci
 
@@ -184,7 +201,7 @@ sama**, kalau tidak AI menjelaskan aturan lama. Isinya tetap (tanpa tanggal/vari
 |------|-------|
 | `config/ai.php` | Sakelar instalasi, kunci, model bawaan, timeout, batas bulanan, penimpaan per fitur, harga |
 | `app/Services/Ai/AiGateway.php` | Pintu tunggal: periksa, susun permintaan, validasi, catat biaya |
-| `app/Services/Ai/KlienAi.php`, `AnthropicKlienAi.php` | Kontrak transport + implementasi SDK |
+| `app/Services/Ai/KlienAi.php`, `AnthropicKlienAi.php`, `OpenAiKlienAi.php` | Kontrak dan implementasi penyedia |
 | `app/Services/Ai/AiTidakTersedia.php` | Alasan penolakan + pesan terjemahan |
 | `app/Models/AiRequest.php` | Log panggilan; `biayaBulanIni()`, `ringkasanBulanIni()` |
 | `app/Services/KesiapanDataService.php`, `app/Console/Commands/PeriksaDataKeuangan.php` | Kesiapan data |
