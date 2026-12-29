@@ -167,6 +167,24 @@ class FundRequestHardeningTest extends TestCase
             'Status harus berpindah ke pending, bukan diam di rejected sementara pengguna melihat flash sukses.');
     }
 
+    public function test_statistik_pengajuan_pribadi_mengikuti_filter_di_semua_halaman(): void
+    {
+        $this->pemohon->syncPermissions(['view fund requests']);
+        $this->pengajuan($this->pemohon, 'pending');
+        $this->pengajuan($this->pemohon, 'pending');
+        $this->pengajuan($this->pemohon, 'draft');
+        $this->pengajuan($this->lain, 'pending');
+
+        $response = $this->actingAs($this->pemohon)
+            ->get('/fund-requests?status=pending&per_page=1&page=2')->assertOk();
+        $props = $response->viewData('page')['props'];
+
+        $this->assertCount(1, $props['rows']);
+        $this->assertSame(2, $props['stats']['total']);
+        $this->assertSame(2, $props['stats']['pending_count']);
+        $this->assertSame(200_000, $props['stats']['total_amount']);
+    }
+
     /** BUG-FR-07 — daftar pemohon tidak boleh memuat pengguna perusahaan lain. */
     public function test_daftar_pemohon_hanya_anggota_perusahaan_aktif(): void
     {
