@@ -563,7 +563,7 @@ export function TemplateForm({
                             >
                                 {submitLabel}
                             </Button>
-                            <Link href={companyUrl('/recurring-invoices')} className="w-full">
+                            <Link href={companyUrl('/recurring-invoices?tab=templates')} className="w-full">
                                 <Button
                                     type="button"
                                     variant="zinc"
@@ -590,7 +590,7 @@ function CreateTemplatePage({ clients, services }: Props) {
             <div className="space-y-6">
                 <div className="flex items-start gap-3">
                     <Link
-                        href={companyUrl('/recurring-invoices')}
+                        href={companyUrl('/recurring-invoices?tab=templates')}
                         className="mt-0.5 h-9 w-9 shrink-0 rounded-full flex items-center justify-center border border-ob-line hover:bg-ob-hover transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4 text-ob-ink-2" />

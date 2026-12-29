@@ -23,19 +23,28 @@ class RecurringInvoiceController extends Controller
 {
     public function index(Request $request): Response
     {
+        $request->validate([
+            'month' => 'sometimes|integer|between:1,12',
+            'year' => 'sometimes|integer|between:2000,2100',
+            'analytics_year' => 'sometimes|integer|between:2000,2100',
+            'template_id' => 'nullable|integer',
+            'tab' => 'sometimes|in:monthly,templates,analytics',
+            'status' => 'sometimes|in:all,pending,draft,published',
+            'analytics_period' => 'sometimes|in:monthly,quarterly',
+        ]);
+
         $month = (int) $request->input('month', now()->month);
-        $year = (int) $request->input('year', now()->year);
+        $year = (int) $request->input('year', $request->input('analytics_year', now()->year));
         $templateFilter = $request->input('template_id');
         $statusFilter = $request->input('status', 'all');
-        $analyticsYear = (int) $request->input('analytics_year', now()->year);
         $analyticsPeriod = $request->input('analytics_period', 'monthly');
-        $tab = $request->input('tab', 'templates');
+        $tab = $request->input('tab', 'monthly');
 
         // ── Templates ────────────────────────────────────────────────────────
         $templates = RecurringTemplate::with(['client:id,name,type', 'recurringInvoices'])
             ->orderBy('created_at', 'desc')
             ->get()
-            ->map(fn ($t) => $this->formatTemplate($t));
+            ->map(fn ($t) => $this->formatTemplate($t, $year));
 
         // ── Monthly invoices ──────────────────────────────────────────────────
         $monthlyQuery = RecurringInvoice::with(['client:id,name,type', 'template:id,template_name,frequency', 'publishedInvoice:id,invoice_number'])
@@ -45,22 +54,14 @@ class RecurringInvoiceController extends Controller
         if ($templateFilter) {
             $monthlyQuery->where('template_id', $templateFilter);
         }
-        if ($statusFilter !== 'all') {
-            $monthlyQuery->where('status', $statusFilter);
-        }
 
-        $monthlyInvoices = $monthlyQuery->orderBy('scheduled_date', 'desc')->get()
-            ->map(fn ($inv) => $this->formatMonthlyInvoice($inv));
+        $monthlyRecords = $monthlyQuery->orderBy('scheduled_date', 'desc')->get();
+        $monthlyInvoices = $monthlyRecords->map(fn ($inv) => $this->formatMonthlyInvoice($inv));
 
-        // Monthly stats
-        $allMonthly = RecurringInvoice::whereYear('scheduled_date', $year)
-            ->whereMonth('scheduled_date', $month)
-            ->get(['id', 'status', 'invoice_data']);
-
-        $monthlyStats = $this->computeMonthlyStats($allMonthly);
+        $monthlyStats = $this->computeMonthlyStats($monthlyRecords);
 
         // ── Analytics ─────────────────────────────────────────────────────────
-        $analytics = $this->buildAnalytics($analyticsYear, $analyticsPeriod);
+        $analytics = $this->buildAnalytics($year, $analyticsPeriod);
 
         // ── Form data ─────────────────────────────────────────────────────────
         $clients = Client::where('status', Client::STATUS_ACTIVE)
@@ -105,7 +106,7 @@ class RecurringInvoiceController extends Controller
                 'status_filter' => $statusFilter,
             ],
             'analytics' => $analytics,
-            'analytics_year' => $analyticsYear,
+            'analytics_year' => $year,
             'analytics_period' => $analyticsPeriod,
             'clients' => $clients,
             'services' => $services,
@@ -158,7 +159,7 @@ class RecurringInvoiceController extends Controller
             DB::commit();
 
             if ($request->hasHeader('X-Inertia')) {
-                return redirect()->route('recurring-invoices.index')
+                return redirect()->route('recurring-invoices.index', ['tab' => 'templates'])
                     ->with('success', __("Template ':nama' berhasil dibuat.", ['nama' => $template->template_name]));
             }
 
@@ -199,7 +200,7 @@ class RecurringInvoiceController extends Controller
             DB::commit();
 
             if ($request->hasHeader('X-Inertia')) {
-                return redirect()->route('recurring-invoices.index')
+                return redirect()->route('recurring-invoices.index', ['tab' => 'templates'])
                     ->with('success', __("Template ':nama' berhasil diperbarui.", ['nama' => $template->template_name]));
             }
 
@@ -249,6 +250,7 @@ class RecurringInvoiceController extends Controller
     public function generateMonthly(Request $request): JsonResponse
     {
         $data = $request->validate([
+            'template_id' => 'nullable|integer|exists:recurring_templates,id',
             'month' => 'required|integer|min:1|max:12',
             'year' => 'required|integer|min:2000|max:2100',
             'issue_date' => 'required|date',
@@ -258,6 +260,7 @@ class RecurringInvoiceController extends Controller
         $scheduledDate = Carbon::create($data['year'], $data['month'], 1);
 
         $templates = RecurringTemplate::where('status', 'active')
+            ->when($data['template_id'] ?? null, fn ($query, $id) => $query->whereKey($id))
             ->where('start_date', '<', $scheduledDate)
             ->where('end_date', '>=', $scheduledDate)
             ->get();
@@ -507,14 +510,57 @@ class RecurringInvoiceController extends Controller
 
     // ── Formatters ────────────────────────────────────────────────────────────
 
-    private function formatTemplate(RecurringTemplate $template): array
+    // Billing includes deposits. Stored revenue and profit deliberately exclude them.
+    private function billingAmount(RecurringTemplate|RecurringInvoice $record): int
+    {
+        $snapshot = $record instanceof RecurringTemplate ? $record->invoice_template : $record->invoice_data;
+        if (empty($snapshot['items'])) {
+            return $record->total_amount;
+        }
+
+        return max(0, (int) array_sum(array_column($snapshot['items'], 'amount')) - (int) ($snapshot['discount_amount'] ?? 0));
+    }
+
+    private function formatTemplate(RecurringTemplate $template, ?int $year = null): array
     {
         $invoices = $template->recurringInvoices ?? collect();
-        $totalCount = $template->getTotalInvoicesCount();
+        $periods = $template->getValidMonths();
+        $totalCount = count($periods);
         $generatedCount = $invoices->count();
         $publishedCount = $invoices->where('status', 'published')->count();
 
+        $amount = $this->billingAmount($template);
+        $schedule = [];
+        if ($year !== null) {
+            // Index 0 is the previous December, used for January's comparison.
+            $amounts = array_fill(0, 13, 0);
+            $issued = [];
+            foreach ($invoices as $invoice) {
+                $date = $invoice->scheduled_date;
+                $index = ($date->year - $year) * 12 + $date->month;
+                if (isset($amounts[$index])) {
+                    $amounts[$index] += $this->billingAmount($invoice);
+                    $issued[$index] = true;
+                }
+            }
+
+            $months = $pending = [];
+            foreach ($periods as $period) {
+                $index = ($period['year'] - $year) * 12 + $period['month'];
+                if (! isset($amounts[$index])) {
+                    continue;
+                }
+                $months[] = $index;
+                if ($template->status === 'active' && ! isset($issued[$index])) {
+                    $amounts[$index] = $amount;
+                    $pending[] = $index;
+                }
+            }
+            $schedule = compact('months', 'pending', 'amounts');
+        }
+
         return [
+            ...$schedule,
             'id' => $template->id,
             'template_name' => $template->template_name,
             'client_id' => $template->client_id,
@@ -523,7 +569,7 @@ class RecurringInvoiceController extends Controller
             'end_date' => $template->end_date?->format('Y-m-d'),
             'frequency' => $template->frequency,
             'status' => $template->status,
-            'total_amount' => $template->total_amount,
+            'total_amount' => $amount,
             'invoice_template' => $template->invoice_template,
             'total_invoices_count' => $totalCount,
             'generated_count' => $generatedCount,
@@ -546,7 +592,7 @@ class RecurringInvoiceController extends Controller
             'issue_date' => $invoice->issue_date?->format('Y-m-d'),
             'due_date' => $invoice->due_date?->format('Y-m-d'),
             'status' => $invoice->status,
-            'total_amount' => $invoice->total_amount,
+            'total_amount' => $this->billingAmount($invoice),
             'invoice_data' => $invoice->invoice_data,
             'published_invoice_id' => $invoice->published_invoice_id,
             'published_invoice_number' => $invoice->publishedInvoice?->invoice_number,
