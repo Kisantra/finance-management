@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Payment;
 use App\Services\DashboardStatsService;
+use App\Support\CompanyModuleCatalog;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -58,15 +59,8 @@ class DashboardController extends Controller
     }
 
     /**
-     * Antar user tanpa `view dashboard` ke modul pertama yang benar-benar boleh
-     * ia buka.
-     *
-     * Sebelumnya redirect dipatok ke Pengeluaran. Kombinasi permission yang sah —
-     * tanpa `view dashboard` dan tanpa `view expense` — membuat user terkunci
-     * total setelah login berhasil: setiap jalur pendaratan berakhir 403, bahkan
-     * saat ia berhak membuka modul lain. Urutan di bawah menentukan prioritas
-     * pendaratan; bila tidak ada satu pun yang cocok, barulah 403 muncul — dan
-     * kali itu memang benar, karena user itu tidak berhak atas apa pun.
+     * Urutan menu perusahaan dan pengaturan untuk pengguna tanpa Ringkasan.
+     * Tambahkan menu baru di akhir agar tujuan pengguna lama tetap sama.
      *
      * @var list<array{0: string, 1: string}>
      */
@@ -83,16 +77,38 @@ class DashboardController extends Controller
         ['view loans', 'loans.index'],
         ['view profit-loss', 'reports.profit-loss'],
         ['view feedbacks', 'feedbacks.index'],
+        ['view recurring-invoices', 'recurring-invoices.index'],
+        ['view transfer', 'cash-flow.transfers'],
+        ['view categories', 'transaction-categories.index'],
+        ['view mining reports', 'reports.mining.index'],
+        ['manage users', 'admin.users.index'],
+        ['manage companies', 'admin.companies.index'],
+        ['view permissions', 'admin.permissions.index'],
+        ['manage company profile', 'settings.company'],
+        ['manage invoice settings', 'settings.invoice-numbering'],
+        ['manage pdf templates', 'settings.pdf-templates.index'],
+        ['use claude', 'settings.claude'],
     ];
 
     private function redirectToFirstAllowedModule(): RedirectResponse
     {
         $user = auth()->user();
+        $hidden = CompanyModuleCatalog::hiddenPermissions(tenant());
 
         foreach (self::MODUL_PENDARATAN as [$permission, $route]) {
-            if ($user?->can($permission)) {
-                return redirect()->route($route);
+            if (in_array($permission, $hidden, true) || ! $user?->can($permission)) {
+                continue;
             }
+
+            if ($route === 'admin.companies.index' && $user->companyAdministrationOrganizationId() === null) {
+                continue;
+            }
+
+            return redirect()->route($route);
+        }
+
+        if ($user?->isPlatformAdmin()) {
+            return redirect()->route('platform.features.index');
         }
 
         abort(403, __('Akun Anda belum memiliki akses ke modul mana pun. Hubungi administrator.'));

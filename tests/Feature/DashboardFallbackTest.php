@@ -2,9 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Company;
+use App\Models\PlatformAccessGrant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -41,6 +46,56 @@ class DashboardFallbackTest extends TestCase
         }
 
         return $user;
+    }
+
+    public static function menuPerusahaan(): iterable
+    {
+        yield 'transfer' => ['view transfer', 'cash-flow.transfers'];
+        yield 'invoice berulang' => ['view recurring-invoices', 'recurring-invoices.index'];
+        yield 'kategori' => ['view categories', 'transaction-categories.index'];
+        yield 'pertambangan' => ['view mining reports', 'reports.mining.index'];
+        yield 'pengguna' => ['manage users', 'admin.users.index'];
+        yield 'perusahaan' => ['manage companies', 'admin.companies.index'];
+        yield 'peran' => ['view permissions', 'admin.permissions.index'];
+        yield 'profil perusahaan' => ['manage company profile', 'settings.company'];
+        yield 'penomoran' => ['manage invoice settings', 'settings.invoice-numbering'];
+        yield 'template PDF' => ['manage pdf templates', 'settings.pdf-templates.index'];
+        yield 'Claude' => ['use claude', 'settings.claude'];
+    }
+
+    #[DataProvider('menuPerusahaan')]
+    public function test_peran_dengan_satu_izin_menu_diarahkan_ke_menu_itu(string $permission, string $route): void
+    {
+        $company = Company::findOrFail(self::TEST_COMPANY);
+        if ($permission === 'view mining reports') {
+            $company->setModule('mining', true);
+        }
+
+        $user = User::factory()->create(['organization_id' => $company->organization_id]);
+        $role = Role::findOrCreate('operator', 'web');
+        $role->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+        $user->assignRole($role);
+
+        $this->actingAs($user)->get('/dashboard')->assertRedirectToRoute($route, ['company' => self::TEST_COMPANY]);
+    }
+
+    public function test_melewati_fitur_nonaktif_dan_administrasi_tanpa_organisasi(): void
+    {
+        $permissions = ['view mining reports', 'manage companies', 'view permissions'];
+        foreach ($permissions as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
+
+        $this->actingAs($this->userWithPermissions($permissions))->get('/dashboard')
+            ->assertRedirectToRoute('admin.permissions.index', ['company' => self::TEST_COMPANY]);
+    }
+
+    public function test_admin_platform_tanpa_menu_perusahaan_diarahkan_ke_platform(): void
+    {
+        $user = User::factory()->create(['status' => 'active']);
+        DB::table('platform_access_grants')->insert(['user_id' => $user->id, 'role' => PlatformAccessGrant::ADMIN]);
+
+        $this->actingAs($user)->get('/dashboard')->assertRedirectToRoute('platform.features.index');
     }
 
     public function test_tanpa_view_dashboard_tapi_punya_view_expense_mendarat_di_pengeluaran(): void

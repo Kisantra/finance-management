@@ -96,7 +96,7 @@ export const guide: ModuleGuide = {
             role: ROLES.admin,
             steps: [
                 'Buka **Administrasi › Izin & Peran**, pilih peran, lalu cari **view dashboard**.',
-                'Centang untuk mengizinkan. Pengguna tanpa izin ini dialihkan ke **Arus Kas › Pengeluaran** setiap kali membuka Ringkasan, jadi pastikan peran itu punya izin **view expense**.',
+                'Centang untuk mengizinkan. Jika izin Ringkasan dicabut, berikan akses ke setidaknya satu menu aktif. Sistem membuka menu pertama yang diizinkan sesuai urutan prioritas, dimulai dari **Pengeluaran**, **Pemasukan**, lalu **Invoice**.',
             ],
         },
     ],
@@ -153,8 +153,8 @@ export const guide: ModuleGuide = {
             body: 'Bawaannya peran Staff punya izin **view dashboard**: total saldo, saldo tiap rekening, pendapatan, dan laba kotor. Cabut izin itu bila tidak diinginkan.',
         },
         {
-            title: 'Mencabut Ringkasan tanpa memberi Pengeluaran',
-            body: 'Pengguna tanpa **view dashboard** dialihkan ke Arus Kas › Pengeluaran. Staff bawaan tidak punya izin itu, sehingga setelah masuk ia langsung melihat halaman **Akses ditolak**, dan tombol **Ke Ringkasan** di sana membawanya kembali ke halaman yang sama.',
+            title: 'Mencabut Ringkasan tanpa memberi akses ke menu lain',
+            body: 'Peran yang hanya punya izin **view transfer** langsung membuka **Transfer & Penyesuaian**. Jika pengguna biasa tidak memiliki akses ke menu aktif mana pun, ia melihat **Akses ditolak**. Periksa izin peran dan fitur yang aktif di perusahaan.',
         },
         {
             title: 'Transfer antar rekening bukan pemasukan',
