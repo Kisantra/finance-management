@@ -1,6 +1,6 @@
 # Modul: Dashboard
 
-> Halaman "Ringkasan" (redesign Obsidian, 25 Sep 2026): grid 12 kolom tiga baris tinggi tetap — Arus Kas (saldo, angka bulan ini, grafik periode/rekening) + Periode Arus Kas (kalender rentang tanggal untuk grafik); rincian per kategori bertab Pengeluaran | Pemasukan + Invoice Belum Dibayar; Rekening + Transaksi Terbaru; ditutup strip "Sepanjang waktu" (pendapatan, HPP, laba kotor, estimasi PPh). Route `GET /dashboard` (name `dashboard`), controller **invokable** `DashboardController`, digate permission togglable `view dashboard` — user tanpa permission di-redirect ke halaman Pengeluaran Cash Flow.
+> Halaman "Ringkasan" (redesign Obsidian, 25 Sep 2026): grid 12 kolom tiga baris tinggi tetap — Arus Kas (saldo, angka bulan ini, grafik periode/rekening) + Periode Arus Kas (kalender rentang tanggal untuk grafik); rincian per kategori bertab Pengeluaran | Pemasukan + Invoice Belum Dibayar; Rekening + Transaksi Terbaru; ditutup strip "Sepanjang waktu" (pendapatan, HPP, laba kotor, estimasi PPh). Route `GET /dashboard` (name `dashboard`), controller **invokable** `DashboardController`, digate permission togglable `view dashboard` — pengguna tanpa izin ini diarahkan ke menu pertama yang dapat dibuka.
 
 ## Tabel Database
 
@@ -20,26 +20,12 @@ Dashboard **tidak punya tabel sendiri** — seluruhnya agregasi read-only dari t
 **Alur step-by-step:**
 1. User terautentikasi (grup middleware `auth`, `verified`) membuka `/dashboard` → `DashboardController::__invoke()`.
 2. Route **tidak** memakai middleware `can:` — cek permission dilakukan di dalam controller karena butuh fallback redirect, bukan 403.
-3. Bila user **tidak** punya permission `view dashboard`, controller me-redirect ke route `cash-flow.expenses` (halaman Pengeluaran) — fallback tetap (hardcoded), bukan pencarian dinamis "modul pertama yang boleh diakses".
-4. Bila punya permission, controller merender `Inertia::render('dashboard', [...])` dengan props `generatedAt`, `period`, `financialOverview`, `stats`, `cashFlowChart` (lazy), `accountOptions`, `expensesByCategory`, `incomeByCategory`, `bankAccounts`, `pendingInvoices`, `recentTransactions`.
+3. Pengguna dengan izin `view dashboard` membuka Ringkasan. Tanpa izin itu, `DashboardController::redirectToFirstAllowedModule()` memilih tujuan pertama yang diizinkan dalam `MODUL_PENDARATAN`. Pengguna dengan satu perusahaan mengikuti alur ini setelah login biasa. Pengguna dengan beberapa perusahaan tetap masuk ke **Semua perusahaan** terlebih dahulu.
+4. Urutan prioritas dari awal hingga akhir adalah Pengeluaran, Pemasukan, Invoice, Klien, Layanan, Kas & Bank, Reimbursement, Pengajuan Dana, Piutang, Utang, Laba Rugi, Masukan, Invoice Berulang, Transfer & Penyesuaian, Kategori Transaksi, Laporan Pertambangan, Pengguna, Perusahaan, Izin & Peran, Profil perusahaan, Penomoran invoice, Template PDF, dan Koneksi Claude.
+5. Sistem melewati fitur yang dinonaktifkan perusahaan dan menu Perusahaan jika pengguna tidak memiliki organisasi untuk dikelola. Jika tidak ada tujuan perusahaan, admin platform masuk ke pengelolaan fitur pusat. Pengguna lain mendapat 403. Izin tindakan seperti membuat atau menghapus data tidak memberikan izin membuka menu.
+6. Saat menambah menu berbasis izin di sidebar atau pengaturan, tambahkan pasangan izin dan nama rute di akhir daftar serta kasus uji untuk peran yang hanya punya izin tersebut.
 
-**Penjelasan kode:**
-
-```php
-// app/Http/Controllers/DashboardController.php
-public function __invoke(): Response|RedirectResponse
-{
-    // Dashboard is a togglable permission; roles without it land on Pengeluaran.
-    if (! auth()->user()?->can('view dashboard')) {
-        return redirect()->route('cash-flow.expenses');
-    }
-    ...
-}
-```
-
-Perilaku ini dites di `tests/Feature/DashboardAccessTest.php`:
-- `test_user_with_permission_sees_dashboard`
-- `test_user_without_dashboard_is_redirected_to_expenses`
+Pengujian ada di `tests/Feature/DashboardAccessTest.php` dan `tests/Feature/DashboardFallbackTest.php`.
 
 ### Financial Overview → strip "Sepanjang waktu"
 
@@ -183,7 +169,7 @@ Halaman central (di luar `/c/{company}`) berisi ringkasan singkat setiap perusah
 ### Panduan & video tutorial
 
 - Tombol **Tutorial** di header Ringkasan (`<TutorialButton slug="dashboard" />`, di samping **Buat Invoice**) dan halaman `/panduan/dashboard` membaca `resources/video/dashboard/guide.ts` (peran, cara membaca tiap kartu, asal setiap angka, dampak, peringatan, matriks hak akses) dan `resources/video/dashboard/tutorial.tsx` (komposisi Remotion `DashboardStaff`, `DashboardFinanceManager`, `DashboardAdmin`).
-- Isi video: Staff membaca saldo/arus bulan ini, mengatur grafik (periode, rekening, kalender rentang), donat kategori, invoice belum dibayar, rekening, transaksi terbaru, strip Sepanjang waktu; Finance manager memakai tautan lanjut (Lihat pengeluaran, Lihat semua, Semua rekening, Lihat arus kas → Pemasukan, Laporan Laba Rugi) + cara membaca transfer antar rekening (bukan pemasukan/pengeluaran; biaya admin tetap pengeluaran); Admin melihat asal angka (saldo computed = Ringkasan Total di Kas & Bank, transfer antar akun dinetralkan, Sepanjang waktu) dan mengatur izin `view dashboard` (tanpa `view expense` → halaman **Akses ditolak**).
+- Isi video: Staff membaca saldo/arus bulan ini, mengatur grafik (periode, rekening, kalender rentang), donat kategori, invoice belum dibayar, rekening, transaksi terbaru, strip Sepanjang waktu; Finance manager memakai tautan lanjut (Lihat pengeluaran, Lihat semua, Semua rekening, Lihat arus kas → Pemasukan, Laporan Laba Rugi) + cara membaca transfer antar rekening (bukan pemasukan/pengeluaran; biaya admin tetap pengeluaran); Admin melihat asal angka (saldo computed = Ringkasan Total di Kas & Bank, transfer antar akun dinetralkan, Sepanjang waktu) dan mengatur izin `view dashboard` (tanpa Ringkasan → menu pertama yang diizinkan).
 - File: `resources/video/dashboard/{guide.ts, shots.ts, steps.ts, tutorial.tsx, screens/*.webp}`; capture `resources/video/capture/dashboard.js` (hanya membaca, tidak menulis data).
 - Screenshot saat ini diambil ulang 9 Nov 2026 (temuan K-02: screenshot lama menampilkan "pindah dana antar rekening" sebagai kategori pemasukan & pengeluaran terbesar) dari data contoh di lingkungan QA terisolasi, lewat Chrome DevTools MCP dengan lokator yang sama dengan `resources/video/capture/dashboard.js`, 1280×720 DPR 1,5.
 - Ambil ulang screenshot bila UI/alur berubah: jalankan server QC (`DB_DATABASE=finance_management_qc php artisan serve --port=8017`), `resources/video/capture/dashboard.js` lewat Playwright MCP (`browser_run_code_unsafe`), lalu `python resources/video/capture/to-webp.py dashboard` dan salin koordinat ke `shots.ts`. Catatan: skrip itu masih memakai URL sebelum multi-tenancy (`BASE + '/dashboard'`) dan tanggal kalender Oktober 2026 — sesuaikan ke `/c/{slug}/...` dan tanggal bulan berjalan sebelum menjalankannya. `staff-forbidden` harus diambil dengan `APP_DEBUG=false` (mis. `APP_DEBUG=false DB_DATABASE=finance_management_qc php artisan serve ...`) — dengan debug aktif Laravel menampilkan halaman 403 bawaan berbahasa Inggris, bukan halaman `error` **Akses ditolak** yang dilihat pengguna. Pratinjau: `npm run video`.
@@ -191,7 +177,7 @@ Halaman central (di luar `/c/{company}`) berisi ringkasan singkat setiap perusah
 
 ## Keterkaitan Antar Modul
 
-- **Cash Flow** — fallback redirect menuju `cash-flow.expenses`; grafik & stats bulanan bersumber dari `bank_transactions` yang dikelola modul Cash Flow / Bank Accounts.
+- **Cash Flow** — Pengeluaran dan Pemasukan mendapat prioritas pertama setelah Ringkasan; grafik & stats bulanan bersumber dari `bank_transactions` yang dikelola modul Cash Flow / Bank Accounts.
 - **Kas & Bank (Bank Accounts)** — semua angka saldo memakai accessor `balance` computed (`initial_balance + payments credit + tx credit - tx debit`); dashboard tidak pernah membaca saldo tersimpan. Rincian Bank / Kas mengikuti kolom `bank_accounts.type` (lihat `docs/module/bank-accounts.md` › Jenis akun Kas & Bank). Pemasukan/Pengeluaran di Ringkasan Total halaman Kas & Bank memakai aturan transfer yang sama (semua waktu); statistik per akun tidak.
 - **Koneksi Claude (MCP)** — `ringkasan-keuangan` bagian `kas` (`uang_masuk`, `uang_keluar`, `arus_bersih`) = kartu Arus Kas, termasuk aturan transfer antar akun sendiri.
 - **Invoices & Payments** — overview pendapatan, laba, outstanding, HPP, PP, invoice tertunda.
@@ -201,7 +187,7 @@ Halaman central (di luar `/c/{company}`) berisi ringkasan singkat setiap perusah
 
 ## Invarian & Jebakan
 
-- **Fallback bukan dinamis** — implementasi nyata me-redirect tetap ke `cash-flow.expenses`, bukan mencari "modul pertama yang boleh diakses user". Jika role juga tidak punya `view expense`, user menabrak 403 di sana (halaman `error` **Akses ditolak**) tepat setelah login, dan tombol **Ke Ringkasan** di halaman itu (`home_url` = `route('dashboard')`) membawanya kembali ke 403 yang sama — pastikan role tanpa dashboard minimal punya `view expense`. Staff bawaan tidak punya `view expense`.
+- **Prioritas halaman awal** mengikuti daftar di atas. Contohnya, peran dengan hanya izin `view transfer` langsung membuka Transfer & Penyesuaian.
 - **Berat secara query** — `getBankAccounts()`/`total_balance` memuat relasi payments+transactions per akun untuk saldo computed, `getByCategory()` dan `getCashFlowChart()` memuat koleksi lalu menjumlahkan di PHP. Tidak ada caching; hati-hati menambah blok baru.
 - **Definisi pemasukan harus sama di semua blok** — stats bulan ini, seri grafik semua rekening, dan donat = kredit bank + Payment − transfer antar akun sendiri; `financialOverview.total_income` (sepanjang waktu) hanya Payment. Jangan menambah pemasukan Payment ke `bank_transactions` juga, karena saldo akan dihitung dua kali.
 - **Transfer dinetralkan lewat SATU definisi** — `BankTransaction::internalTransferGroups()` / `internalTransferTotal()`; jangan menulis ulang `SUM(CASE …)` sendiri di controller lain. Jebakannya: cukup membuang baris berkategori `transfer` dari kedua sisi ikut membuang **biaya admin** (melekat di kaki debit, `jumlah + biaya admin`), padahal itu beban nyata. Dan menjumlah `Σ debit transfer − Σ kredit transfer` sebagai pengeluaran membuat kaki masuk tanpa lawan menjadi pengeluaran negatif — karena itu kelompoknya per tanggal + tautan, `min(kredit, debit)` per kelompok.
