@@ -27,12 +27,18 @@
 
 ## Fitur
 
-### Halaman Utama (Index: tab Template / Bulanan / Analitik)
+### Halaman Utama (Index: tab Penagihan / Template / Analitik)
 **Alur:** GET `/recurring-invoices` (`can:view recurring-invoices`) dengan query `tab`, `month`/`year`, `template_id`, `status`, `analytics_year`, `analytics_period` (`monthly`|`quarterly`). `RecurringInvoiceController::index()` mengirim satu payload Inertia (`recurring-invoices/index`) berisi: semua template (dengan progress `generated/published/remaining` dihitung dari `getValidMonths()`), daftar recurring invoice bulan terpilih + statistik bulanan (revenue/HPP/profit dari `invoice_data`), data analytics tahunan, serta opsi form (klien aktif, services, template aktif).
+
+**Penagihan** dibuka pertama kali. Pilih bulan lewat panah atau grafik. Urutan tahapnya **Perlu dibuat**, **Draft**, **Invoice**. Secara default halaman memilih tahap pertama yang berisi data. Parameter `status` memilih tahap tampilan. Daftar yang dikirim tetap mencakup semua tahap untuk menghitung jumlah dan nilai. Tahap Invoice mencakup dokumen yang belum bernomor. Terbitkan melalui menu Invoice.
+
+- Satu template menyumbang nilai dari snapshot draft atau invoice berulang yang sudah ada pada bulan itu. Jika belum ada, hanya siklus valid template aktif yang menambah estimasi. `months` memuat siklus valid, `pending` memuat siklus yang belum dibuat, dan `amounts` memuat nilai per bulan. Indeks 1–12 mengikuti kalender, indeks 0 adalah Desember tahun sebelumnya.
+- Nilai penagihan termasuk titipan pajak setelah diskon dan sebelum PPN. Ringkasan laba dan analitik lanjutan memakai pendapatan tersimpan tanpa titipan pajak, tanpa estimasi jadwal. Persentase cincin Analitik dihitung dari nominal, bukan jumlah baris.
+- Buka baris **Template** untuk melihat periode, progres dan aksi sesuai izin. Filter template di Penagihan juga membatasi pembuatan draft. Tanpa filter, semua jadwal yang memenuhi syarat diproses.
 
 **Penjelasan kode** (`app/Http/Controllers/RecurringInvoiceController.php::formatTemplate`):
 ```php
-$totalCount = $template->getTotalInvoicesCount();     // total siklus seumur hidup
+$totalCount = count($template->getValidMonths());     // total siklus seumur hidup
 $generatedCount = $invoices->count();
 'progress_pct' => $totalCount > 0 ? round(($generatedCount / $totalCount) * 100) : 0,
 ```
@@ -82,8 +88,8 @@ Siklus maju dari `start_date` per interval; bulan penagihan pertama adalah **sat
 
 ### Buat Draft Bulanan (`generateMonthly`, batch dari template aktif)
 **Alur step-by-step:**
-1. Di tab Monthly, user memilih bulan/tahun target + `issue_date` & `due_date` lalu klik **Buat Draft Otomatis** → **Buat Sekarang** → POST `/recurring-invoices/monthly/generate` (`can:create recurring-invoices`), validasi inline: `month` 1–12, `year`, `due_date after_or_equal:issue_date`.
-2. `generateMonthly()` mengambil template `active` dengan `start_date < tanggal-1-bulan-target <= end_date`.
+1. Di Penagihan, pilih bulan lalu **Buat N draft**, periksa daftar dan isi `issue_date` serta `due_date`, lalu **Buat draft** → POST `/recurring-invoices/monthly/generate` (`can:create recurring-invoices`), validasi inline: `month` 1–12, `year`, `due_date after_or_equal:issue_date`.
+2. `generateMonthly()` mengambil template `active` (dibatasi oleh `template_id` jika dipilih) dengan `start_date < tanggal-1-bulan-target <= end_date`.
 3. Per template dilewati jika: sudah ada `recurring_invoices` untuk template+bulan itu (idempoten, aman diklik ulang), atau bulan target bukan siklus valid (`isValidPeriodForGeneration` — inilah yang membuat template quarterly hanya tergenerate tiap 3 bulan).
 4. Insert `recurring_invoices` status `draft` dengan `invoice_data` = **salinan** `invoice_template` dan `scheduled_date` = tanggal 1 bulan target.
 5. Respons JSON `{generated, message}`.
@@ -108,7 +114,7 @@ $invoice = Invoice::create([
 foreach ($this->items as $itemData) { $invoice->items()->create([...]); }
 $this->update(['status' => 'published', 'published_invoice_id' => $invoice->id]);
 ```
-Publish membuat baris `invoices` + `invoice_items` nyata (idempoten: bila sudah published, mengembalikan `publishedInvoice` yang ada). Perhatikan dua hal: (1) sejak 2026-10-08 invoice hasil publish **tidak diberi nomor** — sama dengan invoice manual, nomor resmi diberikan saat "Kirim" lewat `InvoiceNumberService` (sebelumnya publish memberi nomor lewat generator salinan sendiri padahal statusnya `draft`, dan tidak ikut format yang diatur); (2) `is_tax_deposit` dan `unit` **tidak disalin** ke `invoice_items` (hanya service_name, quantity, unit_price, amount, cogs_amount) — item titipan pajak menjadi item biasa padahal `subtotal`/`total_amount` yang disalin tidak memuat nilainya, dan satuan jatuh ke default `pcs`; (3) `client_id` tiap item diisi klien template, bukan klien per baris di `invoice_data`. `publish()` tidak dibungkus transaksi DB. `due_date` fallback = issue/scheduled + 30 hari. (4) Sejak 2026-10-13, bila perusahaan PKP saat publish, invoice diberi **PPN** dari tarif Pengaturan: `ppn_amount = Invoice::ppnFor(subtotal − discount_amount, rate)` (subtotal template sudah tanpa titipan pajak), `total_amount` = total template + PPN, `ppn_rate` dibekukan; bila tidak PKP, `ppn_rate = 0`. Angka di kartu/tab Bulanan (`invoice_data.total_amount`) **tidak** memuat PPN — PPN baru muncul di invoice hasil publish.
+Publish membuat baris `invoices` + `invoice_items` nyata (idempoten: bila sudah published, mengembalikan `publishedInvoice` yang ada). Invoice dibuat berstatus draft tanpa nomor resmi. Nomor diberikan ketika diterbitkan melalui menu Invoice. `publish()` menghitung ulang subtotal dari semua baris, mempertahankan satuan dan penanda titipan pajak, lalu mengecualikan titipan dari dasar PPN. Sejak 2026-10-13, bila perusahaan PKP saat publish, invoice diberi **PPN** dari tarif Pengaturan: `ppn_amount = Invoice::ppnFor(subtotal − discount_amount, rate)` (subtotal template sudah tanpa titipan pajak), `total_amount` = subtotal seluruh baris dikurangi diskon ditambah PPN, `ppn_rate` dibekukan; bila tidak PKP, `ppn_rate = 0`. Angka di tab Penagihan **tidak** memuat PPN — PPN baru muncul di invoice hasil publish.
 
 ### Bulk Publish & Bulk Destroy
 **Alur:** POST `/monthly/bulk-publish` (payload `ids[]`, `issue_date`, `due_date`) — loop publish semua draft terpilih; kegagalan per-item dicatat ke log tanpa menghentikan sisanya; respons `{published}`. POST `/monthly/bulk-destroy` (payload `ids[]`) — `whereIn(id)->where('status','draft')->delete()`; yang published otomatis kebal terhapus. Di UI, tombol **Hapus** pada bilah aksi massal langsung memanggil endpoint ini **tanpa dialog konfirmasi** (hapus satuan memakai `ConfirmDialog`).
@@ -118,7 +124,7 @@ Publish membuat baris `invoices` + `invoice_items` nyata (idempoten: bila sudah 
 
 ### Panduan & video tutorial
 
-- Tombol **Tutorial** di header halaman (`<TutorialButton slug="recurring-invoices" />` di `resources/js/pages/recurring-invoices/index.tsx`, di samping **Buat Template** / **Buat Draft Otomatis**) dan halaman `/panduan` membaca `resources/video/recurring-invoices/guide.ts` (peran, alur, tugas, dampak, contoh invoice hasil draft yang dijadikan invoice, peringatan, matriks hak akses) dan `resources/video/recurring-invoices/tutorial.tsx` (komposisi Remotion `RecurringInvoicesFinanceManager`, `RecurringInvoicesAdmin`; Staff tidak punya akses ke modul ini sehingga tidak punya video).
+- Tombol **Tutorial** di header halaman (`<TutorialButton slug="recurring-invoices" />` di `resources/js/pages/recurring-invoices/index.tsx`, di samping **Buat manual** pada desktop) dan halaman `/panduan` membaca `resources/video/recurring-invoices/guide.ts` (peran, alur, tugas, dampak, contoh invoice hasil draft yang dijadikan invoice, peringatan, matriks hak akses) dan `resources/video/recurring-invoices/tutorial.tsx` (komposisi Remotion `RecurringInvoicesFinanceManager`, `RecurringInvoicesAdmin`; Staff tidak punya akses ke modul ini sehingga tidak punya video).
 - Isi video: Finance manager membuat template, membuat draft Oktober 2026, menyesuaikan draft, menjadikan invoice satuan/massal, analitik; Admin melihat dampak "Jadikan Invoice" di menu Invoice (invoice Draft tanpa nomor, satuan menjadi pcs, belum masuk **Total ditagih**), peringatan, lalu arsip vs hapus template.
 - File: `resources/video/recurring-invoices/{guide.ts, shots.ts, steps.ts, tutorial.tsx, screens/*.webp}`; capture `resources/video/capture/recurring-invoices.js` (login sebagai `fm@qc.test` lalu `admin@gmail.com`).
 - Ambil ulang screenshot bila UI/alur berubah: jalankan server QC (`DB_DATABASE=finance_management_qc php artisan serve --host=127.0.0.1 --port=8012`), jalankan `resources/video/capture/services.js` dulu (butuh layanan contoh), lalu `resources/video/capture/recurring-invoices.js` lewat Playwright MCP (`browser_run_code_unsafe`). Skrip ini **menulis** ke DB QC (2 template, draft Oktober 2026, 1 publish = 1 invoice draft), jadi hapus data itu dulu sebelum mengulang. Lalu `python resources/video/capture/to-webp.py recurring-invoices` dan salin koordinat ke `shots.ts`. Pratinjau: `npm run video`.

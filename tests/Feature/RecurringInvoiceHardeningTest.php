@@ -56,6 +56,35 @@ class RecurringInvoiceHardeningTest extends TestCase
     }
 
     /** BUG-RI-01 — publish harus menyalin unit dan penanda titipan pajak. */
+    public function test_jadwal_mengikuti_siklus_dan_draft_menggantikan_estimasi(): void
+    {
+        $quarter = $this->template('quarterly');
+        $quarter->update(['invoice_template' => [
+            'items' => [['amount' => 110000], ['amount' => 25000, 'is_tax_deposit' => true]],
+            'discount_amount' => 10000, 'total_amount' => 100000,
+        ]]);
+        $other = $this->template();
+        $year = now()->year;
+        $url = "/recurring-invoices?month=4&year=$year&template_id={$quarter->id}";
+        $data = [
+            'year' => $year, 'month' => 4, 'template_id' => $quarter->id,
+            'issue_date' => "$year-04-01", 'due_date' => "$year-04-15",
+        ];
+
+        $this->actingAs($this->admin);
+        $before = collect($this->get($url)->assertOk()->viewData('page')['props']['templates'])->firstWhere('id', $quarter->id);
+        $this->assertSame([4, 7, 10], $before['pending']);
+        $this->assertSame(125000, $before['amounts'][4]);
+
+        $this->postJson('/recurring-invoices/monthly/generate', $data)->assertOk()->assertJsonPath('generated', 1);
+        $this->postJson('/recurring-invoices/monthly/generate', $data)->assertOk()->assertJsonPath('generated', 0);
+        $this->assertSame(0, $other->recurringInvoices()->count());
+        $quarter->recurringInvoices()->sole()->update(['invoice_data' => ['total_amount' => 100000]]);
+        $after = collect($this->get($url)->assertOk()->viewData('page')['props']['templates'])->firstWhere('id', $quarter->id);
+        $this->assertSame([7, 10], $after['pending']);
+        $this->assertSame(100000, $after['amounts'][4]);
+    }
+
     public function test_publish_menyalin_unit_dan_penanda_titipan_pajak(): void
     {
         $template = $this->template();

@@ -527,3 +527,33 @@ h1, h2, h3, h4, h5, h6,
     margin-bottom: 0.125rem;
 }
 
+
+/* Ticket edges inherit the page surface outside the dark chart. */
+.billing-cycle {
+    --ticket-paper: var(--ob-page);
+    --ticket-fill: var(--ob-ink);
+}
+.dark .billing-cycle {
+    --ticket-fill: var(--ob-inner);
+}
+.billing-ticket {
+    --sky: var(--ob-act);
+    background: var(--ticket-fill);
+    color: var(--ob-ink);
+}
+@container (min-width: 48rem) {
+    .billing-plot {
+        border-inline-start: 1px dashed var(--ob-line-strong);
+    }
+    .billing-plot::before, .billing-plot::after {
+        content: '';
+        position: absolute;
+        left: -.5rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: var(--ticket-paper);
+    }
+    .billing-plot::before { top: -.5rem; }
+    .billing-plot::after { bottom: -.5rem; }
+}
