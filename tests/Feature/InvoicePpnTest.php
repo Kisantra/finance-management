@@ -143,6 +143,7 @@ class InvoicePpnTest extends TestCase
             ->where('stats.ppn_invoice_count', 1)
             // PPN dan titipan pajak ikut ditagih tetapi bukan laba: 1.160.000 − 110.000 − 50.000 − 400.000.
             ->where('stats.total_tax_deposit', 50_000)
+            ->where('stats.client_tax_deposit', 50_000)
             ->where('stats.gross_profit', 600_000)
             ->where('ppnEnabled', true));
     }
