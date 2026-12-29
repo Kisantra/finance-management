@@ -76,7 +76,7 @@ $this->notifyAdmins($feedback);
 
 ### Penerusan ke Watchpost (laporan Bug)
 
-Watchpost adalah panel pemantau error tim IT (`kisantra/watchpost-laravel` ≥ 1.2, `WATCHPOST_URL`/`WATCHPOST_TOKEN` di `.env`, lihat `docs/guides/DEPLOY.md`). Laporan **Bug** dikirim ke `POST {WATCHPOST_URL}/api/ingest/tickets` agar tim bekerja di satu tempat; Fitur dan Saran tetap hanya di aplikasi.
+Watchpost adalah panel pemantau error tim IT (`kisantra/watchpost-laravel` ≥ 1.2, `WATCHPOST_URL`/`WATCHPOST_TOKEN` di `.env`, lihat `deploy/README.md`). Laporan **Bug** dikirim ke `POST {WATCHPOST_URL}/api/ingest/tickets` agar tim bekerja di satu tempat; Fitur dan Saran tetap hanya di aplikasi.
 
 **Alur step-by-step** (`app/Jobs/KirimLaporanBugKeWatchpost.php`):
 1. `store()` men-dispatch job berisi **ID** feedback (bukan model) setelah feedback tersimpan. Di produksi job masuk antrean `database`; `QueueTenancyBootstrapper` memulihkan konteks perusahaan di worker, sehingga disk `public` menunjuk storage perusahaan pemilik lampiran.

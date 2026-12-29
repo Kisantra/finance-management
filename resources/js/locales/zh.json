@@ -583,7 +583,7 @@
     "Gunakan titik atau koma sebagai pemisah desimal.": "小数点可用句点或逗号。",
     "Hal. pertama saja": "仅首页",
     "Halaman berikutnya": "下一页",
-    "Halaman ini hanya bisa dibuka lewat tautan sekali pakai yang dicetak <kode>deploy.sh</kode> di akhir instalasi (bentuknya <kode>{{url}}/setup#…</kode>).": "此页面只能通过 <kode>deploy.sh</kode> 在安装结束时输出的一次性链接打开（格式为 <kode>{{url}}/setup#…</kode>）。",
+    "Halaman ini hanya bisa dibuka lewat tautan sekali pakai yang dicetak <kode>composer run deploy</kode> di akhir instalasi (bentuknya <kode>{{url}}/setup#…</kode>).": "此页面只能通过 <kode>composer run deploy</kode> 在安装结束时输出的一次性链接打开（格式为 <kode>{{url}}/setup#…</kode>）。",
     "Halaman pertama": "第一页",
     "Halaman sebelumnya": "上一页",
     "Halaman terakhir": "最后一页",

@@ -31,7 +31,7 @@ data yang sama terbatasnya dengan yang terlihat di aplikasi.
 3. **Server sudah disiapkan** (sekali saja, oleh admin server): blok `/.well-known` di vhost
    CloudPanel harus meneruskan permintaan ke aplikasi. Lihat [Mengatasi masalah](#mengatasi-masalah).
    Kunci keamanan OAuth **tidak perlu dibuat manual**: kunci dibuat otomatis saat pemegang izin
-   `use claude` pertama kali membuka **Pengaturan › Koneksi Claude** (atau saat `./deploy.sh`).
+   `use claude` pertama kali membuka **Pengaturan › Koneksi Claude** (atau saat `composer run deploy`).
 
 ## Menghubungkan (sekali saja)
 

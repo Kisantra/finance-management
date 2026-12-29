@@ -67,7 +67,7 @@ Untuk setiap fitur atau perbaikan, gunakan [qa-evidence](skills/qa-evidence/SKIL
 
 ```bash
 composer dev                           # Start all servers (artisan + queue + vite)
-./deploy.sh                            # Deploy di server (VPS) — lihat docs/guides/DEPLOY.md
+composer run deploy                    # Deploy di server (VPS) — lihat deploy/README.md
 php artisan migrate:fresh --seed       # Fresh migration + seeders
 php artisan test                       # Run tests
 ./vendor/bin/pint                      # Format code
@@ -110,7 +110,7 @@ Di React, gunakan komponen `CurrencyInput` (lihat React Component Catalog) yang 
 
 **CRITICAL: Semua page baru atau redesign HARUS mengikuti design system ini untuk konsistensi.**
 
-**Satu-satunya sumber kebenaran visual:** [`DESIGN.md`](../DESIGN.md) (root repo, format Google DESIGN.md) — **baca file ini terlebih dahulu** sebelum membuat atau memodifikasi UI apa pun: token `ob-*` (sinkron dengan `resources/css/app.css`; bila beda, `app.css` yang benar), aturan bentuk, **pola halaman** (daftar, rincian, formulir dialog, pengaturan, laporan, widget) dengan berkas rujukan, Do's and Don'ts, dan Iteration Guide. Design system yang aktif adalah **Obsidian**; dokumen warisan Archipelago diarsipkan di `docs/archive/design-system-archipelago.md` — jangan dipakai di kode baru. Jangan menyalin nilai token ke dokumen lain; rujuk `DESIGN.md`.
+**Satu-satunya sumber kebenaran visual:** [`docs/DESIGN.md`](../docs/DESIGN.md) (format Google DESIGN.md) — **baca file ini terlebih dahulu** sebelum membuat atau memodifikasi UI apa pun: token `ob-*` (nilai dari `resources/design-system/tokens.css`), aturan bentuk, **pola halaman** (daftar, rincian, formulir dialog, pengaturan, laporan, widget) dengan berkas rujukan, Do's and Don'ts, dan Iteration Guide. Design system yang aktif adalah **Obsidian**; dokumen warisan Archipelago diarsipkan di `docs/archive/design-system-archipelago.md` — jangan dipakai di kode baru. Jangan menyalin nilai token ke dokumen lain; rujuk `docs/DESIGN.md`.
 
 ---
 
@@ -118,7 +118,7 @@ Di React, gunakan komponen `CurrencyInput` (lihat React Component Catalog) yang 
 
 **CRITICAL: Semua halaman React WAJIB menggunakan komponen yang ada sebelum menulis raw HTML/JSX. Jangan pernah menulis `<select>`, `<input type="date">`, `<input>` biasa, atau pola UI lainnya secara manual jika sudah ada komponen yang tersedia.**
 
-Semua komponen sudah bergaya **Obsidian** sebagai bawaan (gaya bawaan: `DESIGN.md` › Components); halaman cukup memakainya apa adanya. Token yang berlaku:
+Semua komponen sudah bergaya **Obsidian** sebagai bawaan (gaya bawaan: `docs/DESIGN.md` › Components); halaman cukup memakainya apa adanya. Token yang berlaku:
 - `ob-page` / `ob-card` / `ob-inner` / `ob-chip` / `ob-hover` — permukaan berlapis (halaman → kartu → isi kartu → chip/tile → hover)
 - `ob-ink` / `ob-ink-2` / `ob-ink-3` — teks utama / sekunder / paling redup
 - `ob-line` / `ob-line-soft` / `ob-line-strong` — tepi 1 px
@@ -246,9 +246,9 @@ Loading skeleton                  → Skeleton
 > pencocokan URL aktif pakai `appPath()`.
 > Cara migrasi + latihannya: `docs/panduan-migrasi.md` (untuk dipelajari);
 > daftar periksa hari-H: `docs/multi-tenancy-runbook-eksekusi.md`.
-> Deploy: satu perintah `./deploy.sh` memilih mode dari bentuk database (instalasi baru →
+> Deploy: satu perintah `composer run deploy` memilih mode dari bentuk database (instalasi baru →
 > walkthrough `/setup`; server lama → konversi otomatis ke perusahaan utama `/c/utama`;
-> multi-perusahaan → pembaruan rutin), lihat `docs/guides/DEPLOY.md`. Nama database
+> multi-perusahaan → pembaruan rutin), lihat `deploy/README.md`. Nama database
 > perusahaan = `TENANCY_DB_PREFIX` + slug (unik per instalasi); JANGAN mematok `tenant_`,
 > pakai `$company->database()->getName()`. Gerbang `EnsureCompanyProfileComplete` mewajibkan
 > profil lengkap + peninjauan nomor invoice lama sebelum perusahaan bisa dipakai.
@@ -323,7 +323,7 @@ Route::middleware('can:view invoices')->name('invoices.index')
 
 Reset cache: `php artisan permission:cache-reset`
 
-**Permission baru WAJIB lewat migrasi** (`Permission::firstOrCreate` + `givePermissionTo` ke role yang perlu) **dan** didaftarkan di `MasterPermissionSeeder` untuk instalasi baru. Jangan mengandalkan seeder saat deploy — `syncPermissions()` di seeder menyetel ulang izin role yang diatur lewat UI. Lihat `docs/guides/DEPLOY.md`.
+**Permission baru WAJIB lewat migrasi** (`Permission::firstOrCreate` + `givePermissionTo` ke role yang perlu) **dan** didaftarkan di `MasterPermissionSeeder` untuk instalasi baru. Jangan mengandalkan seeder saat deploy — `syncPermissions()` di seeder menyetel ulang izin role yang diatur lewat UI. Lihat `deploy/README.md`.
 
 **Role `admin` selalu memegang SEMUA permission**: `deploy.sh` menjalankan `php artisan central:sync-admin-permissions` tiap rilis, dan halaman Izin & Peran menolak mengubah izin atau nama role admin. Migrasi permission baru cukup memberi role lain yang perlu.
 
@@ -434,7 +434,7 @@ return back()->with('success', 'Layanan berhasil ditambahkan.');
 
 ### Penjaga design system (`npm run design:check`)
 
-`tests/design-check.mjs` (CI `tests.yml`) menolak kode **baru** di `resources/js/**` yang melanggar `DESIGN.md`: `D1-dark` (`dark:`), `D2-palet` (warna palet mentah; `white`/`black` hanya `text-white`, `bg-black/N`, `shadow-black/N`), `D3-hex` (hex/rgb di kelas arbitrer & prop `style`), `D4-radius` (di luar skala `rounded`/`-sm`/`-lg`/`-xl`/`-2xl`/`-3xl`/`-full`), `D5-<elemen>` (`<select>`, `<input>`, `<textarea>`, `<button>`, `<label>`, `<hr>`, `<table>`, atribut `title=` — pakai komponen katalog; tidak berlaku di `components/ui/**`). Pelanggaran lama dibekukan di `tests/design-check-baseline.json` (hitungan per berkas per aturan): angka **tidak boleh naik**; bila turun, ketatkan dengan `npm run design:check -- --perbarui-baseline` (menolak menaikkan). Pengecualian sah satu baris: `// desain-abaikan: <alasan>` (JSX: `{/* desain-abaikan: <alasan> */}`), alasan wajib. Menyentuh halaman lama = sekalian bersihkan pelanggarannya lalu perbarui baseline. Uji pemindai: `tests/Unit/PemindaiDesainTest.php` + `tests/Fixtures/design-pemindai`.
+`tests/design-check.mjs` (CI `tests.yml`) menolak kode **baru** di `resources/js/**` yang melanggar `docs/DESIGN.md`: `D1-dark` (`dark:`), `D2-palet` (warna palet mentah; `white`/`black` hanya `text-white`, `bg-black/N`, `shadow-black/N`), `D3-hex` (hex/rgb di kelas arbitrer & prop `style`), `D4-radius` (di luar skala `rounded`/`-sm`/`-lg`/`-xl`/`-2xl`/`-3xl`/`-full`), `D5-<elemen>` (`<select>`, `<input>`, `<textarea>`, `<button>`, `<label>`, `<hr>`, `<table>`, atribut `title=` — pakai komponen katalog; tidak berlaku di `components/ui/**`). Pelanggaran lama dibekukan di `tests/design-check-baseline.json` (hitungan per berkas per aturan): angka **tidak boleh naik**; bila turun, ketatkan dengan `npm run design:check -- --perbarui-baseline` (menolak menaikkan). Pengecualian sah satu baris: `// desain-abaikan: <alasan>` (JSX: `{/* desain-abaikan: <alasan> */}`), alasan wajib. Menyentuh halaman lama = sekalian bersihkan pelanggarannya lalu perbarui baseline. Uji pemindai: `tests/Unit/PemindaiDesainTest.php` + `tests/Fixtures/design-pemindai`.
 
 ### Currency
 
@@ -468,7 +468,7 @@ Berlaku untuk: shadcn/ui components, library React (react-day-picker, cmdk, reac
 |------|---------|
 | **`docs/module/README.md`** | **Indeks dokumentasi per modul + peta alur data lintas modul — WAJIB dibaca sebelum menyentuh modul apa pun** |
 | `docs/archive/MIGRATION_PLAN.md` | Status migrasi, fase & progress |
-| **`DESIGN.md`** | **Design system aktif (Obsidian): token, pola halaman, Do's and Don'ts, Iteration Guide — WAJIB dibaca sebelum menyentuh UI** |
+| **`docs/DESIGN.md`** | **Design system aktif (Obsidian): token, pola halaman, Do's and Don'ts, Iteration Guide — WAJIB dibaca sebelum menyentuh UI** |
 | `docs/design-system/README.md` | Indeks katalog komponen + satu berkas per komponen (`komponen/<nama>.md`) |
 | `AGENTS.md` | Pintu masuk untuk agen/model apa pun (urutan baca) |
 | `docs/archive/design-system-archipelago.md` | Dokumen warisan Archipelago (arsip, jangan dipakai) |
@@ -488,7 +488,8 @@ Berlaku untuk: shadcn/ui components, library React (react-day-picker, cmdk, reac
 | `database/seeders/MasterPermissionSeeder.php` | Permission structure |
 | `routes/web.php` | All route definitions |
 | `resources/views/pdf/kisantra-invoice.blade.php` | Main invoice template |
-| `resources/css/app.css` | Color variables, fonts, @source tracking |
+| `resources/design-system/tokens.css` | Token Obsidian, tema terang dan gelap, font dan pemetaan Tailwind |
+| `resources/css/app.css` | Impor token, gaya aplikasi dan @source |
 | `resources/js/components/ui/` | React UI primitives (shadcn/ui + custom) |
 | `resources/js/components/shared/` | React shared components (PageHeader, DataTable, dll.) |
 | `resources/js/pages/` | Inertia React pages (per module) |

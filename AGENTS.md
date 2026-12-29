@@ -5,13 +5,13 @@ Pintu masuk untuk agen atau model apa pun (Claude Code, Codex, Gemini, Cursor). 
 ## Urutan baca
 
 1. [Panduan proyek](.agents/README.md) — aturan kerja, katalog komponen, Quick Decision, multi bahasa, izin, dan perintah umum.
-2. [`DESIGN.md`](DESIGN.md) — visual: token Obsidian, pola halaman, Do's and Don'ts, Iteration Guide.
+2. [`docs/DESIGN.md`](docs/DESIGN.md) — visual: [token Obsidian](resources/design-system/tokens.css), pola halaman, Do's and Don'ts, Iteration Guide.
 3. [`docs/design-system/README.md`](docs/design-system/README.md) — indeks komponen; detail tiap komponen di `docs/design-system/komponen/<nama>.md`.
 4. [`docs/module/README.md`](docs/module/README.md) — dokumentasi per modul bisnis (wajib dibaca sebelum menyentuh modul).
 
 ## Skill proyek
 
-Pilih skill sesuai tugas dan baca `.agents/skills/<nama>/SKILL.md` sebelum mengerjakannya. Jika alat tidak menemukan skill secara otomatis, buka tautan di bawah secara langsung. Gunakan versi di repo saat ada skill pribadi bernama sama. Aturan proyek dan `DESIGN.md` berlaku juga saat contoh dalam skill memakai teknologi atau gaya lain.
+Pilih skill sesuai tugas dan baca `.agents/skills/<nama>/SKILL.md` sebelum mengerjakannya. Jika alat tidak menemukan skill secara otomatis, buka tautan di bawah secara langsung. Gunakan versi di repo saat ada skill pribadi bernama sama. Aturan proyek dan `docs/DESIGN.md` berlaku juga saat contoh dalam skill memakai teknologi atau gaya lain.
 
 | Tugas | Skill |
 |---|---|

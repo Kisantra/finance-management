@@ -285,7 +285,7 @@ lama & baru) — deploy buruk sekarang mengenai SEMUA perusahaan.
 > database pusatnya **sudah berisi user** akan ditolak bila ID-nya bentrok; itu
 > butuh pemetaan ID di database perusahaan, yang belum tersedia. Server yang
 > deploymentnya sendiri diubah ke multi-perusahaan: pakai
-> `deploy.sh --cutover` ([DEPLOY.md](guides/DEPLOY.md)).
+> `composer run deploy` ([panduan deploy](../deploy/README.md)).
 
 Saat siap memindahkan data produksi lama ke server ini, per perusahaan:
 

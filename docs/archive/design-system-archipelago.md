@@ -1,4 +1,4 @@
-> **Dokumen warisan (arsip).** Design system yang aktif adalah Obsidian dan ditulis di [`DESIGN.md`](../../DESIGN.md) (root repo); katalog komponennya di [`docs/design-system/README.md`](../design-system/README.md). Berkas ini dipertahankan hanya sebagai riwayat Archipelago dan bagian Obsidian awal. Bila berbeda dengan `DESIGN.md` atau `resources/css/app.css`, yang benar adalah keduanya.
+> **Dokumen warisan (arsip).** Design system yang aktif adalah Obsidian dan ditulis di [`DESIGN.md`](../DESIGN.md); katalog komponennya di [`docs/design-system/README.md`](../design-system/README.md). Berkas ini dipertahankan hanya sebagai riwayat Archipelago dan bagian Obsidian awal. Bila berbeda dengan `DESIGN.md` atau `resources/design-system/tokens.css`, yang benar adalah keduanya.
 
 # Design System — Obsidian (aktif) · Archipelago (warisan)
 

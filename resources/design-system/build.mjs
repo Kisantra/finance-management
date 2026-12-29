@@ -64,10 +64,10 @@ function parseVars(block) {
     return o;
 }
 function themes() {
-    const css = rd('resources/css/app.css');
+    const css = rd('resources/design-system/tokens.css');
     const light = css.match(/:root,\s*\.ob-light\s*\{([^}]*)\}/);
     const dark = css.match(/\n\.dark\s*\{([^}]*)\}/);
-    if (!light || !dark) throw new Error('Blok token --ob-* tidak ditemukan di app.css');
+    if (!light || !dark) throw new Error('Blok token --ob-* tidak ditemukan di tokens.css');
     return { light: parseVars(light[1]), dark: parseVars(dark[1]) };
 }
 function parseColor(v) {
@@ -175,11 +175,11 @@ Aplikasi sumbernya Laravel + Inertia + React. Bundel di sini adalah **komponen R
 `;
 
 function readme() {
-    let s = rd('DESIGN.md');
+    let s = rd('docs/DESIGN.md');
     s = s.replace(/^---[\s\S]*?\n---\n/, '');
     s = s.replace(/^\s*# Kisantra Finance Management — Obsidian\s*\n/, '');
     s = pecahTautan(s);
-    s = s.replace(/^Berkas ini adalah satu-satunya sumber kebenaran visual aplikasi\.[^\n]*\n/m, 'Sumber kebenaran visual aplikasi Finance Management. Nilai token disalin dari `resources/css/app.css` (blok `.ob-light` untuk terang, `.dark` untuk gelap); bila berbeda, `app.css` yang benar.\n');
+    s = s.replace(/^Berkas ini adalah satu-satunya sumber kebenaran visual aplikasi\.[^\n]*\n/m, 'Sumber kebenaran visual aplikasi Finance Management. Nilai token disalin dari `resources/design-system/tokens.css` (blok `.ob-light` untuk terang, `.dark` untuk gelap); bila berbeda, `tokens.css` yang benar.\n');
     s = s.replace(/^## Overview\n/m, KONSUMSI + '## Prinsip (Overview)\n');
     s = s.replace(/\n- Tahap 3 akan menambahkan[^\n]*\n/, '\n');
     wr('README.md', s.trim() + '\n');
@@ -283,6 +283,7 @@ async function css() {
     const { compile } = await import(pathToFileURL(path.join(ROOT, 'node_modules/@tailwindcss/node/dist/index.mjs')).href);
     const { Scanner } = await import(pathToFileURL(path.join(ROOT, 'node_modules/@tailwindcss/oxide/index.js')).href).then((m) => m.default ?? m);
     let src = rd('resources/css/app.css');
+    src = src.replace("@import '../design-system/tokens.css';", rd('resources/design-system/tokens.css'));
     const font = fs.readFileSync(path.join(ROOT, 'resources/css/fonts/plus-jakarta-sans.woff2')).toString('base64');
     const fontCss = rd('resources/css/fonts/plus-jakarta-sans.css').replace('./plus-jakarta-sans.woff2', `data:font/woff2;base64,${font}`);
     src = src.replace("@import './fonts/plus-jakarta-sans.css';", fontCss);

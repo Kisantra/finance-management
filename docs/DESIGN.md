@@ -172,7 +172,7 @@ components:
 
 # Kisantra Finance Management — Obsidian
 
-Berkas ini adalah satu-satunya sumber kebenaran visual aplikasi. Nilai token di front matter disalin dari `resources/css/app.css` (blok `:root` untuk terang, `.dark` untuk gelap, dan `@theme inline`). Bila keduanya berbeda, `app.css` yang benar: perbarui berkas ini. Detail komponen (props, contoh, larangan) ada di [`docs/design-system/README.md`](docs/design-system/README.md); aturan proyek dan multi bahasa di [`.agents/README.md`](.agents/README.md).
+Berkas ini adalah satu-satunya sumber kebenaran visual aplikasi. Nilai token di front matter disalin dari `resources/design-system/tokens.css` (blok `:root` untuk terang, `.dark` untuk gelap, dan `@theme inline`). Bila keduanya berbeda, `tokens.css` yang benar: perbarui berkas ini. Detail komponen (props, contoh, larangan) ada di [`docs/design-system/README.md`](design-system/README.md); aturan proyek dan multi bahasa di [`.agents/README.md`](../.agents/README.md).
 
 ## Overview
 
@@ -307,7 +307,7 @@ Radius hanya dari skala berikut, tidak ada nilai lain:
 
 ## Components
 
-Katalog lengkap (50 komponen: 24 `ui`, 16 `shared`, 10 domain; props, contoh, varian, catatan) di [`docs/design-system/README.md`](docs/design-system/README.md). Ringkasan gaya bawaan Obsidian yang berlaku untuk semuanya:
+Katalog lengkap (50 komponen: 24 `ui`, 16 `shared`, 10 domain; props, contoh, varian, catatan) di [`docs/design-system/README.md`](design-system/README.md). Ringkasan gaya bawaan Obsidian yang berlaku untuk semuanya:
 
 - Hanya kelas `ob-*`; tanpa `dark:`, hex, atau gradient.
 - Fokus: `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill focus-visible:ring-offset-2 focus-visible:ring-offset-ob-page`.
@@ -381,7 +381,7 @@ Panel dan kontrol mengikuti tema aplikasi. Lembar A4 memakai `ob-light` agar pra
 - **Dua tema di spesifikasi**: spesifikasi DESIGN.md (alpha) menganjurkan sub-peta `light` dan `dark` di bawah `colors` untuk warna bergantung tema; berkas ini mengikutinya. Hanya `colors.primary` (biru aksi, sama di kedua tema) yang berada di tingkat atas.
 - **Komponen di front matter** memakai nilai terang sebagai rujukan (spesifikasi tidak memiliki varian tema untuk `components`). Nilai gelap = sub-peta `colors.dark` dengan nama token yang sama. Alat yang menghitung kontras otomatis hanya memeriksa pasangan terang.
 - **Palet warisan di `app.css`** (`--color-primary-*`, `--color-secondary-*`, `--color-dark-*`, `--color-background` dst.) masih ada untuk halaman yang belum dimigrasi; bukan bagian Obsidian dan sengaja tidak dimasukkan ke front matter. Jangan dipakai di kode baru.
-- **Perbedaan kecil token vs dokumen lama**: tepi gelap `ob-line` = 7 % putih (app.css), bukan 8 % seperti tabel arsip Archipelago.
+- **Perbedaan kecil token vs dokumen lama**: tepi gelap `ob-line` = 7 % putih (tokens.css), bukan 8 % seperti tabel arsip Archipelago.
 - **Laporan**: belum ada halaman laporan Obsidian murni; `pages/group/index.tsx` dipakai sebagai rujukan sementara.
 - **Aksesibilitas komponen**: `Tabs`, `DataTable` (kepala urut), `Combobox` (tombol hapus), `Input`/`Textarea` sudah diperbaiki. Sisa yang diketahui: `Tooltip` hanya terjangkau keyboard bila pemicunya bisa difokus (pemanggil bertanggung jawab).
-- [Playground Obsidian](docs/design-system/README.md#playground-obsidian) menampilkan fondasi, pratinjau komponen, contoh kode, dan properti dalam tema terang serta gelap.
+- [Playground Obsidian](design-system/README.md#playground-obsidian) menampilkan fondasi, pratinjau komponen, contoh kode, dan properti dalam tema terang serta gelap.

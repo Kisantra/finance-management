@@ -3,14 +3,20 @@
 Satu perintah untuk semua keadaan server, dijalankan dari folder aplikasi:
 
 ```bash
-./deploy.sh            # tampilkan rencana, minta konfirmasi, lalu jalankan
-./deploy.sh --yes      # tanpa konfirmasi
-./deploy.sh --force    # pembaruan rutin walau tidak ada commit baru (mis. build ulang)
+composer run deploy                   # tampilkan rencana, minta konfirmasi, lalu jalankan
+composer run deploy -- --yes          # tanpa konfirmasi
+composer run deploy -- --force        # pembaruan rutin walau tidak ada commit baru
+composer run deploy -- --force --yes  # gabungkan kedua opsi
+composer run deploy -- --help         # tampilkan bantuan tanpa menjalankan deploy
 ```
+
+`composer run deploy` menjalankan `bash deploy/deploy.sh` tanpa batas waktu proses Composer. Bash tetap diperlukan. Gunakan pemisah `--` agar opsi berikutnya diteruskan ke skrip. Perintah langsung yang setara adalah `bash deploy/deploy.sh`.
+
+**Peralihan dari skrip di root.** Jika `deploy/deploy.sh` belum tersedia di server, gunakan langkah satu kali di bawah setelah perubahan ini masuk ke `main`. Perbarui juga pemanggilan `./deploy.sh` di otomasi menjadi `composer run deploy`.
 
 Tidak ada nilai yang perlu diketik. Skrip memilih sendiri dari bentuk database di `.env` (`DB_DATABASE`):
 
-| Bentuk database | Yang dilakukan `./deploy.sh` | Lalu di website |
+| Bentuk database | Yang dilakukan `composer run deploy` | Lalu di website |
 |---|---|---|
 | **Kosong** (server baru) | Instalasi: struktur database, peran & izin, lalu mencetak **tautan pemasangan** sekali pakai | Walkthrough: akun admin → perusahaan pertama → profil perusahaan |
 | **Versi lama** (satu perusahaan, sebelum multi-perusahaan) | Konversi otomatis: perusahaan yang sudah berjalan menjadi **perusahaan utama** (`/c/utama`) | Admin melengkapi profil (singkatan dll.) dan meninjau nomor invoice lama |
@@ -18,13 +24,15 @@ Tidak ada nilai yang perlu diketik. Skrip memilih sendiri dari bentuk database d
 
 Nama, singkatan, dan kode URL perusahaan lain **selalu diatur di website**, tidak pernah di terminal.
 
-**Server yang masih memakai `deploy.sh` lama** (versi sebelum multi-perusahaan): jalankan versi baru ini **satu kali** dari folder aplikasi:
+## Peralihan server lama
+
+Untuk server dengan skrip di root, termasuk versi sebelum multi-perusahaan, jalankan dari folder aplikasi di Bash. Perintah ini menggunakan skrip baru langsung dari Git agar proses backup dan pemeriksaan tetap berjalan sebelum kode berubah.
 
 ```bash
-git fetch origin && bash <(git show origin/main:deploy.sh)
+git fetch origin && bash <(git show origin/main:deploy/deploy.sh)
 ```
 
-Sesudah itu cukup `./deploy.sh`. **`deploy.sh` memperbarui dirinya sendiri:** sebelum memilih mode, ia mengambil info dari GitHub; bila `deploy.sh` di `origin/main` berbeda dari yang ada di server, versi terbaru itu yang dijalankan (pesan "versi terbaru itu yang dijalankan" muncul di baris pertama). Jadi langkah deploy baru berlaku pada deploy yang sama, bukan baru pada deploy berikutnya. Ini berlaku setelah versi yang punya fitur ini sudah sekali terpasang di server. Kalau yang terlanjur dijalankan `./deploy.sh` lama, ia berhenti dengan aman di langkah migrasi (kode baru menolak `migrate` maupun `migrate:rollback` di database lama) dan situs tetap maintenance. **Jangan ikuti saran `migrate:rollback` yang dicetaknya.** Kembalikan kode (`git reset --hard <commit sebelumnya>`, `composer install`, `npm ci`, `npm run build`, `php artisan optimize:clear`, `php artisan up`), lalu jalankan perintah di atas.
+Sesudah itu cukup `composer run deploy`. **`deploy.sh` memperbarui dirinya sendiri:** sebelum memilih mode, ia mengambil info dari GitHub; bila `deploy/deploy.sh` di `origin/main` berbeda dari yang ada di server, versi terbaru itu yang dijalankan (pesan "versi terbaru itu yang dijalankan" muncul di baris pertama). Jadi langkah deploy baru berlaku pada deploy yang sama, bukan baru pada deploy berikutnya. Ini berlaku setelah versi yang punya fitur ini sudah sekali terpasang di server. Kalau yang terlanjur dijalankan `./deploy.sh` lama, ia berhenti dengan aman di langkah migrasi (kode baru menolak `migrate` maupun `migrate:rollback` di database lama) dan situs tetap maintenance. **Jangan ikuti saran `migrate:rollback` yang dicetaknya.** Kembalikan kode (`git reset --hard <commit sebelumnya>`, `composer install`, `npm ci`, `npm run build`, `php artisan optimize:clear`, `php artisan up`), lalu jalankan perintah di atas.
 
 Istilah:
 
@@ -63,10 +71,10 @@ Jalankan sebagai **akun pemilik folder aplikasi** (di CloudPanel: pengguna situs
 
 Skrip berhenti, menampilkan 20 baris terakhir log, dan **situs tetap maintenance**. Perintah pemulihan dicetak sudah terisi:
 
-1. Perbaiki lalu ulangi: `./deploy.sh --force` (migration yang sudah tercatat tidak diulang), atau buka apa adanya: `php artisan up`.
+1. Perbaiki lalu ulangi: `composer run deploy -- --force` (migration yang sudah tercatat tidak diulang), atau buka apa adanya: `php artisan up`.
 2. Kembali ke kode sebelumnya: `git reset --hard <commit sebelumnya>` → `composer install … && npm ci && npm run build` → `php artisan optimize:clear && php artisan optimize && php artisan up`. Database tidak perlu dikembalikan: migration wajib **expand-contract** (hanya menambah), jadi kode lama tetap jalan di skema baru.
 3. Pulihkan satu database dari backup hanya bila datanya rusak: `gunzip < storage/app/backups/deploy-<waktu>/<database>.sql.gz | mysql -u <user> -p <database>`.
-4. `unable to unlink old '…': Permission denied` di langkah menarik kode: folder itu milik akun lain, biasanya karena deploy sebelumnya dijalankan root. Kode dan database belum berubah. Buka situs (`php artisan up`), perbaiki sekali sebagai root dengan `chown -R <pemilik folder>: <folder aplikasi>`, lalu ulangi `./deploy.sh --force` sebagai pemilik folder. Sejak 2026-12-03 keadaan ini ditolak sebelum maintenance dinyalakan.
+4. `unable to unlink old '…': Permission denied` di langkah menarik kode: folder itu milik akun lain, biasanya karena deploy sebelumnya dijalankan root. Kode dan database belum berubah. Buka situs (`php artisan up`), perbaiki sekali sebagai root dengan `chown -R <pemilik folder>: <folder aplikasi>`, lalu ulangi `composer run deploy -- --force` sebagai pemilik folder. Sejak 2026-12-03 keadaan ini ditolak sebelum maintenance dinyalakan.
 
 ---
 
@@ -126,7 +134,7 @@ Nama yang dipakai, semuanya diturunkan dari nama database lama (`<db_lama>`) sup
 
 Skrip berhenti di langkah itu dan mencatat langkah yang sudah selesai. Dua jalan:
 
-1. **Lanjutkan**: perbaiki penyebabnya, jalankan perintah yang sama (`./deploy.sh`, atau versi dari GitHub bila kode belum ditarik). Langkah yang sudah selesai dilewati.
+1. **Lanjutkan**: perbaiki penyebabnya, jalankan perintah yang sama (`composer run deploy`, atau versi dari GitHub bila kode belum ditarik). Langkah yang sudah selesai dilewati.
 2. **Kembali ke versi lama sepenuhnya** (data database lama tidak pernah diubah): `cp storage/app/cutover/utama/env-lama .env` (bila `.env` sudah diganti) → `git reset --hard <commit lama>` → `composer install … && npm ci && npm run build` → `php artisan optimize:clear && php artisan optimize && php artisan up`.
 
 Mengulang dari nol: hapus database pusat baru, database perusahaan utama, dan folder `storage/app/cutover/utama`. Ketiganya salinan baru; lakukan manual setelah yakin.
@@ -137,7 +145,7 @@ Mengulang dari nol: hapus database pusat baru, database perusahaan utama, dan fo
 
 1. Di panel (CloudPanel): buat situs dan **database kosong**. Taruh kode di folder situs dan isi `.env` (salinan `.env.example`): `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`, kredensial `DB_*`.
 2. Hak MySQL untuk membuat database perusahaan (sekali, sebagai root): `` GRANT ALL PRIVILEGES ON `<db>\_%`.* TO '<user_app>'@'<host>'; `` (host mengikuti user itu; di CloudPanel `%`). User buatan panel biasanya hanya berhak atas satu database; `deploy.sh` memeriksanya lebih dulu (membuat lalu menghapus database uji `<db>_tenant_cek<angka>`) dan berhenti sambil mencetak perintah GRANT ini bila haknya belum ada.
-3. Jalankan `./deploy.sh` dari terminal privat. Ia memasang paket, membangun aset, membuat `APP_KEY` bila kosong, mengisi `TENANCY_DB_PREFIX=<db>_tenant_`, menyiapkan database pusat, lalu menampilkan **tautan pemasangan** berbentuk `https://domain/setup#<token>`.
+3. Jalankan `composer run deploy` dari terminal privat. Ia memasang paket, membangun aset, membuat `APP_KEY` bila kosong, mengisi `TENANCY_DB_PREFIX=<db>_tenant_`, menyiapkan database pusat, lalu menampilkan **tautan pemasangan** berbentuk `https://domain/setup#<token>`.
 4. Buka tautan itu. Walkthrough meminta:
    - **Akun Pemilik Sistem**: nama, email, kata sandi. Akun ini juga menjadi admin perusahaan pertama.
    - **Perusahaan pertama**: nama, **kode URL** (permanen, dengan pratinjau alamat), **singkatan**. Kode URL & singkatan disarankan otomatis dari nama.
@@ -145,7 +153,7 @@ Mengulang dari nol: hapus database pusat baru, database perusahaan utama, dan fo
 
 Tautan yang baru diterbitkan berlaku selama 24 jam dan hanya dapat dipakai sekali. Aplikasi menutup walkthrough setelah Pemilik Sistem ditetapkan. Jika penanda `storage/app/setup-token` tertinggal, periksa hak tulis di `storage/app` dan hapus penanda setelah memverifikasi akun pemilik yang telah dibuat. Tautan dari versi lama tetap bisa digunakan selama walkthrough masih aktif dan tautannya belum diganti.
 
-Jika instalasi terputus, jalankan `./deploy.sh` lagi. Jika deploy dijalankan melalui CI atau tautannya kedaluwarsa, buka terminal privat di server dan jalankan `php artisan central:system-owner setup-link`. Tambahkan `--rotate` jika tautan yang masih berlaku hilang atau perlu diganti. Rotasi membatalkan akses walkthrough dari tautan dan sesi lama. Bila pembuatan database perusahaan gagal di walkthrough, sisa percobaan itu dibuang sehingga kode URL yang sama bisa langsung dicoba lagi.
+Jika instalasi terputus, jalankan `composer run deploy` lagi. Jika deploy dijalankan melalui CI atau tautannya kedaluwarsa, buka terminal privat di server dan jalankan `php artisan central:system-owner setup-link`. Tambahkan `--rotate` jika tautan yang masih berlaku hilang atau perlu diganti. Rotasi membatalkan akses walkthrough dari tautan dan sesi lama. Bila pembuatan database perusahaan gagal di walkthrough, sisa percobaan itu dibuang sehingga kode URL yang sama bisa langsung dicoba lagi.
 
 `deploy.sh` menolak jalan bila `DB_DATABASE` berisi tabel yang bukan milik aplikasi ini (mis. salah menunjuk database aplikasi lain).
 
@@ -212,5 +220,5 @@ Saat memperbarui instalasi yang memakai `MODULE_OPERATOR_IDS`, biarkan nilai lam
 - Cron scheduler: `* * * * * cd /path/aplikasi && php artisan schedule:run >> /dev/null 2>&1`.
 - **Watchpost (pemantauan error):** isi `WATCHPOST_URL` dan `WATCHPOST_TOKEN` di `.env` (dari Watchpost › Website › Tambah website; token hanya tampil sekali), lalu `php artisan watchpost:test`. Selama kosong, package `kisantra/watchpost-laravel` tidak mengirim apa pun. Hanya `APP_ENV=production` yang melapor. Heartbeat tiap menit berjalan lewat cron scheduler di atas, jadi kalau cron mati Watchpost ikut tahu. Laporan **Bug** dari menu Feedback diteruskan ke Watchpost lewat antrean (worker di atas wajib jalan); matikan dengan `WATCHPOST_TICKETS=false`. Status tiketnya kembali ke pelapor lewat `watchpost:sync-tickets` tiap menit, jadi cron scheduler juga wajib jalan. Watchpost harus sudah punya endpoint `/api/ingest/tickets` dan `/api/ingest/tickets/updates` (rilis 6 Nov 2026) sebelum fitur ini dipakai. Pengaturan lain: README package.
 - **Ukur performa server (hanya membaca):** `./docs/guides/baseline.sh` memotret CPU/memori/disk, PHP-FPM, opcache, MySQL, cache Laravel, dan Nginx tanpa mengubah apa pun. Jalankan dari folder aplikasi (opsional `./docs/guides/baseline.sh /path/aplikasi`, `BASELINE_SAMPLE_SECONDS=10` memendekkan jeda sampling), hasilnya juga disimpan di `storage/logs/baseline-<waktu>.txt`. Jalankan ulang setelah tiap perubahan tuning untuk membandingkan sebelum/sesudah.
-- `storage/` dan `bootstrap/cache/` bisa ditulis user web server; `chmod +x deploy.sh` bila bit executable hilang.
+- `storage/` dan `bootstrap/cache/` bisa ditulis user web server; `chmod +x deploy/deploy.sh` bila bit executable hilang.
 - **Koneksi Claude (MCP):** PHP wajib memuat ekstensi `sodium` (cek `php -m | grep sodium`; tanpa itu `composer install` gagal). Kunci OAuth `storage/oauth-{private,public}.key` dibuat sekali bila belum ada, oleh `deploy.sh` atau otomatis saat pemegang izin `use claude` membuka Pengaturan › Koneksi Claude, dan **tidak pernah ditimpa**; jangan menghapusnya, karena kunci baru memutus semua sambungan Claude yang sudah disetujui. Cadangkan kedua berkas itu bersama `.env`. Detail: `docs/module/koneksi-claude.md`.

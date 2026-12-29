@@ -398,10 +398,10 @@ pada penolakan itu — sandarkan pada tahu Anda di jalur mana.
 
 ## Jalur A — Server Baru (belum punya data)
 
-> **Sejak 2026-11-04: `./deploy.sh` + walkthrough website.** Pada database kosong,
+> **Sejak 2026-11-04: `composer run deploy` + walkthrough website.** Pada database kosong,
 > `deploy.sh` menyiapkan database pusat lalu mencetak tautan `/setup/<token>`; akun admin,
 > perusahaan pertama (kode URL dipilih di form), dan profil dibuat lewat website
-> ([DEPLOY.md](guides/DEPLOY.md) › Instalasi baru). Urutan manual di bawah tetap berlaku
+> ([panduan deploy](../deploy/README.md) › Instalasi baru). Urutan manual di bawah tetap berlaku
 > sebagai jalan cadangan.
 
 Dilatih penuh pada 2026-08-28 di database kosong; seluruh 16 halaman modul
@@ -483,7 +483,7 @@ klien).
 
 **Otomatis: `deploy.sh --cutover`.** Seluruh urutan ini dijalankan satu perintah,
 lengkap dengan pemeriksaan sebelum downtime, gerbang verifikasi per langkah, dan
-bisa dilanjutkan bila berhenti di tengah. Lihat [DEPLOY.md](guides/DEPLOY.md).
+bisa dilanjutkan bila berhenti di tengah. Lihat [panduan deploy](../deploy/README.md).
 Urutan manual di §G.2 tetap berlaku sebagai penjelasan dan jalan cadangan.
 
 **`central:bootstrap` di jalur ini: pakai `--tanpa-admin`.** Opsi itu hanya membuat
@@ -563,7 +563,7 @@ Dua hal lagi yang sudah terbukti perlu, dan tidak ada di PDF:
 > jalan kalau tidak diurus. Rinciannya di
 > [G.2.7 Kegagalan nyata saat latihan](#g27-kegagalan-nyata-saat-latihan).
 >
-> **Pembaruan sesudahnya (2026-11-04, sore):** konversi kini otomatis lewat `./deploy.sh`
+> **Pembaruan sesudahnya (2026-11-04, sore):** konversi kini otomatis lewat `composer run deploy`
 > tanpa opsi apa pun: perusahaan yang berjalan menjadi perusahaan utama (`/c/utama`), nama
 > database diturunkan dari nama database lama (`<db_lama>_central`, `<db_lama>_tenant_utama`,
 > `TENANCY_DB_PREFIX=<db_lama>_tenant_`) supaya unik di server MySQL bersama, dan jeda nomor
@@ -1103,7 +1103,7 @@ paket) atau setel `url_override` + symlink per tenant, lalu ganti semua
 
 ### G.3 Setiap rilis berikutnya
 
-`./deploy.sh` ([DEPLOY.md](guides/DEPLOY.md)): backup semua database
+`composer run deploy` ([panduan deploy](../deploy/README.md)): backup semua database
 (`central:backup`), lalu `central:deploy-migrate --canary=<slug>` — database pusat
 dulu, satu perusahaan sebagai percobaan, baru sisanya; bila canary gagal,
 perusahaan lain tidak disentuh. Padanan manualnya:
