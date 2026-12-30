@@ -49,10 +49,11 @@ interface Props {
     month: number;
     totals: number[];
     annual: boolean;
+    contracts?: { equivalent: number; count: number; monthly: number; scheduled: number[] } | null;
     onChange: (month: number, year: number) => void;
 }
 
-export function BillingTicket({ year, month, totals, annual, onChange }: Props) {
+export function BillingTicket({ year, month, totals, annual, contracts, onChange }: Props) {
     const pattern = useId();
     const values = totals.slice(1);
     const peak = Math.max(...values, 1);
@@ -60,7 +61,7 @@ export function BillingTicket({ year, month, totals, annual, onChange }: Props) 
     const curve = heights
         .map((y, i) => (i ? `C${50 * i} ${heights[i - 1]} ${50 * i} ${y} ${50 * i + 25} ${y}` : `M25 ${y}`))
         .join(' ');
-    const amount = annual ? values.reduce((a, b) => a + b, 0) : totals[month];
+    const amount = contracts ? contracts.equivalent : annual ? values.reduce((a, b) => a + b, 0) : totals[month];
     const previous = totals[month - 1];
     const change = previous ? (amount - previous) / previous : null;
     const Trend = amount < previous ? TrendingDown : TrendingUp;
@@ -100,8 +101,8 @@ export function BillingTicket({ year, month, totals, annual, onChange }: Props) 
                     <Receipt />
                     <div className="min-w-0 space-y-2 @3xl:space-y-3">
                         <div className="@3xl:hidden @xs:pr-14">{period}</div>
-                        <div className={cn('text-sm font-medium opacity-90', !annual && 'hidden @3xl:block')}>
-                            {annual ? t('Nilai tagihan {{year}}', { year }) : t('Nilai tagihan bulan ini')}
+                        <div className={cn('text-sm font-medium opacity-90', !annual && !contracts && 'hidden @3xl:block')}>
+                            {contracts ? t('Nilai kontrak per bulan') : annual ? t('Nilai tagihan {{year}}', { year }) : t('Nilai tagihan bulan ini')}
                         </div>
                         <div
                             className={cn(
@@ -112,7 +113,9 @@ export function BillingTicket({ year, month, totals, annual, onChange }: Props) 
                             {formatCurrency(amount)}
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-xs @lg:text-sm">
-                            {annual ? (
+                            {contracts ? (
+                                <span>{t('{{count}} kontrak aktif', { count: contracts.count })} · {t('Jasa setelah diskon')}</span>
+                            ) : annual ? (
                                 t('Termasuk jadwal yang belum dibuat')
                             ) : change === null ? (
                                 t('Belum ada nilai pembanding')
@@ -135,9 +138,9 @@ export function BillingTicket({ year, month, totals, annual, onChange }: Props) 
                     </div>
                 </div>
                 <div className="billing-plot min-w-0 relative px-4 pb-4 @3xl:px-7 @3xl:py-4">
-                    <div className="hidden @3xl:flex justify-between text-xs font-semibold mb-3">
-                        {t('Tren tagihan')}
-                        <span className="opacity-70">{year}</span>
+                    <div className={cn('flex flex-wrap justify-between gap-1 text-xs font-semibold mb-3', !contracts && 'hidden @3xl:flex')}>
+                        {contracts ? t('Jasa terjadwal · {{period}}', { period: formatTanggal(new Date(year, month - 1, 1), { month: 'short', year: 'numeric' }) }) : t('Tren tagihan')}
+                        <span className="opacity-90">{contracts ? formatCurrency(totals[month]) : year}</span>
                     </div>
                     <div className="relative">
                         <svg

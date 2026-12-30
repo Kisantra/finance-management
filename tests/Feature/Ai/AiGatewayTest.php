@@ -71,12 +71,13 @@ class AiGatewayTest extends TestCase
             'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => '{"ringkasan":"OK"}']]]],
             'usage' => ['input_tokens' => 10, 'output_tokens' => 5],
         ])]);
+        config(['ai.provider' => 'anthropic', 'ai.enabled' => false, 'ai.model' => 'claude-opus-5-5']);
         $company = CompanyProfile::current();
         foreach (['pertama', 'kedua'] as $key) {
             $company->openai_api_key = $key;
             $company->save();
             $this->tanya();
-            Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer '.$key));
+            Http::assertSent(fn ($request) => $request['model'] === 'gpt-5-mini' && $request->hasHeader('Authorization', 'Bearer '.$key));
             config(['ai.api_key' => null]);
         }
     }

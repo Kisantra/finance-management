@@ -5,21 +5,23 @@
 | Fitur AI
 |--------------------------------------------------------------------------
 |
-| Sakelar tingkat INSTALASI: dikendalikan penyedia aplikasi lewat .env, bukan
-| oleh perusahaan pemakai. Perusahaan menyalakan AI-nya sendiri di Profil
+| AI_ENABLED dan AI_PROVIDER hanya mengatur kunci bersama di server.
+| Kunci OpenAI perusahaan didahulukan. Aktivasi dilakukan di Profil
 | perusahaan (company_profiles.ai_enabled) dan pengguna butuh izin `use ai`.
 | Lihat docs/module/ai.md.
 |
 */
 
 $provider = env('AI_PROVIDER', 'anthropic');
-$model = $provider === 'openai' ? 'gpt-5-mini' : env('AI_MODEL', 'claude-opus-5-5');
+$openaiModel = 'gpt-5-mini';
+$model = $provider === 'openai' ? $openaiModel : env('AI_MODEL', 'claude-opus-5-5');
 
 return [
 
     'enabled' => (bool) env('AI_ENABLED', false),
 
     'provider' => $provider,
+    'openai_model' => $openaiModel,
     'api_key' => match ($provider) {
         'openai' => env('OPENAI_API_KEY'),
         'anthropic' => env('ANTHROPIC_API_KEY'),

@@ -2,6 +2,14 @@
 
 > Otomasi penagihan berulang: user membuat **template** per klien (frekuensi monthly/quarterly/semi_annual/annual berisi snapshot item invoice dalam JSON), lalu tiap bulan men-generate **draft recurring invoice** dari template yang jatuh tempo, dan mem-**publish** draft menjadi Invoice sungguhan di tabel `invoices`. Route prefix: `/recurring-invoices`; permission: `view recurring-invoices`, `create recurring-invoices`, `edit recurring-invoices` (lihat `routes/web.php` baris ±218–264). Seeder juga membuat `delete recurring-invoices` dan `publish recurring-invoices`, tetapi **tidak dipakai** route mana pun: hapus template/draft dan publish dijaga `can:edit recurring-invoices`. Default seeder: Admin & Finance manager punya kelimanya, Staff tidak punya akses. Generate bersifat **manual** dari UI — tidak ada scheduled task.
 
+## Nilai kontrak di tab Template
+
+**Nilai kontrak per bulan** mencakup seluruh template berstatus aktif yang masa berlakunya bersinggungan dengan bulan pilihan, termasuk bulan mulai dan berakhir tanpa prorata. Dasarnya `invoice_template.total_amount`, yaitu jasa setelah diskon tanpa titipan pajak. Nilai setiap siklus disetarakan ke satu tahun dengan faktor 12, 4, 2 atau 1, lalu jumlahnya dibagi 12 dan dibulatkan sekali ke rupiah penuh. **Khusus kontrak bulanan** hanya menjumlahkan frekuensi bulanan.
+
+Grafik **Jasa terjadwal** mengikuti bulan tagih dari `getValidMonths()` dan menggunakan nilai template, termasuk bila draft sudah ada. Pencarian dan filter status hanya mengubah daftar. Perubahan nominal draft masuk ke tab Penagihan. Nilai kontrak adalah estimasi berdasarkan template saat ini, bukan bukti pembayaran maupun riwayat status kontrak.
+
+Editor bersama untuk buat dan ubah template memperlihatkan total per tagihan serta ekuivalen jasa bulanan. Rincian laba dan analitik dibuka sesuai kebutuhan. Di layar sempit, setiap item disusun sebagai kelompok kolom berlabel.
+
 ## Tabel Database
 
 ### `recurring_templates`

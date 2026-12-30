@@ -55,6 +55,30 @@ class RecurringInvoiceHardeningTest extends TestCase
         ]);
     }
 
+    public function test_nilai_kontrak_bulanan_memisahkan_jadwal_dan_mengabaikan_titipan_serta_template_di_luar_periode(): void
+    {
+        foreach (['monthly', 'quarterly', 'semi_annual', 'annual', 'monthly', 'monthly', 'monthly', 'monthly'] as $i => $frequency) {
+            $this->template($frequency)->update([
+                'invoice_template' => [
+                    'items' => [['amount' => 130000], ['amount' => 25000, 'is_tax_deposit' => true]],
+                    'discount_amount' => 10000, 'total_amount' => 120000,
+                ],
+                ...match ($i) {
+                    4 => ['status' => 'inactive'],
+                    5 => ['status' => 'archived'],
+                    6 => ['start_date' => now()->startOfYear()->addMonths(5)],
+                    7 => ['end_date' => now()->startOfYear()->addMonth()],
+                    default => [],
+                },
+            ]);
+        }
+        $this->actingAs($this->admin)->get('/recurring-invoices?tab=templates&month=4&year='.now()->year)
+            ->assertInertia(fn ($page) => $page->where('contracts.count', 4)
+                ->where('contracts.equivalent', 190000)
+                ->where('contracts.monthly', 120000)
+                ->where('contracts.scheduled.4', 240000));
+    }
+
     /** BUG-RI-01 — publish harus menyalin unit dan penanda titipan pajak. */
     public function test_jadwal_mengikuti_siklus_dan_draft_menggantikan_estimasi(): void
     {

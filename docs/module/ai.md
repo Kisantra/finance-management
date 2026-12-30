@@ -24,20 +24,19 @@ perusahaan atau penyedia aplikasi.
 
 | Lapis | Di mana | Dikendalikan | Bawaan |
 |-------|---------|--------------|--------|
-| Instalasi | `.env`: `AI_ENABLED=true` dan penyedia OpenAI atau Anthropic (Anthropic membutuhkan kunci server) (`config/ai.php`) | Penyedia aplikasi | mati |
+| Kunci | Kunci OpenAI perusahaan di Profil Perusahaan atau kunci server yang aktif | Pengelola profil atau server | kosong |
 | Perusahaan | Pengaturan › Profil perusahaan › **Fitur AI** (`company_profiles.ai_enabled`) | Pemegang `manage company profile` | mati |
 | Pengguna | Izin `use ai` (Izin & Peran) | Admin | admin & finance manager |
 | Kuota | `AI_BATAS_BULANAN_USD` (bawaan 10; 0 = tanpa batas), dibandingkan Σ `ai_requests.biaya_mikro_usd` bulan kalender berjalan | Penyedia aplikasi | USD 10 / perusahaan / bulan |
 
-Bagian **Fitur AI** di Profil perusahaan hanya tampil bila lapis instalasi aktif (prop `ai` = `null` bila
-tidak), berisi sakelar + pemakaian bulan ini (jumlah permintaan, biaya, batas). `AiGateway::tersedia()` memberi
+Bagian **Fitur AI** selalu tersedia bagi pengelola profil. Isinya mencakup kunci OpenAI, sakelar dan pemakaian bulan ini (jumlah permintaan, biaya, batas). `AiGateway::tersedia()` memberi
 jawaban ya/tidak untuk menampilkan/menyembunyikan tombol AI di halaman fitur. Untuk komponen bersama, prop
 Inertia bersama **`aiAktif`** (`HandleInertiaRequests`, dari `AiGateway::aktifUntuk()`) = tiga lapis sakelar
 tanpa kuota (kuota diperiksa saat permintaan dikirim, agar prop tidak menjalankan query biaya di tiap halaman).
 
 ## Alur satu permintaan (`AiGateway::json()`)
 
-1. `periksa()` — urutan: instalasi → perusahaan → izin pengguna → kuota. Gagal = `AiTidakTersedia` dengan
+1. `periksa()` — urutan: ketersediaan kunci → perusahaan → izin pengguna → kuota. Gagal = `AiTidakTersedia` dengan
    `alasan` (konstanta) dan pesan yang sudah diterjemahkan (`__()`); permintaan **tidak** dikirim dan tidak dicatat.
 2. Susun permintaan:
    - **system** = isi `resources/ai/pengetahuan-akuntansi.md` (kebijakan pembukuan aplikasi), dikirim sebagai
@@ -175,22 +174,13 @@ sama**, kalau tidak AI menjelaskan aturan lama. Isinya tetap (tanpa tanggal/vari
 
 ### Memilih OpenAI
 
-Buat [kunci API proyek](https://platform.openai.com/api-keys). Jangan menaruhnya di Git, chat, atau variabel `VITE_*`. Untuk mengelola kunci per perusahaan, gunakan konfigurasi instalasi berikut.
-
-```dotenv
-AI_PROVIDER=openai
-OPENAI_API_KEY=
-AI_ENABLED=true
-AI_BATAS_BULANAN_USD=10
-```
-
-Jalankan migrasi tenant dan muat ulang konfigurasi server setelah mengubah konfigurasi instalasi. Mulai ulang worker yang berumur panjang.
+Buat [kunci API proyek](https://platform.openai.com/api-keys). Jangan menaruhnya di Git, chat, atau variabel `VITE_*`. Untuk OpenAI per perusahaan, pengaturan dilakukan sepenuhnya lewat aplikasi. Tidak perlu mengubah `AI_ENABLED`, `AI_PROVIDER` maupun `OPENAI_API_KEY`.
 
 1. Di **Pengaturan → Profil Perusahaan → Fitur AI**, pengguna berizin `manage company profile` memilih **Tambah kunci** lalu **Simpan kunci**. Gunakan HTTPS di server. Aplikasi memeriksa format tanpa memanggil OpenAI. Kunci tersimpan terenkripsi di `company_profiles.openai_api_key` menggunakan `APP_KEY`. Jaga cadangan kunci enkripsi ini. Respons hanya menyatakan status penyimpanan.
 2. Setelah perusahaan menyetujui pemrosesan datanya, centang **Nyalakan fitur AI untuk perusahaan ini** lalu **Simpan Perubahan**. Pengguna memerlukan izin **Pakai fitur AI**.
 3. **Ganti kunci** berlaku pada permintaan berikutnya. Kunci perusahaan didahulukan dari `OPENAI_API_KEY` server yang opsional. **Hapus kunci** juga mematikan AI perusahaan untuk menghindari pemakaian kunci server otomatis. Untuk mencabut kunci di OpenAI, hapus juga di dasbor OpenAI.
 
-- Pilihan ini berlaku untuk seluruh instalasi, termasuk perusahaan yang sudah mengaktifkan AI. Tinjau persetujuan mereka sebelum beralih. Tanpa `AI_PROVIDER`, sistem memakai `anthropic` dan `ANTHROPIC_API_KEY` seperti sebelumnya. Tanpa kunci yang tersedia atau bila penyedia tidak dikenal, permintaan AI diblokir. Sistem tidak beralih otomatis bila permintaan gagal.
+- Kunci pertama memilih OpenAI dan mematikan sakelar sampai profil diaktifkan kembali. Kunci perusahaan tetap berlaku saat `AI_ENABLED=false`. Variabel ini kini hanya mengatur kunci bersama di server. Tanpa kunci perusahaan, konfigurasi server lama tetap didukung (`AI_ENABLED=true`, `AI_PROVIDER` dan kunci sesuai penyedia). Saat kunci perusahaan gagal, permintaan tidak dialihkan ke penyedia lain.
 - OpenAI memakai [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini) untuk seluruh fitur. Pengaturan `AI_MODEL`, `AI_SARAN_KATEGORI_MODEL`, dan `AI_BACA_STRUK_MODEL` berlaku untuk Anthropic. Biaya input biasa dihitung setelah mengurangi token cache. Batas bulanan adalah estimasi yang diperiksa sebelum setiap permintaan.
 - Teks, gambar, dan PDF dikirim ke Responses API dengan `store: false`. Ini tidak menjamin retensi nol. Tinjau [ketentuan data OpenAI](https://developers.openai.com/api/docs/guides/your-data) atau kebijakan Anthropic sesuai penyedia. Log aplikasi menyimpan status, pemakaian dan biaya tanpa isi dokumen. Koneksi Claude melalui MCP tetap terpisah.
 - Pengujian tanpa panggilan berbayar memakai `Http::fake()` di `tests/Feature/Ai/AiGatewayTest.php`.
@@ -217,7 +207,7 @@ Jalankan migrasi tenant dan muat ulang konfigurasi server setelah mengubah konfi
 - `tests/Feature/Ai/AiGatewayTest.php` — jawaban & log biaya (rumus harga), isi permintaan (pengetahuan, data,
   bahasa), penimpaan model per fitur, penolakan tiap lapis sakelar & kuota (bulan lalu tidak dihitung, batas 0 =
   tanpa batas), galat layanan & jawaban terpotong/tidak sesuai skema dicatat.
-- `tests/Feature/Ai/PengaturanAiTest.php` — bagian Fitur AI tersembunyi tanpa sakelar instalasi, pemakaian
+- `tests/Feature/Ai/PengaturanAiTest.php` — kunci perusahaan tersedia tanpa pengaturan server, pemakaian
   dikirim ke halaman, sakelar tersimpan, izin `use ai` di seeder.
 - `tests/Feature/Ai/SaranKategoriTest.php` — riwayat tanpa AI, AI dengan pilihan dipatok, pilihan di luar opsi dibuang, AI mati/gagal, riwayat hanya sebelum transaksi uji, izin endpoint, perintah pengukur.
 - `tests/Feature/Ai/BacaStrukTest.php` — foto & PDF dikirim sebagai lampiran, hasil dirapikan (valas tidak

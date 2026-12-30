@@ -5,8 +5,10 @@ namespace App\Console\Commands;
 use App\Models\AiRequest;
 use App\Models\BankTransaction;
 use App\Models\Company;
+use App\Models\CompanyProfile;
 use App\Models\TransactionCategory;
 use App\Models\User;
+use App\Services\Ai\AiGateway;
 use App\Services\Ai\SaranKategoriService;
 use Illuminate\Console\Command;
 
@@ -93,7 +95,7 @@ class UjiSaranKategori extends Command
             return self::SUCCESS;
         }
 
-        $model = config('ai.fitur.'.self::FITUR_UJI.'.model', config('ai.model'));
+        $model = AiGateway::model(self::FITUR_UJI, CompanyProfile::current());
         if ($pengguna && ! $this->option('force') && ! $this->confirm(sprintf(
             'Menguji %d transaksi; yang tidak terjawab riwayat memanggil %s (perkiraan ≤ USD %s). Lanjut?',
             $sampel->count(),

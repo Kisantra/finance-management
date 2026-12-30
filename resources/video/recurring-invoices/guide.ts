@@ -42,7 +42,7 @@ export const guide: ModuleGuide = {
             title: 'Membuat template',
             role: ROLES.fm,
             steps: [
-                'Buka **Keuangan › Invoice Berulang**, tab **Template**, lalu klik **Buat Template**.',
+                'Buka **Keuangan › Invoice Berulang**, tab **Template**. Nilai kontrak per bulan meratakan jasa setelah diskon sesuai siklus, tanpa titipan pajak. Lihat **Khusus kontrak bulanan** untuk kontrak yang ditagih setiap bulan. Grafik menunjukkan jadwal tagih. Pembayaran belum tentu diterima. Pilih **Buat template**.',
                 'Isi **Nama Template**, pilih **Klien**, lalu **Tanggal Mulai** dan **Tanggal Berakhir**. Tagihan pertama jatuh satu periode setelah Tanggal Mulai (mulai 1 Sep, bulanan → tagihan pertama Oktober).',
                 'Pilih **Frekuensi**: Bulanan, Triwulanan (3 bln), Semesteran (6 bln), atau Tahunan.',
                 'Di **Item Invoice**, pilih layanan lewat ikon kaca pembesar (katalog Layanan) atau ketik namanya. Isi **Qty** (bilangan bulat; desimal ditolak saat disimpan), **Satuan**, **Harga Sat.**, dan **HPP**. Centang **PPh** untuk item titipan pajak.',

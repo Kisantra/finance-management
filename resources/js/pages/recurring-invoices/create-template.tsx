@@ -150,7 +150,7 @@ export function TemplateForm({
 
     /* ── calculations ── */
     const itemTotals = data.items.map((item) => Math.round(item.unit_price * parseQty(String(item.quantity))));
-    const subtotal = data.items.filter((i) => !i.is_tax_deposit).reduce((s, item, idx) => s + (item.is_tax_deposit ? 0 : itemTotals[idx]), 0);
+    const subtotal = data.items.reduce((s, item, idx) => s + (item.is_tax_deposit ? 0 : itemTotals[idx]), 0);
     const totalTaxDeposits = data.items.reduce((s, item, idx) => s + (item.is_tax_deposit ? itemTotals[idx] : 0), 0);
     const discountAmount = data.discount_type === 'percentage'
         ? Math.round((subtotal * (data.discount_value || 0)) / 100)
@@ -202,11 +202,11 @@ export function TemplateForm({
     const clientOptions = clients.map((c) => ({ value: c.id, label: c.display_name || c.name }));
 
     return (
-        <form onSubmit={handleSubmit}>
-            <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
+        <form onSubmit={handleSubmit} className="@container billing-cycle">
+            <div className="grid grid-cols-1 @4xl:grid-cols-[minmax(0,1fr)_minmax(18rem,26%)] gap-4 items-start">
 
-                {/* ── LEFT COLUMN (3/4) ── */}
-                <div className="xl:col-span-3 space-y-6">
+                {/* ── Detail dan item ── */}
+                <div className="min-w-0 space-y-4 @4xl:contents @4xl:space-y-0">
 
                     {/* Card 1: Detail Template */}
                     <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
@@ -215,14 +215,14 @@ export function TemplateForm({
                                 <FileText className="w-4 h-4 text-ob-act" />
                             </div>
                             <div>
-                                <h2 className="text-sm font-semibold text-ob-ink">{t('Detail Template')}</h2>
+                                <h2 className="text-lg font-bold tracking-tight text-ob-ink">{t('Detail Template')}</h2>
                                 <p className="text-xs text-ob-ink-2">{t('Nama, klien, periode, dan frekuensi tagihan')}</p>
                             </div>
                         </div>
-                        <div className="p-4 sm:p-6 space-y-5">
+                        <div className="p-4 @lg:p-5 space-y-4">
 
                             {/* Row 1: Template Name + Client */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-4">
                                 <Input
                                     label={t('Nama Template *')}
                                     value={data.template_name}
@@ -241,7 +241,7 @@ export function TemplateForm({
                             </div>
 
                             {/* Row 2: Start + End Date */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-4">
                                 <DatePicker
                                     label={t('Tanggal Mulai *')}
                                     value={data.start_date ? new Date(data.start_date + 'T00:00:00') : null}
@@ -270,14 +270,14 @@ export function TemplateForm({
                     </div>
 
                     {/* Card 2: Invoice Items */}
-                    <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
+                    <div className="@4xl:col-span-full @4xl:order-last bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
                         <div className="px-4 sm:px-6 py-4 border-b border-ob-line flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
                                 <div className="w-8 h-8 bg-ob-act/12 rounded-lg flex items-center justify-center shrink-0">
                                     <List className="w-4 h-4 text-ob-act" />
                                 </div>
                                 <div className="min-w-0">
-                                    <h2 className="text-sm font-semibold text-ob-ink">{t('Item Invoice')}</h2>
+                                    <h2 className="text-lg font-bold tracking-tight text-ob-ink">{t('Item Invoice')}</h2>
                                     <p className="text-xs text-ob-ink-2 flex items-center gap-1">
                                         <Info className="w-3 h-3 shrink-0" />
                                         <span className="hidden sm:inline">{t('Item dipakai setiap kali draft invoice dibuat')}</span>
@@ -304,9 +304,9 @@ export function TemplateForm({
                             <p className="px-4 sm:px-6 pt-3 text-xs text-ob-late">{errors.items}</p>
                         )}
 
-                        <div className="overflow-x-auto">
+                        <div className="cycle-editor overflow-x-auto">
                             {/* desain-abaikan: editor item invoice: sel masukan, lebar kolom bisa diubah (ResizableTh), tidak cocok DataTable */}
-                            <table className="table-fixed text-xs w-full" style={{ minWidth: Object.values(widths).reduce((a, b) => a + b, 0) }}>
+                            <table className="cycle-items table-fixed text-xs w-full" style={{ minWidth: Object.values(widths).reduce((a, b) => a + b, 0) }}>
                                 <thead>
                                     <tr className="bg-ob-inner border-b border-ob-line">
                                         <ResizableTh width={widths.no} onResizeStart={(e) => onMouseDown('no', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-3 text-left">#</ResizableTh>
@@ -342,7 +342,7 @@ export function TemplateForm({
                                             <td className="px-1 py-1.5 text-center overflow-hidden">
                                                 <span className="font-mono text-ob-ink-3">{idx + 1}</span>
                                             </td>
-                                            <td className="px-1 py-1.5 overflow-hidden">
+                                            <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Klien')}</span>
                                                 <Combobox
                                                     options={clientOptions}
                                                     value={item.client_id}
@@ -353,7 +353,7 @@ export function TemplateForm({
                                                     className="w-full [&_button]:h-8 [&_button]:text-xs [&_button]:px-2 [&_button]:rounded-lg [&_button]:ring-0 [&_button]:shadow-none"
                                                 />
                                             </td>
-                                            <td className="px-1 py-1.5 overflow-hidden">
+                                            <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Nama Layanan')}</span>
                                                 <div className="flex items-center gap-0.5">
                                                     <div className="flex-1 min-w-0">
                                                         <Input
@@ -370,7 +370,7 @@ export function TemplateForm({
                                                     />
                                                 </div>
                                             </td>
-                                            <td className="px-1 py-1.5 overflow-hidden">
+                                            <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Qty')}</span>
                                                 <Input
                                                     type="text"
                                                     inputMode="decimal"
@@ -380,7 +380,7 @@ export function TemplateForm({
                                                     className={cellCls}
                                                 />
                                             </td>
-                                            <td className="px-1 py-1.5 overflow-hidden">
+                                            <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Satuan')}</span>
                                                 <Input
                                                     list={`unit-list-${idx}`}
                                                     value={item.unit}
@@ -392,16 +392,16 @@ export function TemplateForm({
                                                     {COMMON_UNITS.map((u) => <option key={u} value={u} />)}
                                                 </datalist>
                                             </td>
-                                            <td className="px-1 py-1.5 overflow-hidden">
+                                            <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Harga Satuan')}</span>
                                                 <CurrencyCell value={item.unit_price} onChange={(v) => updateItem(idx, 'unit_price', v)} />
                                             </td>
-                                            <td className="px-1 py-1.5 overflow-hidden">
+                                            <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('HPP')}</span>
                                                 <CurrencyCell value={item.cogs_amount} onChange={(v) => updateItem(idx, 'cogs_amount', v)} />
                                             </td>
-                                            <td className="px-1 py-1.5 text-center overflow-hidden">
+                                            <td className="px-1 py-1.5 text-center overflow-hidden"><span className="cycle-field">{t('Titipan Pajak')}</span>
                                                 <TooltipProvider delayDuration={0}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size={null}
                                                     type="button"
-                                                    onClick={() => updateItem(idx, 'is_tax_deposit', !item.is_tax_deposit)}
+                                                    aria-label={t('Titipan Pajak')} aria-pressed={item.is_tax_deposit} onClick={() => updateItem(idx, 'is_tax_deposit', !item.is_tax_deposit)}
                                                    
                                                     className={cn('whitespace-normal', 
                                                         'h-5 w-5 rounded inline-flex items-center justify-center border text-xs font-bold transition-colors',
@@ -411,7 +411,7 @@ export function TemplateForm({
                                                     )}
                                                 >✓</Button></TooltipTrigger><TooltipContent>{item.is_tax_deposit ? t('Titipan pajak: aktif') : t('Titipan pajak: nonaktif')}</TooltipContent></Tooltip></TooltipProvider>
                                             </td>
-                                            <td className="px-2 py-1.5 text-right overflow-hidden">
+                                            <td className="px-2 py-1.5 text-right overflow-hidden"><span className="cycle-field">{t('Total')}</span>
                                                 <span className="font-semibold text-ob-ink tabular-nums truncate block">
                                                     {formatCurrency(itemTotals[idx])}
                                                 </span>
@@ -420,7 +420,7 @@ export function TemplateForm({
                                                 {data.items.length > 1 && (
                                                     <Button variant="ghost" size={null}
                                                         type="button"
-                                                        onClick={() => removeItem(idx)}
+                                                        aria-label={t('Hapus item')} onClick={() => removeItem(idx)}
                                                         className="h-6 w-6 rounded inline-flex items-center justify-center text-ob-ink-3 hover:text-ob-late hover:bg-ob-late/12 transition-colors font-normal whitespace-normal"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
@@ -449,10 +449,15 @@ export function TemplateForm({
                     </div>
                 </div>
 
-                {/* ── RIGHT COLUMN — sticky summary (1/5) ── */}
-                <div className="xl:col-span-1 xl:self-start xl:sticky xl:top-6">
+                {/* ── Ringkasan kontrak ── */}
+                <div className="min-w-0">
                     <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
 
+                        <div className="billing-ticket dark px-5 py-4 space-y-1">
+                            <p className="text-sm font-medium">{t('Per tagihan')}</p>
+                            <p className="text-2xl font-bold tracking-tight tabular-nums break-words">{formatCurrency(totalAmount)}</p>
+                            <p className="text-xs opacity-90">{t(FREQUENCY_OPTIONS.find(o => o.value === data.frequency)?.label ?? FREQUENCY_OPTIONS[0].label)}</p>
+                        </div>
                         {/* Summary rows */}
                         <div className="divide-y divide-ob-line-soft">
                             <div className="flex items-center justify-between px-4 py-3">
@@ -476,22 +481,22 @@ export function TemplateForm({
                                 </div>
                             )}
 
-                            <div className="px-4 py-4 bg-ob-inner">
-                                <div className="flex items-baseline justify-between gap-2">
-                                    <span className="text-xs font-semibold text-ob-ink-2 uppercase tracking-wide">{t('Total')}</span>
-                                    <span className="text-2xl font-bold text-ob-act tabular-nums">{formatCurrency(totalAmount)}</span>
-                                </div>
+                            <div className="px-4 py-3 border-t border-dashed border-ob-line">
+                                <p className="text-xs text-ob-ink-2">{t('Nilai kontrak per bulan')}</p>
+                                <strong className="text-lg text-ob-act tabular-nums break-words">{formatCurrency(Math.round(
+                                    (totalAmount - totalTaxDeposits) / ({ quarterly: 3, semi_annual: 6, annual: 12 }[data.frequency] ?? 1)
+                                ))}</strong>
                             </div>
 
-                            <div className="grid grid-cols-2 divide-x divide-ob-line-soft">
+                            <div className="grid grid-cols-2 divide-x divide-ob-line-soft break-words">
                                 <div className="px-4 py-3">
-                                    <p className="text-[10px] text-ob-ink-3 mb-0.5">{t('Laba Kotor')}</p>
+                                    <p className="text-xs text-ob-ink-2 mb-0.5">{t('Laba Kotor')}</p>
                                     <p className={cn('text-xs font-bold tabular-nums', grossProfit >= 0 ? 'text-ob-pos' : 'text-ob-late')}>
                                         {formatCurrency(grossProfit)}
                                     </p>
                                 </div>
                                 <div className="px-4 py-3">
-                                    <p className="text-[10px] text-ob-ink-3 mb-0.5">{t('Est. PPh final 0,5%')}</p>
+                                    <p className="text-xs text-ob-ink-2 mb-0.5">{t('Est. PPh final 0,5%')}</p>
                                     <p className="text-xs font-bold text-ob-neg tabular-nums">{formatCurrency(pph05)}</p>
                                 </div>
                             </div>
@@ -553,25 +558,13 @@ export function TemplateForm({
                         </div>
 
                         {/* Action buttons */}
-                        <div className="p-4 border-t border-ob-line space-y-2">
-                            <Button
-                                type="submit"
-                                variant="primary"
-                                loading={processing}
-                                disabled={data.items.length === 0}
-                                className="w-full"
-                            >
+                        <div className="p-4 border-t border-ob-line flex flex-wrap gap-2">
+                            <Button type="submit" loading={processing} disabled={data.items.length === 0} className="flex-1">
                                 {submitLabel}
                             </Button>
-                            <Link href={companyUrl('/recurring-invoices?tab=templates')} className="w-full">
-                                <Button
-                                    type="button"
-                                    variant="zinc"
-                                    className="w-full"
-                                >
-                                    {t('Batal')}
-                                </Button>
-                            </Link>
+                            <Button asChild variant="outline">
+                                <Link href={companyUrl('/recurring-invoices?tab=templates')}>{t('Batal')}</Link>
+                            </Button>
                         </div>
                     </div>
                 </div>
@@ -587,9 +580,10 @@ function CreateTemplatePage({ clients, services }: Props) {
     return (
         <>
             <Head title={t('Buat Template')} />
-            <div className="space-y-6">
+            <div className="space-y-4">
                 <div className="flex items-start gap-3">
                     <Link
+                        aria-label={t('Kembali ke template')}
                         href={companyUrl('/recurring-invoices?tab=templates')}
                         className="mt-0.5 h-9 w-9 shrink-0 rounded-full flex items-center justify-center border border-ob-line hover:bg-ob-hover transition-colors"
                     >

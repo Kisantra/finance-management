@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 /**
  * Satu-satunya pintu fitur aplikasi ke AI. Urutannya:
  *
- * 1. Periksa tiga sakelar + kuota: instalasi (config ai.enabled + kunci API), perusahaan
+ * 1. Periksa tiga sakelar + kuota: kunci perusahaan atau server, perusahaan
  *    (Profil perusahaan › Fitur AI), pengguna (izin `use ai`), lalu biaya bulan ini.
  * 2. Kirim: prompt sistem = pengetahuan akuntansi (resources/ai/pengetahuan-akuntansi.md, ber-cache);
  *    pesan = instruksi fitur + data JSON + bahasa jawaban. Jawaban dipaksa JSON sesuai skema.
@@ -47,7 +47,7 @@ class AiGateway
      */
     public static function aktifUntuk(?User $pengguna): bool
     {
-        if (! $pengguna || ! self::aktifDiInstalasi()) {
+        if (! $pengguna) {
             return false;
         }
 
@@ -57,28 +57,34 @@ class AiGateway
             && $pengguna->can('use ai');
     }
 
-    /** AI aktif di tingkat instalasi (penyedia aplikasi menyalakannya lewat .env). */
-    public static function aktifDiInstalasi(): bool
+    public static function kunciServerAktif(): bool
     {
-        return (bool) config('ai.enabled') && (config('ai.provider') === 'openai' || filled(config('ai.api_key')));
+        return config('ai.enabled') && filled(config('ai.api_key'));
+    }
+
+    public static function kunciPerusahaan(?CompanyProfile $profil): bool
+    {
+        return filled($profil?->getRawOriginal('openai_api_key'));
+    }
+
+    public static function model(string $fitur, ?CompanyProfile $profil): string
+    {
+        return self::kunciPerusahaan($profil)
+            ? config('ai.openai_model')
+            : config("ai.fitur.{$fitur}.model", config('ai.model'));
     }
 
     public static function adaKunci(?CompanyProfile $profil): bool
     {
-        return filled(config('ai.api_key'))
-            || (config('ai.provider') === 'openai' && filled($profil?->getRawOriginal('openai_api_key')));
+        return self::kunciPerusahaan($profil) || self::kunciServerAktif();
     }
 
     /**
      * @throws AiTidakTersedia
      */
-    public function periksa(?User $pengguna = null): void
+    public function periksa(?User $pengguna = null): CompanyProfile
     {
         $pengguna ??= auth()->user();
-
-        if (! self::aktifDiInstalasi()) {
-            throw AiTidakTersedia::instalasi();
-        }
 
         $profil = CompanyProfile::current();
         if (! self::adaKunci($profil)) {
@@ -97,6 +103,8 @@ class AiGateway
         if ($batas > 0 && AiRequest::biayaBulanIni() >= (int) round($batas * 1_000_000)) {
             throw AiTidakTersedia::kuota();
         }
+
+        return $profil;
     }
 
     /**
@@ -117,9 +125,10 @@ class AiGateway
     public function json(string $fitur, string $instruksi, array $data, array $skema, ?string $bahasa = null, ?User $pengguna = null, ?array $konteksTetap = null, array $lampiran = []): array
     {
         $pengguna ??= auth()->user();
-        $this->periksa($pengguna);
-
-        $model = (string) config("ai.fitur.{$fitur}.model", config('ai.model'));
+        $profil = $this->periksa($pengguna);
+        // Ikat profil pada permintaan ini saja, jangan simpan di singleton lintas perusahaan.
+        $klien = self::kunciPerusahaan($profil) ? new OpenAiKlienAi($profil) : $this->klien;
+        $model = self::model($fitur, $profil);
         $bahasa = self::BAHASA[$bahasa ?? app()->getLocale()] ?? self::BAHASA['id'];
 
         $permintaan = [
@@ -141,7 +150,7 @@ class AiGateway
         $mulai = hrtime(true);
 
         try {
-            $jawaban = $this->klien->kirim($permintaan);
+            $jawaban = $klien->kirim($permintaan);
         } catch (AnthropicException|HttpClientException $e) {
             $this->catat($fitur, $model, AiRequest::STATUS_GAGAL, $mulai, $pengguna, null, class_basename($e).': '.$e->getMessage());
             Log::warning('ai.gagal', ['fitur' => $fitur, 'galat' => $e->getMessage()]);

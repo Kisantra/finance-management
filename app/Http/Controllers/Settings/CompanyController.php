@@ -30,14 +30,13 @@ class CompanyController extends Controller
             'lastInvoiceNumber' => Invoice::query()->whereNotNull('invoice_number')->latest('id')->value('invoice_number'),
             // Sakelar Debit Note hanya untuk perusahaan yang punya template Debit Note.
             'debitNoteTemplate' => CompanyInvoiceTemplate::supportsDebitNote(),
-            // Bagian Fitur AI hanya tampil bila penyedia aplikasi menyalakan AI di instalasi ini.
-            'ai' => AiGateway::aktifDiInstalasi() ? [
-                'provider' => config('ai.provider') === 'openai' ? 'OpenAI' : 'Anthropic',
-                'company_key' => config('ai.provider') === 'openai' && filled($company?->getRawOriginal('openai_api_key')),
-                'server_key' => filled(config('ai.api_key')),
+            'ai' => [
+                'provider' => ! AiGateway::kunciPerusahaan($company) && AiGateway::kunciServerAktif() && config('ai.provider') === 'anthropic' ? 'Anthropic' : 'OpenAI',
+                'company_key' => AiGateway::kunciPerusahaan($company),
+                'server_key' => AiGateway::kunciServerAktif(),
                 ...AiRequest::ringkasanBulanIni(),
                 'batas_usd' => (float) config('ai.batas_bulanan_usd'),
-            ] : null,
+            ],
             // Dinamai companyProfile, BUKAN company. Prop bersama bernama
             // `company` dikirim HandleInertiaRequests dan berisi identitas
             // tenant ({slug, name, abbreviation}); prop halaman dengan nama
@@ -78,14 +77,13 @@ class CompanyController extends Controller
 
     public function saveOpenAiKey(Request $request): JsonResponse
     {
-        abort_unless(config('ai.enabled') && config('ai.provider') === 'openai', 403);
         abort_unless($request->isJson(), 415);
         $data = validator($request->json()->all(), [
             'openai_api_key' => ['required', 'string', 'min:20', 'max:512', 'regex:/^sk-[A-Za-z0-9_-]+$/D'],
         ])->validate();
 
         $company = CompanyProfile::firstOrFail();
-        if (! AiGateway::adaKunci($company)) {
+        if (! AiGateway::kunciPerusahaan($company)) {
             $company->ai_enabled = false;
         }
         $company->openai_api_key = $data['openai_api_key'];
@@ -100,9 +98,7 @@ class CompanyController extends Controller
         if (filled($company->getRawOriginal('openai_api_key'))) {
             $company->openai_api_key = null;
             // Jangan beralih ke tagihan kunci server secara otomatis.
-            if (config('ai.provider') === 'openai') {
-                $company->ai_enabled = false;
-            }
+            $company->ai_enabled = false;
             $company->save();
         }
 
@@ -132,10 +128,7 @@ class CompanyController extends Controller
             // Mematikan Debit Note hanya menyembunyikan pilihan jenis dokumen untuk dokumen baru; Debit Note
             // yang sudah ada tetap bisa dibuka & diubah.
             'debit_note_enabled' => (bool) ($validated['debit_note_enabled'] ?? false),
-            // Hanya berlaku bila AI juga aktif di instalasi; selama tidak, bagian ini disembunyikan
-            // dan nilai lama ikut terkirim apa adanya dari form.
-            'ai_enabled' => (bool) ($validated['ai_enabled'] ?? false)
-                && (! AiGateway::aktifDiInstalasi() || AiGateway::adaKunci($company)),
+            'ai_enabled' => (bool) ($validated['ai_enabled'] ?? false) && AiGateway::adaKunci($company),
             'finance_manager_name' => $validated['finance_manager_name'],
             'finance_manager_position' => $validated['finance_manager_position'],
             'signature_city' => $validated['signature_city'] ?? null,

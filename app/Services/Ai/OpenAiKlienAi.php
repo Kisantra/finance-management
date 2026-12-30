@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Http;
 
 final class OpenAiKlienAi implements KlienAi
 {
+    public function __construct(private readonly ?CompanyProfile $profil = null) {}
+
     public function kirim(array $permintaan): array
     {
         $isi = [];
@@ -42,8 +44,7 @@ final class OpenAiKlienAi implements KlienAi
         }
 
         try {
-            // Jangan menyimpan kunci di singleton ini. Worker dapat berpindah perusahaan.
-            $kunci = CompanyProfile::current()?->openai_api_key ?? config('ai.api_key');
+            $kunci = $this->profil ? $this->profil->openai_api_key : config('ai.api_key');
             if (blank($kunci)) {
                 throw new HttpClientException('Kunci OpenAI belum tersedia');
             }

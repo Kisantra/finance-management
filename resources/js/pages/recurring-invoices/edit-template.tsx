@@ -62,9 +62,10 @@ function EditTemplatePage() {
     return (
         <>
             <Head title={t('Ubah Template — {{name}}', { name: template.template_name })} />
-            <div className="space-y-6">
+            <div className="space-y-4">
                 <div className="flex items-start gap-3">
                     <Link
+                        aria-label={t('Kembali ke template')}
                         href={companyUrl('/recurring-invoices?tab=templates')}
                         className="mt-0.5 h-9 w-9 shrink-0 rounded-full flex items-center justify-center border border-ob-line hover:bg-ob-hover transition-colors"
                     >

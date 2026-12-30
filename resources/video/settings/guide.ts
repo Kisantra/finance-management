@@ -98,8 +98,8 @@ export const guide: ModuleGuide = {
                 'Isi **Rekening Pembayaran**: klik **Tambah rekening**, lalu isi nama bank, nomor rekening, dan atas nama (maks. 5 rekening). Rekening ini tercetak di invoice sebagai tujuan transfer, sesuai urutannya. Baris yang dibiarkan kosong diabaikan.',
                 'Bila klien perusahaan ini membayar dalam USD, centang **Perusahaan ini bisa menagih dalam USD** di bagian **Tagihan USD**. Setiap rekening lalu punya **Mata uang rekening** (Rupiah/USD), **Cabang**, dan **Kode Swift**: tambahkan rekening USD agar tercetak di tagihan USD; tagihan Rupiah tetap mencetak rekening Rupiah.',
                 'Perusahaan yang punya desain Debit Note melihat bagian **Debit Note**: centang **Perusahaan ini menerbitkan Debit Note** agar editor invoice menawarkan jenis dokumen Invoice / Debit Note. Selama tidak dicentang, editor hanya membuat invoice.',
-                'Jika penyedianya OpenAI, pilih **Tambah kunci** di **Fitur AI**, masukkan kunci API lalu pilih **Simpan kunci**. Kunci disimpan terenkripsi dan tidak ditampilkan lagi. Gunakan **Ganti kunci** untuk menggantinya. **Hapus kunci** juga mematikan AI perusahaan.',
-                'Bila penyedia aplikasi sudah mengaktifkan AI di instalasi ini, ada bagian **Fitur AI**: centang **Nyalakan fitur AI untuk perusahaan ini** agar saran dan analisis AI bisa dipakai. Di bawahnya tampil pemakaian bulan ini (jumlah permintaan dan biaya dalam USD) beserta batas bulanannya.',
+                'Untuk memakai OpenAI tanpa konfigurasi server, pilih **Tambah kunci** di **Fitur AI**, masukkan kunci API lalu pilih **Simpan kunci**. Kunci disimpan terenkripsi dan tidak ditampilkan lagi. Gunakan **Ganti kunci** untuk menggantinya. **Hapus kunci** juga mematikan AI perusahaan.',
+                'Setelah menyimpan kunci, centang **Nyalakan fitur AI untuk perusahaan ini** dan klik **Simpan Perubahan** agar saran dan analisis AI bisa dipakai. Di bawahnya tampil pemakaian bulan ini (jumlah permintaan dan biaya dalam USD) beserta batas bulanannya.',
                 'Centang **Pengusaha Kena Pajak (PKP)** bila perusahaan PKP; kolom **NPWP** dan **Tarif PPN (%)** baru muncul setelah dicentang. Selama PKP aktif, invoice baru bisa ditagih PPN.',
                 'Centang **Klien memotong PPh 23** bila klien perusahaan ini biasa memotong PPh 23 dari tagihannya (mis. PT SLU 2%, PT BAS 0,5%), lalu isi **Tarif PPh 23 bawaan**. Perusahaan yang kliennya tidak memotong PPh biarkan tidak dicentang: sakelar PPh 23 tidak tampil di editor invoice.',
                 'Unggah **Kop Surat**, **Tanda Tangan**, **Stempel**, dan **Logo** (gambar maks 2 MB), lalu klik **Simpan Perubahan**.',
@@ -212,7 +212,7 @@ export const guide: ModuleGuide = {
         },
         {
             title: 'Fitur AI mengirim data ke penyedia dan berbiaya',
-            body: 'Saat fitur AI dipakai, data yang dibutuhkan (sebisa mungkin berupa ringkasan) dikirim ke OpenAI atau Anthropic sesuai pengaturan instalasi. Setiap permintaan berbiaya dan dicatat; nyalakan hanya bila perusahaan setuju datanya diproses AI.',
+            body: 'Saat fitur AI dipakai, data yang dibutuhkan (sebisa mungkin berupa ringkasan) dikirim ke OpenAI atau Anthropic sesuai pengaturan perusahaan. Setiap permintaan berbiaya dan dicatat; nyalakan hanya bila perusahaan setuju datanya diproses AI.',
         },
         {
             title: 'Unggah gambar menimpa file lama',
