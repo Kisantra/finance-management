@@ -14,6 +14,7 @@ use App\Models\Payment;
 use App\Models\TransactionCategory;
 use App\Services\JournalService;
 use App\Services\PeriksaPenerimaan;
+use App\Services\TransactionAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -41,6 +42,7 @@ class BankTransactionController extends Controller
     public function indexTransactions(Request $request): JsonResponse
     {
         $accountId = $request->integer('account');
+        abort_if($accountId && TransactionAccess::accounts() !== null && ! in_array($accountId, TransactionAccess::accounts(), true), 403);
         if (! $accountId) {
             return response()->json(['data' => [], 'total' => 0, 'current_page' => 1, 'last_page' => 1, 'per_page' => 15, 'from' => null, 'to' => null]);
         }
@@ -119,6 +121,7 @@ class BankTransactionController extends Controller
     public function indexPayments(Request $request): JsonResponse
     {
         $accountId = $request->integer('account');
+        abort_if($accountId && TransactionAccess::accounts() !== null && ! in_array($accountId, TransactionAccess::accounts(), true), 403);
         if (! $accountId) {
             return response()->json(['data' => [], 'total' => 0, 'current_page' => 1, 'last_page' => 1, 'per_page' => 15, 'from' => null, 'to' => null]);
         }
@@ -249,6 +252,7 @@ class BankTransactionController extends Controller
      */
     private function kakiTransfer(BankTransaction $bankTransaction)
     {
+        TransactionAccess::checkTransfers([$bankTransaction]);
         if ($bankTransaction->transfer_group_id !== null) {
             return BankTransaction::where('transfer_group_id', $bankTransaction->transfer_group_id);
         }
@@ -418,6 +422,9 @@ class BankTransactionController extends Controller
         $validated = $request->validated();
 
         $transactions = BankTransaction::whereIn('id', $validated['ids'])->get();
+
+        abort_if($transactions->count() !== count(array_unique($validated['ids'])), 403);
+        TransactionAccess::checkTransfers($transactions);
 
         $isKakiWarisan = fn ($t) => $t->transfer_group_id === null
             && $t->reference_number

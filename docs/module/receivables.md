@@ -2,6 +2,8 @@
 
 > Modul untuk mencatat **pinjaman yang DIBERIKAN perusahaan** kepada karyawan (`employee_loan`) atau klien perusahaan (`company_loan`) — kebalikan dari modul Loans. Debitur bersifat **polimorfik** (`debtor_type`/`debtor_id` → `App\Models\User` ATAU `App\Models\Client`), dengan workflow persetujuan `draft → pending_approval → active → paid_off` (atau `rejected`), skema cicilan, dan integrasi otomatis ke mutasi rekening saat pencairan & pembayaran. Route prefix: `/receivables` (satu halaman Inertia `receivables/index`). Permission: grup `view receivables`, per-aksi `create/edit/delete/approve/pay receivables` (`routes/web.php:466-474`).
 
+Pilihan rekening pencairan dan penerimaan transfer mengikuti akses pengguna di perusahaan aktif. Lihat [akses per pengguna](admin-users-permissions.md#akses-rekening-dan-transaksi).
+
 ## Tabel Database
 
 ### `receivables`

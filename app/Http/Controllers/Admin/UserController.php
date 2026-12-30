@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BulkDestroyUserRequest;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\BankAccount;
 use App\Models\Company;
 use App\Models\PlatformAccessGrant;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\PlatformAccessService;
 use App\Services\SystemOwnerService;
+use App\Services\TransactionAccess;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -47,9 +49,10 @@ class UserController extends Controller
         $direction = $request->input('direction', 'desc');
         $ownerId = app(SystemOwnerService::class)->ownerId();
 
+        $canSetAccess = ! TransactionAccess::restricted();
         $users = User::query()
             ->memberOfCurrentCompany()
-            ->with(['roles', 'companies:companies.id,name,abbreviation'])
+            ->with(['roles', 'companies' => fn ($q) => $q->select('companies.id', 'name', 'abbreviation')->withPivot('transaction_access')])
             ->withExists('platformAccessGrants as is_platform_protected')
             ->when($search, fn (Builder $q) => $q->whereAny(
                 ['name', 'email', 'phone_number'],
@@ -71,6 +74,9 @@ class UserController extends Controller
                 'role_icon' => $user->roles->first()?->icon,
                 'initials' => $user->initials(),
                 'created_at' => $user->created_at?->toIso8601String(),
+                'transaction_access' => $canSetAccess
+                    ? json_decode($user->companies->firstWhere('id', tenant()?->getTenantKey())?->pivot?->transaction_access ?? 'null', true, flags: JSON_THROW_ON_ERROR)
+                    : null,
                 'is_current' => $user->id === auth()->id(),
                 'is_platform_protected' => $user->is_platform_protected || $user->getKey() === $ownerId,
                 // Keanggotaan lintas perusahaan ditampilkan di daftar supaya admin grup
@@ -102,6 +108,12 @@ class UserController extends Controller
 
         return Inertia::render('users/index', [
             'users' => $users,
+            'accountOptions' => $canSetAccess ? BankAccount::orderBy('account_name')
+                ->get(['id', 'account_name', 'bank_name', 'account_number'])
+                ->map(fn (BankAccount $account) => [
+                    'value' => $account->id,
+                    'label' => $account->account_name.' · '.$account->bank_name.' · '.$account->account_number,
+                ]) : null,
             'stats' => $stats,
             'roleOptions' => $roleOptions,
             'companyOptions' => $this->perusahaanSeorganisasi()
@@ -136,7 +148,7 @@ class UserController extends Controller
 
         $user->organization()->associate($request->user()->companyAdministrationOrganizationId())->save();
 
-        $this->terapkanKeanggotaan($user, $validated['companies'] ?? null, $validated['role']);
+        $this->terapkanKeanggotaan($user, $validated['companies'] ?? null, $validated['role'], $validated['transaction_access'] ?? null);
 
         return redirect()->back()->with('success', __('Pengguna berhasil ditambahkan.'));
     }
@@ -157,7 +169,7 @@ class UserController extends Controller
      * @param  list<string>|null  $slugDipilih  null = pertahankan yang sekarang
      *                                          (atau perusahaan aktif untuk user baru)
      */
-    private function terapkanKeanggotaan(User $user, ?array $slugDipilih, string $peran): void
+    private function terapkanKeanggotaan(User $user, ?array $slugDipilih, string $peran, ?array $access = null): void
     {
         $diizinkan = $this->perusahaanSeorganisasi()->map(fn (Company $c) => (string) $c->getKey())->all();
         $aktif = (string) (tenant()?->getTenantKey() ?? '');
@@ -192,7 +204,15 @@ class UserController extends Controller
             ->reject(fn (string $s) => in_array($s, $diizinkan, true))
             ->all();
 
-        $user->companies()->sync(array_values(array_unique([...$target, ...$diluar])));
+        $memberships = array_fill_keys([...$target, ...$diluar], []);
+        if ($access && isset($memberships[$aktif])) {
+            $ids = $access['accounts'];
+            $memberships[$aktif]['transaction_access'] = json_encode([
+                'accounts' => $ids === null ? null : array_map('intval', $ids),
+                'own_only' => (bool) $access['own_only'],
+            ], JSON_THROW_ON_ERROR);
+        }
+        $user->companies()->sync($memberships);
 
         $sebelumnya = getPermissionsTeamId();
 
@@ -296,7 +316,7 @@ class UserController extends Controller
             }
 
             // Peran juga diterapkan di tiap perusahaan yang dipilih, termasuk perusahaan yang baru dicentang.
-            $this->terapkanKeanggotaan($target, $validated['companies'] ?? null, $validated['role']);
+            $this->terapkanKeanggotaan($target, $validated['companies'] ?? null, $validated['role'], $validated['transaction_access'] ?? null);
         });
 
         return redirect()->back()->with('success', __('Pengguna berhasil diperbarui.'));

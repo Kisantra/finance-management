@@ -2,6 +2,23 @@
 
 > Modul administrasi untuk mengelola akun pengguna (CRUD + bulk delete, status aktif/nonaktif, assign role) dan sistem izin berbasis **Spatie Permission 6** (toggle permission per role, sync per modul, sync semua, CRUD role dengan icon). Route prefix `/admin` dengan nama route `admin.*`. Halaman user digate permission `manage users`; halaman permission digate `view permissions` (baca) dan `manage permissions` (mutasi).
 
+## Akses rekening dan transaksi
+
+Di **Administrasi → Pengguna**, buka **Tambah Pengguna** atau **Ubah pengguna**. Pengelola dengan izin `manage users` yang akses rekening dan transaksinya tidak dibatasi dapat mengatur orang lain di perusahaan yang sedang dibuka. Akun platform terlindungi dan akun sendiri tidak dapat diberi batas melalui formulir ini.
+
+| Pilihan | Dampak |
+| --- | --- |
+| Semua rekening | Semua rekening dan kas di perusahaan ini, termasuk akun yang ditambahkan kemudian. |
+| Pilih rekening | Hanya ID yang dipilih. Tanpa centang berarti tidak ada akses. Pengguna ini tidak dapat menambah rekening sendiri. |
+| Semua transaksi | Semua pencatat dalam rekening yang boleh diakses. |
+| Buatan sendiri | Hanya transaksi bank dan pembayaran invoice dengan `created_by` pengguna tersebut. Transaksi lama tanpa pencatat dan transaksi yang hanya diedit pengguna tidak ikut tampil. |
+
+Pilihan ini membatasi izin peran yang sudah ada. Pengaturan disimpan di kolom JSON pusat `company_user.transaction_access` per keanggotaan. Nilai kosong pada kolom atau formulir lama mempertahankan perilaku sebelumnya. Di dalam JSON, `accounts: null` berarti semua rekening dan `accounts: []` berarti tidak ada rekening. Melepas keanggotaan menghapus pengaturan perusahaan itu. Saat menambahkan pengguna ke beberapa perusahaan, buka setiap perusahaan untuk mengatur aksesnya masing-masing.
+
+Saldo awal dan akhir mencakup seluruh mutasi rekening yang diizinkan. Pengguna tetap bisa mengetahui perubahan saldo meskipun sebagian transaksi tidak ditampilkan. Dokumen bisnis seperti invoice dan pengajuan tetap mengikuti izin modulnya. Cakupan rincian rekening, transaksi, pembayaran, dan ekspor mengikuti aturan ini. Perubahan berlaku pada permintaan berikutnya.
+
+Jalankan migrasi pusat sebelum menggunakan fitur ini. Uji regresi ada di `tests/Feature/Admin/UserControllerTest.php`.
+
 ## Izin modul opsional
 
 Tiga izin [Laporan Pertambangan](mining.md) hanya tampil jika modul aktif untuk perusahaan yang sedang dibuka. Jumlah izin per peran dan tindakan massal hanya mencakup izin yang terlihat. Menonaktifkan modul menyembunyikan izinnya dan mempertahankan pengaturan lama. Administrator Platform mengatur aktivasi melalui [Kelola Fitur Perusahaan](company-features.md). Operator lama dapat memakai **Administrasi › Perusahaan** sesuai lingkup organisasinya. Pemberian izin kepada peran tidak mengaktifkan modul.

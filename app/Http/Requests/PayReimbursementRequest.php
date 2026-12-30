@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\TransactionAccess;
 use Illuminate\Foundation\Http\FormRequest;
 
 class PayReimbursementRequest extends FormRequest
@@ -14,7 +15,7 @@ class PayReimbursementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+            'bank_account_id' => ['required', TransactionAccess::accountRule()],
             'payment_date' => ['required', 'date', 'before_or_equal:today'],
             // Tidak boleh melebihi sisa: kelebihan akan keluar dari kas tanpa dasar (amount_paid > amount).
             'payment_amount' => ['required', 'integer', 'min:1', 'max:'.$this->remaining()],

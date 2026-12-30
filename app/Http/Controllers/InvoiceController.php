@@ -54,8 +54,8 @@ class InvoiceController extends Controller
 
         $query = Invoice::query()
             ->join('clients', 'invoices.billed_to_id', '=', 'clients.id')
-            ->leftJoin(
-                DB::raw('(SELECT invoice_id, COALESCE(SUM(amount), 0) as amount_paid, COALESCE(SUM(foreign_amount), 0) as foreign_paid FROM payments GROUP BY invoice_id) as p'),
+            ->leftJoinSub(
+                Payment::selectRaw('invoice_id, COALESCE(SUM(amount), 0) as amount_paid, COALESCE(SUM(foreign_amount), 0) as foreign_paid')->groupBy('invoice_id'), 'p',
                 'invoices.id', '=', 'p.invoice_id'
             )
             ->select([
@@ -302,8 +302,8 @@ class InvoiceController extends Controller
 
         $query = Invoice::query()
             ->join('clients', 'invoices.billed_to_id', '=', 'clients.id')
-            ->leftJoin(
-                DB::raw('(SELECT invoice_id, COALESCE(SUM(amount), 0) as amount_paid, COALESCE(SUM(foreign_amount), 0) as foreign_paid FROM payments GROUP BY invoice_id) as p'),
+            ->leftJoinSub(
+                Payment::selectRaw('invoice_id, COALESCE(SUM(amount), 0) as amount_paid, COALESCE(SUM(foreign_amount), 0) as foreign_paid')->groupBy('invoice_id'), 'p',
                 'invoices.id', '=', 'p.invoice_id'
             )
             ->leftJoin(
@@ -841,7 +841,7 @@ class InvoiceController extends Controller
      */
     private function resolveCurrency(array $validated, ?Invoice $existing): string
     {
-        if ($existing && $existing->payments()->exists()) {
+        if ($existing && $existing->payments()->withoutGlobalScopes()->exists()) {
             return $existing->currency ?? Invoice::CURRENCY_IDR;
         }
 
@@ -997,7 +997,7 @@ class InvoiceController extends Controller
                 'currency' => $invoice->currency ?? Invoice::CURRENCY_IDR,
                 'exchange_rate' => $invoice->exchange_rate !== null ? (float) $invoice->exchange_rate : null,
                 // Sudah ada pembayaran: mata uang terkunci (InvoiceController::resolveCurrency).
-                'has_payments' => $invoice->payments()->exists(),
+                'has_payments' => $invoice->payments()->withoutGlobalScopes()->exists(),
                 'items' => $invoice->items->map(fn ($item) => [
                     'client_id' => $item->client_id,
                     'service_name' => $item->service_name,
@@ -1035,7 +1035,7 @@ class InvoiceController extends Controller
         // dan justru terkunci: pembayaran lanjutan ditolak 422 karena statusnya paid.
         // Hanya untuk invoice yang sudah pernah dibayar — draft/sent tanpa pembayaran
         // tidak boleh ikut berubah statusnya.
-        if ($invoice->fresh()->payments()->exists()) {
+        if ($invoice->fresh()->payments()->withoutGlobalScopes()->exists()) {
             $invoice->fresh()->updateStatus();
         }
 
@@ -1051,7 +1051,7 @@ class InvoiceController extends Controller
 
     public function destroy(Request $request, Invoice $invoice): JsonResponse|RedirectResponse
     {
-        if ($invoice->payments()->exists()) {
+        if ($invoice->payments()->withoutGlobalScopes()->exists()) {
             return $this->actionResult($request, false, __('Invoice yang sudah memiliki pembayaran tidak dapat dihapus. Hapus pembayarannya terlebih dahulu.'));
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Services\TransactionAccess;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,6 +22,10 @@ class StoreUserRequest extends FormRequest
             'status' => ['required', 'in:active,inactive'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'exists:mysql.roles,name'],
+            'transaction_access' => ['sometimes', Rule::prohibitedIf(fn () => TransactionAccess::restricted() || $this->route('user')?->id === $this->user()->id), 'array:accounts,own_only'],
+            'transaction_access.accounts' => ['present_with:transaction_access', 'nullable', 'array', 'list'],
+            'transaction_access.accounts.*' => ['integer', 'distinct', 'exists:bank_accounts,id'],
+            'transaction_access.own_only' => ['required_with:transaction_access', 'boolean'],
             // Keanggotaan perusahaan. Boleh tidak dikirim sama sekali (formulir lama,
             // atau pemanggil yang tidak peduli) — controller akan mempertahankan
             // keanggotaan yang sudah ada, atau memakai perusahaan aktif untuk user baru.

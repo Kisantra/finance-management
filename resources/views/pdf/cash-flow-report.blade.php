@@ -236,6 +236,10 @@
         @endif
     </div>
 
+    @if ($ownOnly ?? false)
+        <p>{{ __('Saldo awal dan akhir mencakup seluruh mutasi rekening. Rincian hanya memuat transaksi yang Anda buat.') }}</p>
+    @endif
+
     {{-- Table — chunked into multiple <table> elements: DomPDF renders one huge
          table quadratically, many small tables stay fast for large exports. --}}
     @php
@@ -301,12 +305,16 @@
                             <td></td>
                             <td></td>
                         @endif
+                        @if ($ownOnly ?? false)
+                            <td class="right" colspan="2">—</td>
+                        @else
                         <td class="right {{ $runningBalance < 0 ? 'negative' : '' }}">
                             @if ($runningBalance < 0)-@endif Rp
                         </td>
                         <td class="right {{ $runningBalance < 0 ? 'negative' : '' }}">
                             {{ number_format(abs($runningBalance), 0, ',', '.') }}
                         </td>
+                        @endif
                     </tr>
                     @php $rowNumber++; @endphp
                 @endforeach

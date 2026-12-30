@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\TransactionAccess;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ApproveReceivableRequest extends FormRequest
@@ -15,7 +16,7 @@ class ApproveReceivableRequest extends FormRequest
     {
         return [
             'action' => ['required', 'in:approve,reject'],
-            'bank_account_id' => ['required_if:action,approve', 'nullable', 'exists:bank_accounts,id'],
+            'bank_account_id' => ['required_if:action,approve', 'nullable', TransactionAccess::accountRule()],
             'notes' => ['nullable', 'string', 'max:500'],
         ];
     }

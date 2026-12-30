@@ -43,6 +43,7 @@ export const guide: ModuleGuide = {
                 'Buka **Administrasi › Pengguna**, lalu klik **Tambah Pengguna**.',
                 'Isi **Nama Lengkap**, **Email** (harus belum dipakai), dan **Nomor Telepon** bila ada. Biarkan **Status** di **Aktif**.',
                 'Pilih **Peran**, lalu isi **Kata Sandi** (minimal 8 karakter) dan **Konfirmasi Kata Sandi**.',
+                'Atur **Akses rekening dan transaksi** untuk perusahaan ini. Pilih semua rekening atau centang rekening dan kas tertentu. Tanpa centang, pengguna tidak dapat mengakses rekening mana pun.',
                 'Klik **Tambah Pengguna**. Akun langsung bisa dipakai masuk; tidak ada email verifikasi.',
             ],
         },
@@ -51,6 +52,7 @@ export const guide: ModuleGuide = {
             role: ROLES.admin,
             steps: [
                 'Di baris pengguna, klik ikon pensil (**Ubah pengguna**).',
+                'Pada **Akses rekening dan transaksi**, pilih **Semua transaksi** atau **Buatan sendiri**. Saldo rekening yang diizinkan tetap utuh. Untuk akses berbeda di perusahaan lain, buka perusahaan tersebut dan ubah pengguna di sana.',
                 'Ganti **Peran** atau **Status** (**Aktif** / **Tidak Aktif**).',
                 'Isi **Kata Sandi** + **Konfirmasi Kata Sandi** hanya bila ingin menggantinya; kosongkan bila tidak.',
                 'Klik **Simpan Perubahan**. Peran lama diganti; satu pengguna hanya punya satu peran.',

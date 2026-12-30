@@ -7,6 +7,7 @@ use App\Http\Requests\TerapkanGrupLrRequest;
 use App\Http\Requests\UpdateTransactionCategoryRequest;
 use App\Models\TransactionCategory;
 use App\Services\CategoryTemplateService;
+use App\Services\TransactionAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -228,6 +229,10 @@ class TransactionCategoryController extends Controller
                 Rule::notIn([$transactionCategory->id]),
             ],
         ]);
+
+        if (TransactionAccess::restricted()) {
+            abort_if($transactionCategory->transactions()->withoutGlobalScopes()->count() !== $transactionCategory->transactions()->count(), 403);
+        }
 
         $inUse = $transactionCategory->transactions()->exists()
             || $transactionCategory->fundRequestItems()->exists()

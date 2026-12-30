@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Services\TransactionAccess;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -17,6 +18,12 @@ trait MencatatPengguna
 {
     protected static function bootMencatatPengguna(): void
     {
+        static::addGlobalScope('creator', function ($query) {
+            if (TransactionAccess::ownOnly()) {
+                $query->where($query->qualifyColumn('created_by'), auth()->id());
+            }
+        });
+
         static::creating(function (Model $model): void {
             $model->created_by ??= auth()->id();
         });

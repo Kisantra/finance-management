@@ -8,6 +8,7 @@ use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\TransactionAccess;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class BankAccountController extends Controller
         $selectedMonth = $request->input('month', '');
 
         // Load accounts with eager relationships for balance + trend calculation
-        $accounts = BankAccount::with(['transactions', 'payments'])->get();
+        $accounts = BankAccount::withBalance()->with('transactions')->get();
         $custodianNames = BankAccount::custodianNames($accounts);
 
         // Batch trend calculation using already-loaded transactions (cross-database compatible)
@@ -61,6 +62,8 @@ class BankAccountController extends Controller
             ];
         });
 
+        abort_if($selectedAccountId && TransactionAccess::accounts() !== null && ! $accounts->contains('id', $selectedAccountId), 403);
+
         // Default selection — first account if none provided
         if (! $selectedAccountId && $accountsData->isNotEmpty()) {
             $selectedAccountId = $accountsData->first()['id'];
@@ -96,6 +99,8 @@ class BankAccountController extends Controller
 
         return Inertia::render('bank-accounts/index', [
             'accounts' => $accountsData,
+            'accountSelectionLimited' => TransactionAccess::accounts() !== null,
+            'ownTransactionsOnly' => TransactionAccess::ownOnly(),
             'overallSummary' => $overallSummary,
             'detail' => $detail,
             'filters' => [
@@ -110,6 +115,7 @@ class BankAccountController extends Controller
 
     public function store(StoreBankAccountRequest $request): RedirectResponse
     {
+        abort_if(TransactionAccess::accounts() !== null, 403);
         $account = BankAccount::create($this->accountAttributes($request->validated()));
 
         return redirect()
@@ -126,6 +132,8 @@ class BankAccountController extends Controller
 
     public function destroy(BankAccount $bankAccount): RedirectResponse
     {
+        abort_if(TransactionAccess::ownOnly() && ($bankAccount->transactions()->withoutGlobalScope('creator')->exists()
+            || $bankAccount->payments()->withoutGlobalScope('creator')->exists()), 403);
         // FK cascade akan menghapus seluruh bank_transactions DAN payments milik
         // rekening ini. Pembayaran invoice yang lenyap tidak memicu
         // Invoice::updateStatus(), sehingga invoice tetap berstatus

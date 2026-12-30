@@ -53,7 +53,10 @@ import type { SharedProps } from '@/types';
 
 /* ─────────────────────────────────── types ─── */
 
+type TransactionAccess = { accounts: number[] | null; own_only: boolean };
+
 interface UserRow {
+    transaction_access: TransactionAccess | null;
     id: number;
     name: string;
     email: string;
@@ -102,6 +105,7 @@ interface Filters {
 
 interface Props extends SharedProps {
     users: PaginatedUsers;
+    accountOptions: { value: number; label: string }[] | null;
     stats: Stats;
     roleOptions: FilterOption[];
     companyOptions: FilterOption[];
@@ -111,6 +115,7 @@ interface Props extends SharedProps {
 /* ─────────────────────────────────── blank form ─── */
 
 interface UserFormData {
+    transaction_access: TransactionAccess;
     name: string;
     email: string;
     phone_number: string;
@@ -122,6 +127,7 @@ interface UserFormData {
 }
 
 const blankForm: UserFormData = {
+    transaction_access: { accounts: null, own_only: false },
     name: '',
     email: '',
     phone_number: '',
@@ -176,12 +182,17 @@ function UserFormDialog({
     const [showPassword, setShowPassword] = React.useState(false);
     const [showPasswordConfirm, setShowPasswordConfirm] = React.useState(false);
 
-    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm<UserFormData>(blankForm);
+    const { accountOptions } = usePage<Props>().props;
+    const { data, setData, post, put, transform, processing, errors, reset, clearErrors } = useForm<UserFormData>(blankForm);
+    const showAccess = accountOptions && !editingUser?.is_current && activeCompany && data.companies.includes(activeCompany);
+    const access = data.transaction_access;
+    const changeAccess = (patch: Partial<TransactionAccess>) => setData('transaction_access', { ...access, ...patch });
     const roleOptionsLabeled = roleOptions.map((o) => ({ ...o, label: roleDisplay(o.value) }));
 
     React.useEffect(() => {
         if (open && mode === 'edit' && editingUser) {
             setData({
+                transaction_access: editingUser.transaction_access ?? blankForm.transaction_access,
                 name: editingUser.name,
                 email: editingUser.email,
                 phone_number: editingUser.phone_number ?? '',
@@ -218,6 +229,7 @@ function UserFormDialog({
                 toast.error(t('Periksa kembali isian form.'));
             },
         };
+        transform(({ transaction_access, ...rest }) => showAccess ? { ...rest, transaction_access } : rest);
         if (mode === 'create') {
             post(companyUrl('/admin/users'), opts);
         } else if (editingUser) {
@@ -227,8 +239,8 @@ function UserFormDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent size="2xl" className="p-0 overflow-hidden">
-                <form onSubmit={submit}>
+            <DialogContent size="2xl" className="w-[calc(100%-1rem)] p-0 overflow-hidden max-h-[94dvh]">
+                <form onSubmit={submit} className="flex max-h-[94dvh] flex-col">
                     <DialogHeader className="px-6 pt-6 pb-2">
                         <div className="flex items-center gap-4">
                             <div
@@ -258,7 +270,7 @@ function UserFormDialog({
                         </div>
                     </DialogHeader>
 
-                    <div className="px-6 py-4 max-h-[70vh] overflow-y-auto">
+                    <div className="px-4 sm:px-6 py-4 min-h-0 overflow-y-auto">
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             {/* Left column */}
                             <FormSection title={t('Informasi Akun')} description={t('Identitas dan kontak pengguna')}>
@@ -423,16 +435,57 @@ function UserFormDialog({
                                     </div>
                                 </div>
 
-                                <div className="rounded-2xl border border-ob-line bg-ob-inner p-3">
+                                {mode === 'create' && <div className="rounded-2xl border border-ob-line bg-ob-inner p-3">
                                     <p className="text-xs text-ob-ink-2 leading-relaxed">
                                         {t('Pengguna baru otomatis terverifikasi email-nya dan dapat langsung masuk ke sistem.')}
                                     </p>
-                                </div>
+                                </div>}
                             </FormSection>
                         </div>
+                        {showAccess && (
+                            <div className="mt-5">
+                                <FormSection title={t('Akses rekening dan transaksi')}
+                                    description={t('Hanya untuk {{company}}. Izin menu dan tindakan tetap mengikuti peran.', {
+                                        company: companyOptions.find(c => c.value === activeCompany)?.label ?? activeCompany,
+                                    })}>
+                                    <SegmentedControl
+                                        label={t('Rekening bank dan kas')}
+                                        value={access.accounts === null ? 'all' : 'selected'}
+                                        onChange={v => changeAccess({ accounts: v === 'all' ? null : [] })}
+                                        options={[{ value: 'all', label: t('Semua rekening') }, { value: 'selected', label: t('Pilih rekening') }]}
+                                    />
+                                    {access.accounts !== null && (
+                                        <div className="space-y-2">
+                                            <div className="max-h-44 overflow-y-auto rounded-xl border border-ob-line p-2">
+                                                {accountOptions?.map(option => (
+                                                    <Label key={option.value} className="flex cursor-pointer items-center gap-3 rounded-lg p-2 hover:bg-ob-hover">
+                                                        <Checkbox checked={access.accounts?.includes(option.value)}
+                                                            onCheckedChange={checked => changeAccess({ accounts: checked
+                                                                ? [...(access.accounts ?? []), option.value]
+                                                                : (access.accounts ?? []).filter(id => id !== option.value) })} />
+                                                        <span className="min-w-0 break-words leading-normal">{option.label}</span>
+                                                    </Label>
+                                                ))}
+                                                {!accountOptions?.length && <p className="p-2 text-sm text-ob-ink-2">{t('Belum ada rekening.')}</p>}
+                                            </div>
+                                            {!access.accounts.length && <p className="text-xs text-ob-wait">{t('Tanpa pilihan, pengguna tidak dapat mengakses rekening mana pun.')}</p>}
+                                        </div>
+                                    )}
+                                    <SegmentedControl
+                                        label={t('Transaksi yang terlihat')}
+                                        value={access.own_only ? 'own' : 'all'}
+                                        onChange={v => changeAccess({ own_only: v === 'own' })}
+                                        options={[{ value: 'all', label: t('Semua transaksi') }, { value: 'own', label: t('Buatan sendiri') }]}
+                                        hint={t('Saldo rekening yang diizinkan tetap utuh. Riwayat, laporan dan ekspor mengikuti pembatasan ini.')}
+                                    />
+                                    {Object.entries(errors).some(([key]) => key.startsWith('transaction_access')) &&
+                                        <p role="alert" className="text-sm text-ob-late">{t('Periksa kembali pilihan rekening di perusahaan ini.')}</p>}
+                                </FormSection>
+                            </div>
+                        )}
                     </div>
 
-                    <DialogFooter className="px-6 py-4">
+                    <DialogFooter className="shrink-0 px-4 sm:px-6 py-3">
                         <Button
                             type="button"
                             variant="zinc"

@@ -73,6 +73,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Buka pengajuan berstatus **Disetujui**, lalu klik **Bayar**.',
+                'Pilihan rekening dan rincian transaksi pembayaran mengikuti akses Anda.',
                 'Pilih **Rekening sumber** (saldonya ikut tampil) dan **Tanggal bayar** (tidak boleh setelah hari ini).',
                 '**Nominal** terisi sisa tagihan. Isi lebih kecil untuk mencicil; tidak bisa melebihi sisa.',
                 'Isi nomor referensi transfer (opsional), lalu klik **Bayar lunas** atau **Bayar sebagian**.',

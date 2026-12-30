@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\TransactionAccess;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,8 +16,8 @@ class TransferBankTransactionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'from_account_id' => ['required', 'exists:bank_accounts,id', 'different:to_account_id'],
-            'to_account_id' => ['required', 'exists:bank_accounts,id'],
+            'from_account_id' => ['required', TransactionAccess::accountRule(), 'different:to_account_id'],
+            'to_account_id' => ['required', TransactionAccess::accountRule()],
             // Harus kategori berjenis `transfer`, bukan sekadar kategori yang ada.
             // Pemilih di UI memang sudah menyaringnya, tetapi aturan yang hanya
             // ditegakkan di klien sama dengan tidak ditegakkan: QC 2026-11-03

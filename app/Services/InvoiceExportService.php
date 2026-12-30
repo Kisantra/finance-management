@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exports\InvoicesExport;
 use App\Models\Invoice;
+use App\Models\Payment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -34,7 +35,7 @@ class InvoiceExportService
     {
         $query = Invoice::query()
             ->join('clients', 'invoices.billed_to_id', '=', 'clients.id')
-            ->leftJoin('payments', 'invoices.id', '=', 'payments.invoice_id')
+            ->leftJoinSub(Payment::query()->select('invoice_id', 'amount'), 'payments', 'invoices.id', '=', 'payments.invoice_id')
             ->select([
                 'invoices.*',
                 'clients.name as client_name',

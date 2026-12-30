@@ -125,7 +125,7 @@ class FundRequestController extends Controller
             'created_at' => $r->created_at?->format('Y-m-d'),
         ]);
 
-        $bankAccountOptions = BankAccount::with(['payments', 'transactions'])
+        $bankAccountOptions = BankAccount::withBalance()
             ->orderBy('account_name')
             ->get()
             ->map(fn ($b) => [

@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\TransactionCategory;
 use App\Models\User;
 use App\Services\JournalService;
+use App\Services\TransactionAccess;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -566,10 +567,14 @@ class CashFlowController extends Controller
     public function adjustmentBalance(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'account' => ['required', 'integer', 'exists:bank_accounts,id'],
+            'account' => ['required', 'integer', TransactionAccess::accountRule()],
             'date' => ['required', 'date'],
             'exclude' => ['nullable', 'integer'],
         ]);
+
+        if (isset($data['exclude']) && TransactionAccess::restricted()) {
+            BankTransaction::where('bank_account_id', $data['account'])->findOrFail($data['exclude']);
+        }
 
         return response()->json([
             'balance' => BankAccount::balanceAsOf(
@@ -684,10 +689,19 @@ class CashFlowController extends Controller
             }
         }
 
+        if (TransactionAccess::restricted()) {
+            abort_if(Payment::whereIn('id', $paymentIds)->count() !== count(array_unique($paymentIds)), 403);
+        }
+
         // Load transactions once — used for both authorization and deletion.
         $trxs = ! empty($transactionIds)
             ? BankTransaction::with('category')->whereIn('id', $transactionIds)->get()
             : collect();
+
+        if (TransactionAccess::restricted()) {
+            abort_if($trxs->count() !== count(array_unique($transactionIds)), 403);
+            TransactionAccess::checkTransfers($trxs);
+        }
 
         // Pokok utang/piutang dikelola modul Utang/Piutang: satu saja di seleksi, seluruhnya ditolak.
         abort_if(

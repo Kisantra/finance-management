@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Services\TransactionAccess;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[ScopedBy([TransactionAccess::class])]
 class BankAccount extends Model
 {
     use HasFactory;
@@ -106,7 +109,7 @@ class BankAccount extends Model
      */
     public static function generateCashCode(): string
     {
-        $terpakai = static::query()
+        $terpakai = static::withoutGlobalScope(TransactionAccess::class)
             ->where('account_number', 'like', self::CASH_CODE_PREFIX.'%')
             ->pluck('account_number')
             ->map(fn ($kode): string => strtoupper((string) $kode));
@@ -170,12 +173,12 @@ class BankAccount extends Model
         }
 
         return $query->addSelect([
-            'payments_sum' => Payment::selectRaw('COALESCE(SUM(amount), 0)')
+            'payments_sum' => Payment::withoutGlobalScope('creator')->selectRaw('COALESCE(SUM(amount), 0)')
                 ->whereColumn('payments.bank_account_id', "{$table}.id"),
-            'credits_sum' => BankTransaction::selectRaw('COALESCE(SUM(amount), 0)')
+            'credits_sum' => BankTransaction::withoutGlobalScope('creator')->selectRaw('COALESCE(SUM(amount), 0)')
                 ->whereColumn('bank_transactions.bank_account_id', "{$table}.id")
                 ->where('transaction_type', 'credit'),
-            'debits_sum' => BankTransaction::selectRaw('COALESCE(SUM(amount), 0)')
+            'debits_sum' => BankTransaction::withoutGlobalScope('creator')->selectRaw('COALESCE(SUM(amount), 0)')
                 ->whereColumn('bank_transactions.bank_account_id', "{$table}.id")
                 ->where('transaction_type', 'debit'),
         ]);
@@ -197,7 +200,7 @@ class BankAccount extends Model
             ->when($rekeningId !== null, fn (Builder $q) => $q->whereKey($rekeningId))
             ->sum('initial_balance');
 
-        $pembayaran = Payment::query()
+        $pembayaran = Payment::withoutGlobalScope('creator')
             ->when($rekeningId !== null, fn (Builder $q) => $q->where('bank_account_id', $rekeningId))
             ->where('payment_date', '<=', $sampai)
             ->selectRaw('COALESCE(SUM(CASE WHEN payment_date < ? THEN amount ELSE 0 END), 0) AS sebelum', [$dari])
@@ -207,7 +210,7 @@ class BankAccount extends Model
 
         $netto = "CASE WHEN transaction_type = 'credit' THEN amount ELSE -amount END";
 
-        $transaksi = BankTransaction::query()
+        $transaksi = BankTransaction::withoutGlobalScope('creator')
             ->when($rekeningId !== null, fn (Builder $q) => $q->where('bank_account_id', $rekeningId))
             ->when($kecualikanTransaksiId !== null, fn (Builder $q) => $q->whereKeyNot($kecualikanTransaksiId))
             ->where('transaction_date', '<=', $sampai)
@@ -256,14 +259,14 @@ class BankAccount extends Model
                 - (int) $this->attributes['debits_sum'];
         }
 
-        if ($this->relationLoaded('payments') && $this->relationLoaded('transactions')) {
+        if (! TransactionAccess::ownOnly() && $this->relationLoaded('payments') && $this->relationLoaded('transactions')) {
             $payments = $this->payments->sum('amount');
             $credits = $this->transactions->where('transaction_type', 'credit')->sum('amount');
             $debits = $this->transactions->where('transaction_type', 'debit')->sum('amount');
         } else {
-            $payments = $this->payments()->sum('amount');
-            $credits = $this->transactions()->where('transaction_type', 'credit')->sum('amount');
-            $debits = $this->transactions()->where('transaction_type', 'debit')->sum('amount');
+            $payments = $this->payments()->withoutGlobalScope('creator')->sum('amount');
+            $credits = $this->transactions()->withoutGlobalScope('creator')->where('transaction_type', 'credit')->sum('amount');
+            $debits = $this->transactions()->withoutGlobalScope('creator')->where('transaction_type', 'debit')->sum('amount');
         }
 
         return $this->initial_balance + $payments + $credits - $debits;

@@ -2,6 +2,8 @@
 
 > Master data kategori transaksi hierarkis dua level (parent → child) yang menjadi tulang punggung klasifikasi Cash Flow, Fund Request, Reimbursement, hingga Laporan Laba Rugi (via `pl_group`). Route prefix `/transaction-categories`; seluruh grup digate `can:view categories`, mutasi (store/template/update/pl-group/destroy) digate `can:manage categories`. Fitur khas: guard delete dengan dialog **reassign** yang memindahkan seluruh data terhubung ke kategori pengganti dalam satu transaksi DB, dan **Pakai Template** (16 induk + 60 sub siap pakai: pemasukan & pengeluaran yang sudah bergrup Laba Rugi, lalu bagian **Pendanaan** yang tidak masuk Laba Rugi) — template yang sama diisikan seeder ke setiap perusahaan baru.
 
+Penghapusan kategori diblokir bila masih terhubung dengan transaksi di luar akses pengguna. Lihat [akses per pengguna](admin-users-permissions.md#akses-rekening-dan-transaksi).
+
 ## Tabel Database
 
 ### `transaction_categories`

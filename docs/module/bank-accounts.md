@@ -4,6 +4,10 @@
 >
 > Modul CRUD akun sekaligus pusat monitoring kas per akun: daftar akun dengan saldo terkini, statistik income/expense per periode, chart 12 bulan, breakdown kategori pengeluaran, tab riwayat transaksi & pembayaran invoice, serta export laporan kas PDF. Route prefix utama `/bank-accounts` (halaman single-page Inertia `bank-accounts/index`). Seluruh grup digate `can:view bank-accounts`; mutasi digate granular `can:create|edit|delete bank-accounts`. **Saldo TIDAK PERNAH disimpan di database** — selalu dihitung dinamis dari `initial_balance + payments + transaksi credit − transaksi debit`.
 
+## Akses per pengguna
+
+Lihat [aturan akses rekening dan transaksi](admin-users-permissions.md#akses-rekening-dan-transaksi). Scope `TransactionAccess` menyaring rekening, transaksi dan pembayaran. Scope `creator` membatasi pencatat. Saldo aktual memakai seluruh mutasi pada rekening yang diizinkan, sementara statistik mutasi, riwayat dan berkas lampiran mengikuti akses pengguna. Transfer membutuhkan akses kedua rekening. Mengubah atau menghapus hanya satu sisi transfer diblokir, termasuk saat penghapusan massal.
+
 ## Konfirmasi penerimaan yang mirip
 
 Pembayaran invoice sudah menambah saldo rekening. Jangan masukkan lagi uang yang sama sebagai pemasukan di Kas & Bank atau Arus Kas. Saat menyimpan atau mengubah rekening, tanggal, atau nominal, sistem memeriksa rekening yang sama dan nominal Rupiah yang sama dalam rentang **tiga hari kalender sebelum sampai tiga hari sesudah** tanggal input. Untuk pembayaran USD, pembandingnya Rupiah yang masuk setelah konversi.

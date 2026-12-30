@@ -47,6 +47,8 @@ import { t, Trans } from '@/i18n';
 
 interface Props {
     accounts: AccountListItem[];
+    accountSelectionLimited: boolean;
+    ownTransactionsOnly: boolean;
     overallSummary: OverallSummary;
     detail: AccountDetail | null;
     filters: {
@@ -59,7 +61,7 @@ interface Props {
 
 type TabKey = 'transactions' | 'payments';
 
-export default function BankAccountsIndex({ accounts, overallSummary, detail, filters, custodianOptions = [] }: Props) {
+export default function BankAccountsIndex({ accounts, accountSelectionLimited, ownTransactionsOnly, overallSummary, detail, filters, custodianOptions = [] }: Props) {
     const { can } = useCan();
     const selectedAccount = accounts.find((a) => a.id === filters.account) ?? null;
     const selectedIsCash = selectedAccount?.type === 'cash';
@@ -76,7 +78,7 @@ export default function BankAccountsIndex({ accounts, overallSummary, detail, fi
      */
     const canEditAccount = can('edit bank-accounts');
     const canDeleteAccount = can('delete bank-accounts');
-    const openCreate = can('create bank-accounts') ? () => setCreateOpen(true) : undefined;
+    const openCreate = !accountSelectionLimited && can('create bank-accounts') ? () => setCreateOpen(true) : undefined;
 
     const [txType, setTxType] = React.useState<'credit' | 'debit' | null>(null);
     const [transferOpen, setTransferOpen] = React.useState(false);
@@ -161,7 +163,9 @@ export default function BankAccountsIndex({ accounts, overallSummary, detail, fi
             <div className="space-y-6">
                 <PageHeader
                     title={t('Kas & Bank', { context: 'menu' })}
-                    description={t('Pantau saldo, transaksi, dan pembayaran di semua rekening bank dan kas tunai Anda.')}
+                    description={ownTransactionsOnly
+                        ? t('Saldo mencakup seluruh mutasi. Riwayat dan statistik hanya memuat transaksi yang Anda buat.')
+                        : t('Pantau saldo, transaksi, dan pembayaran di semua rekening bank dan kas tunai Anda.')}
                     action={
                         <div className="flex items-center gap-2 flex-wrap">
                             <TutorialButton slug="bank-accounts" />

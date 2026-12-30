@@ -49,6 +49,7 @@ export const guide: ModuleGuide = {
             title: 'Membaca Ringkasan',
             role: ROLES.staff,
             steps: [
+                'Saldo mencakup seluruh mutasi rekening yang diizinkan. Aktivitas dan statistik transaksi mengikuti akses pencatat.',
                 'Klik **Ringkasan** di menu. Halaman ini juga yang terbuka pertama kali setelah masuk.',
                 'Kartu **Arus Kas**: angka besar adalah **Total saldo** semua rekening dan kas saat ini; tepat di bawahnya rinciannya, **Bank** (rekening bank) dan **Kas** (kas tunai). Lalu **Pemasukan**, **Pengeluaran**, dan **Arus bersih** bulan berjalan.',
                 'Strip **Sepanjang waktu** di paling bawah merangkum **Pendapatan**, **HPP**, **Laba kotor**, dan **Est. PPh final 0,5%** sejak awal pencatatan.',

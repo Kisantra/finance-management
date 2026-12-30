@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\TransactionAccess;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -22,7 +23,7 @@ class StoreAdjustmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+            'bank_account_id' => ['required', TransactionAccess::accountRule()],
             'adjustment_date' => ['required', 'date'],
             'expected_balance' => ['required', 'integer'],
             'description' => ['required', 'string', 'max:255'],

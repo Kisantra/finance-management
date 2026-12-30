@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BankTransaction;
+use App\Models\Payment;
+use App\Services\TransactionAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\WhitespacePathNormalizer;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -27,6 +31,16 @@ class TenantStorageController extends Controller
     {
         // Cegah path traversal keluar dari folder perusahaan.
         abort_if(str_contains($path, '..'), 404);
+
+        if (TransactionAccess::restricted()) {
+            $path = (new WhitespacePathNormalizer)->normalizePath($path);
+            $folder = strtolower(explode('/', $path, 2)[0]);
+            if (in_array($folder, ['bank-transactions', 'transaction-attachments'], true)) {
+                abort_unless(BankTransaction::where('attachment_path', $path)->exists(), 404);
+            } elseif ($folder === 'payments') {
+                abort_unless(Payment::where('attachment_path', $path)->exists(), 404);
+            }
+        }
 
         $disk = Storage::disk('public');
 
