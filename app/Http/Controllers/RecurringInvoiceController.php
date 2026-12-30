@@ -97,6 +97,7 @@ class RecurringInvoiceController extends Controller
         return Inertia::render('recurring-invoices/index', [
             'tab' => $tab,
             'templates' => $templates,
+            'contracts' => $tab === 'templates' ? $this->contractSummary($templates, $year, $month) : null,
             'monthly' => [
                 'invoices' => $monthlyInvoices,
                 'stats' => $monthlyStats,
@@ -519,6 +520,42 @@ class RecurringInvoiceController extends Controller
         }
 
         return max(0, (int) array_sum(array_column($snapshot['items'], 'amount')) - (int) ($snapshot['discount_amount'] ?? 0));
+    }
+
+    private function contractSummary(Collection $templates, int $year, int $month): array
+    {
+        $scheduled = array_fill(0, 13, 0);
+        $annual = $count = $monthly = 0;
+        $period = sprintf('%04d-%02d', $year, $month);
+
+        foreach ($templates as $template) {
+            if ($template['status'] !== 'active') {
+                continue;
+            }
+
+            // Snapshot jasa setelah diskon, tanpa titipan pajak atau perubahan pada draft.
+            $fee = (int) ($template['invoice_template']['total_amount'] ?? 0);
+            foreach ($template['months'] as $index) {
+                $scheduled[$index] += $fee;
+            }
+
+            if (substr($template['start_date'], 0, 7) > $period || substr($template['end_date'], 0, 7) < $period) {
+                continue;
+            }
+
+            $count++;
+            $annual += $fee * match ($template['frequency']) {
+                'monthly' => 12,
+                'quarterly' => 4,
+                'semi_annual' => 2,
+                'annual' => 1,
+            };
+            if ($template['frequency'] === 'monthly') {
+                $monthly += $fee;
+            }
+        }
+
+        return ['equivalent' => (int) round($annual / 12), ...compact('count', 'monthly', 'scheduled')];
     }
 
     private function formatTemplate(RecurringTemplate $template, ?int $year = null): array

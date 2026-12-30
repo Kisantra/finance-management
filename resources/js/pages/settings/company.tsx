@@ -78,7 +78,7 @@ interface Company {
     foreign_currency_enabled: boolean;
     /** Menerbitkan Debit Note: editor invoice menampilkan jenis dokumen Invoice / Debit Note. */
     debit_note_enabled: boolean;
-    /** Fitur AI dinyalakan untuk perusahaan ini (berlaku bila AI aktif di instalasi). */
+    /** Fitur AI dinyalakan untuk perusahaan ini. */
     ai_enabled: boolean;
     finance_manager_name: string;
     finance_manager_position: string;
@@ -100,7 +100,7 @@ interface Props extends SharedProps {
     lastInvoiceNumber: string | null;
     /** Perusahaan punya template Debit Note: sakelar Debit Note ditampilkan. */
     debitNoteTemplate: boolean;
-    /** AI aktif di instalasi ini (null = bagian Fitur AI disembunyikan) + pemakaian bulan berjalan. */
+    /** Penyedia, status kunci dan pemakaian bulan berjalan. */
     ai: { provider: string; company_key: boolean; server_key: boolean; permintaan: number; biaya_usd: number; batas_usd: number } | null;
 }
 
@@ -169,7 +169,7 @@ const COLOR_MAP: Record<string, { bg: string; text: string }> = {
     orange: { bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
 };
 
-function OpenAiKey({ ai, onRemove }: { ai: NonNullable<Props['ai']>; onRemove: () => void }) {
+function OpenAiKey({ ai, onDisableAi }: { ai: NonNullable<Props['ai']>; onDisableAi: () => void }) {
     const input = React.useRef<HTMLInputElement>(null);
     const [dialog, setDialog] = React.useState<'edit' | 'delete' | null>(null);
     const [busy, setBusy] = React.useState(false);
@@ -191,7 +191,7 @@ function OpenAiKey({ ai, onRemove }: { ai: NonNullable<Props['ai']>; onRemove: (
                 return;
             }
             if (!response.ok || (await response.json()).saved !== !remove) throw new Error();
-            if (remove) onRemove();
+            if (remove || !ai.company_key) onDisableAi();
             setDialog(null);
             toast.success(remove ? t('Kunci dihapus dan fitur AI dimatikan.') : t('Kunci API OpenAI tersimpan.'));
             router.reload({ only: ['ai', 'companyProfile', 'aiAktif'] });
@@ -208,7 +208,7 @@ function OpenAiKey({ ai, onRemove }: { ai: NonNullable<Props['ai']>; onRemove: (
             <div className="mr-auto">
                 <p className="text-sm font-semibold text-ob-ink">{t('Kunci API OpenAI')}</p>
                 <p className="text-[13px] text-ob-ink-2">
-                    {ai.company_key ? t('Kunci perusahaan tersimpan') : ai.server_key ? t('Kunci server tersedia') : t('Tambahkan kunci untuk mengaktifkan AI.')}
+                    {ai.company_key ? t('Kunci perusahaan tersimpan') : ai.server_key ? t('Kunci server {{provider}} tersedia', { provider: ai.provider }) : t('Tambahkan kunci untuk mengaktifkan AI.')}
                 </p>
             </div>
             <div className="flex gap-2">
@@ -221,7 +221,7 @@ function OpenAiKey({ ai, onRemove }: { ai: NonNullable<Props['ai']>; onRemove: (
                 <DialogContent size="sm">
                     <DialogHeader>
                         <DialogTitle>{action}</DialogTitle>
-                        <DialogDescription>{t('Kunci disimpan terenkripsi untuk perusahaan ini dan tidak ditampilkan kembali.')}</DialogDescription>
+                        <DialogDescription>{t('Kunci disimpan terenkripsi dan tidak ditampilkan kembali. Setelah menambah kunci pertama, aktifkan OpenAI di profil perusahaan.')}</DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-2 px-6 py-4">
                         <Label htmlFor="openai-key">{t('Kunci API OpenAI')}</Label>
@@ -490,13 +490,13 @@ export default function CompanySettings() {
                         </FormSection>
                     )}
 
-                    {/* Section: Fitur AI (hanya bila penyedia aplikasi menyalakan AI di instalasi ini) */}
+                    {/* Fitur AI */}
                     {ai && (
                         <FormSection
                             title={t('Fitur AI')}
                             description={t('Saran dan analisis dari AI untuk perusahaan ini. AI hanya mengusulkan; semua perubahan data tetap disetujui pengguna.')}
                         >
-                            {ai.provider === 'OpenAI' && company && <OpenAiKey ai={ai} onRemove={() => setData('ai_enabled', false)} />}
+                            {company && <OpenAiKey ai={ai} onDisableAi={() => setData('ai_enabled', false)} />}
                             <div className="flex flex-col gap-1.5">
                                 <Label className="flex items-center gap-3 cursor-pointer leading-normal">
                                     <Checkbox disabled={!ai.company_key && !ai.server_key} checked={data.ai_enabled} onCheckedChange={(c) => setData('ai_enabled', Boolean(c))} />

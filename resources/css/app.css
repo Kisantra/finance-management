@@ -431,6 +431,35 @@ h1, h2, h3, h4, h5, h6,
 
 
 /* Ticket edges inherit the page surface outside the dark chart. */
+.cycle-editor { container-type: inline-size; }
+.cycle-field { display: none; }
+@container (width < 60rem) {
+    .cycle-items { display: block; min-width: 0 !important; }
+    .cycle-items thead, .cycle-items tfoot { display: none; }
+    .cycle-items tbody { display: block; }
+    .cycle-items tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        padding: .75rem;
+        gap: .625rem;
+    }
+    .cycle-items tbody td { display: block; padding: 0; text-align: left; overflow-wrap: anywhere; }
+    .cycle-items td:nth-child(2), .cycle-items td:nth-child(3) { grid-column: 1 / -1; }
+    .cycle-items td:last-child { grid-area: 1 / 2; justify-self: end; }
+    .cycle-items td:nth-child(9) { text-align: right; }
+    .cycle-items td input { background: var(--ob-inner); border-radius: .5rem; padding-inline: .5rem; min-height: 2.25rem; }
+    .cycle-items td input:focus-visible { outline: 2px solid var(--ob-act); outline-offset: -2px; }
+    .cycle-field { display: block; color: var(--ob-ink-2); margin-bottom: .25rem; }
+    .cycle-items td:nth-child(8) { display: flex; align-items: center; gap: .375rem; }
+}
+@container (36rem <= width < 60rem) {
+    .cycle-items tbody tr { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; padding: 1rem; }
+    .cycle-items td:nth-child(2), .cycle-items td:nth-child(3),
+    .cycle-items td:nth-child(8), .cycle-items td:nth-child(9) { grid-column: span 2; }
+    .cycle-items td:first-child { grid-column: span 3; }
+    .cycle-items td:last-child { grid-area: 1 / 4; }
+}
 .billing-cycle {
     --ticket-paper: var(--ob-page);
     --ticket-fill: var(--ob-ink);

@@ -5,6 +5,7 @@
 | Halaman | Isinya sebenarnya | Bentuk |
 | --- | --- | --- |
 | Invoice Berulang (implementasi FigCraft) | Siklus penagihan per klien | Ringkasan berbentuk lembar tagihan, grafik tren, antrean Perlu dibuat, Draft, Invoice dan jadwal 12 bulan per klien |
+| Template dan editor Invoice Berulang | Nilai jasa kontrak dan jadwal tagih | Lembar kontrak bulanan, tren jadwal, item responsif dan rincian laba yang bisa dibuka |
 
 ## Koreksi selera
 

@@ -1,8 +1,7 @@
-import { Badge } from '@/components/ui/badge';
 import { useCan } from '@/hooks/use-can';
 import { BillingTicket, percent } from './billing-ticket';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -16,10 +15,9 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { CurrencyInput } from '@/components/shared/currency-input';
 import { EmptyState } from '@/components/shared/empty-state';
 
-import { StatsCard } from '@/components/shared/stats-card';
+
 import { TutorialButton } from '@/components/tutorial/tutorial-button';
 import { formatTanggal, t, tk } from '@/i18n';
-import { compactRupiah } from '@/components/dashboard/cash-flow-chart';
 import { AppLayout } from '@/layouts/app-layout';
 import { api } from '@/lib/api';
 import { companyUrl } from '@/lib/company';
@@ -28,12 +26,10 @@ import { cn, formatCurrency, toastError, toastErrors, toLocalIso } from '@/lib/u
 import { ColDef, CurrencyCell, ResizableTh, parseQty, useColumnResize } from '@/pages/invoices/components/item-table-helpers';
 import { router, usePage } from '@inertiajs/react';
 import {
-    BarChart3,
     Calendar,
     CheckCircle2,
     ArrowUpRight, CalendarClock, ChartLine, FilePenLine, Layers, ListFilter, Sailboat, Search, Trees, Waves,
     ChevronRight,
-    Clock,
     Edit2,
 
     FileText,
@@ -46,12 +42,9 @@ import {
     RotateCcw,
     Send,
     Trash2,
-    TrendingDown,
-    TrendingUp,
 
 } from 'lucide-react';
 import * as React from 'react';
-import ReactApexChart from 'react-apexcharts';
 import { toast } from 'sonner';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
@@ -127,6 +120,7 @@ interface ActiveTemplate {
 interface PageProps {
     tab: string;
     templates: RecurringTemplate[];
+    contracts: React.ComponentProps<typeof BillingTicket>['contracts'];
     monthly: {
         invoices: MonthlyInvoice[];
         stats: {
@@ -267,9 +261,9 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                 </div>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-ob-line">
+            <div className="cycle-editor overflow-x-auto rounded-2xl border border-ob-line">
                 {/* desain-abaikan: editor item invoice di dialog: sel masukan + lebar kolom bisa diubah */}
-                <table className="table-fixed text-xs w-full" style={{ minWidth: Object.values(widths).reduce((a, b) => a + b, 0) }}>
+                <table className="cycle-items table-fixed text-xs w-full" style={{ minWidth: Object.values(widths).reduce((a, b) => a + b, 0) }}>
                     <thead>
                         <tr className="bg-ob-inner border-b border-ob-line">
                             <ResizableTh width={widths.no} onResizeStart={(e) => onMouseDown('no', e)} className="px-2 py-2.5 text-xs font-semibold text-ob-ink-3 text-left">#</ResizableTh>
@@ -305,7 +299,7 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                 <td className="px-1 py-1.5 text-center overflow-hidden">
                                     <span className="font-mono text-ob-ink-3">{idx + 1}</span>
                                 </td>
-                                <td className="px-1 py-1.5 overflow-hidden">
+                                <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Klien')}</span>
                                     <Combobox
                                         options={clientOptions}
                                         value={item.client_id}
@@ -316,7 +310,7 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                         className="w-full [&_button]:h-8 [&_button]:text-xs [&_button]:px-2 [&_button]:rounded-lg [&_button]:ring-0 [&_button]:shadow-none"
                                     />
                                 </td>
-                                <td className="px-1 py-1.5 overflow-hidden">
+                                <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Nama Layanan')}</span>
                                     <Input
                                         value={item.service_name}
                                         onChange={(e) => handleServiceChange(idx, e.target.value)}
@@ -329,7 +323,7 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                         {services.map((s) => <option key={s.id} value={s.name} />)}
                                     </datalist>
                                 </td>
-                                <td className="px-1 py-1.5 overflow-hidden">
+                                <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Qty')}</span>
                                     <Input
                                         type="text"
                                         inputMode="decimal"
@@ -339,7 +333,7 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                         className={itemCellCls}
                                     />
                                 </td>
-                                <td className="px-1 py-1.5 overflow-hidden">
+                                <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Satuan')}</span>
                                     <Input
                                         list={`unit-monthly-${idx}`}
                                         value={item.unit}
@@ -351,16 +345,16 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                         {COMMON_UNITS.map((u) => <option key={u} value={u} />)}
                                     </datalist>
                                 </td>
-                                <td className="px-1 py-1.5 overflow-hidden">
+                                <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('Harga Satuan')}</span>
                                     <CurrencyCell value={item.unit_price} onChange={(v) => updateItem(idx, 'unit_price', v)} />
                                 </td>
-                                <td className="px-1 py-1.5 overflow-hidden">
+                                <td className="px-1 py-1.5 overflow-hidden"><span className="cycle-field">{t('HPP')}</span>
                                     <CurrencyCell value={item.cogs_amount} onChange={(v) => updateItem(idx, 'cogs_amount', v)} />
                                 </td>
-                                <td className="px-1 py-1.5 text-center overflow-hidden">
+                                <td className="px-1 py-1.5 text-center overflow-hidden"><span className="cycle-field">{t('Titipan Pajak')}</span>
                                     <TooltipProvider delayDuration={0}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size={null}
                                         type="button"
-                                        onClick={() => updateItem(idx, 'is_tax_deposit', !item.is_tax_deposit)}
+                                        aria-label={t('Titipan Pajak')} aria-pressed={item.is_tax_deposit} onClick={() => updateItem(idx, 'is_tax_deposit', !item.is_tax_deposit)}
                                        
                                         className={cn('whitespace-normal', 
                                             'h-5 w-5 rounded inline-flex items-center justify-center border text-xs font-bold transition-colors',
@@ -370,7 +364,7 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                         )}
                                     >✓</Button></TooltipTrigger><TooltipContent>{item.is_tax_deposit ? t('Titipan pajak: aktif') : t('Titipan pajak: nonaktif')}</TooltipContent></Tooltip></TooltipProvider>
                                 </td>
-                                <td className="px-2 py-1.5 text-right overflow-hidden">
+                                <td className="px-2 py-1.5 text-right overflow-hidden"><span className="cycle-field">{t('Total')}</span>
                                     <span className="font-semibold text-ob-ink tabular-nums truncate block">
                                         {formatCurrency(itemTotals[idx])}
                                     </span>
@@ -379,7 +373,7 @@ function ItemsRepeater({ items, onChange, clients, services, defaultClientId, er
                                     {items.length > 1 && (
                                         <Button variant="ghost" size={null}
                                             type="button"
-                                            onClick={() => removeItem(idx)}
+                                            aria-label={t('Hapus item')} onClick={() => removeItem(idx)}
                                             className="h-6 w-6 rounded inline-flex items-center justify-center text-ob-ink-3 hover:text-ob-late hover:bg-ob-late/12 transition-colors font-normal whitespace-normal"
                                         >
                                             <Trash2 className="w-3.5 h-3.5" />
@@ -419,12 +413,12 @@ function InvoiceSummary({ items, summary, onSummaryChange }: InvoiceSummaryProps
 
     return (
         <div className="rounded-2xl border border-ob-line bg-ob-inner p-4 space-y-4">
-            <h4 className="text-sm font-semibold text-ob-ink">{t('Ringkasan')}</h4>
+            <h4 className="text-lg font-bold tracking-tight">{t('Ringkasan')}</h4>
 
             {/* Discount */}
             <div className="space-y-2">
                 <Label className="text-xs text-ob-ink-2">{t('Diskon')}</Label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Tabs
                         items={[
                             { value: 'fixed', label: t('Nominal') },
@@ -481,7 +475,7 @@ function InvoiceSummary({ items, summary, onSummaryChange }: InvoiceSummaryProps
                     </div>
                 )}
                 <Separator />
-                <div className="flex justify-between font-semibold text-ob-ink">
+                <div className="flex flex-wrap gap-2 justify-between font-bold text-lg text-ob-ink border-t border-dashed border-ob-line pt-3">
                     <span>{t('Total')}</span>
                     <span className="text-ob-act">{formatCurrency(total)}</span>
                 </div>
@@ -647,11 +641,11 @@ function MonthlyFormModal({
 
     return (
         <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-            <DialogContent size="4xl" className="max-h-[90vh] overflow-y-auto">
+            <DialogContent size="4xl" className="w-[calc(100%-1rem)] max-h-[94dvh] overflow-y-auto">
                 <DialogHeader>
-                    <div className="flex items-center gap-4 my-3">
-                        <div className="h-12 w-12 bg-ob-pos/12 rounded-xl flex items-center justify-center">
-                            <FileText className="w-6 h-6 text-ob-pos" />
+                    <div className="flex items-center gap-3 min-w-0 break-words">
+                        <div className="size-10 shrink-0 bg-ob-act/10 rounded-2xl flex items-center justify-center">
+                            <FileText className="size-5 text-ob-act" />
                         </div>
                         <div>
                             <DialogTitle>{isEdit ? t('Ubah Invoice Berulang') : t('Buat Invoice Berulang')}</DialogTitle>
@@ -660,7 +654,7 @@ function MonthlyFormModal({
                     </div>
                 </DialogHeader>
 
-                <div className="px-6 pb-2 space-y-6">
+                <div className="px-4 sm:px-6 py-4 space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {!isEdit && (
                             <div className="sm:col-span-2">
@@ -816,7 +810,7 @@ function GenerateModal({ open, onClose, onSuccess, month, year, pending, filter 
                     <div className="divide-y divide-ob-line max-h-48 overflow-y-auto">
                         {pending.map((x) => (
                             <div key={x.id} className="flex justify-between gap-3 py-2 text-sm">
-                                <span>{x.client_name}</span>
+                                <span className="break-words min-w-0">{x.client_name}</span>
                                 <strong>{formatCurrency(x.total_amount)}</strong>
                             </div>
                         ))}
@@ -908,9 +902,9 @@ function PublishModal({ open, onClose, onSuccess, invoice }: PublishModalProps) 
         <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
             <DialogContent size="sm" className="w-[calc(100%-1.5rem)]">
                 <DialogHeader>
-                    <div className="flex items-center gap-4 my-3">
-                        <div className="h-12 w-12 bg-ob-pos/12 rounded-xl flex items-center justify-center">
-                            <Send className="w-6 h-6 text-ob-pos" />
+                    <div className="flex items-center gap-3 min-w-0 break-words">
+                        <div className="size-10 shrink-0 bg-ob-act/10 rounded-2xl flex items-center justify-center">
+                            <Send className="size-5 text-ob-act" />
                         </div>
                         <div>
                             <DialogTitle>{t('Jadikan Invoice')}</DialogTitle>
@@ -922,8 +916,8 @@ function PublishModal({ open, onClose, onSuccess, invoice }: PublishModalProps) 
                 </DialogHeader>
 
                 <div className="px-4 sm:px-6 py-4 space-y-4">
-                    <p className="text-sm text-ob-ink-2">
-                        <strong className="block text-xl text-ob-ink mb-3">{formatCurrency(invoice?.total_amount ?? 0)}</strong>
+                    <p className="text-sm text-ob-ink-2 rounded-2xl bg-ob-inner p-4">
+                        <strong className="block text-2xl tracking-tight text-ob-ink mb-1">{formatCurrency(invoice?.total_amount ?? 0)}</strong>
                         {t('Nilai sebelum PPN, termasuk titipan pajak.')}{' '}
                         {t('Draft ini akan dijadikan invoice di menu Invoice dan tidak bisa diubah lagi di sini.')}
                     </p>
@@ -964,9 +958,10 @@ interface BulkPublishModalProps {
     onClose: () => void;
     onSuccess: () => void;
     selectedIds: number[];
+    total: number;
 }
 
-function BulkPublishModal({ open, onClose, onSuccess, selectedIds }: BulkPublishModalProps) {
+function BulkPublishModal({ open, onClose, onSuccess, selectedIds, total }: BulkPublishModalProps) {
     const [issueDate, setIssueDate] = React.useState(toLocalIso(new Date()));
     const defaultDue = useDefaultDueDate();
     const [dueDate, setDueDate] = React.useState(defaultDue);
@@ -1001,9 +996,9 @@ function BulkPublishModal({ open, onClose, onSuccess, selectedIds }: BulkPublish
         <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
             <DialogContent size="sm" className="w-[calc(100%-1.5rem)]">
                 <DialogHeader>
-                    <div className="flex items-center gap-4 my-3">
-                        <div className="h-12 w-12 bg-ob-pos/12 rounded-xl flex items-center justify-center">
-                            <CheckCircle2 className="w-6 h-6 text-ob-pos" />
+                    <div className="flex items-center gap-3 min-w-0 break-words">
+                        <div className="size-10 shrink-0 bg-ob-act/10 rounded-2xl flex items-center justify-center">
+                            <CheckCircle2 className="size-5 text-ob-act" />
                         </div>
                         <div>
                             <DialogTitle>{t('Jadikan {{count}} Invoice', { count: selectedIds.length })}</DialogTitle>
@@ -1012,6 +1007,10 @@ function BulkPublishModal({ open, onClose, onSuccess, selectedIds }: BulkPublish
                     </div>
                 </DialogHeader>
                 <div className="px-4 sm:px-6 py-4 grid grid-cols-1 min-[24rem]:grid-cols-2 gap-3">
+                    <div className="col-span-full rounded-2xl bg-ob-inner p-4">
+                        <strong className="text-2xl tracking-tight break-words">{formatCurrency(total)}</strong>
+                        <p className="text-xs text-ob-ink-2">{t('Nilai sebelum PPN, termasuk titipan pajak.')}</p>
+                    </div>
                     <DatePicker
                         clearable={false}
                         label={t('Tanggal Invoice *')}
@@ -1040,6 +1039,19 @@ function BulkPublishModal({ open, onClose, onSuccess, selectedIds }: BulkPublish
 }
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
+
+function Ledger({ rows }: { rows: [string, string][] }) {
+    return (
+        <dl className="grid gap-3 @lg:grid-cols-2 @5xl:grid-cols-4 tabular-nums">
+            {rows.map(([label, value]) => (
+                <div key={label} className="border-l-2 border-ob-act-fill pl-3 min-w-0">
+                    <dt className="text-xs text-ob-ink-2">{label}</dt>
+                    <dd className="font-bold tracking-tight text-lg break-words">{value}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
 
 function sumAmounts(rows: { total_amount: number }[]) {
     return rows.reduce((sum, row) => sum + row.total_amount, 0);
@@ -1085,6 +1097,7 @@ export default function RecurringInvoicesIndex({
     clients,
     services,
     active_templates,
+    contracts,
 }: PageProps) {
     const [templateSearch, setTemplateSearch] = React.useState('');
     const [filters, setFilters] = React.useState(false);
@@ -1282,6 +1295,7 @@ export default function RecurringInvoicesIndex({
     const current = categories.find((g) => g.key === monthly.status_filter) ?? categories.find((g) => g.rows.length) ?? categories[0];
     const changeStage = (status: string) => visit({ tab: 'monthly', status });
     const annual = activeTab === 'analytics';
+    const peakRevenue = Math.max(1, ...analytics.chart.map((point) => point.revenue));
     const manual = create && (
         <Button
             variant="ghost"
@@ -1342,14 +1356,22 @@ export default function RecurringInvoicesIndex({
                         value={activeTab}
                         onChange={(tab) => visit({ tab, template_id: null, status: 'all' })}
                     />
-                    {activeTab !== 'templates' && (
-                        <BillingTicket
-                            year={year}
-                            month={month}
-                            totals={totals}
-                            annual={annual}
-                            onChange={(month, year) => visit({ month, year, status: 'all' })}
-                        />
+                    <BillingTicket
+                        year={year}
+                        month={month}
+                        totals={contracts?.scheduled ?? totals}
+                        contracts={contracts}
+                        annual={annual}
+                        onChange={(month, year) => visit({ month, year, status: 'all' })}
+                    />
+                    {contracts && (
+                        <details className="text-sm text-ob-ink-2">
+                            <summary className="cursor-pointer">
+                                {t('Khusus kontrak bulanan')} <strong className="text-ob-ink tabular-nums">{formatCurrency(contracts.monthly)}</strong>
+                                <span className="ml-2 text-ob-act">{t('Cara hitung')}</span>
+                            </summary>
+                            <p className="mt-2 max-w-prose">{t('Semua kontrak aktif pada bulan pilihan dihitung tanpa prorata atau titipan pajak. Nilai jasa dibagi 1, 3, 6, atau 12 sesuai siklus. Grafik mengikuti jadwal tagih asli. Filter daftar tidak mengubah total. Pembayaran belum tentu diterima.')}</p>
+                        </details>
                     )}
                 </div>
 
@@ -1535,226 +1557,65 @@ export default function RecurringInvoicesIndex({
                                 </div>
                             </div>
                         </Card>
-                        <details>
-                            <summary className="cursor-pointer text-sm font-semibold mb-3">{t('Analitik lanjutan')}</summary>
-                            <div className="space-y-6">
-                                {/* Controls */}
-                                <div className="flex items-center gap-3 flex-wrap">
-                                    <Combobox
-                                        options={yearOptions}
-                                        value={String(analyticsYear)}
-                                        onChange={(v) => {
-                                            if (v) {
-                                                visit({ year: Number(v) });
-                                            }
-                                        }}
-                                        placeholder={t('Tahun')}
-                                        className="w-32"
-                                    />
-                                    <Tabs
-                                        items={[
-                                            { value: 'monthly', label: t('Bulanan') },
-                                            { value: 'quarterly', label: t('Triwulanan') },
-                                        ]}
-                                        value={analyticsPeriod}
-                                        onChange={(p) => {
-                                            visit({ analytics_period: p });
-                                        }}
-                                    />
-                                </div>
-
-                                {/* KPI metrics */}
-                                <div className="grid @sm:grid-cols-2 @4xl:grid-cols-4 gap-4">
-                                    <StatsCard
-                                        label={t('Pendapatan {{year}}', { year: analyticsYear })}
-                                        value={formatCurrency(analytics.metrics.current_year)}
-                                        icon={<TrendingUp />}
-                                        color="blue"
-                                    />
-                                    <StatsCard
-                                        label={t('Pendapatan {{year}}', { year: analyticsYear - 1 })}
-                                        value={formatCurrency(analytics.metrics.previous_year)}
-                                        icon={<TrendingDown />}
-                                        color="indigo"
-                                    />
-                                    <StatsCard
-                                        label={t('Pertumbuhan')}
-                                        value={`${analytics.metrics.growth_rate > 0 ? '+' : ''}${analytics.metrics.growth_rate}%`}
-                                        icon={analytics.metrics.growth_rate >= 0 ? <TrendingUp /> : <TrendingDown />}
-                                        color={analytics.metrics.growth_rate >= 0 ? 'green' : 'red'}
-                                    />
-                                    <StatsCard
-                                        label={t('Rata-rata Bulanan')}
-                                        value={formatCurrency(analytics.metrics.average_monthly)}
-                                        icon={<BarChart3 />}
-                                        color="blue"
-                                    />
-                                </div>
-
-                                {/* Revenue chart */}
-                                <Card>
-                                    <CardContent className="p-[22px]">
-                                        <h3 className="text-sm font-semibold text-ob-ink mb-4">
-                                            {analyticsPeriod === 'monthly'
-                                                ? t('Pendapatan Bulanan {{year}}', { year: analyticsYear })
-                                                : t('Pendapatan Triwulanan {{year}}', { year: analyticsYear })}
-                                        </h3>
-                                        <ReactApexChart
-                                            type="bar"
-                                            height={260}
-                                            series={[{ name: t('Pendapatan'), data: analytics.chart.map((c) => c.revenue) }]}
-                                            options={{
-                                                chart: {
-                                                    toolbar: { show: false },
-                                                    background: 'transparent',
-                                                    accessibility: { description: t('Grafik batang pendapatan invoice berulang') },
-                                                },
-                                                xaxis: {
-                                                    categories: analytics.chart.map((c, i) =>
-                                                        c.label.startsWith('Q')
-                                                            ? c.label
-                                                            : formatTanggal(new Date(analyticsYear, i, 1), { month: 'short' }),
-                                                    ),
-                                                    labels: { style: { colors: 'var(--ob-ink-3)', fontSize: '12px' } },
-                                                },
-                                                yaxis: {
-                                                    labels: {
-                                                        formatter: (v) => (v === 0 ? 'Rp 0' : `Rp ${compactRupiah(Number(v))}`),
-                                                        style: { colors: 'var(--ob-ink-3)', fontSize: '11px' },
-                                                    },
-                                                },
-                                                colors: ['var(--ob-act-fill)'],
-                                                plotOptions: { bar: { borderRadius: 6, columnWidth: '60%' } },
-                                                dataLabels: { enabled: false },
-                                                grid: { borderColor: 'var(--ob-line)', strokeDashArray: 3 },
-                                                tooltip: { y: { formatter: (v) => formatCurrency(v) } },
-                                                theme: {
-                                                    mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-                                                },
-                                            }}
-                                        />
-                                    </CardContent>
-                                </Card>
-
-                                <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                                    {/* Template performance */}
-                                    <div className="xl:col-span-2">
-                                        <Card>
-                                            <CardContent className="p-[22px]">
-                                                <h3 className="text-sm font-semibold text-ob-ink mb-4">{t('Performa Template')}</h3>
-                                                {analytics.template_stats.length === 0 ? (
-                                                    <p className="text-sm text-ob-ink-2 text-center py-6">{t('Belum ada data')}</p>
-                                                ) : (
-                                                    <div className="overflow-x-auto">
-                                                        {/* desain-abaikan: tabel statistik ringkas dengan batang inline, bukan data berpaginasi */}
-                                                        <table className="w-full text-sm">
-                                                            <thead className="bg-ob-inner border-b border-ob-line">
-                                                                <tr>
-                                                                    <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-2">
-                                                                        {t('Template')}
-                                                                    </th>
-                                                                    <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2">
-                                                                        {t('Pendapatan')}
-                                                                    </th>
-                                                                    <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2 hidden sm:table-cell">
-                                                                        {t('Inv')}
-                                                                    </th>
-                                                                    <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2 hidden md:table-cell">
-                                                                        {t('Jadi invoice')}
-                                                                    </th>
-                                                                    <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-2 hidden md:table-cell">
-                                                                        {t('Margin')}
-                                                                    </th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody className="divide-y divide-ob-line-soft">
-                                                                {analytics.template_stats.map((ts, i) => (
-                                                                    <tr key={i} className="hover:bg-ob-inner">
-                                                                        <td className="py-2.5">
-                                                                            <div className="font-medium text-ob-ink truncate max-w-[180px]">
-                                                                                {ts.name}
-                                                                            </div>
-                                                                            <div className="text-xs text-ob-ink-2">{ts.client}</div>
-                                                                        </td>
-                                                                        <td className="py-2.5 text-right font-medium text-ob-ink">
-                                                                            {formatCurrency(ts.revenue)}
-                                                                        </td>
-                                                                        <td className="py-2.5 text-right text-ob-ink-2 hidden sm:table-cell">
-                                                                            {ts.published}/{ts.count}
-                                                                        </td>
-                                                                        <td className="py-2.5 text-right hidden md:table-cell">
-                                                                            <Badge
-                                                                                variant={
-                                                                                    ts.success_rate >= 80
-                                                                                        ? 'emerald'
-                                                                                        : ts.success_rate >= 50
-                                                                                          ? 'yellow'
-                                                                                          : 'red'
-                                                                                }
-                                                                                className="text-xs"
-                                                                            >
-                                                                                {ts.success_rate}%
-                                                                            </Badge>
-                                                                        </td>
-                                                                        <td className="py-2.5 text-right hidden md:table-cell">
-                                                                            <span
-                                                                                className={
-                                                                                    ts.profit_margin >= 30
-                                                                                        ? 'text-ob-pos'
-                                                                                        : 'text-ob-ink-2'
-                                                                                }
-                                                                            >
-                                                                                {ts.profit_margin}%
-                                                                            </span>
-                                                                        </td>
-                                                                    </tr>
-                                                                ))}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                )}
-                                            </CardContent>
-                                        </Card>
+                        <details className="rounded-3xl border border-ob-line bg-ob-card px-4 @lg:px-6">
+                            <summary className="cursor-pointer py-4 text-lg font-bold tracking-tight">{t('Analitik lanjutan')}</summary>
+                            <div className="space-y-5 pb-5">
+                                <Ledger rows={[
+                                    [t('Pendapatan {{year}}', { year: analyticsYear }), formatCurrency(analytics.metrics.current_year)],
+                                    [t('Pendapatan {{year}}', { year: analyticsYear - 1 }), formatCurrency(analytics.metrics.previous_year)],
+                                    [t('Pertumbuhan'), percent(analytics.metrics.growth_rate / 100)],
+                                    [t('Rata-rata Bulanan'), formatCurrency(analytics.metrics.average_monthly)],
+                                ]} />
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ob-line pt-4">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h3 className="font-semibold">{t('Pendapatan')}</h3>
+                                        <Combobox options={yearOptions} value={String(analyticsYear)} className="w-28"
+                                            placeholder={t('Tahun')} onChange={(v) => v && visit({ year: Number(v) })} />
                                     </div>
-
-                                    {/* Status breakdown */}
-                                    <Card>
-                                        <CardContent className="p-[22px] space-y-4">
-                                            <h3 className="text-sm font-semibold text-ob-ink">{t('Rincian Status')}</h3>
-                                            <div className="space-y-3">
-                                                {[
-                                                    { key: 'published', label: t('Dijadikan invoice'), color: 'bg-ob-pos' },
-                                                    { key: 'draft', label: t('Draft'), color: 'bg-ob-wait' },
-                                                ].map(({ key, label, color }) => {
-                                                    const data = analytics.status_breakdown[key as 'draft' | 'published'];
-                                                    return (
-                                                        <div key={key} className="space-y-1.5">
-                                                            <div className="flex justify-between text-sm">
-                                                                <span className="text-ob-ink">{label}</span>
-                                                                <span className="font-medium text-ob-ink">
-                                                                    {data.count} ({data.percentage}%)
-                                                                </span>
-                                                            </div>
-                                                            <div className="h-1.5 bg-ob-chip rounded-full overflow-hidden">
-                                                                <div
-                                                                    className={`h-full ${color} rounded-full`}
-                                                                    style={{ width: `${data.percentage}%` }}
-                                                                />
-                                                            </div>
-                                                            <div className="text-xs text-ob-ink-2">{formatCurrency(data.revenue)}</div>
-                                                        </div>
-                                                    );
-                                                })}
-                                                <Separator />
-                                                <div className="flex justify-between text-sm font-semibold text-ob-ink">
-                                                    <span>{t('Total')}</span>
-                                                    <span>
-                                                        {t('{{count}} invoice', { count: analytics.status_breakdown.total.count })}
-                                                    </span>
-                                                </div>
+                                    <Tabs items={[{ value: 'monthly', label: t('Bulanan') }, { value: 'quarterly', label: t('Triwulanan') }]}
+                                        value={analyticsPeriod} onChange={(p) => visit({ analytics_period: p })} />
+                                </div>
+                                <div aria-label={t('Grafik batang pendapatan invoice berulang')} role="group"
+                                    className="grid gap-y-3 gap-x-8 @2xl:grid-cols-2 @5xl:grid-cols-4">
+                                    {analytics.chart.map((point, i) => (
+                                        <div key={point.label} className="min-w-0">
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+                                                <span className="text-ob-ink-2">{analyticsPeriod === 'monthly' ? labels[i] : point.label}</span>
+                                                <strong className="tabular-nums break-words">{point.revenue ? formatCurrency(point.revenue) : '—'}</strong>
                                             </div>
-                                        </CardContent>
-                                    </Card>
+                                            <div className="mt-1.5 h-2 rounded-full bg-ob-chip">
+                                                <div className="h-full rounded-full bg-ob-act-fill motion-safe:transition-[width]"
+                                                    style={{ width: 100 * point.revenue / peakRevenue + '%' }} />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-3 border-y border-ob-line py-4 text-sm">
+                                    <strong className="mr-auto">{t('{{count}} invoice', { count: analytics.status_breakdown.total.count })}</strong>
+                                    {(['published', 'draft'] as const).map(key => {
+                                        const row = analytics.status_breakdown[key];
+                                        return <span key={key} className="flex flex-wrap items-center gap-2">
+                                            <span className={cn('size-2 rounded-full', key === 'published' ? 'bg-ob-pos' : 'bg-ob-wait')} />
+                                            {key === 'published' ? t('Dijadikan invoice') : t('Draft')} · {row.count} ({row.percentage}%)
+                                            <strong>{formatCurrency(row.revenue)}</strong>
+                                        </span>;
+                                    })}
+                                </div>
+                                <h3 className="font-bold text-lg">{t('Performa Template')}</h3>
+                                <div className="divide-y divide-ob-line">
+                                    {!analytics.template_stats.length && <p className="text-sm text-ob-ink-2">{t('Belum ada data')}</p>}
+                                    {analytics.template_stats.map((ts, i) => (
+                                        <div key={i} className="grid @3xl:grid-cols-[minmax(0,1fr)_32%_25%] gap-2 py-3 items-center text-sm">
+                                            <div className="min-w-0 break-words"><strong>{ts.client}</strong><p className="text-ob-ink-2">{ts.name}</p></div>
+                                            <div className="text-xs text-ob-ink-2">
+                                                {t('Dijadikan invoice')} · {ts.published}/{ts.count} ({ts.success_rate}%)
+                                                <div className="mt-2 h-1.5 rounded-full bg-ob-chip"><div className="h-full rounded-full bg-ob-act-fill" style={{ width: ts.success_rate + '%' }} /></div>
+                                            </div>
+                                            <div className="@3xl:text-right tabular-nums break-words"><strong>{formatCurrency(ts.revenue)}</strong>
+                                                <p className="text-xs text-ob-ink-2">{t('Margin Laba')} · {ts.profit_margin}%</p>
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
                         </details>
@@ -1952,33 +1813,15 @@ export default function RecurringInvoicesIndex({
                                 className="w-56 max-w-full"
                             />
                         </div>
-                        <details>
-                            <summary className="cursor-pointer text-sm font-semibold">{t('Ringkasan laba bulanan')}</summary>
-                            <div className="grid @sm:grid-cols-2 @4xl:grid-cols-4 gap-3 mt-3">
-                                <StatsCard
-                                    label={t('Total Pendapatan')}
-                                    value={formatCurrency(monthly.stats.total_revenue)}
-                                    icon={<TrendingUp />}
-                                    color="blue"
-                                />
-                                <StatsCard
-                                    label={t('Total Laba')}
-                                    value={formatCurrency(monthly.stats.total_profit)}
-                                    icon={<TrendingUp />}
-                                    color="green"
-                                />
-                                <StatsCard
-                                    label={t('Margin Laba')}
-                                    value={`${monthly.stats.profit_margin}%`}
-                                    icon={<BarChart3 />}
-                                    color="blue"
-                                />
-                                <StatsCard
-                                    label={t('Laba Belum Diterima')}
-                                    value={formatCurrency(monthly.stats.outstanding_profit)}
-                                    icon={<Clock />}
-                                    color="yellow"
-                                />
+                        <details className="rounded-3xl border border-ob-line bg-ob-card px-4 @lg:px-6">
+                            <summary className="cursor-pointer py-4 font-bold tracking-tight">{t('Ringkasan laba bulanan')}</summary>
+                            <div className="pb-4">
+                                <Ledger rows={[
+                                    [t('Total Pendapatan'), formatCurrency(monthly.stats.total_revenue)],
+                                    [t('Total Laba'), formatCurrency(monthly.stats.total_profit)],
+                                    [t('Margin Laba'), monthly.stats.profit_margin + '%'],
+                                    [t('Laba Belum Diterima'), formatCurrency(monthly.stats.outstanding_profit)],
+                                ]} />
                             </div>
                         </details>
                     </>
@@ -2070,6 +1913,7 @@ export default function RecurringInvoicesIndex({
                     changeStage('published');
                 }}
                 selectedIds={selectedIds}
+                total={sumAmounts(drafts.filter((draft) => selectedIds.includes(draft.id)))}
             />
         </>
     );

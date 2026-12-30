@@ -13,7 +13,7 @@ use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
- * Sakelar Fitur AI di Profil perusahaan: hanya tampil bila AI aktif di instalasi, menyimpan company_profiles.ai_enabled, dan menampilkan pemakaian bulan berjalan.
+ * Sakelar Fitur AI di Profil perusahaan: tersedia tanpa konfigurasi server, menyimpan company_profiles.ai_enabled, dan menampilkan pemakaian bulan berjalan.
  */
 class PengaturanAiTest extends TestCase
 {
@@ -33,17 +33,17 @@ class PengaturanAiTest extends TestCase
         $this->admin->assignRole('admin');
     }
 
-    public function test_bagian_fitur_ai_disembunyikan_bila_ai_tidak_aktif_di_instalasi(): void
+    public function test_pengaturan_openai_tersedia_tanpa_konfigurasi_server(): void
     {
         config(['ai.enabled' => false, 'ai.api_key' => 'sk-tes']);
 
         $this->actingAs($this->admin)->get('/settings/company')
-            ->assertInertia(fn ($page) => $page->where('ai', null));
+            ->assertInertia(fn ($page) => $page->where('ai.provider', 'OpenAI')->where('ai.server_key', false));
 
         config(['ai.provider' => 'anthropic', 'ai.enabled' => true, 'ai.api_key' => null]);
 
         $this->actingAs($this->admin)->get('/settings/company')
-            ->assertInertia(fn ($page) => $page->where('ai', null));
+            ->assertInertia(fn ($page) => $page->where('ai.provider', 'OpenAI')->where('ai.server_key', false));
     }
 
     public function test_pemakaian_bulan_ini_dan_batas_dikirim_ke_halaman(): void
@@ -75,7 +75,7 @@ class PengaturanAiTest extends TestCase
 
     public function test_kunci_perusahaan_terenkripsi_dirahasiakan_dan_bisa_diganti_serta_dihapus(): void
     {
-        config(['ai.provider' => 'openai', 'ai.enabled' => true, 'ai.api_key' => null]);
+        config(['ai.provider' => 'anthropic', 'ai.enabled' => false, 'ai.api_key' => null]);
         $company = CompanyProfile::factory()->create(['ai_enabled' => false]);
         $url = '/settings/company/openai-key';
         $key = 'sk-'.str_repeat('a', 32);
@@ -100,7 +100,7 @@ class PengaturanAiTest extends TestCase
         $this->assertFalse($company->ai_enabled);
     }
 
-    public function test_kunci_memerlukan_izin_profil_dan_penyedia_openai_aktif(): void
+    public function test_kunci_memerlukan_izin_profil(): void
     {
         config(['ai.provider' => 'openai', 'ai.enabled' => true]);
         CompanyProfile::factory()->create();
@@ -108,10 +108,6 @@ class PengaturanAiTest extends TestCase
         $payload = ['openai_api_key' => 'sk-'.str_repeat('a', 32)];
         $this->actingAs(User::factory()->create())->putJson($url, $payload)->assertForbidden();
         $this->deleteJson($url)->assertForbidden();
-        config(['ai.enabled' => false]);
-        $this->actingAs($this->admin)->putJson($url, $payload)->assertForbidden();
-        config(['ai.enabled' => true, 'ai.provider' => 'anthropic']);
-        $this->putJson($url, $payload)->assertForbidden();
     }
 
     public function test_sakelar_ai_tersimpan_dan_bisa_dimatikan(): void
