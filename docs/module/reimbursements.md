@@ -2,6 +2,8 @@
 
 > Modul penggantian biaya karyawan: karyawan mencatat pengeluaran pribadi untuk kepentingan kantor, mengajukannya, finance mereview (sekaligus menetapkan kategori transaksi resmi), lalu membayarnya — bisa dicicil — dari rekening bank; setiap pembayaran membuat `BankTransaction` debit. Route prefix `/reimbursements`, digate `can:view reimbursements`, dengan permission per aksi `create/edit/delete/approve/pay reimbursements`.
 
+Pilihan rekening dan riwayat transaksi pembayaran mengikuti akses pengguna. Status dan sisa penggantian tetap dihitung dari seluruh pembayaran. Lihat [akses per pengguna](admin-users-permissions.md#akses-rekening-dan-transaksi).
+
 ## Tabel Database
 
 ### `reimbursements`

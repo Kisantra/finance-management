@@ -96,6 +96,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Pada pengajuan **Disetujui**, klik **Cairkan** di daftar (atau **Cairkan Dana** di detail).',
+                'Rekening dan lampiran transaksi pencairan mengikuti akses Anda.',
                 'Pilih **Rekening Bank** sumber dana; saldonya ikut tampil. Aplikasi tidak memeriksa apakah saldonya cukup, jadi periksa sendiri.',
                 '**Tanggal Pencairan** terisi hari ini dan tidak boleh setelah hari ini.',
                 'Isi **Catatan Pencairan** (mis. nomor referensi transfer) dan lampirkan **Bukti Pembayaran** bila ada, lalu klik **Cairkan Dana**. Status menjadi **Dicairkan**.',

@@ -11,6 +11,7 @@ use App\Models\BankTransaction;
 use App\Models\Reimbursement;
 use App\Models\ReimbursementPayment;
 use App\Models\TransactionCategory;
+use App\Services\TransactionAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -134,7 +135,8 @@ class ReimbursementController extends Controller
             'user:id,name',
             'reviewer:id,name',
             'category:id,label',
-            'payments' => fn ($q) => $q->orderBy('payment_date')->orderBy('id'),
+            'payments' => fn ($q) => $q->when(TransactionAccess::restricted(),
+                fn ($q) => $q->whereHas('bankTransaction'))->orderBy('payment_date')->orderBy('id'),
             'payments.payer:id,name',
             'payments.bankTransaction.bankAccount:id,account_name,bank_name',
         ]);
@@ -405,7 +407,7 @@ class ReimbursementController extends Controller
      */
     private function bankAccountOptions(): Collection
     {
-        return BankAccount::with(['payments', 'transactions'])
+        return BankAccount::withBalance()
             ->orderBy('account_name')
             ->get()
             ->map(fn ($b) => [

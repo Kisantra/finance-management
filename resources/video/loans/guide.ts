@@ -44,6 +44,7 @@ export const guide: ModuleGuide = {
                 '**Nomor utang** terisi otomatis (mis. LOAN-00004); boleh diubah asal belum dipakai. Isi **Pemberi pinjaman** dan **Jumlah pokok**.',
                 'Pilih **Cara hitung bunga**: **Persentase (% per tahun)** lalu isi **Suku bunga**, atau **Nominal tetap** lalu isi **Jumlah bunga** (total bunga untuk seluruh tenor).',
                 'Isi **Tenor (bulan)**. **Jatuh tempo** terisi otomatis dari **Tanggal mulai** + tenor, dan harus setelah tanggal mulai.',
+                'Hanya rekening yang diizinkan dapat digunakan untuk pencairan dan pembayaran.',
                 'Pilih rekening di **Rekening penerima pencairan** (wajib): dana pokok dicatat masuk ke rekening ini pada tanggal mulai.',
                 'Isi **Tujuan pinjaman** dan unggah **Dokumen kontrak** bila ada (PDF, JPG, atau PNG, maksimal 5 MB), lalu klik **Simpan utang**.',
             ],

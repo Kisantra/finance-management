@@ -120,6 +120,7 @@ export const guide: ModuleGuide = {
             steps: [
                 'Buka invoice berstatus **Terbit** atau **Sebagian**, lalu klik **Catat pembayaran**.',
                 '**Jumlah** terisi sisa tagihan. Pilih **Sisa penuh**, **50%**, atau **Nominal lain**; tidak boleh melebihi sisa.',
+                'Rekening tujuan dan riwayat pembayaran mengikuti akses Anda. Batas pembayaran tetap memperhitungkan seluruh penerimaan invoice.',
                 'Isi **Tanggal** uang diterima, pilih **Rekening tujuan** (wajib) dan **Metode** (**Transfer bank** / **Tunai**).',
                 'Tagihan **USD**: isi **Diterima (USD)** dan **Kurs saat diterima** (terisi kurs invoice; ganti dengan kurs saat uang dikonversi). Aplikasi menghitung **Masuk ke rekening: Rp …** dan mencatatnya ke rekening Rupiah yang dipilih. Batas sisa dihitung dalam USD.',
                 'Kotak **Jurnal · Pratinjau** menunjukkan pembagiannya: rekening didebit penuh; kreditnya menutup **Titipan Pajak Klien** dulu, lalu **PPN Keluaran**, sisanya **Pendapatan dari Invoice** — sama dengan cara Laba Rugi mengakui pendapatan. Uang muka kecil bisa seluruhnya masuk titipan. Pembayaran **Debit Note talangan** seluruhnya dikredit ke **Talangan Biaya Klien**; Debit Note tagihan jasa dijurnal seperti invoice.',

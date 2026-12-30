@@ -11,6 +11,7 @@ use App\Models\Loan;
 use App\Models\LoanPayment;
 use App\Models\TransactionCategory;
 use App\Services\JadwalAngsuranService;
+use App\Services\TransactionAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -82,7 +83,7 @@ class LoanController extends Controller
             'remaining_principal' => $l->principal_amount - (int) ($l->payments_sum_principal_paid ?? 0),
         ]);
 
-        $bankAccountOptions = BankAccount::with(['payments', 'transactions'])
+        $bankAccountOptions = BankAccount::withBalance()
             ->orderBy('account_name')
             ->get()
             ->map(fn ($b) => [
@@ -173,7 +174,7 @@ class LoanController extends Controller
         // pinjaman bercerita berbeda, jadi keduanya dikunci begitu pencairan
         // tercatat. Kolom lain (nama pemberi pinjaman, catatan, lampiran)
         // tetap dapat disunting.
-        $adaPencairan = BankTransaction::where('reference_number', $loan->loan_number)
+        $adaPencairan = BankTransaction::withoutGlobalScopes()->where('reference_number', $loan->loan_number)
             ->where('transaction_type', 'credit')
             ->exists();
 
@@ -216,6 +217,11 @@ class LoanController extends Controller
     public function destroy(Loan $loan): RedirectResponse
     {
         abort_if($loan->payments()->exists(), 403, __('Utang yang sudah memiliki pembayaran tidak dapat dihapus'));
+
+        if (TransactionAccess::restricted()) {
+            $credit = BankTransaction::where('reference_number', $loan->loan_number)->where('transaction_type', 'credit');
+            abort_if((clone $credit)->withoutGlobalScopes()->count() !== $credit->count(), 403);
+        }
 
         DB::transaction(function () use ($loan) {
             // Pencairan pinjaman membentuk transaksi masuk di bank, ditautkan

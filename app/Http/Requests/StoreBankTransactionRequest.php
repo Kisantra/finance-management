@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Http\Requests\Concerns\MemeriksaKategoriTransaksi;
 use App\Models\BankTransaction;
 use App\Models\TransactionCategory;
+use App\Services\TransactionAccess;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -27,7 +28,7 @@ class StoreBankTransactionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+            'bank_account_id' => ['required', TransactionAccess::accountRule()],
             'category_id' => ['required', 'exists:transaction_categories,id'],
             'amount' => ['required', 'integer', 'min:1'],
             'transaction_date' => ['required', 'date'],

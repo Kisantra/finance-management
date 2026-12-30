@@ -1,4 +1,5 @@
 {
+    "Saldo awal dan akhir mencakup seluruh mutasi rekening. Rincian hanya memuat transaksi yang Anda buat.": "期初和期末余额包含所有账户交易。明细仅列出您创建的交易。",
     " dan ": "，以及 ",
     "\":nama\" adalah kategori sistem modul Utang/Piutang, jadi tidak bisa dijadikan grup.": "“:nama”是应付借款/应收借款模块的系统类别，不能设为分组。",
     "\":nama\" sudah dipakai langsung oleh :pemakaian. Subkategori akan menjadikannya judul grup yang tidak bisa dipilih, padahal data lama itu memakainya.": "“:nama”已被 :pemakaian 直接使用。添加子类别会使它变成无法选择的分组标题，而这些旧数据仍在使用它。",

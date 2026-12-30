@@ -2,6 +2,8 @@
 
 > Halaman "Ringkasan" (redesign Obsidian, 25 Sep 2026): grid 12 kolom tiga baris tinggi tetap — Arus Kas (saldo, angka bulan ini, grafik periode/rekening) + Periode Arus Kas (kalender rentang tanggal untuk grafik); rincian per kategori bertab Pengeluaran | Pemasukan + Invoice Belum Dibayar; Rekening + Transaksi Terbaru; ditutup strip "Sepanjang waktu" (pendapatan, HPP, laba kotor, estimasi PPh). Route `GET /dashboard` (name `dashboard`), controller **invokable** `DashboardController`, digate permission togglable `view dashboard` — pengguna tanpa izin ini diarahkan ke menu pertama yang dapat dibuka.
 
+Angka dan aktivitas dari transaksi bank dan pembayaran mengikuti akses rekening dan pencatat. Saldo tetap mencakup seluruh mutasi rekening yang diizinkan. Lihat [akses per pengguna](admin-users-permissions.md#akses-rekening-dan-transaksi).
+
 ## Tabel Database
 
 Dashboard **tidak punya tabel sendiri** — seluruhnya agregasi read-only dari tabel modul lain:

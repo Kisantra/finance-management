@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\TransactionAccess;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreLoanRequest extends FormRequest
@@ -25,7 +26,7 @@ class StoreLoanRequest extends FormRequest
             'maturity_date' => ['required', 'date', 'after:start_date'],
             'purpose' => ['nullable', 'string'],
             'contract_attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
-            'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+            'bank_account_id' => ['required', TransactionAccess::accountRule()],
         ];
     }
 }

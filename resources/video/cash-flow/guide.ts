@@ -42,6 +42,7 @@ export const guide: ModuleGuide = {
             title: 'Melihat semua uang masuk & keluar',
             role: ROLES.fm,
             steps: [
+                'Riwayat dan ekspor mengikuti akses pengguna. Jika hanya transaksi sendiri yang terlihat, saldo awal dan akhir PDF tetap mencakup seluruh mutasi rekening yang diizinkan.',
                 'Buka **Arus Kas › Pemasukan & Pengeluaran**. Bila Anda boleh melihat pemasukan **dan** pengeluaran, tab **Semua** terbuka lebih dulu; tab **Pemasukan** dan **Pengeluaran** ada di sebelahnya.',
                 'Tab **Semua** menggabungkan pembayaran invoice, pemasukan langsung, pengeluaran, dan pendanaan dalam satu tabel; kolom **Jenis** menandai **Masuk** atau **Keluar**, dan baris pendanaan berbadge **Pendanaan**. Transfer antar rekening tidak termasuk (lihat menu **Transfer & Penyesuaian**).',
                 'Kartu **Total masuk**, **Total keluar**, dan **Selisih** mengikuti filter aktif. Di bawah angkanya tertulis berapa yang berasal dari pendanaan, dan selisih **tanpa pendanaan**.',

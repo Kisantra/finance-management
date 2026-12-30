@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\MencatatPengguna;
+use App\Services\TransactionAccess;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +13,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
+#[ScopedBy([TransactionAccess::class])]
 class BankTransaction extends Model
 {
     use HasFactory, MencatatPengguna;
@@ -310,7 +313,7 @@ class BankTransaction extends Model
             // Transfer tersimpan sebagai dua baris yang berbagi satu berkas
             // lampiran. Menghapus salah satu leg tidak boleh membuang berkas
             // yang masih dirujuk leg pasangannya.
-            $masihDipakai = static::where('attachment_path', $transaction->attachment_path)
+            $masihDipakai = static::withoutGlobalScopes()->where('attachment_path', $transaction->attachment_path)
                 ->whereKeyNot($transaction->getKey())
                 ->exists();
 

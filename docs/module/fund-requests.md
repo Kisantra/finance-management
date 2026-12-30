@@ -2,6 +2,8 @@
 
 > Modul pengajuan dana operasional dengan alur persetujuan berjenjang: karyawan menyusun pengajuan berisi rincian item biaya, mengajukannya untuk direview, lalu setelah disetujui dananya dicairkan oleh finance dari rekening bank — pencairan otomatis membuat transaksi bank debit per item. Route prefix `/fund-requests`, seluruh grup digate `can:view fund requests`, dengan permission tambahan `create/edit/delete/approve/disburse fund requests` per aksi.
 
+Rekening pencairan, rincian mutasi dan lampiran transaksi mengikuti akses pengguna di perusahaan aktif. Lihat [akses per pengguna](admin-users-permissions.md#akses-rekening-dan-transaksi).
+
 ## Tabel Database
 
 ### `fund_requests`

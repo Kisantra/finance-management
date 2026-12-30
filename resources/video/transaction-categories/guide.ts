@@ -84,6 +84,7 @@ export const guide: ModuleGuide = {
             title: 'Menghapus kategori',
             role: ROLES.fm,
             steps: [
+                'Anda tidak bisa menghapus kategori yang masih terkait dengan transaksi di luar akses Anda.',
                 'Klik ikon tempat sampah di baris kategori. Kategori yang masih punya subkategori tidak bisa dihapus (ikonnya nonaktif).',
                 'Belum pernah dipakai: klik **Hapus** pada konfirmasi.',
                 'Sudah dipakai: pilih **Pindahkan ke Kategori** (tipenya harus sama), lalu klik **Pindahkan & Hapus**.',

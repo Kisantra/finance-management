@@ -2,10 +2,16 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\BankAccount;
+use App\Models\BankTransaction;
 use App\Models\Company;
 use App\Models\Organization;
+use App\Models\Payment;
 use App\Models\User;
+use App\Services\CashFlowExportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -32,6 +38,82 @@ class UserControllerTest extends TestCase
 
         $this->admin = User::factory()->create();
         $this->admin->assignRole('admin');
+    }
+
+    public function test_admin_membatasi_rekening_dan_pencatat_tanpa_mengubah_saldo(): void
+    {
+        $user = User::factory()->create();
+        $user->companies()->attach(self::TEST_COMPANY);
+        $account = BankAccount::factory()->create(['initial_balance' => 100]);
+        $hidden = BankAccount::factory()->create();
+        $own = BankTransaction::factory()->credit()->create(['bank_account_id' => $account->id, 'amount' => 10, 'created_by' => $user->id]);
+        $other = BankTransaction::factory()->credit()->create(['bank_account_id' => $account->id, 'amount' => 30, 'created_by' => $this->admin->id]);
+        BankTransaction::factory()->credit()->create(['bank_account_id' => $hidden->id, 'amount' => 50, 'created_by' => $user->id]);
+        Payment::factory()->create(['bank_account_id' => $account->id, 'amount' => 60, 'created_by' => $this->admin->id]);
+        $payload = ['name' => $user->name, 'email' => $user->email, 'status' => 'active', 'role' => 'staff'];
+        $url = "/admin/users/{$user->id}";
+        $access = ['accounts' => [$account->id], 'own_only' => true];
+        $this->actingAs($this->admin)->put($url, [...$payload, 'transaction_access' => $access])->assertSessionHasNoErrors();
+        $this->get('/admin/users')->assertOk()->assertInertia(fn ($page) => $page->has('accountOptions', 2)
+            ->where('users.data', fn ($rows) => collect($rows)->firstWhere('id', $user->id)['transaction_access']['own_only']));
+        foreach (['view bank-accounts', 'view income', 'create income', 'delete income', 'create transfer'] as $permission) {
+            $user->givePermissionTo(Permission::findOrCreate($permission));
+        }
+        $this->actingAs($user)->get('/bank-accounts')->assertOk()->assertInertia(fn ($page) => $page
+            ->has('accounts', 1)->where('accounts.0.balance', 200)->where('overallSummary.income', 10));
+        $this->getJson('/api/bank-accounts')->assertOk()->assertJsonCount(1);
+        $this->getJson('/bank-accounts/transactions?account='.$account->id)->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $own->id);
+        $this->getJson('/bank-accounts/payments?account='.$account->id)->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/bank-accounts/transactions?account='.$hidden->id)->assertForbidden();
+        $this->get('/bank-accounts?account='.$hidden->id)->assertForbidden();
+        $this->delete('/bank-transactions/'.$other->id)->assertNotFound();
+        Storage::fake('public');
+        foreach ([$own, $other] as $tx) {
+            $path = 'transaction-attachments/uji-'.$tx->id.'.txt';
+            Storage::disk('public')->put($path, 'uji');
+            $tx->update(['attachment_path' => $path]);
+        }
+        $this->get('/storage/'.$own->attachment_path)->assertOk();
+        $this->get('/storage/'.$other->attachment_path)->assertNotFound();
+        $this->postJson('/bank-transactions/bulk-delete', ['ids' => [$own->id, $other->id]])->assertForbidden();
+        $this->postJson('/bank-transactions/transfer', ['from_account_id' => $account->id, 'to_account_id' => $hidden->id])
+            ->assertJsonValidationErrors('to_account_id');
+        $this->assertDatabaseHas('bank_transactions', ['id' => $own->id]);
+        $report = app(CashFlowExportService::class)->buildReportData();
+        $this->assertCount(1, $report['transactions']);
+        $this->assertSame(200, $report['closingBalance']);
+        $this->actingAs($this->admin)->put($url, [...$payload, 'transaction_access' => ['accounts' => [$account->id], 'own_only' => false]])->assertSessionHasNoErrors();
+        $this->actingAs($user)->getJson('/bank-accounts/transactions?account='.$account->id)->assertJsonCount(2, 'data');
+        $this->actingAs($this->admin)->put($url, [...$payload, 'transaction_access' => ['accounts' => [], 'own_only' => true]])->assertSessionHasNoErrors();
+        $this->actingAs($user)->getJson('/api/bank-accounts')->assertJsonCount(0);
+        $this->actingAs($this->admin)->put($url, [...$payload, 'transaction_access' => ['accounts' => null, 'own_only' => false]])->assertSessionHasNoErrors();
+        $this->actingAs($user)->getJson('/api/bank-accounts')->assertJsonCount(2);
+    }
+
+    public function test_akses_tidak_dapat_diubah_sendiri_dan_transfer_terbatas_tidak_bisa_dihapus_separuh(): void
+    {
+        $this->actingAs($this->admin);
+        $account = BankAccount::factory()->create();
+        $other = BankAccount::factory()->create();
+        $access = ['accounts' => [$account->id], 'own_only' => true];
+        $payload = ['name' => 'Petugas', 'email' => 'petugas@example.test', 'role' => 'staff', 'status' => 'active',
+            'password' => 'example-test-123', 'password_confirmation' => 'example-test-123'];
+        $this->postJson('/admin/users', [...$payload, 'transaction_access' => ['accounts' => [999999], 'own_only' => false]])
+            ->assertUnprocessable()->assertJsonValidationErrors('transaction_access.accounts.0');
+        $this->post('/admin/users', [...$payload, 'transaction_access' => $access])->assertSessionHasNoErrors();
+        $user = User::whereEmail($payload['email'])->firstOrFail();
+        $user->givePermissionTo(['manage users', Permission::findOrCreate('delete transfer')]);
+        $group = (string) Str::ulid();
+        $tx = BankTransaction::factory()->credit()->create(['bank_account_id' => $account->id, 'reference_number' => 'TRF-TEST',
+            'created_by' => $user->id, 'transfer_group_id' => $group]);
+        BankTransaction::factory()->debit()->create(['bank_account_id' => $other->id, 'reference_number' => 'TRF-TEST',
+            'created_by' => $user->id, 'transfer_group_id' => $group]);
+        $this->actingAs($user)->putJson("/admin/users/{$user->id}", [...$payload,
+            'transaction_access' => ['accounts' => null, 'own_only' => false]])->assertUnprocessable();
+        $this->delete("/bank-transactions/{$tx->id}")->assertForbidden();
+        $this->assertDatabaseCount('bank_transactions', 2);
+        $this->get('/admin/users')->assertInertia(fn ($page) => $page->where('accountOptions', null));
     }
 
     public function test_admin_can_update_a_user(): void

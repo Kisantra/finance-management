@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\BankAccount;
+use App\Services\TransactionAccess;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -36,7 +37,7 @@ class DashboardChartRequest extends FormRequest
             'chart_period' => ['nullable', 'string', 'in:'.implode(',', self::PERIODS)],
             'chart_from' => ['nullable', 'date_format:Y-m-d'],
             'chart_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:chart_from'],
-            'chart_account' => ['nullable', 'integer', 'exists:bank_accounts,id'],
+            'chart_account' => ['nullable', 'integer', TransactionAccess::accountRule()],
         ];
     }
 

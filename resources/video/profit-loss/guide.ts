@@ -33,6 +33,7 @@ export const guide: ModuleGuide = {
             title: 'Membaca laporan',
             role: ROLES.fm,
             steps: [
+                'Jika akses rekening atau pencatat dibatasi, laporan hanya menyertakan transaksi dan pembayaran yang bisa Anda lihat.',
                 'Buka **Laporan › Laba Rugi**. Periode awal adalah **Tahun berjalan** (1 Januari sampai hari ini).',
                 'Pilih preset **Bulan ini**, **Bulan lalu**, **Tahun berjalan**, atau **Tahun lalu**; atau atur rentang tanggal lalu klik **Terapkan**.',
                 'Urutan laporan: Pendapatan → HPP → **Laba Kotor** → Beban Operasional → **Laba Usaha** → Pendapatan & Beban Lain (bila ada) → **Laba Sebelum Pajak** → Pajak Perusahaan (bila ada) → **Laba Bersih**.',

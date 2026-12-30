@@ -1,4 +1,5 @@
 {
+    "Saldo awal dan akhir mencakup seluruh mutasi rekening. Rincian hanya memuat transaksi yang Anda buat.": "Opening and closing balances include all account activity. Only transactions you created are listed.",
     " dan ": " and",
     "\":nama\" adalah kategori sistem modul Utang/Piutang, jadi tidak bisa dijadikan grup.": "\":nama\" is a system category of the Debts/Receivables module, so it can't be made a group.",
     "\":nama\" sudah dipakai langsung oleh :pemakaian. Subkategori akan menjadikannya judul grup yang tidak bisa dipilih, padahal data lama itu memakainya.": "\":nama\" is already used directly by :pemakaian. Subcategories would turn it into a group heading that can't be selected, while that existing data uses it.",

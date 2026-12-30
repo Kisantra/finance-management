@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\CashFlowExportService;
+use App\Services\TransactionAccess;
 use Illuminate\Http\Request;
 
 class CashFlowExportController extends Controller
@@ -90,6 +91,8 @@ class CashFlowExportController extends Controller
             }
         }
         $bankAccountIds = array_values(array_unique(array_filter($bankAccountIds)));
+        $allowed = TransactionAccess::accounts();
+        abort_if($allowed !== null && array_diff($bankAccountIds, $allowed), 403);
 
         return [
             $bankAccountIds ?: null,

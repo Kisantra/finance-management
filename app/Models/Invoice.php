@@ -203,7 +203,7 @@ class Invoice extends Model
             return 0;
         }
 
-        $dibayar = DB::table('payments')
+        $dibayar = Payment::query()
             ->selectRaw('invoice_id, SUM(amount) as paid, SUM(COALESCE(foreign_amount, 0)) as foreign_paid')
             ->groupBy('invoice_id');
 
@@ -377,10 +377,12 @@ class Invoice extends Model
     // Update invoice status based on payments
     public function updateStatus(): void
     {
+        // Status tagihan mengikuti seluruh penerimaan, termasuk yang tidak boleh dibuka pencatat.
+        $paid = $this->payments()->withoutGlobalScopes();
         // Tagihan USD lunas bila USD-nya terbayar penuh, berapa pun Rupiah yang masuk (kurs berubah).
         [$amountPaid, $total] = $this->isForeign()
-            ? [self::cents($this->foreign_paid), self::cents($this->total_foreign)]
-            : [$this->amount_paid, $this->total_amount];
+            ? [self::cents($paid->sum('foreign_amount')), self::cents($this->total_foreign)]
+            : [(int) $paid->sum('amount'), $this->total_amount];
 
         if ($amountPaid == 0) {
             $this->status = $this->invoice_number ? 'sent' : 'draft';

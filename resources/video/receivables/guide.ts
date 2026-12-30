@@ -97,6 +97,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Klik baris piutang **Aktif** untuk membuka panel rincian, lalu klik **Catat pembayaran**.',
+                'Hanya rekening yang diizinkan tersedia untuk penerimaan transfer.',
                 'Pilih **Cara membayar**: **Transfer** (lalu pilih **Rekening penerima**), **Kas**, atau **Potong gaji**. Kas dan potong gaji tidak menyentuh rekening bank, jadi pilihan rekeningnya tidak muncul.',
                 'Isi **Tanggal pembayaran** (tidak boleh setelah hari ini), **Pembayaran pokok** dan/atau **Pembayaran bunga** (minimal salah satu), dan **Nomor referensi** bila ada. Totalnya terlihat di kiri bawah panel.',
                 'Klik **Simpan pembayaran**. Progres dan jadwal angsuran langsung menyesuaikan; bila sisa pokok habis, status menjadi **Lunas**.',

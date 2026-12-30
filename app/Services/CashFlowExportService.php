@@ -59,16 +59,16 @@ class CashFlowExportService
             $periodText = $this->getIndonesianMonth((int) $month).' '.$year;
         } else {
             $earliest = collect([
-                BankTransaction::min('transaction_date'),
-                Payment::min('payment_date'),
+                BankTransaction::withoutGlobalScope('creator')->min('transaction_date'),
+                Payment::withoutGlobalScope('creator')->min('payment_date'),
             ])->filter()->min();
             // Ujung akhir dulu dipatok hari ini, sehingga transaksi bertanggal
             // ke depan tidak ikut — padahal saldo rekening menjumlahkan SEMUA
             // transaksi tanpa batas tanggal. Akibatnya laporan berlabel "SEMUA
             // WAKTU" berakhir pada angka yang berbeda dari saldo rekening.
             $latest = collect([
-                BankTransaction::max('transaction_date'),
-                Payment::max('payment_date'),
+                BankTransaction::withoutGlobalScope('creator')->max('transaction_date'),
+                Payment::withoutGlobalScope('creator')->max('payment_date'),
             ])->filter()->max();
 
             $start = $earliest ? Carbon::parse($earliest)->startOfDay() : now()->startOfDay();
@@ -93,8 +93,11 @@ class CashFlowExportService
             'startDate' => $start,
             'endDate' => $end,
             'openingBalance' => $openingBalance,
+            'ownOnly' => TransactionAccess::ownOnly(),
             'transactions' => $transactions,
-            'closingBalance' => $this->calculateClosingBalance($openingBalance, $transactions),
+            'closingBalance' => TransactionAccess::ownOnly()
+                ? $this->getBalanceBeforeDate($bankAccountIds, $end->copy()->addDay()->startOfDay())
+                : $this->calculateClosingBalance($openingBalance, $transactions),
         ];
     }
 
@@ -163,13 +166,13 @@ class CashFlowExportService
     {
         $initialQuery = BankAccount::query();
 
-        $creditQuery = BankTransaction::where('transaction_type', 'credit')
+        $creditQuery = BankTransaction::withoutGlobalScope('creator')->where('transaction_type', 'credit')
             ->where('transaction_date', '<', $beforeDate);
 
-        $debitQuery = BankTransaction::where('transaction_type', 'debit')
+        $debitQuery = BankTransaction::withoutGlobalScope('creator')->where('transaction_type', 'debit')
             ->where('transaction_date', '<', $beforeDate);
 
-        $paymentsQuery = Payment::where('payment_date', '<', $beforeDate);
+        $paymentsQuery = Payment::withoutGlobalScope('creator')->where('payment_date', '<', $beforeDate);
 
         if ($bankAccountIds) {
             $initialQuery->whereIn('id', $bankAccountIds);

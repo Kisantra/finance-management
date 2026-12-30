@@ -39,6 +39,7 @@ export const guide: ModuleGuide = {
             title: 'Menambah rekening bank',
             role: ROLES.fm,
             steps: [
+                'Jika pilihan rekening dibatasi, hanya rekening dan kas yang diizinkan yang tampil. Pada mode **Buatan sendiri**, saldo tetap utuh tetapi statistik dan riwayat hanya berisi transaksi Anda.',
                 'Buka **Keuangan › Kas & Bank**, lalu klik **Tambah Akun**.',
                 'Pada **Jenis**, pilih **Bank**.',
                 'Isi **Nama Pemilik Rekening** dan **Nomor Rekening** (tidak boleh sama dengan akun lain).',

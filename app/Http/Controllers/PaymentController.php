@@ -106,7 +106,7 @@ class PaymentController extends Controller
     private function exceedsRemaining(Invoice $invoice, array $nominal, ?Payment $replacing = null): ?JsonResponse
     {
         if ($invoice->isForeign()) {
-            $remaining = Invoice::cents($invoice->foreign_remaining) + Invoice::cents($replacing?->foreign_amount);
+            $remaining = Invoice::cents($invoice->total_foreign) - Invoice::cents($invoice->payments()->withoutGlobalScopes()->sum('foreign_amount')) + Invoice::cents($replacing?->foreign_amount);
             if (Invoice::cents($nominal['foreign_amount']) <= $remaining) {
                 return null;
             }
@@ -116,7 +116,7 @@ class PaymentController extends Controller
             return response()->json(['message' => $message, 'errors' => ['foreign_amount' => [$message]]], 422);
         }
 
-        $remaining = $invoice->amount_remaining + (int) $replacing?->amount;
+        $remaining = $invoice->total_amount - (int) $invoice->payments()->withoutGlobalScopes()->sum('amount') + (int) $replacing?->amount;
         if ($nominal['amount'] <= $remaining) {
             return null;
         }

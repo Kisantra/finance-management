@@ -4,6 +4,8 @@
 
 > Modul untuk mencatat **pinjaman yang DITERIMA perusahaan dari pihak luar** (bank, lender perorangan, dsb.) — kebalikan dari modul Receivables. Mencakup CRUD pinjaman, lampiran kontrak, dan pencatatan pembayaran (pokok + bunga) yang otomatis membuat mutasi rekening (`BankTransaction`). Route prefix: `/loans` (satu halaman Inertia `loans/index` dengan dialog). Digate permission Spatie: `view loans` (grup), lalu per-aksi `create loans`, `edit loans`, `delete loans`, `pay loans` (`routes/web.php:458-464`).
 
+Rekening pencairan dan pembayaran mengikuti akses pengguna. Menghapus utang tidak diizinkan bila transaksi pencairannya di luar akses pengguna. Lihat [akses per pengguna](admin-users-permissions.md#akses-rekening-dan-transaksi).
+
 ## Tabel Database
 
 ### `loans`

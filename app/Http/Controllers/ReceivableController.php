@@ -130,7 +130,7 @@ class ReceivableController extends Controller
             'can_delete' => $r->status === 'draft' && ! $r->payments()->exists(),
         ]);
 
-        $bankAccountOptions = BankAccount::with(['payments', 'transactions'])
+        $bankAccountOptions = BankAccount::withBalance()
             ->orderBy('account_name')
             ->get()
             ->map(fn ($b) => [
