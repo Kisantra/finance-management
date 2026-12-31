@@ -3,6 +3,7 @@
 namespace App\Services\Ai;
 
 use App\Models\BankTransaction;
+use App\Models\BankTransactionSplit;
 use App\Models\CompanyProfile;
 use App\Models\TransactionCategory;
 use App\Models\User;
@@ -107,14 +108,14 @@ class SaranKategoriService
             return collect();
         }
 
-        return BankTransaction::query()
+        return BankTransaction::hydrate(BankTransactionSplit::allocations()
             ->where('transaction_type', $tipe)
             ->whereIn('category_id', $kategoriBoleh)
             ->when($sebelumId, fn ($q) => $q->where('id', '<', $sebelumId))
             ->latest('transaction_date')
             ->latest('id')
             ->limit(self::BATAS_RIWAYAT)
-            ->get(['id', 'description', 'category_id', 'amount', 'category_corrected']);
+            ->get(['id', 'description', 'category_id', 'amount', 'category_corrected'])->all());
     }
 
     /**

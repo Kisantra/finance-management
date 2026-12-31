@@ -9,9 +9,6 @@ import { t } from '@/i18n';
  * tampil sama.
  */
 
-/** Kartu pembungkus daftar: filter, tabel, dan kaki halaman. */
-export const LIST_CARD = 'flex flex-col gap-4 rounded-3xl border border-ob-line bg-ob-card p-[22px]';
-
 /** Baris kepala tabel. */
 export const HEAD_ROW = 'border-b border-ob-line text-left text-xs font-medium text-ob-ink-3';
 

@@ -1,4 +1,9 @@
 {
+    "Hanya transaksi pemasukan atau pengeluaran manual yang bisa dirincikan.": "只能拆分手动记录的收入或支出。",
+    "Total rincian melebihi nominal transaksi.": "明细总额超过交易金额。",
+    "Pilih kategori rincian yang sesuai dengan jenis transaksi.": "请选择与交易类型相符的明细类别。",
+    "Bukti rincian gagal disimpan.": "未能保存明细凭证。",
+    "Kategori yang digunakan dalam rincian tidak bisa berganti jenis.": "已用于明细的类别无法更改类型。",
     "Model tidak tersedia untuk kunci ini. Perbarui daftar model.": "该密钥无法使用此模型，请刷新模型列表。",
     "Tingkat penalaran tidak didukung oleh model ini.": "此模型不支持该推理强度。",
     "Tidak ada model yang cocok untuk fitur AI aplikasi ini. Periksa akses model di proyek OpenAI.": "没有适用于本应用的模型，请检查 OpenAI 项目的模型权限。",

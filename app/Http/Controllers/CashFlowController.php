@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\ArusKasExport;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
+use App\Models\BankTransactionSplit;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -112,14 +113,14 @@ class CashFlowController extends Controller
         ]);
 
         // ── Transaction side: pemasukan + pendanaan masuk (berpenanda, tidak masuk Laba Rugi) ──
-        $transactions = BankTransaction::query()
+        $transactions = BankTransaction::query()->when($request->boolean('unfinished'), fn ($q) => $q->unfinished())
             ->join('bank_accounts', 'bank_transactions.bank_account_id', '=', 'bank_accounts.id')
             ->join('transaction_categories', 'bank_transactions.category_id', '=', 'transaction_categories.id')
             ->where('bank_transactions.transaction_type', 'credit')
             ->whereIn('transaction_categories.type', ['income', 'financing']);
 
         if (! empty($categoryIds)) {
-            $transactions->whereIn('bank_transactions.category_id', $categoryIds);
+            $transactions->matchingCategories($categoryIds);
         }
         if ($inputBy) {
             $transactions->where('bank_transactions.created_by', $inputBy);
@@ -130,6 +131,7 @@ class CashFlowController extends Controller
         if ($search) {
             $transactions->where(function ($q) use ($search) {
                 $q->where('bank_transactions.description', 'like', "%{$search}%")
+                    ->orWhereHas('splits', fn ($split) => $split->where('description', 'like', "%{$search}%"))
                     ->orWhere('bank_transactions.reference_number', 'like', "%{$search}%")
                     ->orWhere('bank_accounts.bank_name', 'like', "%{$search}%");
             });
@@ -158,7 +160,7 @@ class CashFlowController extends Controller
 
         // If user picked client filter, exclude transaction-side records (clients only on payments).
         // If user picked category filter, exclude payment-side records (categories only on transactions).
-        $includePayments = empty($categoryIds);
+        $includePayments = empty($categoryIds) && ! $request->boolean('unfinished');
         $includeTransactions = empty($clientIds);
 
         $unionQuery = DB::query();
@@ -181,11 +183,12 @@ class CashFlowController extends Controller
             ->get();
         $nama = $this->namaPengguna($halaman->pluck('created_by'));
         $tautan = BankTransaction::moduleLinks($halaman);
-        $jurnal = $this->jurnalBaris($halaman);
+        $splits = BankTransactionSplit::forRows($halaman);
+        $jurnal = $this->jurnalBaris($halaman, $splits);
 
         $rows = $halaman
             ->map(fn ($r, $i) => [
-                ...$this->jenisBaris($r, $tautan[$i] ?? null),
+                ...$this->jenisBaris($r, $tautan[$i] ?? null, $splits),
                 'journal' => $jurnal[$i],
                 'uid' => $r->uid,
                 'id' => (int) $r->id,
@@ -209,6 +212,7 @@ class CashFlowController extends Controller
             'pagination' => $this->paginationMeta($page, $perPage, $stats['total_count']),
             'stats' => $stats,
             'filters' => [
+                'unfinished' => $request->boolean('unfinished'),
                 'date_from' => $dateFrom,
                 'date_to' => $dateTo,
                 'clients' => $clientIds,
@@ -247,14 +251,14 @@ class CashFlowController extends Controller
         $direction = $request->input('direction', 'desc');
         $page = (int) $request->input('page', 1);
 
-        $query = BankTransaction::query()
+        $query = BankTransaction::query()->when($request->boolean('unfinished'), fn ($q) => $q->unfinished())
             ->join('bank_accounts', 'bank_transactions.bank_account_id', '=', 'bank_accounts.id')
             ->join('transaction_categories', 'bank_transactions.category_id', '=', 'transaction_categories.id')
             ->where('bank_transactions.transaction_type', 'debit')
             ->whereIn('transaction_categories.type', ['expense', 'financing']);
 
         if (! empty($categoryIds)) {
-            $query->whereIn('bank_transactions.category_id', $categoryIds);
+            $query->matchingCategories($categoryIds);
         }
         if (! empty($bankAccountIds)) {
             $query->whereIn('bank_transactions.bank_account_id', $bankAccountIds);
@@ -268,6 +272,7 @@ class CashFlowController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('bank_transactions.description', 'like', "%{$search}%")
+                    ->orWhereHas('splits', fn ($split) => $split->where('description', 'like', "%{$search}%"))
                     ->orWhere('bank_transactions.reference_number', 'like', "%{$search}%")
                     ->orWhere('bank_accounts.bank_name', 'like', "%{$search}%");
             });
@@ -300,11 +305,12 @@ class CashFlowController extends Controller
             ->get();
         $nama = $this->namaPengguna($halaman->pluck('created_by'));
         $tautan = BankTransaction::moduleLinks($halaman->toBase());
-        $jurnal = JournalService::forTransactions($halaman->toBase());
+        $splits = BankTransactionSplit::forRows($halaman);
+        $jurnal = JournalService::forTransactions($halaman->toBase(), $splits);
 
         $rows = $halaman
             ->map(fn ($r, $i) => [
-                ...$this->jenisBaris($r, $tautan[$i] ?? null),
+                ...$this->jenisBaris($r, $tautan[$i] ?? null, $splits),
                 'journal' => $jurnal[$i],
                 'id' => (int) $r->id,
                 'transaction_date' => $r->transaction_date->toDateString(),
@@ -325,6 +331,7 @@ class CashFlowController extends Controller
             'pagination' => $this->paginationMeta($page, $perPage, $stats['total_count']),
             'stats' => $stats,
             'filters' => [
+                'unfinished' => $request->boolean('unfinished'),
                 'date_from' => $dateFrom,
                 'date_to' => $dateTo,
                 'categories' => $categoryIds,
@@ -855,11 +862,13 @@ class CashFlowController extends Controller
      * @param  array{module: string, label: string, search: string|null}|null  $tautan
      * @return array{category_type: string|null, is_financing: bool, managed_by: array{module: string, label: string, search: string|null}|null}
      */
-    private function jenisBaris(object $row, ?array $tautan): array
+    private function jenisBaris(object $row, ?array $tautan, Collection $splits): array
     {
         $jenis = $row->category_type ?? null;
 
         return [
+            'splits' => in_array($jenis, ['income', 'expense'], true) && ! $tautan && ! $row->category_system_key && ! $row->transfer_group_id && ! str_starts_with((string) $row->reference_number, 'TRF')
+                ? $splits->get($row->id, collect())->values()->toArray() : null,
             'category_type' => $jenis,
             'is_financing' => $jenis === 'financing',
             'managed_by' => $tautan,
@@ -903,13 +912,13 @@ class CashFlowController extends Controller
      * @param  Collection<int, object>  $rows
      * @return array<int, list<array{account: string, side: string, amount: int}>>
      */
-    private function jurnalBaris(Collection $rows): array
+    private function jurnalBaris(Collection $rows, Collection $splits): array
     {
         $rows = $rows->values();
         [$pembayaran, $transaksi] = $rows->partition(fn (object $r): bool => ($r->source_type ?? null) === 'payment');
         $hasil = [];
 
-        foreach ([[$pembayaran, JournalService::forPayments($pembayaran)], [$transaksi, JournalService::forTransactions($transaksi)]] as [$bagian, $jurnal]) {
+        foreach ([[$pembayaran, JournalService::forPayments($pembayaran)], [$transaksi, JournalService::forTransactions($transaksi, $splits)]] as [$bagian, $jurnal]) {
             foreach ($bagian->keys()->values() as $n => $indeks) {
                 $hasil[$indeks] = $jurnal[$n];
             }
@@ -965,6 +974,7 @@ class CashFlowController extends Controller
             'categories' => $this->parseIntArray($request->input('categories')),
             'input_by' => $this->pencatatDipilih($request),
             'search' => $request->input('search') ?: null,
+            'unfinished' => $request->boolean('unfinished'),
         ];
     }
 
@@ -1018,13 +1028,15 @@ class CashFlowController extends Controller
             ->join('bank_accounts', 'bank_transactions.bank_account_id', '=', 'bank_accounts.id')
             ->join('transaction_categories', 'bank_transactions.category_id', '=', 'transaction_categories.id')
             ->where('bank_transactions.transaction_type', $tipe)
+            ->when($f['unfinished'], fn ($q) => $q->unfinished())
             ->whereIn('transaction_categories.type', [$jenisKategori, 'financing'])
             ->when($periode, fn ($q) => $q->whereBetween('bank_transactions.transaction_date', $periode))
             ->when($f['bank_accounts'], fn ($q) => $q->whereIn('bank_transactions.bank_account_id', $f['bank_accounts']))
-            ->when($f['categories'], fn ($q) => $q->whereIn('bank_transactions.category_id', $f['categories']))
+            ->when($f['categories'], fn ($q) => $q->matchingCategories($f['categories']))
             ->when($f['input_by'], fn ($q) => $q->where('bank_transactions.created_by', $f['input_by']))
             ->when($f['search'], fn ($q, $cari) => $q->where(fn ($w) => $w
                 ->where('bank_transactions.description', 'like', "%{$cari}%")
+                ->orWhereHas('splits', fn ($split) => $split->where('description', 'like', "%{$cari}%"))
                 ->orWhere('bank_transactions.reference_number', 'like', "%{$cari}%")
                 ->orWhere('bank_accounts.bank_name', 'like', "%{$cari}%")))
             ->select([
@@ -1050,7 +1062,7 @@ class CashFlowController extends Controller
             ]);
 
         $sumber = array_filter([
-            $f['categories'] ? null : $pembayaran,
+            ($f['categories'] || $f['unfinished']) ? null : $pembayaran,
             $transaksi('credit', 'income', 'in'),
             $transaksi('debit', 'expense', 'out'),
         ]);
@@ -1075,10 +1087,11 @@ class CashFlowController extends Controller
         $rows = $rows->values();
         $nama = $this->namaPengguna($rows->pluck('created_by'));
         $tautan = BankTransaction::moduleLinks($rows);
-        $jurnal = $denganJurnal ? $this->jurnalBaris($rows) : [];
+        $splits = BankTransactionSplit::forRows($rows);
+        $jurnal = $denganJurnal ? $this->jurnalBaris($rows, $splits) : [];
 
         return $rows->map(fn ($r, $i) => [
-            ...$this->jenisBaris($r, $tautan[$i] ?? null),
+            ...$this->jenisBaris($r, $tautan[$i] ?? null, $splits),
             'journal' => $jurnal[$i] ?? [],
             'uid' => $r->uid,
             'id' => (int) $r->id,

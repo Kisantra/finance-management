@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DashboardChartRequest;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
+use App\Models\BankTransactionSplit;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Payment;
@@ -128,18 +129,14 @@ class DashboardController extends Controller
      */
     private function getByCategory(string $type, Carbon $start, Carbon $end): array
     {
-        $grouped = BankTransaction::where('transaction_type', $type)
+        $grouped = BankTransactionSplit::allocations()
+            ->join('transaction_categories as c', 'c.id', '=', 'bank_transactions.category_id')
+            ->where('transaction_type', $type)
             ->whereBetween('transaction_date', [$start, $end])
-            ->whereNotNull('category_id')
-            ->whereHas('category', fn ($q) => $q->where('type', '!=', 'transfer'))
-            ->with('category')
-            ->get()
-            ->groupBy('category_id')
-            ->map(fn ($group) => [
-                'name' => $group->first()->category->label ?? 'Lainnya',
-                'value' => (int) $group->sum('amount'),
-            ])
-            ->values();
+            ->where('c.type', '!=', 'transfer')
+            ->groupBy('c.id', 'c.label')
+            ->selectRaw('c.label as name, SUM(bank_transactions.amount) as total')
+            ->get()->map(fn ($r) => ['name' => $r->name, 'value' => (int) $r->total]);
 
         $sisaTransfer = [];
         foreach ($this->angka->transferAntarAkun($start, $end) as $group) {

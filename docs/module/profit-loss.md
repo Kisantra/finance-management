@@ -195,3 +195,7 @@ return $pdf->download($filename);
 | `tests/Feature/ProfitLossServiceTest.php`, `ProfitLossReportControllerTest.php` | Tes mesin hitung & controller |
 | `tests/Feature/PendanaanTest.php` | Pendanaan manual (setoran modal, prive, setor PPN, setor titipan pajak) tidak mengubah laporan |
 | `tests/Feature/JurnalTest.php` | Jurnal pembayaran invoice memakai rumus "titipan dulu" yang sama: Σ per periode = pendapatan invoice & `ppn_output` laporan |
+
+## Alokasi transaksi
+
+Setiap rincian masuk ke grup Laba Rugi kategorinya. Hanya sisa yang masuk ke kategori awal. Bila seluruh nominal telah dirinci, kontribusi kategori awal dari sisa menjadi nol.

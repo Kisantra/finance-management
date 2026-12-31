@@ -33,6 +33,7 @@ export const guide: ModuleGuide = {
             title: 'Membaca laporan',
             role: ROLES.fm,
             steps: [
+                'Untuk transaksi yang dirinci, tiap bagian masuk sesuai grup kategorinya. Hanya sisa yang memakai kategori awal.',
                 'Jika akses rekening atau pencatat dibatasi, laporan hanya menyertakan transaksi dan pembayaran yang bisa Anda lihat.',
                 'Buka **Laporan › Laba Rugi**. Periode awal adalah **Tahun berjalan** (1 Januari sampai hari ini).',
                 'Pilih preset **Bulan ini**, **Bulan lalu**, **Tahun berjalan**, atau **Tahun lalu**; atau atur rentang tanggal lalu klik **Terapkan**.',

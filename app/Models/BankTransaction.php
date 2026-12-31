@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -36,6 +37,23 @@ class BankTransaction extends Model
         'transaction_date' => 'date',
         'amount' => 'integer',
     ];
+
+    public function splits(): HasMany
+    {
+        return $this->hasMany(BankTransactionSplit::class);
+    }
+
+    public function scopeMatchingCategories($query, array $ids)
+    {
+        return $query->where(fn ($q) => $q->where(fn ($base) => $base->whereIn('bank_transactions.category_id', $ids)
+            ->whereRaw('bank_transactions.amount > COALESCE((SELECT SUM(s.amount) FROM bank_transaction_splits s WHERE s.bank_transaction_id = bank_transactions.id),0)'))
+            ->orWhereHas('splits', fn ($part) => $part->whereIn('category_id', $ids)));
+    }
+
+    public function scopeUnfinished($query)
+    {
+        return $query->whereRaw('bank_transactions.amount > (SELECT SUM(s.amount) FROM bank_transaction_splits s WHERE s.bank_transaction_id = bank_transactions.id)');
+    }
 
     public function bankAccount(): BelongsTo
     {
@@ -307,6 +325,9 @@ class BankTransaction extends Model
         parent::boot();
 
         static::deleting(function ($transaction) {
+            foreach ($transaction->splits()->whereNotNull('attachment_path')->pluck('attachment_path') as $path) {
+                BankTransactionSplit::discard($path);
+            }
             if (! $transaction->attachment_path) {
                 return;
             }

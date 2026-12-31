@@ -1,4 +1,9 @@
 {
+    "Hanya transaksi pemasukan atau pengeluaran manual yang bisa dirincikan.": "Only manual income and expense transactions can be split.",
+    "Total rincian melebihi nominal transaksi.": "The split total exceeds the transaction amount.",
+    "Pilih kategori rincian yang sesuai dengan jenis transaksi.": "Choose a split category matching the transaction type.",
+    "Bukti rincian gagal disimpan.": "Could not save the receipt for this split.",
+    "Kategori yang digunakan dalam rincian tidak bisa berganti jenis.": "A category used in a split cannot change type.",
     "Model tidak tersedia untuk kunci ini. Perbarui daftar model.": "This key cannot access the model. Refresh the model list.",
     "Tingkat penalaran tidak didukung oleh model ini.": "This reasoning effort is not supported by the model.",
     "Tidak ada model yang cocok untuk fitur AI aplikasi ini. Periksa akses model di proyek OpenAI.": "No compatible models are available. Check model access in the OpenAI project.",

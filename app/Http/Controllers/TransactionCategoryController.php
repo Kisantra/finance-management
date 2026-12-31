@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreTransactionCategoryRequest;
 use App\Http\Requests\TerapkanGrupLrRequest;
 use App\Http\Requests\UpdateTransactionCategoryRequest;
+use App\Models\BankTransactionSplit;
 use App\Models\TransactionCategory;
 use App\Services\CategoryTemplateService;
 use App\Services\TransactionAccess;
@@ -39,7 +40,7 @@ class TransactionCategoryController extends Controller
 
         // Satu daftar agar kategori utama dan subkategori tidak terpisah oleh batas halaman.
         $all = TransactionCategory::query()
-            ->withCount(['transactions', 'children', 'fundRequestItems', 'reimbursements'])
+            ->withCount(['transactions', 'splitTransactions', 'children', 'fundRequestItems', 'reimbursements'])
             ->orderBy($sort, $direction)->orderBy('label')->orderBy('id')->get()->keyBy('id');
         $rows = $all->map(fn (TransactionCategory $cat) => [
             'id' => $cat->id,
@@ -48,7 +49,7 @@ class TransactionCategoryController extends Controller
             'label' => $cat->label,
             'parent_id' => $cat->parent_id,
             'system' => $cat->isSystem(),
-            'transactions_count' => $cat->transactions_count,
+            'transactions_count' => $cat->transactions_count + $cat->split_transactions_count,
             'children_count' => $cat->children_count,
             'fund_request_items_count' => $cat->fund_request_items_count,
             'reimbursements_count' => $cat->reimbursements_count,
@@ -166,6 +167,12 @@ class TransactionCategoryController extends Controller
             return redirect()->back()->withErrors(['update' => __('Kategori sistem tidak dapat diubah karena dipakai otomatis oleh modul Utang/Piutang.')]);
         }
 
+        if ($request->validated('type', $transactionCategory->type) !== $transactionCategory->type
+            && (BankTransactionSplit::where('category_id', $transactionCategory->id)->exists()
+                || $transactionCategory->transactions()->withoutGlobalScopes()->has('splits')->exists())) {
+            return back()->withErrors(['type' => __('Kategori yang digunakan dalam rincian tidak bisa berganti jenis.')]);
+        }
+
         $transactionCategory->update($request->validated());
 
         return redirect()->back()->with('success', __('Kategori berhasil diperbarui.'));
@@ -218,10 +225,12 @@ class TransactionCategoryController extends Controller
         ]);
 
         if (TransactionAccess::restricted()) {
+            abort_if(BankTransactionSplit::where('category_id', $transactionCategory->id)->count() !== $transactionCategory->splitTransactions()->count(), 403);
             abort_if($transactionCategory->transactions()->withoutGlobalScopes()->count() !== $transactionCategory->transactions()->count(), 403);
         }
 
         $inUse = $transactionCategory->transactions()->exists()
+            || $transactionCategory->splitTransactions()->exists()
             || $transactionCategory->fundRequestItems()->exists()
             || $transactionCategory->reimbursements()->exists();
 
@@ -244,13 +253,14 @@ class TransactionCategoryController extends Controller
             ]);
         }
 
-        if ($inUse && $reassignTo->type !== $transactionCategory->type) {
+        if ($inUse && ($reassignTo->isSystem() || $reassignTo->type !== $transactionCategory->type)) {
             return redirect()->back()->withErrors(['delete' => __('Kategori pengganti harus bertipe sama.')]);
         }
 
         DB::transaction(function () use ($transactionCategory, $reassignTo, $inUse) {
             if ($inUse) {
                 $transactionCategory->transactions()->update(['category_id' => $reassignTo->id, 'updated_by' => auth()->id()]);
+                $transactionCategory->splitTransactions()->update(['category_id' => $reassignTo->id]);
                 $transactionCategory->fundRequestItems()->update(['category_id' => $reassignTo->id]);
                 $transactionCategory->reimbursements()->update(['category_id' => $reassignTo->id]);
             }

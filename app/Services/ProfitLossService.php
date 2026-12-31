@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\BankTransaction;
+use App\Models\BankTransactionSplit;
 use App\Models\Invoice;
 use App\Models\Payment;
 use Carbon\Carbon;
@@ -248,7 +248,7 @@ class ProfitLossService
      */
     private function transactionsByGroup(string $plGroup, string $direction, Carbon $start, Carbon $end): array
     {
-        $rows = BankTransaction::query()
+        $rows = BankTransactionSplit::allocations()
             ->join('transaction_categories', 'bank_transactions.category_id', '=', 'transaction_categories.id')
             ->where('transaction_categories.pl_group', $plGroup)
             ->where('bank_transactions.transaction_type', $direction)
@@ -285,7 +285,7 @@ class ProfitLossService
     {
         $matchingType = $direction === 'credit' ? 'income' : 'expense';
 
-        $rows = BankTransaction::query()
+        $rows = BankTransactionSplit::allocations()
             ->leftJoin('transaction_categories', 'bank_transactions.category_id', '=', 'transaction_categories.id')
             ->where('bank_transactions.transaction_type', $direction)
             ->whereBetween('bank_transactions.transaction_date', [$start->toDateString(), $end->toDateString()])

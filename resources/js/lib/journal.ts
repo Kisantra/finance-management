@@ -46,17 +46,15 @@ function amountOrNull(amount: number): number | null {
  * JournalService::cashLines — masuk (credit): Debit rekening / Kredit akun lawan; keluar (debit):
  * Debit akun lawan / Kredit rekening. Tanpa jumlah: akun tetap tampil dengan "—".
  */
-export function cashJournal(direction: 'credit' | 'debit', account: string, amount: number, counter: string): JournalLine[] {
-    const value = amountOrNull(amount);
-    return direction === 'credit'
-        ? [
-              { account, side: 'debit', amount: value },
-              { account: counter, side: 'credit', amount: value },
-          ]
-        : [
-              { account: counter, side: 'debit', amount: value },
-              { account, side: 'credit', amount: value },
-          ];
+export function cashJournal(direction: 'credit' | 'debit', account: string, amount: number, counter: string, parts?: { amount: number; category_label?: string | null }[] | null): JournalLine[] {
+    const income = direction === 'credit';
+    const cash: JournalLine = { account, side: income ? 'debit' : 'credit', amount: amountOrNull(amount) };
+    const side = income ? 'credit' : 'debit';
+    const lines: JournalLine[] = (parts ?? []).map(part => ({ account: part.category_label ?? '', side, amount: part.amount }));
+    const rest = amount - (parts ?? []).reduce((sum, part) => sum + part.amount, 0);
+    if (rest < 0 && lines.length) return [];
+    if (!lines.length || rest > 0) lines.push({ account: counter, side, amount: amountOrNull(rest) });
+    return income ? [cash, ...lines] : [...lines, cash];
 }
 
 /** JournalService::transferLines — Debit tujuan + Debit biaya admin / Kredit asal (jumlah + biaya admin). */

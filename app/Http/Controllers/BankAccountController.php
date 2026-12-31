@@ -6,6 +6,7 @@ use App\Http\Requests\StoreBankAccountRequest;
 use App\Http\Requests\UpdateBankAccountRequest;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
+use App\Models\BankTransactionSplit;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\TransactionAccess;
@@ -321,7 +322,7 @@ class BankAccountController extends Controller
         }
 
         // Category breakdown (donut)
-        $categoryQuery = BankTransaction::query()
+        $categoryQuery = BankTransactionSplit::allocations()
             ->where('bank_transactions.bank_account_id', $accountId)
             ->where('bank_transactions.transaction_type', 'debit')
             ->whereNotNull('bank_transactions.category_id')

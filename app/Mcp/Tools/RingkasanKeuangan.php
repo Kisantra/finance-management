@@ -4,6 +4,7 @@ namespace App\Mcp\Tools;
 
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
+use App\Models\BankTransactionSplit;
 use App\Models\Company;
 use App\Models\FundRequest;
 use App\Models\Invoice;
@@ -400,14 +401,13 @@ class RingkasanKeuangan extends AlatKeuangan
      */
     private function transaksiPerKategori(string $arah, string $tipeKategori, string $dari, string $sampai): Collection
     {
-        return BankTransaction::query()
+        return BankTransactionSplit::allocations()
             ->join('transaction_categories', 'bank_transactions.category_id', '=', 'transaction_categories.id')
             ->where('bank_transactions.transaction_type', $arah)
             ->where('transaction_categories.type', $tipeKategori)
             ->whereBetween('bank_transactions.transaction_date', [$dari, $sampai])
             ->groupBy('transaction_categories.id', 'transaction_categories.label')
             ->selectRaw('transaction_categories.label AS label, SUM(bank_transactions.amount) AS jumlah')
-            ->toBase()
             ->get()
             ->reduce(
                 fn (Collection $peta, object $baris): Collection => $peta->put($baris->label, (int) $peta->get($baris->label, 0) + (int) $baris->jumlah),

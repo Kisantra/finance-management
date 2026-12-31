@@ -41,6 +41,7 @@ use App\Http\Controllers\SetupController;
 use App\Http\Controllers\TemplateBuilderController;
 use App\Http\Controllers\TenantStorageController;
 use App\Http\Controllers\TransactionCategoryController;
+use App\Http\Controllers\TransactionSplitController;
 use App\Http\Middleware\EnsureCompanyModuleEnabled;
 use App\Http\Middleware\EnsureCompanyProfileComplete;
 use App\Http\Middleware\EnsurePlatformAdmin;
@@ -398,6 +399,13 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
     // must stay reachable for users with cash-flow permissions but no bank-accounts access.
     Route::post('/bank-transactions', [BankTransactionController::class, 'store'])
         ->name('bank-transactions.store');
+    Route::prefix('/bank-transactions/{bankTransaction}/splits')->group(function () {
+        Route::post('/', [TransactionSplitController::class, 'change'])->name('splits.store');
+        Route::post('/{split}', [TransactionSplitController::class, 'change'])->whereNumber('split')->name('splits.update');
+        Route::delete('/{split}', [TransactionSplitController::class, 'destroy'])->whereNumber('split')->name('splits.destroy');
+        Route::get('/{split}/attachment', [TransactionSplitController::class, 'attachment'])->whereNumber('split')->name('splits.attachment');
+        Route::get('/history', [TransactionSplitController::class, 'history'])->name('splits.history');
+    });
     Route::put('/bank-transactions/{bankTransaction}', [BankTransactionController::class, 'update'])
         ->name('bank-transactions.update');
     Route::delete('/bank-transactions/{bankTransaction}', [BankTransactionController::class, 'destroy'])
