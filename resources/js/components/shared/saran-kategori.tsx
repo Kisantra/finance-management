@@ -24,6 +24,7 @@ interface OpsiKategori {
 }
 
 interface Props {
+    browse?: boolean;
     tipe: 'credit' | 'debit';
     deskripsi: string;
     jumlah: number;
@@ -53,7 +54,7 @@ export function jalurKategori(opsi: OpsiKategori[], id: number): string | null {
     return null;
 }
 
-export function SaranKategori({ tipe, deskripsi, jumlah, kategoriId, opsi, onOpsi, onSaran, onPakai }: Props) {
+export function SaranKategori({ browse, tipe, deskripsi, jumlah, kategoriId, opsi, onOpsi, onSaran, onPakai }: Props) {
     const [progress, setProgress] = React.useState(0);
     const [saran, setSaran] = React.useState<Saran | null>(null);
     const [galat, setGalat] = React.useState<string | null>(null);
@@ -172,7 +173,7 @@ export function SaranKategori({ tipe, deskripsi, jumlah, kategoriId, opsi, onOps
                 {saran.keyakinan === 'rendah' && <p>{t('Keyakinan rendah, periksa lagi.')}</p>}
                 {galat && <p role="alert" className="text-ob-late">{galat}</p>}
                 <Button type="button" size="sm" disabled={saving} onClick={apply}>
-                    {saving ? t('Menyimpan…') : usulan ? t('Buat & gunakan') : t('Pakai')}
+                    {saving ? t('Menyimpan…') : browse ? usulan ? t('Buat & buka') : t('Lihat kategori') : usulan ? t('Buat & gunakan') : t('Pakai')}
                 </Button>
             </div>
         );

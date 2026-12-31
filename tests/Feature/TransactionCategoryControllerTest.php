@@ -394,4 +394,33 @@ class TransactionCategoryControllerTest extends TestCase
 
         $this->assertDatabaseHas('transaction_categories', ['id' => $category->id]);
     }
+
+    public function test_directory_keeps_children_together_and_matches_parent_names(): void
+    {
+        $main = TransactionCategory::create(['type' => 'expense', 'label' => 'Pelatihan']);
+        foreach (range(1, 12) as $n) {
+            TransactionCategory::create(['type' => 'expense', 'label' => 'Kursus '.$n, 'parent_id' => $main->id]);
+        }
+        TransactionCategory::create(['type' => 'income', 'label' => 'Kursus luar']);
+        $this->actingAs($this->viewer)->get('/transaction-categories?search=pelatihan&per_page=2')
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('categories.data', 13)->where('stats.children', 12));
+        $this->get('/transaction-categories?search=Kursus&type=expense')
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('categories.data', 12)
+                ->where('categories.data.0.parent_id', $main->id)->where('parentOptions.0.children_count', 12));
+    }
+
+    public function test_only_two_levels_and_matching_types_are_allowed(): void
+    {
+        $main = TransactionCategory::create(['type' => 'expense', 'label' => 'Pelatihan']);
+        $sub = TransactionCategory::create(['type' => 'expense', 'label' => 'Kursus', 'parent_id' => $main->id]);
+        $this->actingAs($this->admin);
+        $this->postJson('/transaction-categories', ['type' => 'expense', 'label' => 'Lanjutan', 'parent_id' => $sub->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('parent_id');
+        $this->postJson('/transaction-categories', ['type' => 'income', 'label' => 'Jasa', 'parent_id' => $main->id, 'pl_group' => 'opex'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['parent_id', 'pl_group']);
+        $this->putJson('/transaction-categories/'.$main->id, ['type' => 'income', 'label' => 'Pelatihan', 'parent_id' => $main->id])
+            ->assertUnprocessable()->assertJsonValidationErrors(['type', 'parent_id']);
+        $this->putJson('/transaction-categories/'.$sub->id, ['type' => 'expense', 'label' => 'Kursus', 'parent_id' => $sub->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('parent_id');
+    }
 }

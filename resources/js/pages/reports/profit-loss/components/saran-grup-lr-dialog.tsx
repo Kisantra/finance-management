@@ -167,9 +167,9 @@ export function SaranGrupLrDialog({ open, onOpenChange }: { open: boolean; onOpe
                                                 </span>
                                                 <Badge variant="outline" size="sm" className="gap-1">
                                                     {b.sumber === 'induk' ? <CornerLeftUp className="h-3 w-3" aria-hidden="true" /> : <Sparkles className="h-3 w-3" aria-hidden="true" />}
-                                                    {b.sumber === 'induk' ? t('Ikut induk') : t('Saran AI')}
+                                                    {b.sumber === 'induk' ? t('Ikuti kategori utama') : t('Saran AI')}
                                                 </Badge>
-                                                <span>{b.sumber === 'induk' ? t('Induknya sudah memakai grup ini.') : b.alasan}</span>
+                                                <span>{b.sumber === 'induk' ? t('Kategori utama sudah memakai grup ini.') : b.alasan}</span>
                                                 {b.keyakinan === 'rendah' && <span className="text-ob-ink-3">{t('Keyakinan rendah, periksa lagi.')}</span>}
                                             </div>
                                         ) : (

@@ -22,6 +22,7 @@ Di dialog pencatatan transaksi, tepat di bawah Deskripsi. Saran diminta ke serve
 
 | Prop | Tipe | Bawaan | Arti |
 |------|------|--------|------|
+| `browse` | boolean | false | Di direktori kategori, buka hasil yang ada atau buat dan buka usulan tanpa mencatat transaksi. |
 | `tipe` | `'credit' \| 'debit'` | - (wajib) | Arah transaksi; dikirim sebagai `transaction_type`. |
 | `deskripsi` | `string` | - (wajib) | Isi kolom Deskripsi (dipangkas; minimal 3 karakter agar diminta). |
 | `jumlah` | `number` | - (wajib) | Nominal, ikut terkirim apa adanya saat diminta. |

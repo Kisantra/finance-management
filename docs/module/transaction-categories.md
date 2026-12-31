@@ -25,25 +25,13 @@ Tabel yang mereferensikan `category_id`: `bank_transactions`, `fund_request_item
 
 ### Halaman Index — `GET /transaction-categories` (`can:view categories`)
 
-**Alur step-by-step:**
+Halaman menggunakan istilah **Kategori utama** dan **Subkategori**. **Grup Laba Rugi** menentukan klasifikasi laporan. Daftar kategori utama dikelompokkan menurut jenis transaksi. Di ponsel, ketuk pemilih di sebelah judul untuk mengganti kategori utama.
 
-1. User membuka `/transaction-categories` dengan filter opsional `search`, `type`, `pl_status` (`classified`/`unclassified`), `per_page`, `sort`, `direction`.
-2. `TransactionCategoryController::index()` mengeksekusi query berpaginasi dengan `with('parent')` + `withCount(['transactions', 'children', 'fundRequestItems', 'reimbursements'])` — count inilah yang dipakai UI untuk menentukan apakah delete perlu dialog reassign.
-3. Filter `pl_status=unclassified` = kategori `income`/`expense` yang `pl_group`-nya masih `NULL` (belum diklasifikasi untuk Laba Rugi).
-4. Prop tambahan: `stats` (total/parents/children/unclassified), `parentOptions` (kandidat induk untuk form), `reassignOptions` (semua kategori dengan label `full_path` untuk dialog reassign), dan `templatePreview` — prop **opsional** (`Inertia::optional`) yang tidak pernah ikut kunjungan biasa; hanya dihitung saat dialog Pakai Template memintanya (lihat di bawah).
-5. Respons `Inertia::render('transaction-categories/index', ...)` → halaman React `resources/js/pages/transaction-categories/index.tsx` (header `PageHeader` dengan tombol Tutorial / Pakai Template / Tambah Kategori, tabel, badge type/pl_group, dialog create/edit/delete, dialog template di `components/template-dialog.tsx`). Badge tipe **Pendanaan** bernada netral (`outline`, sama dengan penanda Pendanaan di Arus Kas — pendanaan adalah jenis, bukan arah keluar) dan kolom **Grup L/R** kategori pendanaan bertuliskan "Tidak masuk Laba Rugi".
-
-**Penjelasan kode** (`app/Http/Controllers/TransactionCategoryController.php`):
-
-```php
-$categories = TransactionCategory::with(['parent'])
-    ->withCount(['transactions', 'children', 'fundRequestItems', 'reimbursements'])
-    ->when($search, fn ($q) => $q->where('label', 'like', "%{$search}%"))
-    ->when($type, fn ($q) => $q->where('type', $type))
-    ->when($plStatus === 'unclassified', fn ($q) => $q->whereIn('type', ['income', 'expense'])->whereNull('pl_group'))
-    ->orderBy($sort, $direction)
-    ->paginate($perPage);
-```
+- Pencarian nama kategori utama menampilkan seluruh cabangnya. Pencarian subkategori mempertahankan konteks kategori utama. Filter URL `type`, `pl_status`, `search`, `sort` dan `direction` dipertahankan. Tautan lama dengan `page` dan `per_page` memilih cabang berdasarkan posisi awal. Parameter `category` membuka kategori utama atau subkategori menurut ID.
+- Satu kueri `withCount` menghasilkan direktori lengkap. Daftar bergulir menjaga cabang tetap utuh. `categories.data` memuat hasil pencarian, `parentOptions` memuat kategori utama dan `reassignOptions` hanya menawarkan tujuan tanpa anak di luar kategori sistem. Pratinjau template diminta secara terpisah.
+- Pemakaian = transaksi yang dapat dilihat + item pengajuan dana + reimbursement. Panjang batang = pemakaian dibagi nilai tertinggi pada daftar subkategori yang sedang tampil.
+- Pengelola dengan AI aktif serta izin mencatat pemasukan atau pengeluaran dapat mengetik deskripsi di Asisten AI. **Lihat kategori** membuka hasil yang sudah ada. **Buat & buka** menjalankan persetujuan yang sama dengan Arus Kas dan memuat ulang direktori tanpa menyimpan transaksi. Jika tersedia kategori tanpa grup yang punya transaksi, menu juga menawarkan **Saran grup Laba Rugi** untuk peninjauan dan penerapan secara massal.
+- Tombol **Kirim Masukan** berada di bawah direktori agar tidak menutupi aksi pada layar sempit.
 
 ### Pakai Template — pratinjau + `POST /transaction-categories/template` (`can:manage categories`)
 
@@ -123,29 +111,15 @@ Kategori bawaan lama yang khas satu perusahaan (`Operational Expenses` + 6 anak,
 
 ### Create Kategori — `POST /transaction-categories` (`can:manage categories`)
 
-**Alur step-by-step:**
+Pilih **Tambah kategori utama**, isi nama, jenis transaksi, dan bila sesuai, Grup Laba Rugi. Untuk membuat subkategori pilih kategori utama lebih dulu lalu tekan **Tambah subkategori**. Formulir sudah mengisi jenis dan grup. Pengguna bisa memilih grup lain yang sesuai. Grup kosong pada pembuatan subkategori mengikuti kategori utama melalui `grupWarisan()`.
 
-1. User klik **Tambah Kategori** → dialog form: grid tombol **Tipe** (5 tombol; mengklik salah satunya mengosongkan `parent_id` & `pl_group`), input **Nama Kategori**, Combobox **Grup Laba Rugi (opsional)** (hanya tampil untuk income/expense, opsi difilter sesuai tipe), Combobox **Kategori induk (opsional)** (opsi `parentOptions` difilter bertipe sama; hanya tampil bila ada kandidat).
-2. `POST /transaction-categories` payload `{type, pl_group?, label, parent_id?}`.
-3. Middleware `can:manage categories`; validasi `StoreTransactionCategoryRequest`:
-
-```php
-return [
-    'type' => ['required', 'in:income,expense,financing,transfer,adjustment'],
-    'pl_group' => ['nullable', Rule::in(TransactionCategory::PL_GROUPS)],
-    'label' => ['required', 'string', 'max:255'],
-    'parent_id' => ['nullable', 'exists:transaction_categories,id'],
-];
-```
-
-4. **Subkategori ikut grup induk** (sejak 2026-12-03): bila `pl_group` kosong, `TransactionCategory::grupWarisan()` mengisinya dengan grup induk yang sejenis (pemasukan/pengeluaran saja) — sebelumnya setiap **+ Tambah** di dialog Catat menghasilkan subkategori tanpa grup yang transaksinya tidak masuk Laba Rugi. Grup yang dipilih pengguna tetap dipakai; form halaman ini juga mengisi Grup L/R dari induk yang dipilih (`parentOptions[].pl_group`). Lalu `TransactionCategory::create($data)`. Dikunci `tests/Feature/KategoriWarisanGrupTest.php`.
-5. Respons ganda: request biasa → redirect back + flash "Kategori berhasil ditambahkan."; request `wantsJson()` → JSON 201 `{id, label, type, parent_id, pl_group}` — dipakai fitur "buat kategori inline" dari modul lain tanpa meninggalkan form.
+`StoreTransactionCategoryRequest` memeriksa nama maksimal 255 karakter, jenis transaksi, kecocokan grup dan kategori utama. Kategori utama harus setipe, tanpa kategori di atasnya dan bukan kategori sistem. Respons formulir biasa kembali ke halaman. Tambah cepat menerima JSON 201 berisi ID, nama, jenis, kategori utama dan grup.
 
 ### Update Kategori — `PUT /transaction-categories/{transactionCategory}`
 
 **Alur step-by-step:**
 
-1. Dialog edit terisi data lama (`type`, `pl_group`, `label`, `parent_id`).
+1. Pilih menu tindakan lalu **Ubah**. Kategori dengan subkategori tidak dapat berganti jenis atau ditempatkan di bawah kategori lain. Referensi ke diri sendiri ditolak. Dialog edit terisi data lama (`type`, `pl_group`, `label`, `parent_id`).
 2. `PUT /transaction-categories/{id}` → middleware `can:manage categories` → `UpdateTransactionCategoryRequest` (extends Store, rules identik).
 3. `$transactionCategory->update($request->validated())` → redirect back + flash "Kategori berhasil diperbarui.".
 4. Catatan: tidak ada guard yang mencegah mengubah `type` kategori yang sudah dipakai transaksi — mengubahnya memindahkan baris antar halaman cash-flow (lihat Jebakan).
@@ -262,7 +236,6 @@ Identitas kategori sistem hidup di kolom **`system_key`** (nullable unique, dita
 
 ## Invarian & Jebakan
 
-- **Hierarki maksimal dua level secara praktis**: picker hanya menawarkan parent sebagai induk, dan `selectOptions()` hanya merender parent → children (cucu tidak akan tampil di picker meskipun DB tidak melarangnya).
 - **Parent tidak untuk transaksi.** Semua picker menonaktifkan parent — jangan menulis picker baru yang membiarkan parent dipilih (pernah menjadi bug di Fund Request/Reimbursement, sudah diperbaiki).
 - **Kategori pendanaan buatan sendiri wajib sub.** Server menolak induk pendanaan untuk transaksi (juga yang tanpa anak, mis. "Setoran Modal" bentuk lama) dan pemilih hanya menampilkan grup yang punya sub. Induk pendanaan yang terlanjur dipakai langsung akan membuat Pakai Template melewati grupnya (penjaga induk).
 - **Delete parent yang punya anak selalu ditolak**, bahkan dengan reassign. Tapi hati-hati: FK `parent_id` di DB adalah **onDelete cascade** — menghapus parent lewat query manual (bukan controller) akan ikut menghapus seluruh anaknya secara diam-diam.
@@ -271,7 +244,6 @@ Identitas kategori sistem hidup di kolom **`system_key`** (nullable unique, dita
 - **`pl_group` NULL = belum masuk P&L.** Kategori income/expense tanpa `pl_group` tidak terklasifikasi di Laba Rugi; gunakan filter `unclassified` untuk audit.
 - **[DIPERBAIKI 2026-08-11] Bug kolom `code`.** Lookup lama `where('code', ...)` (kolom sudah di-drop 2026-02-05) diganti kolom `system_key` + `TransactionCategory::findSystem()`. **Kategori ber-`system_key` diproteksi controller**: `update()` dan `destroy()` menolaknya — jangan melonggarkan proteksi ini, modul Loans/Receivables bergantung pada identitas kategori tersebut. Kode baru yang butuh kategori sistem WAJIB memakai `findSystem()`, bukan label.
 - `store()` punya dua mode respons (redirect vs JSON 201 `wantsJson()`); jaga kompatibilitas keduanya saat mengubah method ini.
-- **Tidak ada guard parent = diri sendiri / parent bertingkat.** Form Edit menawarkan semua kategori utama setipe sebagai parent, termasuk kategori yang sedang diedit, dan `StoreTransactionCategoryRequest` hanya memeriksa `exists`. Memilihnya membuat `parent_id = id` sendiri (kategori lenyap dari picker `selectOptions()` beserta anaknya); memberi parent pada kategori utama yang punya anak membuat hierarki tiga level.
 - **Quick-add kategori dari form transaksi** (`components/shared/quick-add-category-dialog.tsx`) memakai opsi grup dari `/api/transaction-categories?type=credit|debit`, yang juga memuat kelompok `transfer` (kelompok `adjustment` tidak ditawarkan: penyesuaian dicatat di menu Transfer & Penyesuaian, dan server menolaknya di formulir Pemasukan/Pengeluaran); subkategori baru (tipe income/expense) bisa tercipta di bawah kelompok bertipe lain. Tombol **+ Tambah** juga tidak digate `manage categories` di frontend (server tetap menolak 403).
 - **`/api/transaction-categories` (dan `/api/bank-accounts`, `/api/clients`) berada di luar grup `auth`** di `routes/web.php` — bisa dibaca tanpa login.
 - **Template tidak pernah mengubah kategori yang sudah ada** dan pencocokannya hanya nama ternormalisasi (huruf besar/kecil + spasi). Jangan menambah pencocokan "mirip" (fuzzy) diam-diam: hasilnya menempelkan sub ke induk yang salah tanpa bisa ditelusuri. Isi template diubah di `CategoryTemplateService::TEMPLATE` saja (seeder dan tombol ikut); perubahan isi tidak menyentuh perusahaan lama sampai mereka menekan Pakai Template.
@@ -290,7 +262,7 @@ Identitas kategori sistem hidup di kolom **`system_key`** (nullable unique, dita
 | `resources/js/pages/transaction-categories/components/template-dialog.tsx` | Dialog Pakai Template (pratinjau, skeleton, galat + Coba lagi, ScrollArea) |
 | `app/Http/Requests/StoreTransactionCategoryRequest.php` / `UpdateTransactionCategoryRequest.php` | Validasi type/pl_group/label/parent_id |
 | `routes/web.php` | Grup `can:view categories` + `can:manage categories`; closure `GET /api/transaction-categories` |
-| `resources/js/pages/transaction-categories/index.tsx` | Halaman tunggal: tabel, form dialog, dialog delete + Combobox reassign |
+| `resources/js/pages/transaction-categories/index.tsx` | Direktori kategori utama dan subkategori, form dialog, dialog delete + Combobox reassign |
 | `database/migrations/2025_09_30_085156_create_transaction_categories_table.php` | Skema awal (masih ber-code) |
 | `database/migrations/2026_02_05_041553_refactor_transaction_categories_remove_code_add_parent_id.php` | Migrasi ke `parent_id`, drop `code`/`parent_code` |
 | `database/migrations/2026_05_25_160957_add_pl_group_to_transaction_categories_table.php` | Penambahan kolom `pl_group` |
