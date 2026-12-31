@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
-import { ChevronRight, Paperclip, Plus, Search } from 'lucide-react';
+import { CalendarClock, ChevronRight, ClockAlert, Hourglass, Paperclip, Plus, Search, Wallet } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { TutorialButton } from '@/components/tutorial/tutorial-button';
 import { t, tk, Trans } from '@/i18n';
 import { AppLayout } from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
-import { BTN, CARD, FIELD, daysFromToday, longDate, rp } from '@/pages/invoices/components/ob';
+import { BTN, CARD, FIELD, daysFromToday, dueInfo, longDate, rp } from '@/pages/invoices/components/ob';
 import * as receivableRoutes from '@/routes/receivables';
 import { ReceivableApproveSheet } from './components/receivable-approve-sheet';
 import { ReceivableDrawer } from './components/receivable-drawer';
@@ -165,10 +166,12 @@ export default function ReceivablesIndex({ rows, pagination, stats, statusCounts
     const terfilter = !!(filters.search || filters.status || filters.type);
     const semuaHitungan = Object.values(statusCounts).reduce((a, b) => a + b, 0);
 
+    const due = stats.next_due ? dueInfo('active', stats.next_due) : null;
+
     return (
         <>
             <Head title={t('Piutang', { context: 'menu' })} />
-            <div className="ob-motion flex flex-col gap-6 pt-1">
+            <div className="ob-motion @container flex flex-col gap-6 pt-1">
                 {/* ── judul ── */}
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
@@ -184,29 +187,41 @@ export default function ReceivablesIndex({ rows, pagination, stats, statusCounts
                 </div>
 
                 {/* ── ringkasan ── */}
-                {/* Satu kolom di bawah sm: nominal 26 px tidak muat di separuh layar 360 px. */}
-                <section aria-label={t('Ringkasan piutang')} className={cn(CARD, 'grid grid-cols-1 gap-y-5 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-ob-line')}>
-                    <StatBlock
+                <section aria-label={t('Ringkasan piutang')} className="ob-stats-grid @5xl:grid-cols-4">
+                    <StatsCard
+                        icon={<Wallet />}
+                        color="blue"
                         label={t('Belum kembali')}
                         value={rp(stats.outstanding_principal)}
-                        sub={stats.active_count > 0 ? t('{{count}} piutang aktif · dari {{amount}}', { count: stats.active_count, amount: rp(stats.total_principal_active) }) : t('tidak ada piutang aktif')}
+                        hint={stats.active_count > 0 ? t('{{count}} piutang aktif · dari {{amount}}', { count: stats.active_count, amount: rp(stats.total_principal_active) }) : t('tidak ada piutang aktif')}
                         onClick={stats.active_count > 0 ? () => navigate({ status: 'active' }) : undefined}
                     />
                     {/* Satu-satunya angka berwarna di baris ini: risiko yang tidak kita kendalikan. */}
-                    <StatBlock
+                    <StatsCard
+                        icon={<ClockAlert />}
+                        color={stats.overdue_count > 0 ? 'red' : 'green'}
                         label={t('Lewat jatuh tempo')}
                         value={rp(stats.overdue_amount)}
-                        valueClass={stats.overdue_count > 0 ? 'text-ob-late' : 'text-ob-pos'}
-                        sub={stats.overdue_count > 0 ? t('{{count}} piutang sudah lewat jatuh tempo', { count: stats.overdue_count }) : t('tidak ada yang lewat jatuh tempo')}
+                        valueClassName={stats.overdue_count > 0 ? 'text-ob-late' : 'text-ob-pos'}
+                        hint={stats.overdue_count > 0 ? t('{{count}} piutang sudah lewat jatuh tempo', { count: stats.overdue_count }) : t('tidak ada yang lewat jatuh tempo')}
                         onClick={stats.overdue_count > 0 ? () => navigate({ status: 'active' }) : undefined}
                     />
-                    <StatBlock
+                    <StatsCard
+                        icon={<Hourglass />}
+                        color="yellow"
                         label={t('Menunggu persetujuan')}
                         value={rp(stats.pending_amount)}
-                        sub={stats.pending_count > 0 ? t('{{count}} pengajuan perlu diputuskan', { count: stats.pending_count }) : t('tidak ada pengajuan tertunda')}
+                        hint={stats.pending_count > 0 ? t('{{count}} pengajuan perlu diputuskan', { count: stats.pending_count }) : t('tidak ada pengajuan tertunda')}
                         onClick={stats.pending_count > 0 ? () => navigate({ status: 'pending_approval' }) : undefined}
                     />
-                    <JatuhTempoBlock iso={stats.next_due} />
+                    <StatsCard
+                        icon={<CalendarClock />}
+                        color={due?.overdue ? 'red' : 'indigo'}
+                        label={t('Jatuh tempo terdekat')}
+                        value={stats.next_due ? longDate(stats.next_due) : '—'}
+                        valueClassName={due?.overdue ? 'text-ob-late' : undefined}
+                        hint={due?.label ?? t('tidak ada piutang berjalan')}
+                    />
                 </section>
 
                 {/* ── daftar ── */}
@@ -498,46 +513,6 @@ function SisaBaris({ row }: { row: ReceivableRow }) {
                 <>{t('pokok sudah kembali · {{date}}', { date: longDate(row.due_date) })}</>
             )}
         </span>
-    );
-}
-
-function StatBlock({ label, value, sub, valueClass, onClick }: { label: string; value: string; sub: string; valueClass?: string; onClick?: () => void }) {
-    const body = (
-        <>
-            <span className="text-[13px] text-ob-ink-2">{label}</span>
-            <span className={cn('whitespace-nowrap text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ob-ink sm:text-[26px]', valueClass)}>{value}</span>
-            <span className="text-xs text-ob-ink-2">{sub}</span>
-        </>
-    );
-    const cls = 'flex min-w-0 flex-col gap-1 px-0 text-left lg:px-6 lg:first:pl-0';
-    return onClick ? (
-        <button /* desain-abaikan: kartu ringkasan klik dengan isi kolom; Button (pil) tidak cocok */ type="button" onClick={onClick} className={cn(cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
-            {body}
-        </button>
-    ) : (
-        <div className={cls}>{body}</div>
-    );
-}
-
-/** Jatuh tempo terdekat di antara piutang aktif; merah hanya kalau sudah lewat. */
-function JatuhTempoBlock({ iso }: { iso: string | null }) {
-    if (!iso) {
-        return (
-            <div className="flex min-w-0 flex-col gap-1 px-0 lg:px-6">
-                <span className="text-[13px] text-ob-ink-2">{t('Jatuh tempo terdekat')}</span>
-                <span className="whitespace-nowrap text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ob-ink sm:text-[26px]">—</span>
-                <span className="text-xs text-ob-ink-2">{t('tidak ada piutang berjalan')}</span>
-            </div>
-        );
-    }
-
-    const hari = daysFromToday(iso);
-    return (
-        <div className="flex min-w-0 flex-col gap-1 px-0 lg:px-6">
-            <span className="text-[13px] text-ob-ink-2">{t('Jatuh tempo terdekat')}</span>
-            <span className={cn('whitespace-nowrap text-[22px] font-semibold leading-tight tracking-[-0.01em] sm:text-[26px]', hari < 0 ? 'text-ob-late' : 'text-ob-ink')}>{longDate(iso)}</span>
-            <span className="text-xs text-ob-ink-2">{hari < 0 ? t('lewat {{count}} hari', { count: -hari }) : hari === 0 ? t('hari ini') : t('{{count}} hari lagi', { count: hari })}</span>
-        </div>
     );
 }
 

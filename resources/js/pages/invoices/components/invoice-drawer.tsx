@@ -1,7 +1,8 @@
 import { KonfirmasiPenerimaan } from '@/components/shared/konfirmasi-penerimaan';
 import { router } from '@inertiajs/react';
 import { format } from 'date-fns';
-import { Check, Hash, Link2, MoreHorizontal, Pencil, Printer, ReceiptText, RotateCcw, Send, Trash2, Wallet, X } from 'lucide-react';
+import { ChartLine, Check, CircleCheck, Clock, Hash, Link2, MoreHorizontal, Pencil, Printer, ReceiptText, RotateCcw, Send, Trash2, Wallet, X } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -425,7 +426,7 @@ function DrawerBody({
     ].sort((a, b) => b.at.localeCompare(a.at));
 
     return (
-        <div className="flex flex-col gap-5 pt-2">
+        <div className="@container flex flex-col gap-5 pt-2">
             <div>
                 <h2 className="text-2xl font-semibold leading-tight text-ob-ink">{detail.client.name}</h2>
                 <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-ob-ink-2">
@@ -437,23 +438,23 @@ function DrawerBody({
                 </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="ob-stats-grid @4xl:grid-cols-4">
                 {isForeign ? (
                     <>
-                        <Metric label={t('Tagihan USD')} value={usd(detail.total_foreign ?? 0)} sub={t('{{amount}} · kurs {{rate}}', { amount: rp(detail.total_amount), rate: rp(detail.exchange_rate ?? 0) })} />
-                        <Metric label={t('Sudah dibayar')} value={usd(detail.foreign_paid ?? 0)} valueClass="text-ob-pos" sub={t('{{percent}}% terbayar', { percent: paidPct })} />
+                        <StatsCard inModal icon={<ReceiptText />} color="blue" label={t('Tagihan USD')} value={usd(detail.total_foreign ?? 0)} hint={t('{{amount}} · kurs {{rate}}', { amount: rp(detail.total_amount), rate: rp(detail.exchange_rate ?? 0) })} />
+                        <StatsCard inModal icon={<CircleCheck />} color="green" label={t('Sudah dibayar')} value={usd(detail.foreign_paid ?? 0)} valueClassName="text-ob-pos" hint={t('{{percent}}% terbayar', { percent: paidPct })} />
                     </>
                 ) : (
                     <>
-                        <Metric label={t('Total')} value={rp(detail.total_amount)} />
-                        <Metric label={t('Sudah dibayar')} value={rp(detail.amount_paid)} valueClass="text-ob-pos" sub={t('{{percent}}% terbayar', { percent: paidPct })} />
+                        <StatsCard inModal icon={<ReceiptText />} color="blue" label={t('Total')} value={rp(detail.total_amount)} />
+                        <StatsCard inModal icon={<CircleCheck />} color="green" label={t('Sudah dibayar')} value={rp(detail.amount_paid)} valueClassName="text-ob-pos" hint={t('{{percent}}% terbayar', { percent: paidPct })} />
                     </>
                 )}
-                <Metric label={t('Sisa tagihan')} value={remainingLabel} />
+                <StatsCard inModal icon={<Clock />} color="yellow" label={t('Sisa tagihan')} value={remainingLabel} />
                 {isPassThrough ? (
-                    <Metric label={t('Talangan')} value={rp(deposits)} sub={t('Diganti klien · bukan pendapatan')} />
+                    <StatsCard inModal icon={<Wallet />} color="indigo" label={t('Talangan')} value={rp(deposits)} hint={t('Diganti klien · bukan pendapatan')} />
                 ) : (
-                    <Metric label={t('Laba kotor')} value={rp(grossProfit)} valueClass={grossProfit < 0 ? 'text-ob-late' : undefined} sub={t('Pendapatan − HPP')} />
+                    <StatsCard inModal icon={<ChartLine />} color={grossProfit < 0 ? 'red' : 'indigo'} label={t('Laba kotor')} value={rp(grossProfit)} valueClassName={grossProfit < 0 ? 'text-ob-late' : undefined} hint={t('Pendapatan − HPP')} />
                 )}
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-ob-chip" role="progressbar" aria-label={t('Terbayar')} aria-valuenow={paidPct} aria-valuemin={0} aria-valuemax={100}>
@@ -628,16 +629,6 @@ function DrawerBody({
     );
 }
 
-function Metric({ label, value, sub, valueClass }: { label: string; value: string; sub?: string; valueClass?: string }) {
-    return (
-        <div className="flex min-w-0 flex-col gap-1 rounded-2xl border border-ob-line bg-ob-inner p-4">
-            <span className="text-[13px] text-ob-ink-2">{label}</span>
-            <span className={cn('truncate text-lg font-semibold text-ob-ink', valueClass)}>{value}</span>
-            {sub && <span className="text-xs text-ob-ink-2">{sub}</span>}
-        </div>
-    );
-}
-
 function DrawerNotice({ title, text, action, alert }: { title: string; text: string; action?: React.ReactNode; alert?: boolean }) {
     return (
         <div role={alert ? 'alert' : undefined} className="mt-4 flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-ob-line-strong p-6 text-center">
@@ -651,10 +642,10 @@ function DrawerNotice({ title, text, action, alert }: { title: string; text: str
 
 function DrawerSkeleton() {
     return (
-        <div className="flex flex-col gap-5 pt-2" aria-label={t('Memuat invoice')} aria-busy="true">
+        <div className="@container flex flex-col gap-5 pt-2" aria-label={t('Memuat invoice')} aria-busy="true">
             <Skeleton className="h-7 w-72 rounded-lg bg-ob-chip" />
             <Skeleton className="h-4 w-96 rounded-lg bg-ob-chip" />
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="ob-stats-grid @4xl:grid-cols-4">
                 {[0, 1, 2, 3].map((i) => (
                     <Skeleton key={i} className="h-[92px] rounded-2xl bg-ob-inner" />
                 ))}

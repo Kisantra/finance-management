@@ -78,7 +78,7 @@ class DashboardChartRequest extends FormRequest
         $to = $this->carbon($this->input('chart_to'));
 
         if ($period === 'range') {
-            if (! $from || ! $to || $to->lt($from) || $from->diffInDays($to) > self::MAX_RANGE_DAYS) {
+            if (! $from || ! $to || $to->lt($from) || $from->diffInDays($to) >= self::MAX_RANGE_DAYS) {
                 $period = 'monthly';
                 $from = $to = null;
             }
@@ -86,8 +86,8 @@ class DashboardChartRequest extends FormRequest
             $from = $to = null;
         }
 
-        $account = (int) $this->input('chart_account');
-        if ($account <= 0 || ! BankAccount::whereKey($account)->exists()) {
+        $account = filter_var($this->input('chart_account'), FILTER_VALIDATE_INT);
+        if (! $account || $account < 0 || ! BankAccount::whereKey($account)->exists()) {
             $account = null;
         }
 
@@ -101,7 +101,9 @@ class DashboardChartRequest extends FormRequest
         }
 
         try {
-            return Carbon::createFromFormat('Y-m-d', $value)->startOfDay();
+            $date = Carbon::createFromFormat('!Y-m-d', $value);
+
+            return $date->format('Y-m-d') === $value ? $date : null;
         } catch (\Throwable) {
             return null;
         }

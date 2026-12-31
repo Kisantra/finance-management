@@ -42,7 +42,7 @@ Rekening pencairan, rincian mutasi dan lampiran transaksi mengikuti akses penggu
 4. Filter query string: `search` (title/purpose LIKE), `status`, `priority`, `user_id` (hanya tab all), `month` (`YYYY-MM`, filter `created_at`), `per_page`, `page`.
 5. Statistik menghitung seluruh hasil sesuai tab dan filter dalam satu `selectRaw`. Hanya salinan kueri untuk tabel yang memuat relasi, jumlah item, urutan, dan batas halaman agar agregasi tetap valid di MariaDB dengan `ONLY_FULL_GROUP_BY`.
 6. Respons `Inertia::render('fund-requests/index', ...)` berisi `rows` (termasuk flag `can_edit/can_delete/can_submit/can_review/can_disburse` per baris), `stats`, `bankAccountOptions` (dengan saldo terformat), `userOptions` (hanya bila bisa approve), `categories`, `nextNumber`, `canApprove`, `canDisburse`.
-7. UI (`resources/js/pages/fund-requests/index.tsx`): stats card, komponen `Tabs`, tabel dengan kolom pemohon (hanya tab all), tombol aksi kontekstual per baris berdasarkan flag `can_*`.
+7. UI (`resources/js/pages/fund-requests/index.tsx`): empat `StatsCard` (Total, Menunggu persetujuan, Disetujui, Dicairkan) yang mengikuti tab dan filter aktif, komponen `Tabs`, tabel dengan kolom pemohon (hanya tab all), tombol aksi kontekstual per baris berdasarkan flag `can_*`.
 
 **Penjelasan kode:** flag aksi per baris digabungkan dengan cek kepemilikan di controller — state machine di model, ownership di controller:
 

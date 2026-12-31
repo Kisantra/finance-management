@@ -1,13 +1,20 @@
+import { ChevronRight } from 'lucide-react';
 import * as React from 'react';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
-interface StatsCardProps {
+export interface StatsCardProps {
     label: string;
     value: React.ReactNode;
     icon: React.ReactNode;
     color?: 'blue' | 'green' | 'purple' | 'red' | 'emerald' | 'yellow' | 'orange' | 'indigo';
     className?: string;
+    valueClassName?: string;
+    /** Buka daftar yang sesuai dengan angka ini. */
+    onClick?: React.MouseEventHandler<HTMLButtonElement>;
+    /** Navigasi dokumen penuh, misalnya saat berganti perusahaan. */
+    href?: string;
     inModal?: boolean;
     /** Keterangan opsional di sisi kanan, mis. "Beban + Pendanaan". */
     hint?: React.ReactNode;
@@ -27,16 +34,31 @@ const tone: Record<NonNullable<StatsCardProps['color']>, string> = {
     indigo: 'bg-ob-chip text-ob-ink-2',
 };
 
-export function StatsCard({ label, value, icon, color = 'blue', className, inModal = false, hint, hintValue }: StatsCardProps) {
+export function StatsCard({ label, value, icon, color = 'blue', className, valueClassName, onClick, href, inModal = false, hint, hintValue }: StatsCardProps) {
+    const id = React.useId();
     const hasHint = hint != null && typeof hint !== 'boolean' && (typeof hint !== 'string' || hint.trim() !== '');
 
     const longAmount = typeof value === 'string' && /\d[\d.,]{11,}/.test(value);
+    const pillClass = cn(
+        'inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold leading-snug @max-[11rem]/stat:gap-1 @max-[11rem]/stat:px-2 @max-[11rem]/stat:text-xs',
+        tone[color] ?? tone.indigo,
+    );
+    const interactive = Boolean(onClick || href);
+    const title = (
+        <>
+            <span aria-hidden="true" className="shrink-0 [&_svg]:size-4">{icon}</span>
+            <span className="min-w-0 text-balance">{label}</span>
+            {interactive && <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />}
+        </>
+    );
 
     return (
         <Card
+            data-long-amount={longAmount || undefined}
             className={cn(
                 '@container/stat relative isolate flex min-w-0 flex-col wrap-anywhere',
                 inModal ? 'rounded-2xl bg-ob-inner p-4' : 'p-[22px]',
+                interactive && 'transition-colors hover:border-ob-act focus-within:border-ob-act',
                 className,
             )}
         >
@@ -58,17 +80,21 @@ export function StatsCard({ label, value, icon, color = 'blue', className, inMod
             )}
             <div className="flex flex-1 flex-col justify-between gap-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                    <div
-                        className={cn(
-                            'inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold leading-snug',
-                            tone[color] ?? tone.indigo,
-                        )}
-                    >
-                        <span aria-hidden="true" className="shrink-0 [&_svg]:size-4">{icon}</span>
-                        <span className="min-w-0 text-balance">{label}</span>
-                    </div>
+                    {interactive ? (
+                        <Button
+                            asChild={Boolean(href)}
+                            type={href ? undefined : 'button'}
+                            variant={null}
+                            size={null}
+                            onClick={onClick}
+                            aria-describedby={hasHint ? id + ' ' + id + '-hint' : id}
+                            className={cn(pillClass, 'cursor-pointer text-left whitespace-normal after:absolute after:inset-0')}
+                        >
+                            {href ? <a href={href}>{title}</a> : title}
+                        </Button>
+                    ) : <div className={pillClass}>{title}</div>}
                     {hasHint && (
-                        <div className="min-w-0 basis-full text-balance text-xs leading-snug text-ob-ink-2 @[16rem]/stat:flex-[1_1_7rem] @[16rem]/stat:text-right">
+                        <div id={id + '-hint'} className="min-w-0 basis-full text-balance text-xs leading-snug text-ob-ink-2 @[16rem]/stat:flex-[1_1_7rem] @[16rem]/stat:text-right">
                             <div>{hint}</div>
                             {hintValue != null && (
                                 <div className="text-[13px] font-semibold tabular-nums text-ob-ink">{hintValue}</div>
@@ -76,9 +102,10 @@ export function StatsCard({ label, value, icon, color = 'blue', className, inMod
                         </div>
                     )}
                 </div>
-                <div className={cn(
-                    'text-balance font-semibold leading-tight tracking-tight tabular-nums text-ob-ink',
+                <div id={id} className={cn(
+                    'text-balance font-semibold leading-tight tracking-tight tabular-nums text-ob-ink @max-[10rem]/stat:text-base',
                     longAmount ? 'text-[clamp(1rem,7.5cqi,1.5rem)]' : 'text-[clamp(1.125rem,11cqi,1.5rem)]',
+                    valueClassName,
                 )}>
                     {value}
                 </div>

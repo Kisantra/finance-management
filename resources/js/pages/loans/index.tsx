@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
-import { ChevronRight, Paperclip, Plus, Search } from 'lucide-react';
+import { CalendarClock, ChevronRight, CircleCheck, Landmark, Paperclip, Percent, Plus, Search } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import { Pagination } from '@/components/shared/pagination';
 import { TutorialButton } from '@/components/tutorial/tutorial-button';
 import { AppLayout } from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
-import { BTN, CARD, FIELD, daysFromToday, longDate, rp } from '@/pages/invoices/components/ob';
+import { BTN, CARD, FIELD, daysFromToday, dueInfo, longDate, rp } from '@/pages/invoices/components/ob';
 import * as loanRoutes from '@/routes/loans';
 import { LoanDrawer } from './components/loan-drawer';
 import { LoanFormSheet } from './components/loan-form-sheet';
@@ -129,10 +130,12 @@ export default function LoansIndex({ rows, pagination, stats, filters, bankAccou
 
     const terfilter = !!(filters.search || filters.status);
 
+    const due = stats.next_maturity ? dueInfo('active', stats.next_maturity) : null;
+
     return (
         <>
             <Head title={t('Utang', { context: 'menu' })} />
-            <div className="ob-motion flex flex-col gap-6 pt-1">
+            <div className="ob-motion @container flex flex-col gap-6 pt-1">
                 {/* ── judul ── */}
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
@@ -148,19 +151,26 @@ export default function LoansIndex({ rows, pagination, stats, filters, bankAccou
                 </div>
 
                 {/* ── ringkasan ── */}
-                {/* Satu kolom di bawah sm: "Rp 375.500.000" pada 26 px tidak muat di separuh layar 360 px,
-                    dan yang patah jadi "Rp" / "375.500.000" adalah angka utama halaman ini. */}
-                <section aria-label={t('Ringkasan utang')} className={cn(CARD, 'grid grid-cols-1 gap-y-5 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-ob-line')}>
-                    <StatBlock
+                <section aria-label={t('Ringkasan utang')} className="ob-stats-grid @5xl:grid-cols-4">
+                    <StatsCard
+                        icon={<Landmark />}
+                        color={stats.outstanding_principal > 0 ? 'orange' : 'green'}
                         label={t('Sisa pokok')}
                         value={rp(stats.outstanding_principal)}
-                        valueClass={stats.outstanding_principal > 0 ? 'text-ob-neg' : 'text-ob-pos'}
-                        sub={stats.active_count > 0 ? t('{{count}} utang aktif · dari {{amount}}', { count: stats.active_count, amount: rp(stats.active_principal) }) : t('tidak ada utang aktif')}
+                        valueClassName={stats.outstanding_principal > 0 ? 'text-ob-neg' : 'text-ob-pos'}
+                        hint={stats.active_count > 0 ? t('{{count}} utang aktif · dari {{amount}}', { count: stats.active_count, amount: rp(stats.active_principal) }) : t('tidak ada utang aktif')}
                         onClick={stats.active_count > 0 ? () => navigate({ status: 'active' }) : undefined}
                     />
-                    <StatBlock label={t('Pokok terbayar')} value={rp(stats.paid_principal)} sub={t('pada utang yang masih aktif')} />
-                    <StatBlock label={t('Bunga dibayar')} value={rp(stats.paid_interest)} sub={t('biaya utang sejauh ini')} />
-                    <JatuhTempoBlock iso={stats.next_maturity} />
+                    <StatsCard icon={<CircleCheck />} color="green" label={t('Pokok terbayar')} value={rp(stats.paid_principal)} hint={t('pada utang yang masih aktif')} />
+                    <StatsCard icon={<Percent />} color="indigo" label={t('Bunga dibayar')} value={rp(stats.paid_interest)} hint={t('biaya utang sejauh ini')} />
+                    <StatsCard
+                        icon={<CalendarClock />}
+                        color={due?.overdue ? 'red' : 'indigo'}
+                        label={t('Jatuh tempo terdekat')}
+                        value={stats.next_maturity ? longDate(stats.next_maturity) : '—'}
+                        valueClassName={due?.overdue ? 'text-ob-late' : undefined}
+                        hint={due?.label ?? t('semua utang sudah lunas')}
+                    />
                 </section>
 
                 {/* ── daftar ── */}
@@ -400,48 +410,6 @@ export default function LoansIndex({ rows, pagination, stats, filters, bankAccou
                 variant="danger"
             />
         </>
-    );
-}
-
-/* ─────────────────────────────────── bagian ─── */
-
-function StatBlock({ label, value, sub, valueClass, onClick }: { label: string; value: string; sub: string; valueClass?: string; onClick?: () => void }) {
-    const body = (
-        <>
-            <span className="text-[13px] text-ob-ink-2">{label}</span>
-            <span className={cn('whitespace-nowrap text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ob-ink sm:text-[26px]', valueClass)}>{value}</span>
-            <span className="text-xs text-ob-ink-2">{sub}</span>
-        </>
-    );
-    const cls = 'flex min-w-0 flex-col gap-1 px-0 text-left lg:px-6 lg:first:pl-0';
-    return onClick ? (
-        <button /* desain-abaikan: kartu ringkasan klik dengan isi kolom; Button (pil) tidak cocok */ type="button" onClick={onClick} className={cn(cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
-            {body}
-        </button>
-    ) : (
-        <div className={cls}>{body}</div>
-    );
-}
-
-/** Jatuh tempo terdekat di antara pinjaman aktif; merah hanya kalau sudah lewat. */
-function JatuhTempoBlock({ iso }: { iso: string | null }) {
-    if (!iso) {
-        return (
-            <div className="flex min-w-0 flex-col gap-1 px-0 lg:px-6">
-                <span className="text-[13px] text-ob-ink-2">{t('Jatuh tempo terdekat')}</span>
-                <span className="whitespace-nowrap text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ob-ink sm:text-[26px]">—</span>
-                <span className="text-xs text-ob-ink-2">{t('semua utang sudah lunas')}</span>
-            </div>
-        );
-    }
-
-    const hari = daysFromToday(iso);
-    return (
-        <div className="flex min-w-0 flex-col gap-1 px-0 lg:px-6">
-            <span className="text-[13px] text-ob-ink-2">{t('Jatuh tempo terdekat')}</span>
-            <span className={cn('whitespace-nowrap text-[22px] font-semibold leading-tight tracking-[-0.01em] sm:text-[26px]', hari < 0 ? 'text-ob-late' : 'text-ob-ink')}>{longDate(iso)}</span>
-            <span className="text-xs text-ob-ink-2">{hari < 0 ? t('lewat {{count}} hari', { count: -hari }) : hari === 0 ? t('hari ini') : t('{{count}} hari lagi', { count: hari })}</span>
-        </div>
     );
 }
 

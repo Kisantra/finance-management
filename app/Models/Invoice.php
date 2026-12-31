@@ -30,6 +30,8 @@ class Invoice extends Model
     /** Tarif PPh 23 atas jasa (persen) — bawaan editor bila perusahaan belum pernah memotong PPh. */
     public const DEFAULT_PPH_RATE = 2.0;
 
+    public const UNPAID_STATUSES = ['sent', 'partially_paid', 'overdue'];
+
     /** Mata uang tagihan; kolom `currency`. Pembukuan selalu Rupiah, USD = utang klien (`total_foreign`). */
     public const CURRENCY_IDR = 'IDR';
 

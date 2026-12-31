@@ -98,6 +98,26 @@ class GroupOverviewTest extends TestCase
             );
     }
 
+    public function test_kartu_perusahaan_dengan_akses_terbatas_tidak_memuat_angka_invoice_global(): void
+    {
+        $user = $this->anggotaDuaPerusahaan();
+        $user->companies()->updateExistingPivot(self::KEDUA, [
+            'transaction_access' => json_encode(['own_only' => true]),
+        ]);
+
+        $this->actingAs($user)
+            ->get('/grup')
+            ->assertInertia(fn (Assert $page) => $page
+                ->loadDeferredProps(self::KEDUA, fn (Assert $reload) => $reload
+                    ->has('snapshot_'.self::KEDUA.'.finance.total_balance')
+                    ->where('snapshot_'.self::KEDUA.'.invoices', null)
+                )
+                ->loadDeferredProps(self::TEST_COMPANY, fn (Assert $reload) => $reload
+                    ->has('snapshot_'.self::TEST_COMPANY.'.invoices.count')
+                )
+            );
+    }
+
     public function test_tanpa_izin_ringkasan_angka_keuangan_tidak_dikirim(): void
     {
         $this->perusahaanKedua();

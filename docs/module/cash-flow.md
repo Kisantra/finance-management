@@ -267,7 +267,7 @@ Tab **Penyesuaian** di halaman Transfer & Penyesuaian (`GET /cash-flow/transfers
 **Alur step-by-step:**
 
 1. Dialog **Catat Penyesuaian** (`adjustment-dialog.tsx`): Rekening (Combobox), Tanggal (DatePicker, bawaan hari ini), Saldo seharusnya (CurrencyInput), kotak saldo tercatat + selisih, Keterangan/alasan (wajib), Lampiran (opsional), pratinjau **Jurnal**.
-2. Saldo tercatat diambil dari `GET /cash-flow/adjustment-balance?account=&date=&exclude=` (`can:view transfer`) → `BankAccount::balanceAsOf()`. Rumus saldo per tanggal **satu-satunya** ada di `BankAccount::balanceRange()` (dipakai juga alat Claude `MutasiRekening` → `saldo_rekening`); jangan menulis rumus saldo kedua.
+2. Kartu **Saldo tercatat** dan **Selisih** memakai `StatsCard`. Setelah memilih rekening, periksa tanggal dan arah perubahan saldo sebelum menyimpan. Saldo tercatat diambil dari `GET /cash-flow/adjustment-balance?account=&date=&exclude=` (`can:view transfer`) → `BankAccount::balanceAsOf()`. Rumus saldo per tanggal **satu-satunya** ada di `BankAccount::balanceRange()` (dipakai juga alat Claude `MutasiRekening` → `saldo_rekening`); jangan menulis rumus saldo kedua.
 3. Simpan: `POST /bank-transactions/adjustment` (`StoreAdjustmentRequest`, izin `create transfer`; `bank_account_id`, `adjustment_date`, `expected_balance` bulat, `description` wajib, `attachment`) → `BankTransactionController::storeAdjustment()`.
 4. Klik baris → rincian + **Ubah** (`PUT /bank-transactions/{id}/adjustment`, `UpdateAdjustmentRequest`, izin `edit transfer`, hanya baris berkategori `adjustment`): tanggal, saldo seharusnya, keterangan, lampiran. Selisih dihitung ulang dengan **mengecualikan baris itu sendiri** (`exclude`). Rekening & kategori tetap, jadi **penyesuaian lama berkategori buatan pengguna tetap memakai kategorinya**. **Hapus** lewat `DELETE /bank-transactions/{id}` (`delete transfer`, `ConfirmDialog`).
 5. Daftar tab: semua transaksi berkategori bertipe `adjustment` (kategori sistem maupun kategori buatan pengguna dari data lama) — tanggal, rekening, keterangan, arah (menambah/mengurangi saldo), jumlah, diinput oleh; kartu Total Menambah/Mengurangi Saldo + jumlah; filter rentang tanggal, rekening, cari keterangan.
@@ -380,6 +380,8 @@ Versi halaman cash-flow yang bisa mencampur payments dan transaksi.
 4. Redirect back + flash `pages.bulk_delete_done` dengan jumlah baris terhapus.
 
 ### Transfer Antar Rekening — `POST /bank-transactions/transfer`
+
+Formulir dan detail transfer menampilkan jumlah, biaya admin, dan total keluar lewat `TransferSummary`. Ketiga kartu memakai `StatsCard` dan dapat turun baris pada layar sempit.
 
 **Alur step-by-step:**
 

@@ -41,7 +41,7 @@ Editor bersama untuk buat dan ubah template memperlihatkan total per tagihan ser
 **Penagihan** dibuka pertama kali. Pilih bulan lewat panah atau grafik. Urutan tahapnya **Perlu dibuat**, **Draft**, **Invoice**. Secara default halaman memilih tahap pertama yang berisi data. Parameter `status` memilih tahap tampilan. Daftar yang dikirim tetap mencakup semua tahap untuk menghitung jumlah dan nilai. Tahap Invoice mencakup dokumen yang belum bernomor. Terbitkan melalui menu Invoice.
 
 - Satu template menyumbang nilai dari snapshot draft atau invoice berulang yang sudah ada pada bulan itu. Jika belum ada, hanya siklus valid template aktif yang menambah estimasi. `months` memuat siklus valid, `pending` memuat siklus yang belum dibuat, dan `amounts` memuat nilai per bulan. Indeks 1–12 mengikuti kalender, indeks 0 adalah Desember tahun sebelumnya.
-- Nilai penagihan termasuk titipan pajak setelah diskon dan sebelum PPN. Ringkasan laba dan analitik lanjutan memakai pendapatan tersimpan tanpa titipan pajak, tanpa estimasi jadwal. Persentase cincin Analitik dihitung dari nominal, bukan jumlah baris.
+- Nilai penagihan termasuk titipan pajak setelah diskon dan sebelum PPN. **Ringkasan laba bulanan** dan **Analitik lanjutan** masing-masing menampilkan empat `StatsCard`. Keduanya memakai pendapatan tersimpan tanpa titipan pajak, tanpa estimasi jadwal. Persentase cincin Analitik dihitung dari nominal, bukan jumlah baris.
 - Buka baris **Template** untuk melihat periode, progres dan aksi sesuai izin. Filter template di Penagihan juga membatasi pembuatan draft. Tanpa filter, semua jadwal yang memenuhi syarat diproses.
 
 **Penjelasan kode** (`app/Http/Controllers/RecurringInvoiceController.php::formatTemplate`):

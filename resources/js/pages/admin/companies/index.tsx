@@ -1,5 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Check, ChevronDown, Info, Loader2, MoreHorizontal, Plus, Power, RotateCcw, Trash2, UserPlus } from 'lucide-react';
+import { ArrowLeftRight, Check, ChevronDown, Contact, FileText, Info, Loader2, MoreHorizontal, Plus, Power, RotateCcw, Trash2, UserPlus, Users } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { AppLink } from '@/components/app-link';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -514,14 +515,6 @@ function DeleteCompanyDialog({ company, onClose }: { company: CompanyRow | null;
 
     const number = (value: number | null) => (value === null ? '–' : new Intl.NumberFormat('id-ID').format(value));
     const matches = company !== null && confirmName === company.name;
-    const rows: { label: string; value: number | null }[] = summary
-        ? [
-              { label: t('Invoice'), value: summary.invoices },
-              { label: t('Transaksi'), value: summary.transactions },
-              { label: t('Klien'), value: summary.clients },
-              { label: t('Anggota'), value: summary.members },
-          ]
-        : [];
     const empty = summary !== null && summary.invoices === 0 && summary.transactions === 0 && summary.clients === 0;
 
     return (
@@ -539,7 +532,7 @@ function DeleteCompanyDialog({ company, onClose }: { company: CompanyRow | null;
                         </DialogHeader>
 
                         <div className="flex flex-col gap-4 px-6 py-4">
-                            <section aria-label={t('Isi perusahaan ini')} className="rounded-2xl bg-ob-inner p-4" aria-live="polite">
+                            <section aria-label={t('Isi perusahaan ini')} className="@container" aria-live="polite">
                                 <h3 className="text-[13px] font-semibold text-ob-ink">{t('Isi perusahaan ini')}</h3>
                                 {summaryFailed && <p className="mt-2 text-[13px] text-ob-ink-2">{t('Isi perusahaan tidak bisa dibaca saat ini.')}</p>}
                                 {!summary && !summaryFailed && (
@@ -551,14 +544,12 @@ function DeleteCompanyDialog({ company, onClose }: { company: CompanyRow | null;
                                 {summary && (
                                     <>
                                         {summary.database ? (
-                                            <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                                {rows.map((row) => (
-                                                    <div key={row.label}>
-                                                        <dt className="text-xs text-ob-ink-3">{row.label}</dt>
-                                                        <dd className="text-lg font-semibold text-ob-ink">{number(row.value)}</dd>
-                                                    </div>
-                                                ))}
-                                            </dl>
+                                            <div className="mt-3 grid gap-3 @xs:grid-cols-2">
+                                                <StatsCard inModal label={t('Invoice')} value={number(summary.invoices)} icon={<FileText />} />
+                                                <StatsCard inModal label={t('Transaksi')} value={number(summary.transactions)} icon={<ArrowLeftRight />} color="indigo" />
+                                                <StatsCard inModal label={t('Klien')} value={number(summary.clients)} icon={<Contact />} color="indigo" />
+                                                <StatsCard inModal label={t('Anggota')} value={number(summary.members)} icon={<Users />} />
+                                            </div>
                                         ) : (
                                             <p className="mt-2 text-[13px] text-ob-ink-2">
                                                 {t('Database perusahaan ini tidak ada (penyiapannya tidak selesai), jadi tidak ada data bisnis yang hilang.')}

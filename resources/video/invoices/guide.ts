@@ -118,7 +118,7 @@ export const guide: ModuleGuide = {
             title: 'Mencatat pembayaran',
             role: ROLES.staff,
             steps: [
-                'Buka invoice berstatus **Terbit** atau **Sebagian**, lalu klik **Catat pembayaran**.',
+                'Untuk melihat tagihan yang terlambat, pilih kartu **Perlu ditagih** saat ada panah di labelnya. Buka invoice berstatus **Terbit** atau **Sebagian**, periksa **Sisa tagihan**, lalu klik **Catat pembayaran**.',
                 '**Jumlah** terisi sisa tagihan. Pilih **Sisa penuh**, **50%**, atau **Nominal lain**; tidak boleh melebihi sisa.',
                 'Rekening tujuan dan riwayat pembayaran mengikuti akses Anda. Batas pembayaran tetap memperhitungkan seluruh penerimaan invoice.',
                 'Isi **Tanggal** uang diterima, pilih **Rekening tujuan** (wajib) dan **Metode** (**Transfer bank** / **Tunai**).',
@@ -168,6 +168,7 @@ export const guide: ModuleGuide = {
             title: 'Menagih invoice yang lewat jatuh tempo',
             role: ROLES.fm,
             steps: [
+                'Dari Beranda, pilih panah **Invoice belum dibayar** untuk membuka semua tagihan belum lunas lintas bulan. Klik tanda × di **Belum dibayar** untuk melepas filter.',
                 'Klik pil **Perlu ditagih** (atau kartu **Perlu ditagih** di ringkasan). Daftar ini mencakup semua bulan.',
                 'Buka invoice, klik **Cetak** (**Penuh**, atau **Pelunasan** bila sudah dibayar sebagian), kirim ke klien, lalu catat pembayarannya saat uang masuk.',
             ],

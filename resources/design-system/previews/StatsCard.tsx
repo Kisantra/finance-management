@@ -1,8 +1,8 @@
-import { Icons, StatsCard, t } from '@ds';
+import { Icons, StatsCard, type StatsCardProps, t } from '@ds';
 
 export const card = { group: 'Tata letak', height: 280 };
 
-export default function Demo({ mode = 'mixed', inModal = false }: { mode?: string; inModal?: boolean }) {
+export default function Demo({ mode = 'mixed', inModal = false, onUnpaid }: { mode?: string; inModal?: boolean; onUnpaid?: StatsCardProps['onClick'] }) {
     const { ArrowDownLeft, ArrowUpRight, Wallet, Receipt } = Icons;
     const all = mode === 'all';
     return (
@@ -22,7 +22,8 @@ export default function Demo({ mode = 'mixed', inModal = false }: { mode?: strin
                 <StatsCard label={t('Saldo')} value="Rp 15.250.000" icon={<Wallet />}
                     hint={all && t('Total masuk dikurangi total keluar')} inModal={inModal} />
                 <StatsCard label={t('Belum dibayar')} value="Rp 4.200.000" icon={<Receipt />} color="red"
-                    hint={all && t('Total tagihan yang belum dilunasi')} inModal={inModal} />
+                    hint={all && t('Total tagihan yang belum dilunasi')} inModal={inModal}
+                    valueClassName="text-ob-late" onClick={onUnpaid} />
             </div>
         </div>
     );

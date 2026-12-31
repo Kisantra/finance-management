@@ -1,17 +1,20 @@
 # Modul: Dashboard
 
-> Halaman "Ringkasan" (redesign Obsidian, 25 Sep 2026): grid 12 kolom tiga baris tinggi tetap — Arus Kas (saldo, angka bulan ini, grafik periode/rekening) + Periode Arus Kas (kalender rentang tanggal untuk grafik); rincian per kategori bertab Pengeluaran | Pemasukan + Invoice Belum Dibayar; Rekening + Transaksi Terbaru; ditutup strip "Sepanjang waktu" (pendapatan, HPP, laba kotor, estimasi PPh). Route `GET /dashboard` (name `dashboard`), controller **invokable** `DashboardController`, digate permission togglable `view dashboard` — pengguna tanpa izin ini diarahkan ke menu pertama yang dapat dibuka.
+**Beranda** terbuka dari menu **Ringkasan** di `GET /c/{company}/dashboard` (nama rute `dashboard`). Pengguna berizin dapat memeriksa saldo, menelusuri perubahan kas dan menindaklanjuti invoice. Tombol **Catat transaksi** membuka formulir yang sama dengan Kas & Bank. **Buat invoice** membuka formulir Invoice.
 
-Angka dan aktivitas dari transaksi bank dan pembayaran mengikuti akses rekening dan pencatat. Saldo tetap mencakup seluruh mutasi rekening yang diizinkan. Lihat [akses per pengguna](admin-users-permissions.md#akses-rekening-dan-transaksi).
+Diagram dan transaksi ada di kiri. Antrean invoice dan Kinerja mengisi kolom kanan sesuai banyaknya data. Di ponsel, tombol **Transaksi** dan **Kinerja** membuka rincian. Tombol **Catat** juga memuat pintasan pembuatan invoice jika diizinkan. Tutorial tetap di header. Masukan tersedia dari menu tanpa tombol mengambang yang menutupi angka.
+
+**Akses per pengguna** berlaku sebelum agregasi, termasuk permintaan parsial dan kartu di Semua perusahaan. Saldo mencakup semua mutasi rekening yang diizinkan. Jika hanya transaksi sendiri yang boleh dilihat, arus kas, kategori dan aktivitas hanya mencakup pencatatan pengguna. Bila rekening atau pencatat dibatasi, server tidak mengirim daftar tagihan atau angka Kinerja perusahaan. Pembayaran yang terlihat sebagian tidak cukup untuk menghitung sisa tagihan global. Lihat [pengaturan akses](admin-users-permissions.md#akses-rekening-dan-transaksi).
 
 ## Tabel Database
 
-Dashboard **tidak punya tabel sendiri** — seluruhnya agregasi read-only dari tabel modul lain:
+Beranda membaca tabel modul terkait. Pencatatan memakai validasi dan penyimpanan dari modul asal.
 
 | Tabel | Dipakai untuk |
 |-------|---------------|
 | `bank_accounts` (+ `payments`, `bank_transactions`) | Total saldo (computed accessor `balance` — TIDAK tersimpan) beserta rincian Bank / Kas per kolom `type`, daftar rekening |
-| `bank_transactions` (+ `transaction_categories.type`) | Pemasukan/pengeluaran bulan ini, grafik cash flow 6 bulan, pengeluaran per kategori, transaksi terbaru. Kategori bertipe `transfer` menandai kaki transfer antar akun sendiri, yang dinetralkan (lihat [Transfer antar akun sendiri](#transfer-antar-akun-sendiri-bukan-pemasukan-maupun-pengeluaran)) |
+| `bank_transactions` (+ `transaction_categories.type`) | Pemasukan/pengeluaran bulan ini, tren arus kas, alokasi per kategori, transaksi terbaru. Kategori bertipe `transfer` menandai kaki transfer antar akun sendiri, yang dinetralkan (lihat [Transfer antar akun sendiri](#transfer-antar-akun-sendiri-bukan-pemasukan-maupun-pengeluaran)) |
+| `bank_transaction_splits` | Rincian alokasi transaksi untuk tampilan Kategori |
 | `payments` | Total pendapatan sepanjang waktu, pembayaran invoice tertunda, feed transaksi |
 | `invoices` + `invoice_items` | Invoice tertunda (`sent`, `partially_paid`, `overdue`), HPP (`cogs_amount`), basis PP (item non `is_tax_deposit`) |
 
@@ -29,24 +32,30 @@ Dashboard **tidak punya tabel sendiri** — seluruhnya agregasi read-only dari t
 
 Pengujian ada di `tests/Feature/DashboardAccessTest.php` dan `tests/Feature/DashboardFallbackTest.php`.
 
-### Financial Overview → strip "Sepanjang waktu"
+### Kinerja sepanjang waktu
 
-**Alur step-by-step:**
-1. `getFinancialOverview()` dihitung sekali per render (semua data all-time, tanpa filter tanggal).
-2. `total_income` = `Payment::sum('amount')` (seluruh pembayaran invoice).
-3. `total_hpp` = sum `cogs_amount` item dari invoice berstatus `partially_paid`/`paid`.
-4. `total_profit` = `total_income − titipan yang sudah dibayar − total_hpp`. Titipan yang dibayar per invoice ber-PPN atau bertitipan = bagian `tax_deposit` + `ppn` dari `Invoice::allocatePayments(Σ pembayaran, Σ item titipan, ppn_amount)` (urutan "titipan dulu" sama dengan Laba Rugi) — PPN titipan negara (sejak 2026-10-13), titipan pajak klien & talangan Debit Note uang yang hanya lewat (sejak 2026-11-18); keduanya bukan laba.
-5. `total_outstanding` = `max(0, total invoice tertunda - pembayaran atas invoice tertunda)` (status `sent`, `partially_paid`, `overdue`).
-6. `total_pp` = 0,5% dari sum amount item invoice terbayar/sebagian yang **bukan** titipan pajak (`is_tax_deposit = false`) — estimasi PPh final UMKM, bukan pajak tercatat.
-7. UI (`resources/js/pages/dashboard.tsx`): satu baris hening di bawah grid — Pendapatan, HPP, Laba kotor (hijau/merah mengikuti tanda), Est. PPh final 0,5%, tautan Laporan Laba Rugi (permission `view profit-loss`).
+Empat `StatsCard` menampilkan angka sejak awal pencatatan, terlepas dari filter arus kas. Tombol **Sepanjang waktu** menjelaskan perhitungan. Di layar sempit, buka **Kinerja**. Tautan ke laporan per periode membutuhkan `view profit-loss`.
 
-### Stats Bulan Berjalan → hero kartu Arus Kas
+| Nilai | Sumber di `getFinancialOverview()` |
+| --- | --- |
+| Pendapatan | Seluruh pembayaran invoice dalam Rupiah |
+| HPP | Jumlah `cogs_amount` item invoice yang lunas atau dibayar sebagian |
+| Laba kotor | Pendapatan dikurangi titipan pajak, talangan Debit Note, PPN yang telah dibayar dan HPP, ditambah potongan PPh yang ikut lunas. Pembagian mengikuti `Invoice::allocatePayments()`. |
+| Est. PPh final | 0,5% dari jumlah nilai item selain titipan pada invoice lunas atau sebagian, dibulatkan ke Rupiah. Angka ini perkiraan. |
 
-1. `getStats($start, $end)` dengan rentang `startOfMonth()`–`endOfMonth()` bulan berjalan.
-2. **Invarian pemasukan:** `income_this_month` = `bank_transactions` kredit **+** `payments` dalam rentang **−** transfer antar akun sendiri, konsisten dengan rumus saldo rekening (`initial_balance + payments + tx credit − tx debit`). `expenses_this_month` = `bank_transactions` debit **−** transfer antar akun sendiri (biaya admin transfer tetap di sini). `net_this_month` = selisihnya = perubahan total saldo bulan itu. Aturan transfer di bagian berikut.
-3. `pending_invoices_count` / `pending_invoices_amount` = jumlah & sisa tagihan invoice `sent`/`partially_paid`/`overdue`.
-4. **Rincian Kas & Bank:** `total_bank` dan `total_cash` dihitung dari memo `rekening()` yang sama (`BankAccount::withBalance()`, tanpa query tambahan): kas = akun `type = cash` (`isCash()`), `total_bank = total_balance − total_cash` sehingga jumlahnya selalu cocok.
-5. UI: angka besar 40 px = `total_balance` (stok); tepat di bawahnya "Total saldo · Bank Rp … · Kas Rp …" (+ "grafik: …" bila filter rekening aktif); lalu tiga figur Pemasukan / Pengeluaran / Arus bersih bulan berjalan (arus). Angka ini **tidak** diulang di kartu lain.
+### Saldo dan aliran kas
+
+1. Saldo saat ini memakai `BankAccount::withBalance()` dari `DashboardStatsService::rekening()`. Kas = saldo seluruh akun `cash`. Bank = total dikurangi kas. Tombol rekening membuka daftar berdasarkan saldo, termasuk nomor rekening atau kode kas. Pemilihan satu rekening memperbarui saldo, aliran, tren, kategori dan transaksi terbaru. **Semua rekening** memulihkan gabungan akun yang diizinkan.
+2. **Aliran** dimulai pada bulan berjalan. Pemasukan = kredit bank + pembayaran invoice − transfer internal. Pengeluaran = debit bank − transfer internal. Arus bersih = pemasukan − pengeluaran. Saldo tetap saldo saat ini meski periode aliran diubah. Jika akses hanya transaksi sendiri, arus bersih tidak mewakili perubahan saldo seluruh pencatat.
+3. Lebar cabang mengikuti proporsi nominal. Saat pengeluaran lebih tinggi, pemasukan dan kekurangan dana mengarah ke pengeluaran. Data seimbang hanya punya satu cabang. Bila tidak ada aktivitas muncul petunjuk memilih periode lain. Gerakan mengikuti preferensi pengurangan animasi perangkat.
+4. Pilih **Pemasukan** atau **Pengeluaran** untuk membuka Kategori. **Arus bersih** dan **Cara hitung** menjelaskan selisih. **Lihat transaksi** membuka Arus Kas › Semua sesuai rekening dan rentang jika pengguna punya akses ke pemasukan dan pengeluaran. Perbedaan cakupan mutasi dijelaskan di bawah.
+5. Tanpa rekening, pengguna dengan izin melihat dan menambah rekening serta akses rekening penuh dapat membuka formulir Kas & Bank melalui `?create=1`. Pengguna lain melihat informasi akses. Jika tidak ada aktivitas, tagihan atau rekening, tampilan tidak memaksakan deretan kartu bernilai nol.
+
+### Pencatatan langsung
+
+- Menu **Catat transaksi** memerlukan rekening yang tersedia, `view categories` untuk pilihan kategori, serta izin `create income`, `create expense` atau `create transfer` sesuai tindakan. Transfer memerlukan dua rekening. Rekening terpilih menjadi pilihan awal.
+- `TransactionFormDialog` dan `TransferDialog` menggunakan aturan modul asal. Pencatatan berhasil menyegarkan Beranda. Membuka dan menutup dialog tanpa menyimpan tidak mengubah saldo.
+- **Buat invoice** memerlukan `create invoices`. Izin melihat rincian dan membuka daftar invoice diperiksa terpisah.
 
 ### Transfer antar akun sendiri (bukan pemasukan maupun pengeluaran)
 
@@ -56,8 +65,8 @@ Keputusan pengguna 9 Nov 2026 (temuan QA K-02, sejak kas kecil membuat **Isi ula
 2. **Angka satu rekening** tetap menghitung transfer sebagai uang masuk/keluar rekening itu: grafik Ringkasan dengan filter rekening (`chart_account`) dan statistik/grafik/donat per akun di Kas & Bank (`BankAccountController::buildAccountDetail()`).
 3. **Satu definisi** di `app/Models/BankTransaction.php`: `internalTransferGroups($dari, $sampai)` (baris per kelompok) dan `internalTransferTotal($dari, $sampai)` (jumlahnya, dihitung di database). Kaki transfer = baris berkategori bertipe `transfer`, dikelompokkan per **tanggal** + **tautan**: `transfer_group_id`, atau `reference_number` berawalan `TRF` untuk pasangan warisan yang `transfer_group_id`-nya null. Kaki tanpa tautan (dicatat lewat dialog Pemasukan/Pengeluaran, yang juga menawarkan kategori transfer) berkumpul satu kelompok per tanggal. Per kelompok `internal = min(Σ kredit, Σ debit)`.
 4. **Rumus**: Pemasukan = kredit + pembayaran invoice − Σ `internal`; Pengeluaran = debit − Σ `internal`. Karena dikurangkan dari kedua sisi, **Pemasukan − Pengeluaran = perubahan total saldo** periode itu (rumus saldo tidak berubah). Untuk transfer berpasangan hasilnya sama dengan "kredit transfer dibuang, debit transfer tinggal biaya admin"; bedanya hanya pada kaki tanpa lawan, yang tetap uang masuk/keluar di kategorinya — bukan pengeluaran negatif atau "biaya admin".
-5. **Donat**: kaki transfer tidak dijumlah per baris. Sisa debit kelompok bertautan (= biaya admin) menjadi irisan **"Biaya admin transfer"**; sisa kelompok tanpa lawan tetap di label kategorinya. Jumlah irisan tetap sama dengan angka di kartu Arus Kas.
-6. **Pemakai**: kartu Arus Kas bulan ini (`getStats`), grafik semua rekening (`getCashFlowChart`, per bucket), kedua donat (`getByCategory`), Ringkasan Total di Kas & Bank (`BankAccountController::index`, semua waktu), dan alat Claude `ringkasan-keuangan` bagian `kas` (`uang_masuk`/`uang_keluar`). Tidak terpengaruh: tab Arus Kas (sejak awal menyaring tipe kategori `income`/`expense`), Laba Rugi (`pl_group`), strip Sepanjang waktu (hanya `payments` + saldo), Transaksi Terbaru (daftar baris), alat Claude `mutasi-rekening` (mutasi per baris; deskripsinya menyebut transfer muncul di masuk dan keluar).
+5. **Kategori**: kaki transfer tidak dijumlah per baris. Sisa debit kelompok bertautan (= biaya admin) menjadi baris **"Biaya admin transfer"**; sisa kelompok tanpa lawan tetap di label kategorinya. Jumlah alokasi tetap sama dengan angka di kartu Arus Kas.
+6. **Pemakai**: kartu Arus Kas bulan ini (`DashboardStatsService::stats`), grafik semua rekening (`cashFlowChart`, per bucket), kedua daftar kategori (`getByCategory`), Ringkasan Total di Kas & Bank (`BankAccountController::index`, semua waktu), dan alat Claude `ringkasan-keuangan` bagian `kas` (`uang_masuk`/`uang_keluar`). Tidak terpengaruh: tab Arus Kas (sejak awal menyaring tipe kategori `income`/`expense`), Laba Rugi (`pl_group`), Kinerja sepanjang waktu (hanya `payments` + saldo), Transaksi Terbaru (daftar baris), alat Claude `mutasi-rekening` (mutasi per baris; deskripsinya menyebut transfer muncul di masuk dan keluar).
 7. **Penyesuaian & pendanaan tidak dinetralkan**: kategori `adjustment` (menu "Transfer & Penyesuaian" hanya menampilkan pasangan transfer) dan `financing` (pokok utang/piutang, setoran modal, prive, setor PPN/titipan pajak) adalah perubahan saldo satu kaki yang nyata, jadi tetap dihitung. **Konsistensi dengan Arus Kas (sejak 9 Nov 2026):** tab Arus Kas › Semua kini juga memuat pendanaan (berpenanda, porsinya disebut di kartu), sehingga tanpa transfer & penyesuaian, Pemasukan/Pengeluaran/Arus bersih bulan ini di sini = Total masuk/Total keluar/Selisih tab Semua untuk bulan yang sama (`PendanaanTest::test_tanpa_transfer_dan_penyesuaian_selisih_arus_kas_semua_sama_dengan_dashboard`). Selisih yang tersisa hanya biaya admin transfer (poin 8) dan penyesuaian.
 8. **Biaya admin di tiga tempat**: dihitung sebagai Pengeluaran di Ringkasan dan Ringkasan Total Kas & Bank, tetapi tidak muncul di tab Pengeluaran Arus Kas maupun Laba Rugi (kategorinya bertipe `transfer`). Selisih sebesar biaya admin antara Pengeluaran Ringkasan dan Total Keluar Arus Kas › Semua itu disengaja.
 
@@ -65,7 +74,7 @@ Tes: `tests/Feature/TransferAntarAkunTest.php` (isi ulang dengan biaya admin + p
 
 ### Grafik Arus Kas (periode & filter rekening)
 
-Route tetap `GET /dashboard`; parameter dibaca `DashboardChartRequest` dan prop `cashFlowChart` adalah closure (lazy) sehingga pil periode / filter rekening memakai partial reload `router.reload({ only: ['cashFlowChart'], data: {...} })` tanpa menghitung ulang blok lain.
+Parameter dibaca oleh `DashboardChartRequest`. Penggantian periode atau rekening memuat `cashFlowChart`, `incomeByCategory`, `expensesByCategory` dan `recentTransactions` lewat permintaan Inertia parsial. Controller menunda perhitungan lain dengan closure. Jika pemuatan gagal, tombol **Coba lagi** mengulang permintaan yang sama.
 
 | Param | Nilai | Default | Keterangan |
 |-------|-------|---------|------------|
@@ -94,44 +103,31 @@ Route tetap `GET /dashboard`; parameter dibaca `DashboardChartRequest` dan prop 
 ]
 ```
 
-**Penjelasan kode:** `getCashFlowChart()` memuat kredit, debit, dan pembayaran dalam rentang bucket dengan **tiga query total** (bukan dua per bucket), lalu menjumlahkan per bucket di PHP agar sama di MySQL dan SQLite. Tanpa filter rekening, query keempat (`BankTransaction::internalTransferGroups()`) mengurangkan transfer antar akun sendiri dari kedua seri per bucket menurut tanggalnya; dengan filter rekening transfer tetap dihitung (lihat bagian Transfer antar akun sendiri). Filter rekening hanya mengubah grafik; saldo total dan angka bulan ini tetap seluruh perusahaan (UI menegaskan dengan "grafik: BCA · Operasional" di bawah saldo). Frontend menyimpan pilihan terakhir di `localStorage` (`dashboard.chart`) dan memulihkannya bila URL tidak membawa `chart_*`. Komponen grafik: `resources/js/components/dashboard/cash-flow-chart.tsx` (SVG/CSS sendiri, tanpa ApexCharts; batang adaptif 6–31 bucket, tooltip hover/fokus, tabel `sr-only`). Gagal memuat → state gagal per widget dengan tombol "Coba lagi".
+**Tren** memakai satu query per sumber (kredit, debit dan pembayaran). Untuk semua rekening, `internalTransferGroups()` mengurangi kedua seri sesuai tanggal transfer. Tombol periode membuka kalender. **Bulan ini** dan **Bulan lalu** langsung berlaku. Untuk rentang bebas, klik tanggal awal dan akhir, lalu **Terapkan periode**. Dua klik pada tanggal yang sama memilih satu hari. Urutan terbalik di kalender diperbaiki otomatis. Permintaan tanggal mustahil atau di luar batas memakai periode bawaan. Minggu dan bulan di tepi rentang hanya menghitung hari yang dipilih.
 
-Tes: `tests/Feature/DashboardChartTest.php` (tiap periode, batas rentang, fallback nilai tidak valid, filter rekening, invarian pemasukan) dan `tests/Feature/TransferAntarAkunTest.php` (transfer per bucket, filter satu rekening).
+- Saat memakai preset tren, Aliran dan Kategori menampilkan bulan berjalan. Rentang khusus berlaku pada ketiganya. Kinerja, tagihan dan aktivitas terbaru tidak disaring berdasarkan periode grafik.
+- Filter periode dan rekening disimpan di `localStorage` per perusahaan dan pengguna (`dashboard.chart.{slug}.{userId}`). Parameter `chart_*` di URL mendapat prioritas. Rekening yang tidak tersedia kembali ke semua rekening yang diizinkan.
+- `cash-flow-chart.tsx` menampilkan batang per periode. Ketuk, arahkan penunjuk atau fokuskan batang untuk melihat nominal. Tabel tersembunyi menyajikan angka yang sama bagi pembaca layar.
+- Uji rentang, rekening, izin, kategori dan transfer ada di `DashboardChartTest` dan `TransferAntarAkunTest`.
 
-### Pengeluaran | Pemasukan per Kategori (donat bertab)
+### Kategori
 
-1. `getByCategory('debit'|'credit', $start, $end)` mengisi dua prop: `expensesByCategory` dan `incomeByCategory` — transaksi bank bulan berjalan yang berkategori **selain** tipe `transfer`, group by `category_id`, urut nilai. Kaki transfer masuk lewat kelompoknya: hanya sisa setelah yang pindah antar akun dikurangkan — **"Biaya admin transfer"** untuk sisa debit transfer bertautan, label kategorinya untuk kaki tanpa lawan.
-2. Pemasukan menambahkan **pembayaran invoice** (`payments` bulan berjalan) sebagai satu kategori "Pembayaran invoice", sehingga total tab Pemasukan = angka Pemasukan di kartu Arus Kas (kredit bank + Payment − transfer antar akun).
-3. Empat terbesar dikirim apa adanya; sisanya digabung menjadi satu irisan "Lainnya" (atau "Tanpa kategori" bila hanya transaksi tanpa kategori) — maksimal **5 irisan** agar legenda berukuran tetap.
-4. UI: judul kartu adalah pil tab Pengeluaran | Pemasukan (state lokal, tanpa permintaan server); keadaan kosong & tautan "Lihat pengeluaran/pemasukan" mengikuti tab. Warna **tidak** dikirim server: donat memakai ramp netral satu hue (`donut-chart.tsx`).
+1. `getByCategory()` membaca `BankTransactionSplit::allocations()`. Rincian masuk ke kategorinya dan hanya sisa yang belum dialokasikan memakai kategori transaksi utama. Jumlahnya sama dengan nilai transaksi.
+2. Tab **Pemasukan** juga menjumlahkan pembayaran invoice. Pada semua rekening, transfer berpasangan hanya menyisakan biaya admin. Pada satu rekening, mutasi transfer tetap terlihat.
+3. Empat kelompok terbesar ditampilkan tersendiri. Sisanya digabung dalam **Lainnya**. Jika hanya ada sisa tanpa kategori, labelnya **Tanpa kategori**. Persentase dihitung terhadap total pemasukan atau pengeluaran dalam cakupan yang sama.
+4. Klik baris untuk meminta prop opsional `categoryRows` dengan `direction` dan `category_index`. Hasil menampilkan hingga delapan alokasi terbaru. Server menghitung ulang kelompok yang boleh dilihat. Memuat atau gagal ditangani di dialog tanpa menutup halaman.
 
-### Daftar Rekening Bank
+### Invoice belum dibayar
 
-1. `getBankAccounts()` mengembalikan semua akun Kas & Bank (`type`, nama, bank, nomor, `balance` computed), urut saldo terbesar.
-2. UI: viewport 3 baris (210 px) yang menggulir di dalam kartu; header "3 dari N". Akun kas tampil dengan tile `KAS` dan subjudul "Kas tunai" (bukan "Tunai · KAS-0001").
+- `Invoice::UNPAID_STATUSES` mencakup `sent`, `partially_paid` dan data lama `overdue`. `Invoice::outstandingTotal()` menghitung sisa per tagihan, termasuk penanganan mata uang asing. Hitungan terlambat memakai jatuh tempo sebelum hari ini dan tidak mengubah status tersimpan.
+- Server mengurutkan tanggal terdekat lebih dulu, tanpa tanggal di akhir. Empat baris tampil di desktop, tiga di ponsel. Saat hanya ada satu invoice, sisa tagihan tampil sekali dengan **Tinjau invoice**. Pada layar lebar dengan nol atau satu tagihan, dua rekening bersaldo terbesar muncul di bawah Kinerja jika pengguna bisa membuka Kas & Bank.
+- Dengan `view invoices`, klik baris untuk membuka `#invoice/{id}` di atas Beranda. Panah di judul membuka daftar seluruh periode (`status=unpaid&month=&sort=due_date&direction=asc`). Pintasan merah membuka `status=overdue`. Tanpa izin modul, informasi tetap mengikuti izin Ringkasan dan tautan tidak ditampilkan.
 
-### Invoice Belum Dibayar (top 5)
+### Transaksi terbaru
 
-1. `getPendingInvoices()` — invoice `sent`/`partially_paid`/`overdue`, urut `due_date`, ambil 5, eager `client`.
-2. Per invoice: `total_amount`, `paid`, `remaining`, `days_until_due` (negatif bila lewat), dan `status` yang **diturunkan menjadi `overdue`** bila `due_date < hari ini` (status tersimpan tidak diubah).
-3. Header kartu memuat `pending_invoices_count` + `pending_invoices_amount` dan "5 dari N · Lihat semua"; tiap baris menautkan ke `#invoice/{id}` — detail invoice terbuka sebagai modal **di atas Ringkasan** (URL `/dashboard#invoice/{id}`), halaman tidak berganti (lihat `docs/module/invoices.md`, Detail Invoice).
+`getRecentTransactions()` menyatukan transaksi bank dan pembayaran invoice, mengurutkannya mulai tanggal terbaru, lalu mengambil delapan. Daftar utama memuat empat. **Lihat semua** atau **Transaksi** di ponsel membuka daftar terbaru lengkap. Pilih baris untuk melihat rincian. Tautan menuju Arus Kas atau invoice terkait mengikuti izin modul. Pilihan rekening juga berlaku pada daftar ini. Kedua kaki transfer dapat muncul sebagai mutasi terpisah.
 
-### Periode Arus Kas (kalender rentang)
-
-Menggantikan kartu "Perlu Tindakan" dan pil "Rentang" (keputusan user 29 Sep 2026: invoice belum dibayar tampil dua kali di Ringkasan). Tidak ada prop server sendiri — memakai parameter `chart_period=range&chart_from&chart_to` yang sama dengan grafik.
-
-1. `components/dashboard/range-calendar.tsx`: kalender bulan yang selalu tampil (react-day-picker `mode="range"`, `fixedWeeks` agar tinggi tetap). Klik pertama = awal, klik kedua = akhir (dibalik otomatis bila terbalik) → langsung `loadChart({ period: 'range', from, to })`. Rentang > 731 hari ditolak di kalender dengan pesan, sama dengan batas `DashboardChartRequest`.
-2. **Satu sumber periode aktif.** Saat rentang dipakai: pil Mingguan/Bulanan/Tahunan tanpa pilihan, redup, bertepi putus-putus, dan `aria-label` menyebut "tidak dipakai"; kalender berlabel "Dipakai grafik" dan menampilkan "1 Sep – 20 Sep 2026 · 20 hari" + tombol "Kembali ke Bulanan". Saat pil dipakai: kalender redup tanpa sorotan dengan label "Tidak dipakai".
-3. **Kartu ringkasan di bawah kalender** (gaya ubin seperti referensi desain): arus bersih periode yang sedang tampil di grafik (`Σ income − Σ expenses` dari `cashFlowChart`, jadi ikut pil maupun rentang), teks status rentang/instruksi/error, dan tombol "Kembali ke Bulanan" saat rentang aktif. Hari di luar bulan tampil sebagai ubin berarsir tanpa angka; hari ini bertepi biru dengan titik.
-   - **Penanda klik pertama (8 Okt 2026).** react-day-picker 10 hanya memberi `range_start` bila `from` dan `to` sama-sama terisi, jadi tanggal awal yang baru diklik dulu tidak bertanda. Sekarang dipasang lewat `modifiers` sendiri: tanggal awal solid biru + cincin; saat kursor/fokus berada di tanggal lain, rentang calon tampil bergaris putus-putus dan ujungnya bertepi biru; status kartu berwarna biru ("5–12 Okt 2026 · 8 hari · klik untuk terapkan"); tombol "Batal" atau tombol Escape membatalkan pilihan setengah jadi.
-4. Antrean reimbursement & permintaan dana yang dulu ada di kartu ini kini hanya terlihat lewat badge rel navigasi (`actionCounts`).
-
-### Transaksi Terbaru (gabungan)
-
-1. `getRecentTransactions()` menggabungkan 8 `bank_transactions` terbaru dan 8 `payments` terbaru, sort desc by date, ambil 8.
-2. UI: viewport 4 baris (216 px) menggulir di dalam kartu; kredit `+` hijau, debit `−` (U+2212) oranye, teks `sr-only` "masuk/keluar".
-
-> Kartu "Reimburse Terbaru" dan "Pengajuan Dana Terbaru" **dihapus** pada redesign Obsidian (25 Sep 2026): isinya kini terwakili badge rel navigasi (kartu Perlu Tindakan juga dihapus 29 Sep 2026).
+Antrean reimbursement dan pengajuan dana tetap di navigasi.
 
 ### Sidebar Action Counts (shared prop, bukan bagian controller Dashboard)
 
@@ -162,20 +158,18 @@ Halaman central (di luar `/c/{company}`) berisi ringkasan singkat setiap perusah
 1. Semua jalur masuk (login, verifikasi email, konfirmasi sandi, tamu yang sudah login, `/`) berakhir di `/choose-company` (`ChooseCompanyController`), yang kini **hanya pengarah**: 0 perusahaan aktif → 403; 1 → Ringkasan perusahaan itu; ≥ 2 → `/grup`. Rute `/choose-company` dipertahankan karena dirujuk login, halaman error, halaman "perusahaan belum disiapkan", dan tes.
 2. `GroupOverviewController` merender `group/index` dengan `memberships` (nama, singkatan, peran, izin per perusahaan; dari database pusat + tim Spatie perusahaan itu), `greeting`, `generatedAt`, `period`. Anggota < 2 perusahaan dikembalikan ke pengarah.
 3. Angka tiap perusahaan = prop deferred `snapshot_{slug}`, **satu grup per perusahaan** sehingga dimuat paralel lewat permintaan terpisah. `GroupOverviewService::snapshot()` memasang database & tim perusahaan itu lalu memulihkannya di `finally`. Status: `ok` (angka sesuai izin), `not_ready` (gerbang profil/peninjauan nomor invoice lama belum lulus), `error` (exception dilaporkan, hanya kartu itu yang menampilkan "Coba lagi" = `router.reload({ only: ['snapshot_{slug}'] })`).
-4. Angka memakai `DashboardStatsService` yang sama dengan Ringkasan per perusahaan (bulan berjalan, transfer antar akun sendiri dinetralkan), jadi selalu cocok dengan Ringkasan masing-masing. Tanpa `view dashboard` di suatu perusahaan, `finance`/`invoices` = `null`; kartunya menampilkan pengajuan milik sendiri saja.
+4. Angka memakai `DashboardStatsService` yang sama dengan Ringkasan per perusahaan (bulan berjalan, transfer antar akun sendiri dinetralkan), jadi selalu cocok dengan Ringkasan masing-masing. Bila transaksi dibatasi, `invoices` bernilai `null` dan saldo tetap mengikuti rekening yang diizinkan. Tanpa `view dashboard` di suatu perusahaan, `finance`/`invoices` = `null`; kartunya menampilkan pengajuan milik sendiri saja.
 5. Kartu **Gabungan** hanya menjumlah kartu `ok` berangka keuangan (tanpa query sendiri) dan menyebut perusahaan yang tidak dihitung beserta alasannya. Kartu ini disembunyikan bila tidak ada satu pun perusahaan yang bisa dijumlah.
-6. Dari dalam perusahaan, menu akun di header (`layouts/header.tsx`) menampilkan **Semua perusahaan** di atas daftar perusahaan bila pengguna anggota > 1 perusahaan. Semua tautan lintas perusahaan memakai `<a href>` biasa (muat ulang penuh: pindah perusahaan = pindah database).
+6. Di setiap perusahaan, kartu **Invoice belum dibayar** dan **Perlu tindakan Anda** memakai `StatsCard`. Nominal atau jumlah dan keterangan mengikuti izin pada perusahaan itu. Pintasan membuka perusahaan yang dipilih dan mempertahankan filter semula.
+7. Dari dalam perusahaan, menu akun di header (`layouts/header.tsx`) menampilkan **Semua perusahaan** di atas daftar perusahaan bila pengguna anggota > 1 perusahaan. Semua tautan lintas perusahaan memakai `<a href>` biasa (muat ulang penuh: pindah perusahaan = pindah database).
 
 **Insiden 3 Des 2026:** PR #52 di-merge tanpa `resources/js/pages/group/index.tsx` (sesi pembuatnya terputus tepat saat menulis berkas itu), tanpa kamus en/zh, dan dengan CI `tests` merah. Produksi menampilkan layar kosong (`Page not found: ./pages/group/index.tsx`) untuk setiap anggota ≥ 2 perusahaan tepat setelah login. `GroupOverviewTest` kini memeriksa `component('group/index')`; dengan `inertia.testing.ensure_pages_exist` aktif tes itu gagal bila berkas halamannya hilang.
 
-### Panduan & video tutorial
+### Panduan dan video tutorial
 
-- Tombol **Tutorial** di header Ringkasan (`<TutorialButton slug="dashboard" />`, di samping **Buat Invoice**) dan halaman `/panduan/dashboard` membaca `resources/video/dashboard/guide.ts` (peran, cara membaca tiap kartu, asal setiap angka, dampak, peringatan, matriks hak akses) dan `resources/video/dashboard/tutorial.tsx` (komposisi Remotion `DashboardStaff`, `DashboardFinanceManager`, `DashboardAdmin`).
-- Isi video: Staff membaca saldo/arus bulan ini, mengatur grafik (periode, rekening, kalender rentang), donat kategori, invoice belum dibayar, rekening, transaksi terbaru, strip Sepanjang waktu; Finance manager memakai tautan lanjut (Lihat pengeluaran, Lihat semua, Semua rekening, Lihat arus kas → Pemasukan, Laporan Laba Rugi) + cara membaca transfer antar rekening (bukan pemasukan/pengeluaran; biaya admin tetap pengeluaran); Admin melihat asal angka (saldo computed = Ringkasan Total di Kas & Bank, transfer antar akun dinetralkan, Sepanjang waktu) dan mengatur izin `view dashboard` (tanpa Ringkasan → menu pertama yang diizinkan).
-- File: `resources/video/dashboard/{guide.ts, shots.ts, steps.ts, tutorial.tsx, screens/*.webp}`; capture `resources/video/capture/dashboard.js` (hanya membaca, tidak menulis data).
-- Screenshot saat ini diambil ulang 9 Nov 2026 (temuan K-02: screenshot lama menampilkan "pindah dana antar rekening" sebagai kategori pemasukan & pengeluaran terbesar) dari data contoh di lingkungan QA terisolasi, lewat Chrome DevTools MCP dengan lokator yang sama dengan `resources/video/capture/dashboard.js`, 1280×720 DPR 1,5.
-- Ambil ulang screenshot bila UI/alur berubah: jalankan server QC (`DB_DATABASE=finance_management_qc php artisan serve --port=8017`), `resources/video/capture/dashboard.js` lewat Playwright MCP (`browser_run_code_unsafe`), lalu `python resources/video/capture/to-webp.py dashboard` dan salin koordinat ke `shots.ts`. Catatan: skrip itu masih memakai URL sebelum multi-tenancy (`BASE + '/dashboard'`) dan tanggal kalender Oktober 2026 — sesuaikan ke `/c/{slug}/...` dan tanggal bulan berjalan sebelum menjalankannya. `staff-forbidden` harus diambil dengan `APP_DEBUG=false` (mis. `APP_DEBUG=false DB_DATABASE=finance_management_qc php artisan serve ...`) — dengan debug aktif Laravel menampilkan halaman 403 bawaan berbahasa Inggris, bukan halaman `error` **Akses ditolak** yang dilihat pengguna. Pratinjau: `npm run video`.
-- Bila rumus angka (saldo, pemasukan, pengeluaran, invoice tertunda, Sepanjang waktu), tautan lanjut, atau izin `view dashboard` berubah, perbarui `impacts`/`records`/`warnings`/`matrix` di `guide.ts` dan caption di `steps.ts`.
+Panduan di tombol **Tutorial** dan `/panduan/dashboard` memakai `resources/video/dashboard/guide.ts`. Komposisi `DashboardStaff`, `DashboardFinanceManager` dan `DashboardAdmin` merujuk ke `tutorial.tsx`, `steps.ts`, `shots.ts` dan `screens/*.webp`. Perbarui materi saat alur, rumus atau izin berubah.
+
+Untuk memperbarui gambar, buka Beranda lokal dengan Playwright Chrome, bahasa Indonesia, data contoh berisi transaksi dan tagihan. Impor `captureDashboard` dari `resources/video/capture/dashboard.js`. Jalankan untuk tiap halaman yang sudah masuk sebagai `staff`, `fm` dan `admin`. Fungsi mengambil gambar 1280 × 720 pada skala 1,5 dan mengembalikan koordinat untuk `shots.ts`. Tinjau hasilnya lewat **Tutorial**. Pengujian ukuran layar memakai `docs/qc/tata-letak/beranda.mjs`.
 
 ## Keterkaitan Antar Modul
 
@@ -184,14 +178,15 @@ Halaman central (di luar `/c/{company}`) berisi ringkasan singkat setiap perusah
 - **Koneksi Claude (MCP)** — `ringkasan-keuangan` bagian `kas` (`uang_masuk`, `uang_keluar`, `arus_bersih`) = kartu Arus Kas, termasuk aturan transfer antar akun sendiri.
 - **Invoices & Payments** — overview pendapatan, laba, outstanding, HPP, PP, invoice tertunda.
 - **Reimbursements & Fund Requests** — tidak dibaca `DashboardController` lagi; antreannya hanya tampil sebagai badge rel navigasi via shared prop `actionCounts`. Pembayaran reimbursement & pencairan dana tetap masuk angka Pengeluaran karena tercatat sebagai `bank_transactions` debit.
-- **Loans & Receivables** — penerimaan pinjaman / cicilan piutang (kredit) dan cicilan pinjaman / piutang yang diberikan (debit) adalah `bank_transactions` berkategori `financing`, jadi ikut angka Pemasukan/Pengeluaran bulan ini, grafik, dan donat (hanya tipe `transfer` yang dinetralkan). Hal yang sama berlaku untuk pendanaan yang dicatat manual dari Arus Kas (setoran modal, prive, setor PPN/titipan pajak); di Arus Kas angka itu kini juga tampil, berpenanda Pendanaan.
-- **Permissions** — `view dashboard` adalah permission togglable per role (seed di `MasterPermissionSeeder`); mematikannya mengubah landing user menjadi halaman Pengeluaran.
+- **Loans & Receivables** — penerimaan pinjaman / cicilan piutang (kredit) dan cicilan pinjaman / piutang yang diberikan (debit) adalah `bank_transactions` berkategori `financing`, jadi ikut angka Pemasukan/Pengeluaran bulan ini, grafik, dan kategori (hanya tipe `transfer` yang dinetralkan). Hal yang sama berlaku untuk pendanaan yang dicatat manual dari Arus Kas (setoran modal, prive, setor PPN/titipan pajak); di Arus Kas angka itu kini juga tampil, berpenanda Pendanaan.
+- **Permissions** — `view dashboard` adalah permission togglable per role (seed di `MasterPermissionSeeder`); jika dicabut, halaman awal mengikuti urutan akses di atas.
 
 ## Invarian & Jebakan
 
 - **Prioritas halaman awal** mengikuti daftar di atas. Contohnya, peran dengan hanya izin `view transfer` langsung membuka Transfer & Penyesuaian.
-- **Berat secara query** — `getBankAccounts()`/`total_balance` memuat relasi payments+transactions per akun untuk saldo computed, `getByCategory()` dan `getCashFlowChart()` memuat koleksi lalu menjumlahkan di PHP. Tidak ada caching; hati-hati menambah blok baru.
-- **Definisi pemasukan harus sama di semua blok** — stats bulan ini, seri grafik semua rekening, dan donat = kredit bank + Payment − transfer antar akun sendiri; `financialOverview.total_income` (sepanjang waktu) hanya Payment. Jangan menambah pemasukan Payment ke `bank_transactions` juga, karena saldo akan dihitung dua kali.
+- `DashboardStatsService` memakai kembali hasil `withBalance()` dan kelompok transfer untuk rentang yang sama dalam satu permintaan. Gunakan instance terpisah untuk tiap perusahaan.
+
+- **Definisi pemasukan harus sama di semua blok** — stats bulan ini, seri grafik semua rekening, dan kategori = kredit bank + Payment − transfer antar akun sendiri; `financialOverview.total_income` (sepanjang waktu) hanya Payment. Jangan menambah pemasukan Payment ke `bank_transactions` juga, karena saldo akan dihitung dua kali.
 - **Transfer dinetralkan lewat SATU definisi** — `BankTransaction::internalTransferGroups()` / `internalTransferTotal()`; jangan menulis ulang `SUM(CASE …)` sendiri di controller lain. Jebakannya: cukup membuang baris berkategori `transfer` dari kedua sisi ikut membuang **biaya admin** (melekat di kaki debit, `jumlah + biaya admin`), padahal itu beban nyata. Dan menjumlah `Σ debit transfer − Σ kredit transfer` sebagai pengeluaran membuat kaki masuk tanpa lawan menjadi pengeluaran negatif — karena itu kelompoknya per tanggal + tautan, `min(kredit, debit)` per kelompok.
 - **Jumlah statistik per akun ≠ angka perusahaan** — bagi satu rekening, transfer adalah uang masuk/keluar (filter rekening di grafik, statistik per akun di Kas & Bank), jadi Pemasukan semua akun yang dijumlahkan lebih besar dari Pemasukan Ringkasan sebesar transfer antar akun. Itu disengaja.
 - **Parameter grafik tidak pernah 422** — `DashboardChartRequest` menyaring dan memakai default; jangan mengganti dengan `validated()` tanpa fallback.
@@ -206,8 +201,8 @@ Halaman central (di luar `/c/{company}`) berisi ringkasan singkat setiap perusah
 - `app/Http/Controllers/DashboardController.php` — invokable, seluruh agregasi
 - `routes/web.php` — `Route::get('/dashboard', DashboardController::class)->name('dashboard')` (baris ±114)
 - `app/Http/Requests/DashboardChartRequest.php` — parameter grafik (periode, rentang, rekening) dengan fallback
-- `resources/js/pages/dashboard.tsx` — halaman Ringkasan (grid Obsidian, partial reload grafik)
-- `resources/js/components/dashboard/` — `cash-flow-chart.tsx`, `donut-chart.tsx`, `widget.tsx` (kartu, daftar gulir, state kosong/gagal, pil status), `range-calendar.tsx` (kalender periode Arus Kas)
+- `resources/js/pages/dashboard.tsx` — halaman Beranda dan aksi pencatatan, dengan tata letak responsif di `dashboard.css`
+- `resources/js/components/dashboard/` — `cash-panel.tsx`, `flow-ribbon.tsx`, `cash-flow-chart.tsx`, `range-calendar.tsx`, `home-dialog.tsx`, `overview.tsx` dan `types.ts`
 - `app/Http/Middleware/HandleInertiaRequests.php` — shared prop `actionCounts` (badge sidebar) & `auth.permissions`
 - `app/Models/BankAccount.php` — accessor `balance` computed yang menjadi dasar semua angka saldo
 - `app/Models/BankTransaction.php` — `internalTransferGroups()` / `internalTransferTotal()`: definisi transfer antar akun sendiri untuk angka tingkat perusahaan

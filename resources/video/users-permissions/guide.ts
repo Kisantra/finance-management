@@ -112,7 +112,7 @@ export const guide: ModuleGuide = {
             role: ROLES.admin,
             steps: [
                 'Perusahaan harus **Nonaktif** (atau **Gagal dibuat**) dan tidak sedang Anda buka. Klik **•••** lalu **Hapus permanen**.',
-                'Baca **Isi perusahaan ini**: jumlah invoice, transaksi, klien, dan anggota yang akan hilang dari aplikasi.',
+                'Periksa empat kartu di **Isi perusahaan ini** untuk mengetahui jumlah invoice, transaksi, klien, dan anggota yang terdampak.',
                 'Ketik nama perusahaan persis seperti tertulis, lalu klik **Hapus permanen**.',
                 'Server mencadangkan database dan berkas unggahan ke satu folder lebih dulu. Bila cadangan gagal, tidak ada yang dihapus. Catat lokasi folder yang muncul di notifikasi.',
             ],

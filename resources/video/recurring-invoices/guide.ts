@@ -81,7 +81,7 @@ export const guide: ModuleGuide = {
             title: 'Membaca analitik',
             role: ROLES.fm,
             steps: [
-                'Tab **Analitik** merangkum nilai tahunan termasuk jadwal yang belum dibuat. Pilih bulan untuk melihat rincian per tahap. **Analitik lanjutan** menampilkan pendapatan per bulan atau triwulan, performa tiap template, dan perbandingan draft vs dijadikan invoice.',
+                'Tab **Analitik** merangkum nilai tahunan termasuk jadwal yang belum dibuat. Pilih bulan untuk melihat rincian per tahap. Buka **Analitik lanjutan** untuk membandingkan kartu pendapatan dua tahun, pertumbuhan, dan rata-rata bulanan. Di bawahnya ada grafik pendapatan, performa template, dan perbandingan draft dengan invoice terbit.',
                 'Pendapatan dihitung dari draft dan invoice hasil draft di modul ini, bukan dari pembayaran yang sudah diterima.',
             ],
         },

@@ -1,122 +1,120 @@
-import type { Box } from '../components/walkthrough';
-import adminBank from './screens/admin-bank.webp';
-import adminBottom from './screens/admin-bottom.webp';
-import adminPermissions from './screens/admin-permissions.webp';
-import adminTop from './screens/admin-top.webp';
-import fmBottom from './screens/fm-bottom.webp';
-import fmMid from './screens/fm-mid.webp';
-import fmTop from './screens/fm-top.webp';
-import staffAccount from './screens/staff-account.webp';
+import staffTop from './screens/staff-top.webp';
+import staffTrend from './screens/staff-trend.webp';
+import staffWeekly from './screens/staff-weekly.webp';
 import staffAccountOpen from './screens/staff-account-open.webp';
-import staffBottom from './screens/staff-bottom.webp';
-import staffForbidden from './screens/staff-forbidden.webp';
-import staffInvoice from './screens/staff-invoice.webp';
+import staffAccount from './screens/staff-account.webp';
+import staffRangeFirst from './screens/staff-range-first.webp';
+import staffRange from './screens/staff-range.webp';
 import staffMid from './screens/staff-mid.webp';
 import staffMidIncome from './screens/staff-mid-income.webp';
-import staffRange from './screens/staff-range.webp';
-import staffRangeFirst from './screens/staff-range-first.webp';
-import staffTop from './screens/staff-top.webp';
-import staffWeekly from './screens/staff-weekly.webp';
+import staffInvoice from './screens/staff-invoice.webp';
+import staffBottom from './screens/staff-bottom.webp';
+import fmTop from './screens/fm-top.webp';
+import fmCreate from './screens/fm-create.webp';
+import fmMid from './screens/fm-mid.webp';
+import fmAccounts from './screens/fm-accounts.webp';
+import fmBottom from './screens/fm-bottom.webp';
+import adminTop from './screens/admin-top.webp';
+import adminBottom from './screens/admin-bottom.webp';
+import adminBank from './screens/admin-bank.webp';
+import adminPermissions from './screens/admin-permissions.webp';
 
-/*
- * Posisi elemen (px CSS, layar 1280×720) di tiap screenshot resources/video/dashboard/screens/*.webp.
- * Diambil ulang 9 Nov 2026 (data contoh di lingkungan QA terisolasi, setelah Ringkasan berhenti
- * menghitung transfer antar rekening sebagai pemasukan/pengeluaran) dengan lokator yang sama
- * dengan resources/video/capture/dashboard.js; `chart` dan `donut` (donat + legenda) disesuaikan manual.
- */
-const top = {
-    header: { x: 292, y: 92, w: 947, h: 54 },
-    tutorial: { x: 978, y: 97, w: 116, h: 44 },
-    createInvoice: { x: 1102, y: 97, w: 137, h: 44 },
-    cashflow: { x: 292, y: 168, w: 625, h: 470 },
-    balanceBlock: { x: 315, y: 245, w: 579, h: 65 },
-    month: { x: 315, y: 322, w: 579, h: 42 },
-    periods: { x: 428, y: 195, w: 234, h: 34 },
-    account: { x: 670, y: 191, w: 224, h: 42 },
-    chart: { x: 315, y: 378, w: 578, h: 258 },
-    calendar: { x: 937, y: 168, w: 302, h: 470 },
-    calendarGrid: { x: 960, y: 279, w: 257, h: 254 },
-    calendarSummary: { x: 960, y: 545, w: 257, h: 90 },
-    bell: { x: 1062, y: 21, w: 42, h: 42 },
-};
-const mid = {
-    category: { x: 292, y: 400, w: 302, h: 320 },
-    categoryTabs: { x: 315, y: 423, w: 208, h: 34 },
-    donut: { x: 315, y: 505, w: 257, h: 140 },
-    biggest: { x: 315, y: 659, w: 257, h: 39 },
-    invoices: { x: 614, y: 400, w: 625, h: 320 },
-    invoiceRow: { x: 637, y: 467, w: 579, h: 47 },
-    invoiceMore: { x: 1082, y: 433, w: 134, h: 16 },
-};
-const bottom = {
-    accounts: { x: 292, y: 258, w: 383, h: 300 },
-    accountRow: { x: 315, y: 324, w: 328, h: 62 },
-    recent: { x: 695, y: 258, w: 544, h: 300 },
-    recentRow: { x: 718, y: 324, w: 489, h: 54 },
-    allTime: { x: 292, y: 580, w: 947, h: 60 },
-};
-
-export const SHOTS = {
-    'staff-top': top,
-    'staff-weekly': top,
-    'staff-range-first': { ...top, calendarSummary: { x: 960, y: 545, w: 257, h: 107 }, first: { x: 1185, y: 299, w: 32, h: 34 }, last: { x: 960, y: 379, w: 32, h: 34 } },
-    'staff-range': { ...top, calendarSummary: { x: 960, y: 545, w: 257, h: 140 }, back: { x: 1064, y: 600, w: 137, h: 30 }, badge: { x: 1109, y: 198, w: 107, h: 22 } },
-    'staff-account-open': { ...top, list: { x: 671, y: 274, w: 222, h: 196 }, option: { x: 679, y: 318, w: 206, h: 36 } },
-    'staff-account': { ...top, note: { x: 633, y: 293, w: 187, h: 16 } },
-    'staff-mid': { ...mid, biggest: { x: 315, y: 678, w: 257, h: 20 } },
-    'staff-mid-income': mid,
-    'staff-bottom': bottom,
-    'staff-invoice': { dialog: { x: 361, y: 0, w: 920, h: 720 }, metrics: { x: 386, y: 154, w: 871, h: 105 } },
-    'staff-forbidden': { message: { x: 385, y: 134, w: 510, h: 245 }, home: { x: 504, y: 330, w: 153, h: 40 } },
-    'fm-top': { ...top, bell: { x: 1006, y: 21, w: 42, h: 42 } },
-    // Tautan "Lihat pengeluaran →" terbagi dua baris: `expenseLink` = keduanya (fokus), `expenseLinkText` = baris kedua (kursor).
-    'fm-mid': { ...mid, expenseLink: { x: 315, y: 660, w: 245, h: 35 }, expenseLinkText: { x: 315, y: 680, w: 85, h: 15 } },
-    'fm-bottom': {
-        ...bottom,
-        accountsLink: { x: 547, y: 291, w: 105, h: 16 },
-        recentLink: { x: 1127, y: 291, w: 89, h: 16 },
-        profitLoss: { x: 1094, y: 602, w: 122, h: 16 },
+// Koordinat CSS 1280 × 720 dari capture/dashboard.js. Gambar memakai data contoh.
+export const screen = {
+    staffTop: {
+        src: staffTop,
+        balance: { x: 312, y: 225, w: 548, h: 43 },
+        flow: { x: 312, y: 386, w: 548, h: 138 },
+        trend: { x: 574, y: 338, w: 70, h: 29 },
+        queue: { x: 900, y: 168, w: 348, h: 425 },
     },
-    'admin-top': { ...top, bell: { x: 1043, y: 21, w: 42, h: 42 } },
-    'admin-bottom': { ...bottom, profitLoss: { x: 1094, y: 602, w: 122, h: 16 } },
-    'admin-bank': {
-        accounts: { x: 292, y: 164, w: 219, h: 319 },
-        total: { x: 292, y: 499, w: 219, h: 142 },
-        // Baris Pemasukan & Pengeluaran Ringkasan Total (semua akun, tanpa transfer antar akun sendiri).
-        totalFlow: { x: 292, y: 648, w: 219, h: 62 },
+    staffTrend: {
+        src: staffTrend,
+        chart: { x: 312, y: 386, w: 548, h: 171 },
+        week: { x: 315, y: 389, w: 77, h: 29 },
     },
-    'admin-permissions': {
-        role: { x: 301, y: 549, w: 203, h: 66 },
-        search: { x: 788, y: 303, w: 224, h: 42 },
-        permission: { x: 554, y: 475, w: 219, h: 42 },
+    staffWeekly: {
+        src: staffWeekly,
+        chart: { x: 312, y: 386, w: 548, h: 171 },
     },
-} satisfies Record<string, Record<string, Box>>;
-
-export type ShotName = keyof typeof SHOTS;
-
-export const SCREENS: Record<ShotName, string> = {
-    'admin-bank': adminBank,
-    'admin-bottom': adminBottom,
-    'admin-permissions': adminPermissions,
-    'admin-top': adminTop,
-    'fm-bottom': fmBottom,
-    'fm-mid': fmMid,
-    'fm-top': fmTop,
-    'staff-account': staffAccount,
-    'staff-account-open': staffAccountOpen,
-    'staff-bottom': staffBottom,
-    'staff-forbidden': staffForbidden,
-    'staff-invoice': staffInvoice,
-    'staff-mid': staffMid,
-    'staff-mid-income': staffMidIncome,
-    'staff-range': staffRange,
-    'staff-range-first': staffRangeFirst,
-    'staff-top': staffTop,
-    'staff-weekly': staffWeekly,
+    staffAccountOpen: {
+        src: staffAccountOpen,
+        dialog: { x: 416, y: 94, w: 448, h: 532 },
+        account: { x: 437, y: 257, w: 406, h: 71 },
+    },
+    staffAccount: {
+        src: staffAccount,
+        balance: { x: 312, y: 225, w: 548, h: 43 },
+        filter: { x: 671, y: 189, w: 189, h: 36 },
+    },
+    staffRangeFirst: {
+        src: staffRangeFirst,
+        dialog: { x: 416, y: 99, w: 448, h: 522 },
+        start: { x: 496, y: 358, w: 53, h: 34 },
+    },
+    staffRange: {
+        src: staffRange,
+        dialog: { x: 416, y: 99, w: 448, h: 522 },
+        apply: { x: 437, y: 564, w: 406, h: 40 },
+    },
+    staffMid: {
+        src: staffMid,
+        category: { x: 312, y: 429, w: 548, h: 33 },
+        income: { x: 409, y: 389, w: 92, h: 29 },
+    },
+    staffMidIncome: {
+        src: staffMidIncome,
+        category: { x: 312, y: 429, w: 548, h: 33 },
+    },
+    staffInvoice: {
+        src: staffInvoice,
+        dialog: { x: 360, y: 0, w: 920, h: 720 },
+    },
+    staffBottom: {
+        src: staffBottom,
+        recent: { x: 292, y: 310, w: 588, h: 378 },
+        performance: { x: 900, y: 303, w: 348, h: 307 },
+    },
+    fmTop: {
+        src: fmTop,
+        create: { x: 1091, y: 101, w: 157, h: 40 },
+        queue: { x: 1193, y: 187, w: 32, h: 32 },
+        formula: { x: 762, y: 560, w: 98, h: 19 },
+    },
+    fmCreate: {
+        src: fmCreate,
+        dialog: { x: 416, y: 153, w: 448, h: 413 },
+    },
+    fmMid: {
+        src: fmMid,
+        dialog: { x: 416, y: 156, w: 448, h: 408 },
+    },
+    fmAccounts: {
+        src: fmAccounts,
+        dialog: { x: 416, y: 68, w: 448, h: 584 },
+        link: { x: 437, y: 595, w: 406, h: 40 },
+    },
+    fmBottom: {
+        src: fmBottom,
+        recent: { x: 761, y: 331, w: 98, h: 28 },
+        report: { x: 900, y: 625, w: 348, h: 40 },
+    },
+    adminTop: {
+        src: adminTop,
+        balance: { x: 312, y: 225, w: 548, h: 43 },
+    },
+    adminBottom: {
+        src: adminBottom,
+        performance: { x: 900, y: 303, w: 348, h: 362 },
+    },
+    adminBank: {
+        src: adminBank,
+        total: { x: 315, y: 495, w: 175, h: 20 },
+    },
+    adminPermissions: {
+        src: adminPermissions,
+        staff: { x: 366, y: 519, w: 113, h: 20 },
+        search: { x: 759, y: 327, w: 224, h: 42 },
+        permission: { x: 567, y: 512, w: 165, h: 16 },
+    },
 };
-
-export function around(...boxes: Box[]): Box {
-    const x = Math.min(...boxes.map((b) => b.x));
-    const y = Math.min(...boxes.map((b) => b.y));
-    return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
-}

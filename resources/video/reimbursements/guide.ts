@@ -63,7 +63,7 @@ export const guide: ModuleGuide = {
             title: 'Meninjau pengajuan',
             role: ROLES.fm,
             steps: [
-                'Pilih **Semua pengajuan**, lalu filter **Menunggu persetujuan**.',
+                'Pilih **Semua pengajuan**, lalu klik kartu **Menunggu persetujuan** yang bertanda panah atau gunakan filter dengan nama yang sama.',
                 'Klik pengajuan untuk membuka detail; periksa nominal, rincian, dan foto bukti.',
                 'Klik **Setujui** dan pilih **Kategori akuntansi** (catatan opsional), atau klik **Tolak** dan tulis alasannya.',
             ],

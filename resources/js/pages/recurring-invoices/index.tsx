@@ -1,6 +1,7 @@
 import { useCan } from '@/hooks/use-can';
 import { BillingTicket, percent } from './billing-ticket';
 import { Button } from '@/components/ui/button';
+import { StatsCard } from '@/components/shared/stats-card';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Combobox } from '@/components/ui/combobox';
@@ -27,6 +28,7 @@ import { ColDef, CurrencyCell, ResizableTh, parseQty, useColumnResize } from '@/
 import { router, usePage } from '@inertiajs/react';
 import {
     Calendar,
+    CalendarRange,
     CheckCircle2,
     ArrowUpRight, CalendarClock, ChartLine, FilePenLine, Layers, ListFilter, Sailboat, Search, Trees, Waves,
     ChevronRight,
@@ -35,14 +37,14 @@ import {
     FileText,
     Info,
     Loader2,
-
+    Percent,
     Plus,
 
     Repeat2,
     RotateCcw,
     Send,
     Trash2,
-
+    Wallet,
 } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
@@ -1040,19 +1042,6 @@ function BulkPublishModal({ open, onClose, onSuccess, selectedIds, total }: Bulk
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 
-function Ledger({ rows }: { rows: [string, string][] }) {
-    return (
-        <dl className="grid gap-3 @lg:grid-cols-2 @5xl:grid-cols-4 tabular-nums">
-            {rows.map(([label, value]) => (
-                <div key={label} className="border-l-2 border-ob-act-fill pl-3 min-w-0">
-                    <dt className="text-xs text-ob-ink-2">{label}</dt>
-                    <dd className="font-bold tracking-tight text-lg break-words">{value}</dd>
-                </div>
-            ))}
-        </dl>
-    );
-}
-
 function sumAmounts(rows: { total_amount: number }[]) {
     return rows.reduce((sum, row) => sum + row.total_amount, 0);
 }
@@ -1560,12 +1549,12 @@ export default function RecurringInvoicesIndex({
                         <details className="rounded-3xl border border-ob-line bg-ob-card px-4 @lg:px-6">
                             <summary className="cursor-pointer py-4 text-lg font-bold tracking-tight">{t('Analitik lanjutan')}</summary>
                             <div className="space-y-5 pb-5">
-                                <Ledger rows={[
-                                    [t('Pendapatan {{year}}', { year: analyticsYear }), formatCurrency(analytics.metrics.current_year)],
-                                    [t('Pendapatan {{year}}', { year: analyticsYear - 1 }), formatCurrency(analytics.metrics.previous_year)],
-                                    [t('Pertumbuhan'), percent(analytics.metrics.growth_rate / 100)],
-                                    [t('Rata-rata Bulanan'), formatCurrency(analytics.metrics.average_monthly)],
-                                ]} />
+                                <div className="ob-stats-grid @5xl:grid-cols-4">
+                                    <StatsCard inModal icon={<Wallet />} color="blue" label={t('Pendapatan {{year}}', { year: analyticsYear })} value={formatCurrency(analytics.metrics.current_year)} />
+                                    <StatsCard inModal icon={<Calendar />} color="indigo" label={t('Pendapatan {{year}}', { year: analyticsYear - 1 })} value={formatCurrency(analytics.metrics.previous_year)} />
+                                    <StatsCard inModal icon={<ChartLine />} color="indigo" label={t('Pertumbuhan')} value={percent(analytics.metrics.growth_rate / 100)} />
+                                    <StatsCard inModal icon={<CalendarRange />} color="blue" label={t('Rata-rata Bulanan')} value={formatCurrency(analytics.metrics.average_monthly)} />
+                                </div>
                                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ob-line pt-4">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <h3 className="font-semibold">{t('Pendapatan')}</h3>
@@ -1816,12 +1805,12 @@ export default function RecurringInvoicesIndex({
                         <details className="rounded-3xl border border-ob-line bg-ob-card px-4 @lg:px-6">
                             <summary className="cursor-pointer py-4 font-bold tracking-tight">{t('Ringkasan laba bulanan')}</summary>
                             <div className="pb-4">
-                                <Ledger rows={[
-                                    [t('Total Pendapatan'), formatCurrency(monthly.stats.total_revenue)],
-                                    [t('Total Laba'), formatCurrency(monthly.stats.total_profit)],
-                                    [t('Margin Laba'), monthly.stats.profit_margin + '%'],
-                                    [t('Laba Belum Diterima'), formatCurrency(monthly.stats.outstanding_profit)],
-                                ]} />
+                                <div className="ob-stats-grid @5xl:grid-cols-4">
+                                    <StatsCard inModal icon={<Wallet />} color="blue" label={t('Total Pendapatan')} value={formatCurrency(monthly.stats.total_revenue)} />
+                                    <StatsCard inModal icon={<ChartLine />} color="green" label={t('Total Laba')} value={formatCurrency(monthly.stats.total_profit)} />
+                                    <StatsCard inModal icon={<Percent />} color="indigo" label={t('Margin Laba')} value={monthly.stats.profit_margin + '%'} />
+                                    <StatsCard inModal icon={<CalendarClock />} color="yellow" label={t('Laba Belum Diterima')} value={formatCurrency(monthly.stats.outstanding_profit)} />
+                                </div>
                             </div>
                         </details>
                     </>

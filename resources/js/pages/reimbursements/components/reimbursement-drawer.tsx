@@ -1,4 +1,5 @@
-import { Check, CircleDashed, FileText, Link2, MoreHorizontal, Pencil, Send, Trash2, Wallet, X } from 'lucide-react';
+import { Check, CircleCheck, CircleDashed, Clock, FileText, Link2, MoreHorizontal, Pencil, Send, Trash2, Wallet, X } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -312,7 +313,7 @@ function DrawerBody({ detail }: { detail: ReimbursementDetail }) {
     const showPayment = detail.status === 'approved' || detail.status === 'paid';
 
     return (
-        <div className="flex flex-col gap-5 pt-2">
+        <div className="@container flex flex-col gap-5 pt-2">
             <div>
                 <h2 className="text-2xl font-semibold leading-tight text-ob-ink">{detail.title}</h2>
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ob-ink-2">
@@ -333,10 +334,10 @@ function DrawerBody({ detail }: { detail: ReimbursementDetail }) {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <Metric label={t('Nominal')} value={rp(detail.amount)} />
-                <Metric label={t('Sudah dibayar')} value={rp(detail.amount_paid)} valueClass={detail.amount_paid > 0 ? 'text-ob-pos' : undefined} sub={showPayment ? t('{{percent}}% terbayar', { percent: paidPct }) : undefined} />
-                <Metric label={t('Sisa')} value={rp(detail.amount_remaining)} />
+            <div className="grid gap-3 @2xl:grid-cols-3">
+                <StatsCard inModal icon={<Wallet />} color="blue" label={t('Nominal')} value={rp(detail.amount)} />
+                <StatsCard inModal icon={<CircleCheck />} color="green" label={t('Sudah dibayar')} value={rp(detail.amount_paid)} valueClassName={detail.amount_paid > 0 ? 'text-ob-pos' : undefined} hint={showPayment ? t('{{percent}}% terbayar', { percent: paidPct }) : undefined} />
+                <StatsCard inModal icon={<Clock />} color="yellow" label={t('Sisa')} value={rp(detail.amount_remaining)} />
             </div>
             {showPayment && (
                 <div className="h-1.5 overflow-hidden rounded-full bg-ob-chip" role="progressbar" aria-label={t('Terbayar')} aria-valuenow={paidPct} aria-valuemin={0} aria-valuemax={100}>
@@ -722,16 +723,6 @@ function PayDialog({ open, onOpenChange, detail, onDone }: { open: boolean; onOp
 
 /* ─────────────────────────────────── kecil ─── */
 
-function Metric({ label, value, sub, valueClass }: { label: string; value: string; sub?: string; valueClass?: string }) {
-    return (
-        <div className="flex min-w-0 flex-col gap-1 rounded-2xl border border-ob-line bg-ob-inner p-4">
-            <span className="text-[13px] text-ob-ink-2">{label}</span>
-            <span className={cn('truncate text-lg font-semibold text-ob-ink', valueClass)}>{value}</span>
-            {sub && <span className="text-xs text-ob-ink-2">{sub}</span>}
-        </div>
-    );
-}
-
 function DrawerNotice({ title, text, action, alert }: { title: string; text: string; action?: React.ReactNode; alert?: boolean }) {
     return (
         <div role={alert ? 'alert' : undefined} className="mt-4 flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-ob-line-strong p-6 text-center">
@@ -745,10 +736,10 @@ function DrawerNotice({ title, text, action, alert }: { title: string; text: str
 
 function DrawerSkeleton() {
     return (
-        <div className="flex flex-col gap-5 pt-2" aria-label={t('Memuat pengajuan')} aria-busy="true">
+        <div className="@container flex flex-col gap-5 pt-2" aria-label={t('Memuat pengajuan')} aria-busy="true">
             <Skeleton className="h-7 w-72 rounded-lg bg-ob-chip" />
             <Skeleton className="h-4 w-80 rounded-lg bg-ob-chip" />
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid gap-3 @2xl:grid-cols-3">
                 {[0, 1, 2].map((i) => (
                     <Skeleton key={i} className="h-[88px] rounded-2xl bg-ob-inner" />
                 ))}

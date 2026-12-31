@@ -20,14 +20,14 @@ export function getActiveCompany(): string | null {
  * companyUrl('/invoices') → '/c/kisantra/invoices'
  * Path central (login, choose-company) jangan lewat helper ini.
  */
-export function companyUrl(path: string): string {
+export function companyUrl(path: string, slug = activeCompanySlug): string {
     const normalized = path.startsWith('/') ? path : `/${path}`;
 
-    if (!activeCompanySlug || normalized.startsWith('/c/')) {
+    if (!slug || normalized.startsWith('/c/')) {
         return normalized;
     }
 
-    return `/c/${activeCompanySlug}${normalized}`;
+    return `/c/${slug}${normalized}`;
 }
 
 /**

@@ -857,6 +857,19 @@ class InvoiceControllerTest extends TestCase
             );
     }
 
+    public function test_dashboard_unpaid_link_includes_partial_invoices_across_months(): void
+    {
+        foreach (['sent', 'partially_paid', 'draft', 'paid'] as $i => $status) {
+            Invoice::factory()->create(['billed_to_id' => $this->client->id, 'status' => $status, 'issue_date' => '2026-0'.($i + 1).'-01']);
+        }
+
+        $this->actingAs($this->admin)->get('/invoices?status=unpaid&month=&sort=due_date&direction=asc')
+            ->assertInertia(fn ($page) => $page->has('invoices.data', 2)
+                ->where('filters.status', 'unpaid')
+                ->where('stats.outstanding_count', 2)
+            );
+    }
+
     public function test_overdue_filter_spans_months_and_reports_remaining(): void
     {
         Carbon::setTestNow('2026-09-25');

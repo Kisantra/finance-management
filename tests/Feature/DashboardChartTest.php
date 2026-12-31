@@ -153,6 +153,119 @@ class DashboardChartTest extends TestCase
         );
     }
 
+    public function test_custom_range_includes_both_endpoints_and_rejects_impossible_dates(): void
+    {
+        $range = ['chart_period' => 'range', 'chart_from' => '2024-01-01'];
+        foreach (['2025-12-31' => 'range', '2026-01-01' => 'monthly', '2025-02-29' => 'monthly'] as $to => $expected) {
+            $this->dashboard($range + ['chart_to' => $to])
+                ->assertInertia(fn (Assert $page) => $page->where('cashFlowChart.period', $expected));
+        }
+    }
+
+    public function test_category_rows_include_only_the_unallocated_part_of_the_parent(): void
+    {
+        $ops = TransactionCategory::create(['type' => 'expense', 'label' => 'Operasional']);
+        $rent = TransactionCategory::create(['type' => 'expense', 'label' => 'Sewa']);
+        $transaction = BankTransaction::factory()->create([
+            'bank_account_id' => BankAccount::factory(), 'transaction_type' => 'debit',
+            'category_id' => $ops->id, 'description' => 'Ops kantor',
+            'amount' => 5_000_000, 'transaction_date' => '2026-09-10',
+        ]);
+        $transaction->splits()->create(['description' => 'Ruang kerja', 'amount' => 3_000_000, 'category_id' => $rent->id]);
+
+        $this->dashboard(['direction' => 'expense', 'category_index' => 1])
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('expensesByCategory', 2)
+                ->where('expensesByCategory.0', ['name' => 'Sewa', 'value' => 3_000_000])
+                ->where('expensesByCategory.1', ['name' => 'Operasional', 'value' => 2_000_000])
+                ->where('stats.expenses_this_month', 5_000_000)
+                ->where('recentTransactions.0.amount', 5_000_000)
+                ->reloadOnly('categoryRows', fn (Assert $part) => $part
+                    ->has('categoryRows', 1)
+                    ->where('categoryRows.0.description', 'Ops kantor')
+                    ->where('categoryRows.0.amount', 2_000_000)
+                )
+            );
+
+        $transaction->splits()->create(['description' => 'Gudang', 'amount' => 2_000_000, 'category_id' => $rent->id]);
+        $this->dashboard()->assertInertia(fn (Assert $page) => $page
+            ->has('expensesByCategory', 1)
+            ->where('expensesByCategory.0', ['name' => 'Sewa', 'value' => 5_000_000])
+            ->where('cashFlowChart.expenses.5', 5_000_000)
+        );
+    }
+
+    public function test_custom_range_does_not_include_the_surrounding_week_or_month(): void
+    {
+        $account = BankAccount::factory()->create();
+        foreach (['2026-01-12', '2026-01-13', '2026-03-04', '2026-03-05', '2026-09-09', '2026-09-10'] as $date) {
+            BankTransaction::factory()->create([
+                'bank_account_id' => $account->id, 'transaction_type' => 'debit',
+                'amount' => 1000, 'transaction_date' => $date,
+            ]);
+        }
+
+        foreach (['2026-03-04' => 2000, '2026-09-09' => 4000] as $end => $expected) {
+            $page = $this->dashboard(['chart_period' => 'range', 'chart_from' => '2026-01-13', 'chart_to' => $end])
+                ->assertOk()->viewData('page')['props'];
+            $this->assertSame(['from' => '2026-01-13', 'to' => $end], $page['cashFlowChart']['range']);
+            $this->assertSame($expected, array_sum($page['cashFlowChart']['expenses']));
+            $this->assertSame($expected, array_sum(array_column($page['expensesByCategory'], 'value')));
+        }
+    }
+
+    public function test_month_end_chart_and_categories_follow_the_selected_account(): void
+    {
+        Carbon::setTestNow('2026-07-31 09:00:00');
+        $cash = BankAccount::factory()->create();
+        $bank = BankAccount::factory()->create();
+        foreach ([$cash, $bank] as $account) {
+            BankTransaction::factory()->create([
+                'bank_account_id' => $account->id, 'transaction_type' => 'credit',
+                'amount' => 2000, 'transaction_date' => '2026-07-31',
+            ]);
+        }
+
+        $this->dashboard(['chart_account' => $cash->id])->assertInertia(fn (Assert $page) => $page
+            ->has('cashFlowChart.labels', 6)
+            ->where('cashFlowChart.range.from', '2026-02-01')
+            ->where('cashFlowChart.income.5', 2000)
+            ->where('stats.income_this_month', 4000)
+            ->has('recentTransactions', 1)
+            ->where('incomeByCategory.0.value', 2000)
+        );
+    }
+
+    public function test_restricted_dashboard_shows_real_balance_without_unrelated_activity(): void
+    {
+        $visible = BankAccount::factory()->create(['initial_balance' => 5000]);
+        $hidden = BankAccount::factory()->create(['initial_balance' => 9000]);
+        $this->user->companies()->syncWithoutDetaching([self::TEST_COMPANY => [
+            'transaction_access' => json_encode(['accounts' => [$visible->id], 'own_only' => true]),
+        ]]);
+        foreach ([[$visible, $this->user, 100], [$visible, User::factory()->create(), 200], [$hidden, $this->user, 300]] as [$account, $creator, $value]) {
+            BankTransaction::factory()->credit()->create([
+                'bank_account_id' => $account->id, 'transaction_date' => '2026-09-10',
+                'amount' => $value, 'created_by' => $creator->id,
+            ]);
+        }
+        Invoice::factory()->sent()->create();
+
+        $this->dashboard(['chart_account' => $hidden->id])->assertInertia(fn (Assert $page) => $page
+            ->where('ownTransactionsOnly', true)
+            ->where('accountSelectionLimited', true)
+            ->where('financialOverview', null)
+            ->where('pendingInvoices', [])
+            ->has('bankAccounts', 1)
+            ->has('recentTransactions', 1)
+            ->where('recentTransactions.0.amount', 100)
+            ->where('stats.total_balance', 5300)
+            ->where('cashFlowChart.account', null)
+            ->where('cashFlowChart.income.5', 100)
+            ->where('incomeByCategory.0.value', 100)
+        );
+    }
+
     public function test_pending_invoices_put_overdue_first(): void
     {
         $client = Client::factory()->create(['name' => 'CV. Karya Bersama']);
@@ -162,6 +275,8 @@ class DashboardChartTest extends TestCase
 
         $this->dashboard()->assertInertia(fn (Assert $page) => $page
             ->has('pendingInvoices', 2)
+            ->where('stats.overdue_count', 1)
+            ->where('stats.pending_invoices_amount', 7_580_000)
             ->where('pendingInvoices.0.status', 'overdue')
             ->where('pendingInvoices.0.days_until_due', -212)
             ->missing('needsAction')
@@ -186,6 +301,16 @@ class DashboardChartTest extends TestCase
             ->where('incomeByCategory.1', ['name' => 'Jasa konsultasi', 'value' => 700_000])
             ->where('incomeByCategory.2', ['name' => 'Tanpa kategori', 'value' => 50_000])
             ->where('stats.income_this_month', 3_750_000)
+            ->missing('categoryRows')
         );
+
+        foreach ([3_000_000, 700_000, 50_000] as $index => $amount) {
+            $this->dashboard(['direction' => 'income', 'category_index' => $index])
+                ->assertInertia(fn (Assert $page) => $page->reloadOnly('categoryRows', fn (Assert $partial) => $partial
+                    ->has('categoryRows', 1)
+                    ->where('categoryRows.0.amount', $amount)
+                    ->missing('cashFlowChart')
+                ));
+        }
     }
 }

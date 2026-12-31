@@ -37,7 +37,7 @@ class KesiapanDataService
         $hariIni = ($hariIni ?? Carbon::today())->copy()->startOfDay();
 
         $belumDibayar = Invoice::query()
-            ->whereIn('status', DashboardStatsService::PENDING)
+            ->whereIn('status', Invoice::UNPAID_STATUSES)
             ->get(['id', 'due_date']);
 
         $lewat = $belumDibayar->filter(fn (Invoice $invoice) => $invoice->due_date !== null && $invoice->due_date->lt($hariIni));

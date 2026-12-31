@@ -92,7 +92,7 @@ perusahaan mana" (redesign Obsidian 5 Nov 2026):
   jadi tidak bisa dipakai untuk perusahaan lain. Anggota tanpa baris peran tampil *Tanpa peran*.
 - **Menu aksi (•••) per kartu** untuk perusahaan yang bukan sedang dibuka: *Nonaktifkan* (hanya dari
   `active`), *Aktifkan kembali* (hanya dari `inactive`), *Hapus permanen* (hanya `inactive`/`failed`).
-  Lihat bagian "Nonaktifkan, aktifkan kembali, hapus permanen" di bawah.
+  Jika database tersedia, dialog **Hapus permanen** menampilkan empat `StatsCard` berisi jumlah invoice, transaksi, klien, dan anggota sebelum konfirmasi nama. Lihat bagian "Nonaktifkan, aktifkan kembali, hapus permanen" di bawah.
 - Tombol **Buka perusahaan** hanya untuk perusahaan aktif yang penggunanya anggota (`is_member`);
   bukan anggota → `EnsureUserBelongsToCompany` menjawab 403, jadi tombolnya tidak ditawarkan.
 - Pemberian akses tetap lewat **Pengguna** (edit user → centang perusahaan, lihat bagian

@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, Clock, Eye, FileSpreadsheet, FileText, MoreHorizontal, Pencil, Plus, Printer, Search, Trash2, Upload } from 'lucide-react';
+import { ArrowDown, ArrowUp, CircleCheck, Clock, ClockAlert, Eye, FileSpreadsheet, FileText, Landmark, MoreHorizontal, Pencil, Percent, Plus, Printer, Search, Trash2, Upload } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -126,6 +127,7 @@ const SORT_LABEL: Record<string, [string, string]> = {
 /** Kalimat daftar kosong per saringan status (kode dari server). */
 const KOSONG_STATUS: Record<string, string> = {
     overdue: tk('Tidak ada invoice yang perlu ditagih'),
+    unpaid: tk('Semua invoice sudah dibayar'),
     draft: tk('Tidak ada invoice draft'),
     sent: tk('Tidak ada invoice terbit'),
     partially_paid: tk('Tidak ada invoice sebagian'),
@@ -241,7 +243,7 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
     return (
         <>
             <Head title={t('Invoice', { context: 'menu' })} />
-            <div className="flex flex-col gap-6 pt-1">
+            <div className="@container flex flex-col gap-6 pt-1">
                 {/* ── judul ── */}
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div className="min-w-0">
@@ -285,33 +287,38 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
                 </div>
 
                 {/* ── ringkasan ── */}
-                <section aria-label={t('Ringkasan invoice')} className={cn(CARD, 'flex flex-col gap-5')}>
+                <section aria-label={t('Ringkasan invoice')} className="flex flex-col gap-3">
                     <div className={cn(
-                        '@container grid grid-cols-2 gap-x-3 gap-y-5 [--stat-cols:2] [--stat-pad:12px] md:grid-cols-3 md:[--stat-cols:3] xl:gap-x-0 xl:divide-x xl:divide-ob-line xl:[--stat-pad:32px]',
-                        showPpn ? 'xl:grid-cols-6 xl:[--stat-cols:6]' : 'xl:grid-cols-5 xl:[--stat-cols:5]',
+                        'ob-stats-grid',
+                        showPpn
+                            ? '@3xl:grid-cols-3 @[80rem]:grid-cols-6'
+                            : '@max-3xl:[&>:first-child]:col-span-full @3xl:flex @3xl:flex-wrap @3xl:[&>*]:flex-[1_1_30%] @[67rem]:[&>*]:basis-[18%]',
                     )}>
-                        <StatBlock label={t('Total ditagih')} value={rp(stats.total_revenue)} sub={t('{{count}} invoice terbit · tanpa draft', { count: stats.invoice_count })} />
+                        <StatsCard icon={<FileText />} color="blue" label={t('Total ditagih')} value={rp(stats.total_revenue)} hint={t('{{count}} invoice terbit · tanpa draft', { count: stats.invoice_count })} />
                         {showPpn && (
-                            <StatBlock
+                            <StatsCard
+                                icon={<Percent />}
+                                color="indigo"
                                 label={t('PPN')}
                                 value={rp(stats.total_ppn)}
-                                sub={stats.ppn_invoice_count > 0 ? t('{{count}} invoice ber-PPN · bagian dari total ditagih', { count: stats.ppn_invoice_count }) : t('Belum ada invoice ber-PPN')}
+                                hint={stats.ppn_invoice_count > 0 ? t('{{count}} invoice ber-PPN · bagian dari total ditagih', { count: stats.ppn_invoice_count }) : t('Belum ada invoice ber-PPN')}
                             />
                         )}
-                        <StatBlock label={t('Titipan pajak')} value={rp(stats.client_tax_deposit)} sub={t('Bagian dari total ditagih')} />
-                        <StatBlock label={t('Sudah dibayar')} value={rp(stats.total_paid)} valueClass="text-ob-pos" sub={t('{{percent}}% dari total', { percent: paidPct })} />
-                        <StatBlock label={t('Belum dibayar')} value={rp(stats.total_outstanding)} sub={t('{{count}} invoice', { count: stats.outstanding_count })} />
-                        <StatBlock
+                        <StatsCard icon={<Landmark />} color="indigo" label={t('Titipan pajak')} value={rp(stats.client_tax_deposit)} hint={t('Bagian dari total ditagih')} />
+                        <StatsCard icon={<CircleCheck />} color="green" label={t('Sudah dibayar')} value={rp(stats.total_paid)} valueClassName="text-ob-pos" hint={t('{{percent}}% dari total', { percent: paidPct })} />
+                        <StatsCard icon={<Clock />} color="yellow" label={t('Belum dibayar')} value={rp(stats.total_outstanding)} hint={t('{{count}} invoice', { count: stats.outstanding_count })} />
+                        <StatsCard
+                            icon={<ClockAlert />}
+                            color={stats.overdue_count > 0 ? 'red' : 'indigo'}
                             label={t('Perlu ditagih')}
                             value={rp(stats.overdue_amount)}
-                            valueClass={stats.overdue_count > 0 ? 'text-ob-late' : undefined}
-                            sub={stats.overdue_count > 0 ? t('{{count}} invoice lewat jatuh tempo', { count: stats.overdue_count }) : t('Tidak ada yang lewat jatuh tempo')}
+                            valueClassName={stats.overdue_count > 0 ? 'text-ob-late' : undefined}
+                            hint={stats.overdue_count > 0 ? t('{{count}} invoice lewat jatuh tempo', { count: stats.overdue_count }) : t('Tidak ada yang lewat jatuh tempo')}
                             onClick={stats.overdue_count > 0 ? () => navigate({ status: 'overdue' }) : undefined}
-                            className={!showPpn ? 'col-span-2 md:col-span-1' : undefined}
                         />
                     </div>
                     {segmentTotal > 0 && (
-                        <div className="flex flex-col gap-2.5 border-t border-ob-line pt-4">
+                        <div className="flex flex-col gap-2.5 px-1 pt-1">
                             <div className="flex h-2 gap-1" aria-hidden="true">
                                 {SEGMENTS.map((seg) => {
                                     const n = stats[seg.countKey] as number;
@@ -360,6 +367,11 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
                                     );
                                 })}
                             </div>
+                            {f.status === 'unpaid' && (
+                                <Button variant="zinc" size="sm" aria-pressed onClick={() => navigate({ status: '' })}>
+                                    {t('Belum dibayar')} · {stats.outstanding_count} <span aria-hidden="true">×</span>
+                                </Button>
+                            )}
                             <Button variant="ghost" size={null}
                                 type="button"
                                 aria-pressed={overdueTab}
@@ -505,25 +517,6 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
 }
 
 /* ─────────────────────────────────── bagian ─── */
-
-function StatBlock({ label, value, sub, valueClass, onClick, className }: { label: string; value: string; sub: string; valueClass?: string; onClick?: () => void; className?: string }) {
-    const body = (
-        <>
-            <span className="text-[13px] text-ob-ink-2">{label}</span>
-            {/* Ukuran angka = (lebar baris ÷ --stat-cols − padding kolom) ÷ 7,6 (≈ lebar "Rp 100.000.000"), sama di semua kolom; nominal lebih panjang turun baris dengan wajar. */}
-            <span className={cn('text-[clamp(17px,calc((100cqi/var(--stat-cols)-var(--stat-pad))/7.6),26px)] font-semibold leading-tight tracking-[-0.01em] text-ob-ink', valueClass)}>{value}</span>
-            <span className="text-xs text-ob-ink-2">{sub}</span>
-        </>
-    );
-    const cls = cn('flex min-w-0 flex-col gap-1 px-0 text-left xl:px-4 xl:first:pl-0', className);
-    return onClick ? (
-        <Button variant="ghost" size={null} type="button" onClick={onClick} className={cn('font-normal whitespace-normal hover:bg-transparent', cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
-            {body}
-        </Button>
-    ) : (
-        <div className={cls}>{body}</div>
-    );
-}
 
 function SortTh({
     label,
