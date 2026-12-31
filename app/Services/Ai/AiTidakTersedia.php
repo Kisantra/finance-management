@@ -59,6 +59,7 @@ final class AiTidakTersedia extends RuntimeException
             'OpenAI TLS' => __('Koneksi TLS ke OpenAI bermasalah. Periksa sertifikat CA dan waktu server.'),
             'Koneksi OpenAI gagal' => __('Server aplikasi gagal terhubung ke OpenAI. Periksa koneksi server dan batas waktu permintaan.'),
             'OpenAI HTTP 401' => __('OpenAI menolak autentikasi (401). Periksa kunci API dan akses proyek.'),
+            'OpenAI HTTP 403 models' => __('OpenAI menolak akses daftar model (403). Izinkan pembacaan model pada kunci proyek.'),
             'OpenAI HTTP 403' => __('OpenAI menolak akses (403). Periksa izin dan batasan akses proyek.'),
             'OpenAI HTTP 429 insufficient_quota' => __('Kuota API OpenAI habis (429). Minta admin memeriksa saldo dan batas penggunaan API.'),
             'OpenAI HTTP 429' => __('OpenAI mengembalikan HTTP 429 tanpa alasan spesifik. Periksa kuota API dan batas laju permintaan.'),

@@ -13,7 +13,7 @@
 */
 
 $provider = env('AI_PROVIDER', 'anthropic');
-$openaiModel = 'gpt-5-mini';
+$openaiModel = 'gpt-6.2-astra';
 $model = $provider === 'openai' ? $openaiModel : env('AI_MODEL', 'claude-opus-5-5');
 
 return [
@@ -77,8 +77,6 @@ return [
     | cache_tulis = 1,25× input (cache 5 menit).
     */
     'harga' => [
-        // https://developers.openai.com/api/docs/models/gpt-5-mini
-        'gpt-5-mini' => ['input' => 0.25, 'output' => 2.00, 'cache_baca' => 0.025, 'cache_tulis' => 0],
         'claude-opus-5-5' => ['input' => 4.00, 'output' => 20.00, 'cache_baca' => 0.20, 'cache_tulis' => 5.00],
         'claude-sonnet-5-5' => ['input' => 2.00, 'output' => 10.00, 'cache_baca' => 0.20, 'cache_tulis' => 2.50],
         'claude-haiku-5-5' => ['input' => 0.10, 'output' => 0.50, 'cache_baca' => 0.01, 'cache_tulis' => 0.125],

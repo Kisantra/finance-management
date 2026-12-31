@@ -1,4 +1,9 @@
 {
+    "Model tidak tersedia untuk kunci ini. Perbarui daftar model.": "This key cannot access the model. Refresh the model list.",
+    "Tingkat penalaran tidak didukung oleh model ini.": "This reasoning effort is not supported by the model.",
+    "Tidak ada model yang cocok untuk fitur AI aplikasi ini. Periksa akses model di proyek OpenAI.": "No compatible models are available. Check model access in the OpenAI project.",
+    "Kunci berubah saat pengujian. Muat ulang halaman dan ulangi tes.": "The key changed during testing. Reload and test again.",
+    "OpenAI menolak akses daftar model (403). Izinkan pembacaan model pada kunci proyek.": "OpenAI denied model list access (403). Grant model read access to the project key.",
     "Tambahkan kunci API OpenAI di Profil perusahaan sebelum menjalankan tes.": "Add an OpenAI API key in Company profile before testing.",
     "Server tidak dapat menemukan alamat api.openai.com. Periksa DNS server.": "The server could not resolve api.openai.com. Check server DNS.",
     "Server tidak dapat membuka koneksi ke OpenAI. Periksa firewall dan akses HTTPS keluar.": "The server could not connect to OpenAI. Check the firewall and outbound HTTPS access.",

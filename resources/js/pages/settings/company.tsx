@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { BankLogo } from '@/components/shared/bank-logo';
 import { Autocomplete, type AutocompleteOption } from '@/components/ui/autocomplete';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -101,7 +102,7 @@ interface Props extends SharedProps {
     /** Perusahaan punya template Debit Note: sakelar Debit Note ditampilkan. */
     debitNoteTemplate: boolean;
     /** Penyedia, status kunci dan pemakaian bulan berjalan. */
-    ai: { business: string; manual: boolean; updated: string | null; provider: string; company_key: boolean; server_key: boolean; permintaan: number; biaya_usd: number; batas_usd: number } | null;
+    ai: { model: string; effort: string | null; business: string; manual: boolean; updated: string | null; provider: string; company_key: boolean; server_key: boolean; permintaan: number; biaya_usd: number; batas_usd: number } | null;
 }
 
 interface CompanyFormData {
@@ -171,19 +172,34 @@ const COLOR_MAP: Record<string, { bg: string; text: string }> = {
     orange: { bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
 };
 
+type ModelList = Record<string, { label: string; efforts: string[]; input: number; output: number }>;
+
 function OpenAiKey({ ai, pending, onDisableAi }: { pending: boolean; ai: NonNullable<Props['ai']>; onDisableAi: () => void }) {
     const input = React.useRef<HTMLInputElement>(null);
     const [dialog, setDialog] = React.useState<'edit' | 'delete' | null>(null);
     const [busy, setBusy] = React.useState(false);
-    const [testing, setTesting] = React.useState(false);
+    const [loading, setLoading] = React.useState<'list' | 'test' | null>(null);
+    const [models, setModels] = React.useState<ModelList | null>(null);
+    const [model, setModel] = React.useState(ai.model);
+    const [effort, setEffort] = React.useState(ai.effort);
+    const selected = models?.[model];
+    const changed = !!selected && (model !== ai.model || effort !== ai.effort);
+    const testing = loading !== null;
+    const hasKey = ai.company_key || ai.server_key;
     const [result, setResult] = React.useState<{ ok: boolean; text: string; model?: string } | null>(null);
 
-    async function testConnection() {
+    async function check(mode: 'list' | 'test') {
         if (testing || busy) return;
-        setTesting(true);
+        setLoading(mode);
         setResult(null);
         try {
-            const response = await api('/settings/company/openai-key/test', { method: 'POST' });
+            const response = mode === 'list'
+                ? await api('/settings/company/openai-models', { cache: 'no-store' })
+                : await api('/settings/company/openai-key/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(changed ? { model, effort } : {}),
+                });
             if (!response.ok) {
                 const message = response.status === 403 ? t('Tes memerlukan izin mengelola profil perusahaan dan memakai fitur AI.')
                     : [401, 419].includes(response.status) ? t('Sesi berakhir. Muat ulang halaman dan masuk kembali.')
@@ -193,13 +209,20 @@ function OpenAiKey({ ai, pending, onDisableAi }: { pending: boolean; ai: NonNull
                 return;
             }
             const data = await response.json().catch(() => null);
-            if (data?.ok === true) setResult({ ok: true, text: t('Koneksi berhasil. Model menjawab permintaan tes.'), model: data.model });
+            if (mode === 'list') {
+                setModels(data?.models ?? null);
+                setModel(data?.models?.[ai.model] ? ai.model : '');
+                setEffort(ai.effort);
+                if (!data?.models) setResult({ ok: false, text: data?.reason || t('Respons tes dari server aplikasi tidak valid. Muat ulang halaman.') });
+                return;
+            }
+            if (data?.ok === true) setResult({ ok: true, text: changed ? t('Tes berhasil. Pilihan tersimpan untuk perusahaan ini.') : t('Koneksi berhasil. Model menjawab permintaan tes.'), model: data.model });
             else setResult({ ok: false, text: data?.reason || t('Respons tes dari server aplikasi tidak valid. Muat ulang halaman.'), model: data?.model });
             router.reload({ only: ['ai'] });
         } catch {
             setResult({ ok: false, text: t('Browser tidak menerima respons dari server aplikasi. Periksa jaringan lalu coba lagi.') });
         } finally {
-            setTesting(false);
+            setLoading(null);
         }
     }
 
@@ -222,6 +245,7 @@ function OpenAiKey({ ai, pending, onDisableAi }: { pending: boolean; ai: NonNull
             }
             if (!response.ok || (await response.json()).saved !== !remove) throw new Error();
             setResult(null);
+            setModels(null);
             if (remove || !ai.company_key) onDisableAi();
             setDialog(null);
             toast.success(remove ? t('Kunci dihapus dan fitur AI dimatikan.') : t('Kunci API OpenAI tersimpan.'));
@@ -243,21 +267,55 @@ function OpenAiKey({ ai, pending, onDisableAi }: { pending: boolean; ai: NonNull
                 </p>
             </div>
             <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-                {ai.provider === 'OpenAI' && (
-                    <Button type="button" size="sm" className="w-full sm:w-auto" loading={testing} disabled={pending || busy} onClick={testConnection}>
-                        {testing ? t('Menguji koneksi…') : t('Tes Koneksi OpenAI')}
-                    </Button>
-                )}
                 <Button type="button" disabled={testing} className="flex-1 sm:flex-none" size="sm" variant={ai.company_key ? 'outline' : 'primary'} onClick={() => setDialog('edit')}>{action}</Button>
                 {ai.company_key && (
                     <Button type="button" size="sm" variant="red" className="flex-1 sm:flex-none" disabled={testing} onClick={() => setDialog('delete')}>{t('Hapus kunci')}</Button>
                 )}
             </div>
-            {ai.provider === 'OpenAI' && (
-                <div className="w-full space-y-2 text-[13px] text-ob-ink-2" role="status" aria-live="polite">
+            {ai.provider === 'OpenAI' && hasKey && (
+                <div className="w-full min-w-0 space-y-3 border-t border-ob-line pt-3 text-[13px] text-ob-ink-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p>{t('Model aktif')}</p>
+                            <p className="font-semibold text-ob-ink">{ai.model}{ai.effort && ' · ' + ai.effort}</p>
+                        </div>
+                        <Button type="button" size="sm" variant="outline" disabled={testing || busy} loading={loading === 'list'} onClick={() => check('list')}>
+                            {loading === 'list' ? t('Memeriksa model…') : models ? t('Perbarui daftar') : t('Cek Model')}
+                        </Button>
+                    </div>
+                    {models ? (
+                        <>
+                            {!models[ai.model] && <p className="text-ob-wait">{t('Model aktif tidak tercantum untuk kunci ini. Pilih model lain.')}</p>}
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <Combobox
+                                    label={t('Model OpenAI')} value={model || null} clearable={false} disabled={testing}
+                                    options={Object.entries(models).map(([value, item]) => ({ value, label: item.label }))}
+                                    onChange={(value) => {
+                                        const id = String(value);
+                                        const levels = models[id].efforts;
+                                        setModel(id);
+                                        setEffort(effort && levels.includes(effort) ? effort : levels.includes('low') ? 'low' : null);
+                                        setResult(null);
+                                    }}
+                                />
+                                {!!selected?.efforts.length && (
+                                    <Combobox
+                                        label={t('Tingkat penalaran (effort)')} value={effort} clearable={false} disabled={testing}
+                                        options={selected.efforts.map((value) => ({ value, label: value }))}
+                                        onChange={(value) => { setEffort(String(value)); setResult(null); }}
+                                    />
+                                )}
+                            </div>
+                            {selected && <p>{t('Tarif standar per 1 juta token · input USD {{input}} · output USD {{output}}', { input: selected.input, output: selected.output })}</p>}
+                            {changed && <p>{t('Pilihan berlaku untuk semua fitur AI setelah tes berhasil.')} {!!selected?.efforts.length && t('Effort lebih tinggi bisa menambah waktu dan biaya.')}</p>}
+                        </>
+                    ) : <p>{t('Cek Model menampilkan pilihan yang cocok dengan aplikasi dan tersedia untuk kunci ini.')}</p>}
+                    <Button type="button" size="sm" loading={loading === 'test'} disabled={pending || busy || testing || (!!models && !selected)} onClick={() => check('test')}>
+                        {loading === 'test' ? t('Menguji koneksi…') : changed ? t('Tes & gunakan') : t('Tes Koneksi OpenAI')}
+                    </Button>
                     <p>{pending ? t('Simpan perubahan pengaturan AI sebelum menjalankan tes.') : t('Tes memakai sedikit token API tanpa mengirim data transaksi.')}</p>
                     {!pending && result && (
-                        <div className="rounded-xl bg-ob-card px-3 py-2.5">
+                        <div role="status" className="rounded-xl bg-ob-card px-3 py-2.5">
                             <p className={result.ok ? 'font-semibold text-ob-pos' : 'font-semibold text-ob-late'}>
                                 {result.ok ? result.text : t('Tes belum berhasil')}
                                 {result.model && <span className="ml-2 text-xs text-ob-ink-2">{result.model}</span>}

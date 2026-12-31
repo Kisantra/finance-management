@@ -82,6 +82,60 @@ class PengaturanAiTest extends TestCase
         $this->assertSame(3, AiRequest::where('fitur', 'tes-openai')->count());
     }
 
+    public function test_pilihan_model_dibatasi_kunci_dan_tes_yang_berhasil(): void
+    {
+        $this->actingAs($this->admin);
+        $url = '/settings/company/openai-key/test';
+        $list = '/settings/company/openai-models';
+        $this->getJson($list)->assertForbidden();
+        $this->admin->givePermissionTo(Permission::firstOrCreate(['name' => 'use ai']));
+        $profile = CompanyProfile::factory()->create(['ai_enabled' => true]);
+        $profile->openai_api_key = 'sk-'.str_repeat('z', 25);
+        $profile->save();
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.openai.com/v1/models' => Http::response(['data' => [
+                ['id' => 'gpt-6.2-astra'], ['id' => 'gpt-6-luna'], ['id' => 'audio-only'],
+            ]]),
+            'https://api.openai.com/v1/responses' => Http::sequence()
+                ->push(['error' => ['code' => 'model_not_found']], 404)
+                ->push(['status' => 'completed', 'output' => [
+                    ['type' => 'message', 'content' => [['type' => 'output_text', 'text' => '{"ok":true}']]],
+                ]]),
+        ]);
+        $models = $this->getJson($list)->assertOk()->json('models');
+        $this->assertSame(['gpt-6.2-astra', 'gpt-6-luna'], array_keys($models));
+        $this->assertNotContains('none', $models['gpt-6.2-astra']['efforts']);
+        $this->postJson($url, ['model' => 'gpt-5-mini', 'effort' => 'low'])->assertJsonPath('ok', false);
+        $this->postJson($url, ['model' => 'gpt-6.2-astra', 'effort' => 'none'])->assertJsonPath('ok', false);
+        $choice = ['model' => 'gpt-6-luna', 'effort' => 'medium'];
+        $this->postJson($url, $choice)->assertJsonPath('ok', false);
+        $this->assertNull($profile->refresh()->openai_model);
+        $this->postJson($url, $choice)->assertOk()->assertJsonPath('ok', true);
+        $this->assertSame('gpt-6-luna', $profile->refresh()->openai_model);
+        $this->assertSame('medium', $profile->openai_effort);
+        Http::assertSent(fn ($r) => $r->method() === 'POST' && $r['model'] === 'gpt-6-luna' && $r['reasoning']['effort'] === 'medium');
+        $this->get('/settings/company')->assertInertia(fn ($page) => $page->where('ai.model', 'gpt-6-luna')->where('ai.effort', 'medium'));
+    }
+
+    public function test_model_tanpa_effort_tidak_mengirim_reasoning_dan_memakai_tarif_yang_sesuai(): void
+    {
+        $this->admin->givePermissionTo(Permission::firstOrCreate(['name' => 'use ai']));
+        $this->actingAs($this->admin);
+        $profile = CompanyProfile::factory()->create(['ai_enabled' => true]);
+        $profile->openai_api_key = 'sk-'.str_repeat('t', 28);
+        $profile->openai_model = 'gpt-4.1-mini';
+        $profile->save();
+        Http::fake(['https://api.openai.com/v1/responses' => Http::response([
+            'status' => 'completed', 'output' => [
+                ['type' => 'message', 'content' => [['type' => 'output_text', 'text' => '{"ok":true}']]],
+            ], 'usage' => ['input_tokens' => 1000, 'output_tokens' => 100],
+        ])]);
+        $this->postJson('/settings/company/openai-key/test')->assertJsonPath('ok', true);
+        Http::assertSent(fn ($r) => $r['model'] === 'gpt-4.1-mini' && ! isset($r['reasoning']));
+        $this->assertSame(560, AiRequest::sole()->biaya_mikro_usd);
+    }
+
     public function test_pengaturan_openai_tersedia_tanpa_konfigurasi_server(): void
     {
         config(['ai.enabled' => false, 'ai.api_key' => 'sk-tes']);

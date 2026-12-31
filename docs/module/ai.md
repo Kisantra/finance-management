@@ -10,6 +10,12 @@ Berbeda dengan [Koneksi Claude](koneksi-claude.md): itu server MCP baca-saja yan
 aplikasi Claude miliknya sendiri; modul ini adalah AI yang dipanggil **aplikasi** dengan kunci API milik
 perusahaan atau penyedia aplikasi.
 
+## Pilihan model dan tingkat penalaran
+
+**Cek Model** meminta daftar model dengan kunci aktif melalui [List models](https://developers.openai.com/api/reference/resources/models/methods/list/). Aplikasi menampilkan irisan ID yang tersedia dengan katalog `config/openai.php` untuk model umum yang mendukung gambar dan keluaran terstruktur. Kunci memerlukan izin membaca model. Daftar tersedia lewat `GET /settings/company/openai-models`, dengan izin yang sama seperti tes dan batas 15 kali per menit. Memuat daftar tidak mengirim transaksi.
+
+Pilih **Model OpenAI** dan **Tingkat penalaran (effort)** bila tersedia. **Tes & gunakan** memeriksa ulang daftar, memvalidasi effort, lalu mengirim permintaan kecil. Hanya jawaban valid yang menyimpan `openai_model` dan `openai_effort` ke profil perusahaan. Tes yang gagal mempertahankan pilihan lama. Model tanpa penalaran tidak mengirim `reasoning`. [Tingkat penalaran](https://developers.openai.com/api/docs/guides/reasoning) yang lebih tinggi bisa menambah waktu dan biaya atau menghabiskan batas token fitur.
+
 ## Tes koneksi OpenAI
 
 Di Profil Perusahaan, **Tes Koneksi OpenAI** menjalankan satu permintaan Responses API dengan data kosong dan batas 512 token keluaran. Kunci perusahaan diutamakan. Kunci server hanya digunakan jika OpenAI aktif di server dan tidak ada kunci perusahaan. Aplikasi memeriksa izin `manage company profile` dan `use ai`, sakelar AI serta batas biaya. Maksimal lima tes per menit melalui `POST /settings/company/openai-key/test`. Pemakaian tercatat sebagai `tes-openai`. Pesan membedakan autentikasi, kuota, pembatasan laju, DNS, TLS, waktu tunggu, dan jawaban tidak lengkap jika detailnya tersedia.
@@ -64,7 +70,7 @@ tanpa kuota (kuota diperiksa saat permintaan dikirim, agar prop tidak menjalanka
 |-------|-----|
 | `fitur`, `model`, `status` | kode fitur, model yang diminta, `ok` / `gagal` |
 | `input_tokens`, `output_tokens`, `cache_baca_tokens`, `cache_tulis_tokens` | pemakaian dari respons API |
-| `biaya_mikro_usd` | perkiraan biaya (integer, sepersejuta USD) = Σ token × harga per 1 juta token di `config('ai.harga')` |
+| `biaya_mikro_usd` | perkiraan biaya (integer, sepersejuta USD) = Σ token × harga per 1 juta token di `config/openai.php` atau `config/ai.php` |
 | `durasi_ms`, `galat` | lama panggilan; ringkasan galat (≤ 490 karakter) |
 | `user_id` | id pengguna PUSAT tanpa FK |
 
@@ -185,7 +191,7 @@ Buat [kunci API proyek](https://platform.openai.com/api-keys). Jangan menaruhnya
 3. **Ganti kunci** berlaku pada permintaan berikutnya. Kunci perusahaan didahulukan dari `OPENAI_API_KEY` server yang opsional. **Hapus kunci** juga mematikan AI perusahaan untuk menghindari pemakaian kunci server otomatis. Untuk mencabut kunci di OpenAI, hapus juga di dasbor OpenAI.
 
 - Kunci pertama memilih OpenAI dan mematikan sakelar sampai profil diaktifkan kembali. Kunci perusahaan tetap berlaku saat `AI_ENABLED=false`. Variabel ini kini hanya mengatur kunci bersama di server. Tanpa kunci perusahaan, konfigurasi server lama tetap didukung (`AI_ENABLED=true`, `AI_PROVIDER` dan kunci sesuai penyedia). Saat kunci perusahaan gagal, permintaan tidak dialihkan ke penyedia lain.
-- OpenAI memakai [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini) untuk seluruh fitur. Pengaturan `AI_MODEL`, `AI_SARAN_KATEGORI_MODEL`, dan `AI_BACA_STRUK_MODEL` berlaku untuk Anthropic. Biaya input biasa dihitung setelah mengurangi token cache. Batas bulanan adalah estimasi yang diperiksa sebelum setiap permintaan.
+- OpenAI memakai model perusahaan untuk seluruh fitur. Profil yang belum memilih memakai [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) dengan effort `low`. Pengaturan `AI_MODEL`, `AI_SARAN_KATEGORI_MODEL`, dan `AI_BACA_STRUK_MODEL` berlaku untuk Anthropic. Biaya input biasa dihitung setelah mengurangi token cache. Batas bulanan adalah estimasi yang diperiksa sebelum setiap permintaan.
 - Teks, gambar, dan PDF dikirim ke Responses API dengan `store: false`. Ini tidak menjamin retensi nol. Tinjau [ketentuan data OpenAI](https://developers.openai.com/api/docs/guides/your-data) atau kebijakan Anthropic sesuai penyedia. Log aplikasi menyimpan status, pemakaian dan biaya tanpa isi dokumen. Koneksi Claude melalui MCP tetap terpisah.
 - Pengujian tanpa panggilan berbayar memakai `Http::fake()` di `tests/Feature/Ai/AiGatewayTest.php`.
 
