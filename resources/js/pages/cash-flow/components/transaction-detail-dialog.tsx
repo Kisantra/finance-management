@@ -42,6 +42,7 @@ import { t } from '@/i18n';
 
 export interface TransactionDialogData {
     kind: 'income' | 'expense';
+    splits?: import('../types').Split[] | null;
     id: number;
     amount: number;
     date: string;
@@ -308,10 +309,12 @@ function TransactionEditContent({ data, form, setData, errors, processing, categ
     const direction = isIncome ? 'credit' : 'debit';
     const changed = form.amount !== data.amount || form.category_id !== data.category_id;
     const saved = splitCashJournal(data.journal, direction);
-    const counter = form.category_id === data.category_id
+    const account = data.journal.find(line => line.side === (isIncome ? 'debit' : 'credit'))?.account;
+    const counter = form.category_id === data.category_id && !data.splits?.length
         ? saved?.counter
         : categoryOptions.find((o) => o.value === form.category_id && !o.disabled)?.journal_account;
-    const journal = !changed ? data.journal : saved && counter ? cashJournal(direction, saved.account, form.amount, counter) : null;
+    const allocated = data.splits?.reduce((sum, part) => sum + part.amount, 0) ?? 0;
+    const journal = !changed ? data.journal : account && counter ? cashJournal(direction, account, form.amount, counter, data.splits) : null;
 
     return (
         <>
@@ -371,6 +374,7 @@ function TransactionEditContent({ data, form, setData, errors, processing, categ
                         <FinancingHint direction={isIncome ? 'credit' : 'debit'} amount={form.amount} />
                     )}
                 </div>
+                {allocated > form.amount && <p role="alert" className="text-sm text-ob-late">{t('Total rincian melebihi nominal transaksi.')}</p>}
                 <JournalBox mode={changed ? 'preview' : 'saved'} lines={journal} placeholder={t('Pilih kategori untuk melihat jurnalnya.')} />
                 <Textarea
                     label={t('Deskripsi *')}
@@ -419,7 +423,7 @@ function TransactionEditContent({ data, form, setData, errors, processing, categ
                         type="submit"
                         variant={isIncome ? 'green' : 'red'}
                         size="md"
-                        disabled={processing}
+                        disabled={processing || allocated > form.amount}
                     >
                         {processing ? t('Menyimpan…') : t('Simpan Perubahan')}
                     </Button>

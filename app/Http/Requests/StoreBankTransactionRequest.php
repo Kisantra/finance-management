@@ -6,6 +6,7 @@ use App\Http\Requests\Concerns\MemeriksaKategoriTransaksi;
 use App\Models\BankTransaction;
 use App\Models\TransactionCategory;
 use App\Services\TransactionAccess;
+use App\Services\TransactionSplits;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -29,6 +30,8 @@ class StoreBankTransactionRequest extends FormRequest
     {
         return [
             'bank_account_id' => ['required', TransactionAccess::accountRule()],
+            'splits' => ['sometimes', 'array', 'list', 'max:100'],
+            ...TransactionSplits::rules('splits.*.'),
             'suggested_category_id' => ['nullable', 'integer'],
             'category_id' => ['required', 'exists:transaction_categories,id'],
             'amount' => ['required', 'integer', 'min:1'],

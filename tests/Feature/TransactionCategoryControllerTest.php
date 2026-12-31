@@ -251,6 +251,8 @@ class TransactionCategoryControllerTest extends TestCase
             'description' => 'Test transaction',
         ]);
 
+        $part = $transaction->splits()->create(['description' => 'Tinta', 'amount' => 35000, 'category_id' => $category->id]);
+
         $fr = FundRequest::create([
             'request_number' => '001/KSN/I/2026',
             'user_id' => $this->admin->id,
@@ -284,6 +286,7 @@ class TransactionCategoryControllerTest extends TestCase
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
+        $this->assertSame($replacement->id, $part->refresh()->category_id);
         $this->assertDatabaseMissing('transaction_categories', ['id' => $category->id]);
         $this->assertDatabaseHas('bank_transactions', ['id' => $transaction->id, 'category_id' => $replacement->id]);
         $this->assertDatabaseHas('fund_request_items', ['id' => $item->id, 'category_id' => $replacement->id]);

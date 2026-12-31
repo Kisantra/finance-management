@@ -14,3 +14,7 @@
 | --- | --- |
 | Tinggi kartu mengikuti isi. Sisakan jarak tepi yang seimbang setelah baris terakhir. Sejajarkan keterangan nilai dengan bagian bawah grafik. | Ruang kosong lebar di bawah daftar pendek atau di bawah angka dan keterangannya. Jangan memanjangkan kartu untuk memenuhi layar. |
 | Tampilan modern dengan ciri visual yang khas untuk modulnya. | Tampilan yang terlalu sederhana meskipun jarak dan susunannya sudah rapi. |
+
+## Arus Kas · Rincian transaksi
+
+Saat transaksi dipilih, kartu statistik dan filter tab tetap tersedia di atas daftar. Daftar dan panel rincian berdampingan di desktop. Di layar sempit, panel tampil sendiri dengan tombol kembali. Diagram cincin menampilkan persentase yang sudah dirinci. Di sebelahnya tampil nominal teralokasi dan sisa. Nomor berwarna menghubungkan tiap bagian dengan persentasenya. Formulir menampilkan pemakaian nominal yang tersedia saat pengguna mengetik. Gunakan contoh Ops kantor dalam panduan Arus Kas untuk menguji keadaan sebagian dan lengkap.

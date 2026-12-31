@@ -101,6 +101,7 @@ export const guide: ModuleGuide = {
             title: 'Membuat kategori dari form transaksi',
             role: ROLES.fm,
             steps: [
+                'Kategori pengganti juga berlaku untuk semua rincian yang menggunakan kategori lama.',
                 'Di dialog **Catat Pemasukan** / **Catat Pengeluaran** (dari Rekening Bank atau Arus Kas), klik **+ Tambah** di sebelah **Kategori**.',
                 'Pilih **Subkategori** dan kategori utamanya atau pilih **Kategori utama**. Isi nama lalu klik **Tambah**.',
                 'Bila saran muncul setelah mengetik deskripsi, klik **Pakai** atau tinjau usulan dan klik **Buat & gunakan**.',

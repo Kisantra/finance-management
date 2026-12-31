@@ -511,3 +511,13 @@ Perilaku ini ditest di `tests/Feature/CashFlowExportControllerTest.php`.
 | `routes/web.php` | Redirect index per permission (Semua bila boleh keduanya), route `cash-flow.all` + `cash-flow.all.export`, route `bank-transactions.*` tanpa middleware can |
 | `tests/Feature/UbahTransferPenyesuaianTest.php` | Ubah nominal transfer (kedua kaki, pasangan tak lengkap, izin) + penyesuaian saldo (dua arah, saldo per tanggal, selisih 0, selisih klien diabaikan, ubah/hapus, izin, tidak masuk Laba Rugi, jurnal, kategori sistem/migrasi) |
 | `tests/Feature/CashFlowPermissionTest.php`, `BankTransactionControllerTest.php`, `CashFlowExportControllerTest.php`, `ArusKasSemuaTest.php`, `PendanaanTest.php`, `JurnalTest.php` | Test perilaku permission, CRUD, export PDF, tab Semua + ekspor Excel + "Diinput oleh", pendanaan, jurnal tampilan |
+
+## Merinci satu mutasi
+
+Pada tab Semua, Pemasukan, atau Pengeluaran, pilih **Rincian** di bawah deskripsi transaksi manual. Saat mencatat transaksi baru, isi jumlah dan kategori awal lalu pilih **Rinci transaksi ini**. Isi deskripsi, nominal dan subkategori tiap bagian. Periksa saran AI bila tersedia. Catatan dan bukti bersifat opsional. Rincian dalam formulir baru tersimpan bersama transaksi utama.
+
+Contoh Ops kantor Rp5.000.000 dengan konsumsi Rp1.250.000, ATK Rp1.250.000 dan transportasi Rp1.000.000 sudah terinci 70%. Sisa Rp1.500.000 masih memakai kategori awal. Pilih **Gunakan sisa** untuk melengkapi. Jika rincian dihapus, nominalnya kembali ke sisa. Filter **Belum selesai dirincikan** menampilkan transaksi yang sudah mulai dirinci dan masih memiliki sisa.
+
+Satu mutasi tetap mengubah saldo sekali. Filter kategori di Arus Kas mencari mutasi utuh yang memiliki alokasi tersebut. Ekspor Excel memisahkan bagian dan sisa. PDF menunjukkan komposisi pada mutasi. Jurnal dan Laba Rugi membagi nominal sesuai kategori. Kategori awal tetap tersimpan untuk sisa di kemudian hari.
+
+Izin lihat dan ubah serta batas rekening dan pencatat mengikuti transaksi utama. Bukti disimpan privat. Riwayat menampilkan penambah, pengubah dan penghapus rincian. Transfer, pendanaan, pembayaran invoice, penyesuaian dan transaksi yang dikelola modul lain tidak bisa dirinci.

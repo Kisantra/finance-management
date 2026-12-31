@@ -17,6 +17,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCan } from '@/hooks/use-can';
 import { Combobox } from '@/components/ui/combobox';
@@ -211,7 +212,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
         <AppLayout>
             <Head title={t('Transfer & Penyesuaian', { context: 'menu' })} />
 
-            <div className="space-y-6">
+            <div className="@container/cash space-y-5">
                 <PageHeader
                     title={t('Transfer & Penyesuaian', { context: 'menu' })}
                     description={
@@ -255,7 +256,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
 
                 {isAdjustments ? (
                     adjustmentStats && (
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 gap-5 wrap-anywhere @3xl/cash:grid-cols-3">
                             <StatsCard
                                 label={t('Total Menambah Saldo')}
                                 value={formatCurrency(adjustmentStats.increase)}
@@ -288,7 +289,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                     />
                 )}
 
-                <div className="space-y-4">
+                <Card className="flex flex-col gap-4 p-[22px]">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <DatePicker
                             mode="range"
@@ -339,122 +340,122 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                             </Button>
                         )}
                     </div>
-                </div>
 
-                {isAdjustments ? (
-                    <AdjustmentsTable rows={adjustments} pagination={pagination} onOpen={openAdjustment} onPageChange={(page) => apply({ page })} />
-                ) : (
-                <div className="bg-ob-card rounded-3xl border border-ob-line overflow-hidden">
-                    {rows.length === 0 ? (
-                        <EmptyState
-                            icon={<ArrowLeftRight className="w-7 h-7" />}
-                            title={t('Belum ada transfer')}
-                            description={t('Buat transfer pertama Anda dari halaman Kas & Bank.')}
-                        />
+                    {isAdjustments ? (
+                        <AdjustmentsTable rows={adjustments} pagination={pagination} onOpen={openAdjustment} onPageChange={(page) => apply({ page })} />
                     ) : (
-                        <div className="overflow-x-auto">
-                            {/* desain-abaikan: tabel kustom (kepala terurut berfokus papan ketik, baris dapat dibuka); DataTable belum mendukung */}
-                            <table className="w-full text-sm">
-                                <thead className="bg-ob-inner border-b border-ob-line">
-                                    <tr>
-                                        <th className="w-10 px-4 py-3">
-                                            <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
-                                        </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3">
-                                            {t('Tanggal')}
-                                        </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3">
-                                            {t('Alur Transfer')}
-                                        </th>
-                                        <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3 hidden lg:table-cell">
-                                            {t('Deskripsi')}
-                                        </th>
-                                        <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-3">
-                                            {t('Jumlah')}
-                                        </th>
-                                        <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-3 hidden md:table-cell">
-                                            {t('Total Keluar')}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-ob-line-soft">
-                                    {rows.map((row) => (
-                                        <tr
-                                            key={row.id}
-                                            onClick={() => openRow(row)}
-                                            className={cn(
-                                                'transition-colors cursor-pointer',
-                                                selected.includes(row.id)
-                                                    ? 'bg-ob-act/12'
-                                                    : 'hover:bg-ob-hover',
-                                            )}
-                                        >
-                                            <td className="px-4 py-3 align-middle" onClick={(e) => e.stopPropagation()}>
-                                                <Checkbox
-                                                    checked={selected.includes(row.id)}
-                                                    onCheckedChange={() => toggleOne(row.id)}
-                                                />
-                                            </td>
-                                            <td className="px-3 py-3 align-middle whitespace-nowrap text-sm text-ob-ink">
-                                                <div>{formatDate(row.transaction_date)}</div>
-                                                {row.reference_number && (
-                                                    <div className="text-[11px] text-ob-ink-3 font-mono mt-0.5">
-                                                        {row.reference_number}
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-3 align-middle">
-                                                <div className="flex items-center gap-2 min-w-0">
-                                                    <AccountChip account={row.from_account} tone="red" />
-                                                    <ArrowRight className="w-3.5 h-3.5 text-ob-ink-2 shrink-0" />
-                                                    <AccountChip account={row.to_account} tone="green" />
-                                                </div>
-                                            </td>
-                                            <td className="px-3 py-3 align-middle hidden lg:table-cell">
-                                                <div className="text-sm text-ob-ink truncate max-w-72">
-                                                    {row.description || '—'}
-                                                </div>
-                                                {row.attachment_url && (
-                                                    <AttachmentPreviewButton
-                                                        url={row.attachment_url}
-                                                        name={row.attachment_name}
-                                                    />
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-3 align-middle text-right">
-                                                <span className="font-semibold text-ob-ink-2 tabular-nums">
-                                                    {formatCurrency(row.amount)}
-                                                </span>
-                                            </td>
-                                            <td className="px-3 py-3 align-middle text-right hidden md:table-cell">
-                                                <div className="text-sm font-semibold text-ob-ink tabular-nums">
-                                                    {formatCurrency(row.total_debit)}
-                                                </div>
-                                                {row.admin_fee > 0 && (
-                                                    <div className="text-[11px] text-ob-ink-3">
-                                                        {t('+ admin {{amount}}', { amount: formatCurrency(row.admin_fee) })}
-                                                    </div>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+                        <>
+                            {rows.length === 0 ? (
+                                <EmptyState
+                                    icon={<ArrowLeftRight className="w-7 h-7" />}
+                                    title={t('Belum ada transfer')}
+                                    description={t('Buat transfer pertama Anda dari halaman Kas & Bank.')}
+                                />
+                            ) : (
+                                <div className="overflow-x-auto">
+                                    {/* desain-abaikan: tabel kustom (kepala terurut berfokus papan ketik, baris dapat dibuka); DataTable belum mendukung */}
+                                    <table className="w-full text-sm">
+                                        <thead className="bg-ob-inner border-b border-ob-line">
+                                            <tr>
+                                                <th className="w-10 px-4 py-3">
+                                                    <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
+                                                </th>
+                                                <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3">
+                                                    {t('Tanggal')}
+                                                </th>
+                                                <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3">
+                                                    {t('Alur Transfer')}
+                                                </th>
+                                                <th className="px-3 py-3 text-left text-xs font-semibold text-ob-ink-3 hidden lg:table-cell">
+                                                    {t('Deskripsi')}
+                                                </th>
+                                                <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-3">
+                                                    {t('Jumlah')}
+                                                </th>
+                                                <th className="px-3 py-3 text-right text-xs font-semibold text-ob-ink-3 hidden md:table-cell">
+                                                    {t('Total Keluar')}
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-ob-line-soft">
+                                            {rows.map((row) => (
+                                                <tr
+                                                    key={row.id}
+                                                    onClick={() => openRow(row)}
+                                                    className={cn(
+                                                        'transition-colors cursor-pointer',
+                                                        selected.includes(row.id)
+                                                            ? 'bg-ob-act/12'
+                                                            : 'hover:bg-ob-hover',
+                                                    )}
+                                                >
+                                                    <td className="px-4 py-3 align-middle" onClick={(e) => e.stopPropagation()}>
+                                                        <Checkbox
+                                                            checked={selected.includes(row.id)}
+                                                            onCheckedChange={() => toggleOne(row.id)}
+                                                        />
+                                                    </td>
+                                                    <td className="px-3 py-3 align-middle whitespace-nowrap text-sm text-ob-ink">
+                                                        <div>{formatDate(row.transaction_date)}</div>
+                                                        {row.reference_number && (
+                                                            <div className="text-[11px] text-ob-ink-3 font-mono mt-0.5">
+                                                                {row.reference_number}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-3 py-3 align-middle">
+                                                        <div className="flex items-center gap-2 min-w-0">
+                                                            <AccountChip account={row.from_account} tone="red" />
+                                                            <ArrowRight className="w-3.5 h-3.5 text-ob-ink-2 shrink-0" />
+                                                            <AccountChip account={row.to_account} tone="green" />
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-3 py-3 align-middle hidden lg:table-cell">
+                                                        <div className="text-sm text-ob-ink truncate max-w-72">
+                                                            {row.description || '—'}
+                                                        </div>
+                                                        {row.attachment_url && (
+                                                            <AttachmentPreviewButton
+                                                                url={row.attachment_url}
+                                                                name={row.attachment_name}
+                                                            />
+                                                        )}
+                                                    </td>
+                                                    <td className="px-3 py-3 align-middle text-right">
+                                                        <span className="font-semibold text-ob-ink-2 tabular-nums">
+                                                            {formatCurrency(row.amount)}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-3 py-3 align-middle text-right hidden md:table-cell">
+                                                        <div className="text-sm font-semibold text-ob-ink tabular-nums">
+                                                            {formatCurrency(row.total_debit)}
+                                                        </div>
+                                                        {row.admin_fee > 0 && (
+                                                            <div className="text-[11px] text-ob-ink-3">
+                                                                {t('+ admin {{amount}}', { amount: formatCurrency(row.admin_fee) })}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
 
-                    {pagination.last_page > 1 && (
-                        <div className="px-4 py-3 border-t border-ob-line">
-                            <Pagination meta={pagination} onPageChange={(page) => apply({ page })} />
-                        </div>
+                            {pagination.last_page > 1 && (
+                                <div className="border-t border-ob-line pt-4">
+                                    <Pagination meta={pagination} onPageChange={(page) => apply({ page })} />
+                                </div>
+                            )}
+                        </>
                     )}
-                </div>
-                )}
+                </Card>
             </div>
 
             {selected.length > 0 && !isAdjustments && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-bottom-4 duration-200">
-                    <div className="bg-ob-card rounded-2xl shadow-xl shadow-black/20 border border-ob-line px-4 py-3 flex items-center gap-4 min-w-80">
+                    <Card className="flex w-max max-w-[90vw] flex-wrap items-center justify-center gap-4 px-4 py-3">
                         <div className="flex items-center gap-2">
                             <Badge variant="default">{selected.length}</Badge>
                             <span className="text-sm font-medium text-ob-ink">
@@ -470,7 +471,7 @@ export default function CashFlowTransfers({ tab, rows, adjustments, adjustmentSt
                                 {t('Hapus')}
                             </Button>
                         </div>
-                    </div>
+                    </Card>
                 </div>
             )}
 
@@ -527,20 +528,18 @@ interface AdjustmentsTableProps {
 function AdjustmentsTable({ rows, pagination, onOpen, onPageChange }: AdjustmentsTableProps) {
     if (rows.length === 0) {
         return (
-            <div className="rounded-3xl border border-ob-line bg-ob-card">
-                <EmptyState
-                    icon={<Scale className="w-7 h-7" />}
-                    title={t('Belum ada penyesuaian saldo')}
-                    description={t('Catat penyesuaian bila saldo di aplikasi berbeda dengan rekening koran atau hitungan fisik kas.')}
-                />
-            </div>
+            <EmptyState
+                icon={<Scale className="w-7 h-7" />}
+                title={t('Belum ada penyesuaian saldo')}
+                description={t('Catat penyesuaian bila saldo di aplikasi berbeda dengan rekening koran atau hitungan fisik kas.')}
+            />
         );
     }
 
     const head = 'px-3 py-3 text-left text-xs font-semibold text-ob-ink-3';
 
     return (
-        <div className="overflow-hidden rounded-3xl border border-ob-line bg-ob-card">
+        <>
             <div className="overflow-x-auto">
                 {/* desain-abaikan: tabel kustom (kepala terurut berfokus papan ketik, baris dapat dibuka); DataTable belum mendukung */}
                 <table className="w-full text-sm">
@@ -580,11 +579,11 @@ function AdjustmentsTable({ rows, pagination, onOpen, onPageChange }: Adjustment
                 </table>
             </div>
             {pagination.last_page > 1 && (
-                <div className="border-t border-ob-line px-4 py-3">
+                <div className="border-t border-ob-line pt-4">
                     <Pagination meta={pagination} onPageChange={onPageChange} />
                 </div>
             )}
-        </div>
+        </>
     );
 }
 

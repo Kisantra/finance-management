@@ -26,6 +26,18 @@ class ArusKasExport implements FromArray, ShouldAutoSize, WithColumnFormatting, 
     /** @return list<list<mixed>> */
     public function array(): array
     {
+        $rows = [];
+        foreach ($this->rows as $row) {
+            $rest = $row['amount'];
+            foreach ($row['splits'] ?? [] as $part) {
+                $rows[] = array_replace($row, ['description' => $row['description'].' / '.$part['description'], 'category_label' => $part['category_label'], 'amount' => $part['amount']]);
+                $rest -= $part['amount'];
+            }
+            if ($rest > 0) {
+                $rows[] = array_replace($row, ['amount' => $rest]);
+            }
+        }
+
         return array_map(fn (array $r) => [
             Carbon::parse($r['date'])->format('d/m/Y'),
             $r['direction'] === 'in' ? 'Masuk' : 'Keluar',
@@ -38,7 +50,7 @@ class ArusKasExport implements FromArray, ShouldAutoSize, WithColumnFormatting, 
             $r['direction'] === 'out' ? $r['amount'] : null,
             $r['reference_number'] ?? '',
             ($r['is_financing'] ?? false) ? 'Pendanaan' : 'Laba Rugi',
-        ], $this->rows);
+        ], $rows);
     }
 
     /** @return list<string> */

@@ -6,8 +6,10 @@ use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\TransactionCategory;
 use App\Models\User;
+use App\Services\ProfitLossService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -48,6 +50,75 @@ class BankTransactionControllerTest extends TestCase
 
         $this->account = BankAccount::factory()->create(['initial_balance' => 0]);
         $this->category = TransactionCategory::create(['type' => 'income', 'label' => 'Pendapatan']);
+    }
+
+    public function test_rincian_bertahap_tidak_menggandakan_saldo_dan_jurnal(): void
+    {
+        $this->actingAs($this->admin);
+        $base = TransactionCategory::create(['label' => 'Umum', 'type' => 'expense', 'pl_group' => 'opex']);
+        $category = TransactionCategory::create(['label' => 'Kertas', 'type' => 'expense', 'pl_group' => 'cogs']);
+        $part = ['amount' => 3500000, 'category_id' => $category->id, 'description' => 'Kertas warna'];
+        $data = ['transaction_date' => '2026-12-01', 'transaction_type' => 'debit', 'bank_account_id' => $this->account->id,
+            'description' => 'Ops kantor', 'category_id' => $base->id, 'amount' => 5000000];
+        $this->postJson('/bank-transactions', $data + ['splits' => [$part, $part]])->assertUnprocessable();
+        $this->assertDatabaseCount('bank_transactions', 0);
+        $this->post('/bank-transactions', $data + ['splits' => [$part]])->assertSessionHasNoErrors();
+        $tx = BankTransaction::sole();
+        $url = '/bank-transactions/'.$tx->id.'/splits';
+        $this->assertSame(-5000000, (int) $this->account->refresh()->balance);
+        $this->assertSame(3500000, $tx->splits()->sole()->amount);
+        $this->get('/cash-flow/expenses?unfinished=1&search=warna')->assertInertia(fn ($page) => $page
+            ->where('rows.0.splits.0.description', 'Kertas warna')->where('stats.total_amount', 5000000));
+        $this->get('/cash-flow/all?categories='.$category->id)->assertInertia(fn ($page) => $page->has('rows', 1)->has('rows.0.journal', 3));
+        $report = fn () => app(ProfitLossService::class)->generate(Carbon::parse('2026-12-01'), Carbon::parse('2026-12-31'));
+        $pl = $report();
+        $this->assertSame(1500000, $pl['opex']['total']);
+        $this->assertSame(3500000, $pl['cogs']['total']);
+        $this->postJson($url, $part)->assertUnprocessable();
+        $this->putJson('/bank-transactions/'.$tx->id, array_replace($data, ['amount' => 3000000]))->assertUnprocessable();
+        $part['amount'] = 1500000;
+        $this->postJson($url, array_replace($part, ['category_id' => $this->category->id]))->assertUnprocessable();
+        $this->postJson($url, $part)->assertNoContent();
+        $this->get('/cash-flow/expenses?unfinished=1')->assertInertia(fn ($page) => $page->has('rows', 0));
+        $this->get('/cash-flow/expenses?categories='.$base->id)->assertInertia(fn ($page) => $page->has('rows', 0));
+        $this->assertSame(0, $report()['opex']['total']);
+        $this->assertSame(5000000, $report()['cogs']['total']);
+        $this->assertSame($base->id, $tx->refresh()->category_id);
+        $id = $tx->splits()->latest('id')->first()->id;
+        $this->postJson($url.'/'.$id, array_replace($part, ['amount' => 1000000]))->assertNoContent();
+        $this->assertSame(500000, $report()['opex']['total']);
+        $this->deleteJson($url.'/'.$id)->assertNoContent();
+        $this->getJson($url.'/history')->assertJsonCount(4, 'events');
+        $this->assertDatabaseCount('bank_transactions', 1);
+        $this->assertSame(-5000000, (int) $this->account->refresh()->balance);
+        $tx->delete();
+        $this->assertDatabaseCount('bank_transaction_splits', 0);
+    }
+
+    public function test_rincian_pemasukan_dibatasi_izin_dan_transaksi_asal(): void
+    {
+        $this->actingAs($this->admin);
+        $data = ['transaction_date' => '2026-12-01', 'transaction_type' => 'credit', 'bank_account_id' => $this->account->id,
+            'description' => 'Jasa', 'category_id' => $this->category->id, 'amount' => 1000000];
+        $a = BankTransaction::create($data);
+        $b = BankTransaction::create($data);
+        $url = '/bank-transactions/'.$a->id.'/splits';
+        $part = ['description' => 'Desain', 'amount' => 250000, 'category_id' => $this->category->id];
+        Storage::fake('local');
+        $this->post($url, $part + ['attachment' => UploadedFile::fake()->create('bukti.pdf', 10, 'application/pdf')])->assertNoContent();
+        $id = $a->splits()->sole()->id;
+        $this->get($url.'/'.$id.'/attachment')->assertDownload('bukti.pdf');
+        $this->get('/bank-transactions/'.$b->id.'/splits/'.$id.'/attachment')->assertNotFound();
+        $this->actingAs(User::factory()->create())->getJson($url.'/'.$id.'/attachment')->assertForbidden();
+        $this->getJson($url.'/history')->assertForbidden();
+        $this->actingAs($this->admin);
+        $this->deleteJson('/bank-transactions/'.$b->id.'/splits/'.$id)->assertNotFound();
+        $this->get('/cash-flow/income?unfinished=1')->assertInertia(fn ($page) => $page->has('rows', 1)->where('rows.0.splits.0.amount', 250000));
+        $reader = User::factory()->create();
+        $reader->givePermissionTo('view income');
+        $this->actingAs($reader)->postJson($url, $part)->assertForbidden();
+        $this->deleteJson($url.'/'.$id)->assertForbidden();
+        $this->assertDatabaseCount('bank_transaction_splits', 1);
     }
 
     public function test_store_credit_transaction_increases_balance(): void

@@ -114,6 +114,12 @@ class TransactionCategory extends Model
         return $this->hasMany(BankTransaction::class, 'category_id');
     }
 
+    public function splitTransactions(): HasMany
+    {
+        return $this->hasMany(BankTransactionSplit::class, 'category_id')
+            ->whereIn('bank_transaction_id', BankTransaction::query()->select('bank_transactions.id'));
+    }
+
     /**
      * Reimbursements relationship
      */

@@ -15,6 +15,7 @@ use App\Models\TransactionCategory;
 use App\Services\JournalService;
 use App\Services\PeriksaPenerimaan;
 use App\Services\TransactionAccess;
+use App\Services\TransactionSplits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -68,7 +69,7 @@ class BankTransactionController extends Controller
                     ->orWhere('reference_number', 'like', "%{$search}%");
             }))
             ->when($type, fn ($q) => $q->where('transaction_type', $type))
-            ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
+            ->when($categoryId, fn ($q) => $q->matchingCategories([$categoryId]))
             ->when($month, fn ($q) => $q
                 ->whereYear('transaction_date', substr((string) $month, 0, 4))
                 ->whereMonth('transaction_date', substr((string) $month, 5, 2))
@@ -220,19 +221,22 @@ class BankTransactionController extends Controller
             'reference_number' => $validated['reference_number'] ?? null,
         ];
 
-        DB::transaction(function () use ($request, $data) {
+        DB::transaction(function () use ($request, $data, $validated) {
             if ($data['transaction_type'] === 'credit') {
                 PeriksaPenerimaan::cek($request, $data['bank_account_id'], $data['amount']);
             }
 
+            $parent = BankTransaction::create($data);
+            if (! empty($validated['splits'])) {
+                TransactionSplits::saveParts($parent, $validated['splits']);
+            }
             if ($request->hasFile('attachment')) {
                 $file = $request->file('attachment');
                 $path = $file->store('transaction-attachments', 'public');
-                $data['attachment_path'] = $path;
-                $data['attachment_name'] = $file->getClientOriginalName();
+                $parent['attachment_path'] = $path;
+                $parent['attachment_name'] = $file->getClientOriginalName();
+                $parent->save();
             }
-
-            BankTransaction::create($data);
         });
 
         $pesan = $validated['transaction_type'] === 'credit'
@@ -317,6 +321,11 @@ class BankTransactionController extends Controller
 
         DB::transaction(function () use ($request, $data, $bankTransaction) {
             $bankTransaction = BankTransaction::query()->lockForUpdate()->findOrFail($bankTransaction->id);
+            $allocated = (int) $bankTransaction->splits()->sum('amount');
+            if ($allocated) {
+                $bankTransaction->reference_number = $data['reference_number'];
+                TransactionSplits::checkParent($bankTransaction, $allocated, (int) $data['category_id'], (int) $data['amount']);
+            }
             if ($bankTransaction->transaction_type === 'credit') {
                 PeriksaPenerimaan::cek($request, $bankTransaction->bank_account_id, $data['amount'], lama: $bankTransaction);
             }

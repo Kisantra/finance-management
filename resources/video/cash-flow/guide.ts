@@ -69,6 +69,7 @@ export const guide: ModuleGuide = {
             title: 'Mencatat pengeluaran',
             role: ROLES.fm,
             steps: [
+                'Untuk satu mutasi dengan beberapa keperluan, pilih **Rinci transaksi ini** setelah mengisi jumlah dan kategori awal. Untuk mutasi tersimpan, pilih **Rincian** di bawah deskripsi. Isi nominal dan kategori tiap bagian. Sisa mengikuti kategori awal.',
                 'Buka **Arus Kas › Pemasukan & Pengeluaran**, lalu klik **Catat Pengeluaran** (ada di tab **Semua** dan **Pengeluaran**).',
                 'Isi **Jumlah** dan **Deskripsi**, lalu **Tanggal** dan **Rekening** sumber, lalu pilih **Kategori** biaya, atau klik **Pakai** pada saran kategori di bawahnya. Jika saran tidak tersedia, baca alasannya dan pilih **Coba lagi** atau pilih kategori sendiri.',
                 'Periksa kotak **Jurnal** di bawah Kategori: kategori biaya didebit, rekening dikredit.',

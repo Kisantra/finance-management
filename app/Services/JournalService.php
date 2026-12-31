@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
+use App\Models\BankTransactionSplit;
 use App\Models\Invoice;
 use App\Models\Loan;
 use App\Models\Payment;
@@ -199,18 +200,32 @@ class JournalService
      * @param  Collection<int, object>  $rows
      * @return list<list<array{account: string, side: 'debit'|'credit', amount: int}>> per indeks baris
      */
-    public static function forTransactions(Collection $rows): array
+    public static function forTransactions(Collection $rows, ?Collection $splits = null): array
     {
         $rows = $rows->values();
+        $splits ??= BankTransactionSplit::forRows($rows);
         $pihak = self::partyNames($rows);
         $transfer = self::transferPairs($rows);
 
-        return $rows->map(function (object $row) use ($pihak, $transfer): array {
+        return $rows->map(function (object $row) use ($pihak, $transfer, $splits): array {
             if (isset($transfer[$row->id ?? null])) {
                 return $transfer[$row->id];
             }
 
             $rekening = BankAccount::journalNameFor($row->account_name ?? null, $row->bank_name ?? null, $row->account_type ?? null);
+
+            if ($parts = $splits->get($row->id ?? null)) {
+                $income = $row->transaction_type === 'credit';
+                $cash = self::line($rekening, $income ? 'debit' : 'credit', (int) $row->amount);
+                $side = $income ? 'credit' : 'debit';
+                $lines = $parts->map(fn ($part) => self::line($part->category_label, $side, $part->amount))->all();
+                $rest = (int) $row->amount - $parts->sum('amount');
+                if ($rest > 0) {
+                    $lines[] = self::line(self::counterForRow($row, $pihak), $side, $rest);
+                }
+
+                return $income ? [$cash, ...$lines] : [...$lines, $cash];
+            }
 
             return self::cashLines($rekening, (string) $row->transaction_type, (int) $row->amount, self::counterForRow($row, $pihak));
         })->all();

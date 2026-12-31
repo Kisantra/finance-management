@@ -1,3 +1,4 @@
+import { SplitLink, SplitWorkspace } from './components/transaction-splits';
 import { Head, router } from '@inertiajs/react';
 import {
     ArrowDownLeft,
@@ -16,6 +17,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCan } from '@/hooks/use-can';
 import { Combobox } from '@/components/ui/combobox';
@@ -34,7 +36,7 @@ import { companyUrl } from '@/lib/company';
 import { cn, formatCurrency, formatDate, toLocalIso } from '@/lib/utils';
 import * as cashFlowRoutes from '@/routes/cash-flow';
 import { CashFlowTabs } from './components/cash-flow-tabs';
-import { HEAD_ROW, InputByText, LIST_CARD, SortableTh, StopRowClick, TABLE_SCROLL, TH } from './components/table-parts';
+import { HEAD_ROW, InputByText, SortableTh, StopRowClick, TABLE_SCROLL, TH } from './components/table-parts';
 import {
     TransactionDetailDialog,
     type CashFlowDialogData,
@@ -68,6 +70,16 @@ function parseIso(s: string | null): Date | null {
 
 export default function CashFlowIncome({ rows, pagination, stats, filters, clientOptions, categoryOptions, filterCategoryOptions, inputByOptions, accounts }: Props) {
     const { can } = useCan();
+    const [splitId, setSplitId] = React.useState<number | null>(null);
+    const splitRow = rows.find(row => row.id === splitId && row.splits);
+    React.useEffect(() => {
+        if (!splitRow && splitId !== null) setSplitId(null);
+    }, [splitRow, splitId]);
+    const selectSplit = (id: number | null) => {
+        const previous = splitId;
+        setSplitId(id);
+        if (id === null) requestAnimationFrame(() => document.getElementById('split-'+previous)?.focus());
+    };
     const canDelete = can('delete income');
     const canCreate = can('create income');
     const [createOpen, setCreateOpen] = React.useState(false);
@@ -96,6 +108,7 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
                 amount: row.amount,
                 date: row.date,
                 description: row.description,
+                splits: row.splits,
                 category_id: row.category_id,
                 category_label: row.category_label,
                 is_financing: row.is_financing,
@@ -124,7 +137,8 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
     const apply = (patch: Partial<IncomeFilters>) => {
         const next = { ...filters, ...patch };
         const params = {
-            search: next.search || undefined,
+            unfinished: next.unfinished ? 1 : undefined,
+                search: next.search || undefined,
             date_from: next.date_from || undefined,
             date_to: next.date_to || undefined,
             clients: next.clients.length > 0 ? next.clients.join(',') : undefined,
@@ -199,10 +213,10 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
     const allSelected = selectable.length > 0 && selected.length === selectable.length;
 
     return (
-        <AppLayout>
+        <AppLayout showFloatingFeedbackButton={!splitRow}>
             <Head title={t('Pemasukan & Pengeluaran', { context: 'menu' })} />
 
-            <div className="flex flex-col gap-6">
+            <div className="@container/cash flex flex-col gap-5">
                 <PageHeader
                     title={t('Pemasukan & Pengeluaran', { context: 'menu' })}
                     description={t('Daftar semua pemasukan dari pembayaran invoice & transaksi langsung.')}
@@ -223,16 +237,22 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
                     }
                 />
 
-                <CashFlowTabs active="income" />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CashFlowTabs active="income" />
+                    <Button type="button" size="sm" variant={filters.unfinished?'primary':'outline'} aria-pressed={!!filters.unfinished}
+                        onClick={()=>apply({unfinished:!filters.unfinished,page:1})}>
+                        {filters.unfinished?t('Tampilkan semua'):t('Belum selesai dirincikan')}
+                    </Button>
+                </div>
 
                 {/* Uang yang tidak masuk Laba Rugi dipisah agar tidak bercampur tanpa label. */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-5 wrap-anywhere @3xl/cash:grid-cols-3">
                     <StatsCard label={t('Pemasukan (masuk Laba Rugi)')} value={formatCurrency(stats.pl_amount ?? 0)} icon={<ArrowDownLeft />} color="green" />
                     <StatsCard label={t('Pendanaan (tidak masuk Laba Rugi)')} value={formatCurrency(stats.financing_amount ?? 0)} icon={<Landmark />} color="purple" />
                     <StatsCard label={t('Total masuk')} value={formatCurrency(stats.total_amount)} icon={<ArrowDownLeft />} color="green" hint={t('Pemasukan + Pendanaan')} />
                 </div>
 
-                <section aria-label={t('Daftar pemasukan')} className={LIST_CARD}>
+                <Card role="region" aria-label={t('Daftar pemasukan')} className="flex flex-col gap-4 p-[22px]">
                     {/* Filter bar */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                         <DatePicker
@@ -309,6 +329,7 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
                     </div>
 
                     {/* Table */}
+                    {!splitRow && (<>
                     {rows.length === 0 ? (
                         <EmptyState
                             icon={<ArrowDownLeft className="h-7 w-7" />}
@@ -393,6 +414,7 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
                                                             {bankNameLabel(row.bank_name, row.account_type)}
                                                         </div>
                                                         {row.managed_by && <ManagedByNote managedBy={row.managed_by} className="mt-1" />}
+                                                <SplitLink row={row} onOpen={selectSplit} />
                                                     </>
                                                 )}
                                                 {row.attachment_url && (
@@ -407,7 +429,7 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
                                             <td className="hidden px-3 py-3 align-middle lg:table-cell">
                                                 <div className="flex flex-wrap items-center gap-1.5">
                                                     {row.is_financing && <FinancingBadge />}
-                                                    {row.category_label ? (
+                                                    {row.splits?.length ? <span className="text-xs text-ob-ink-2">{[...new Set(row.splits.map(part => part.category_label))].join(', ')}</span> : row.category_label ? (
                                                         <Badge variant="zinc">{row.category_label}</Badge>
                                                     ) : (
                                                         <span className="text-xs text-ob-ink-3">—</span>
@@ -434,13 +456,17 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
                             <Pagination meta={pagination} onPageChange={(page) => apply({ page })} />
                         </div>
                     )}
-                </section>
+                    </>)}
+                </Card>
+                {splitRow && (
+                    <SplitWorkspace row={splitRow} rows={rows} options={categoryOptions} select={selectSplit} />
+                )}
             </div>
 
             {/* Floating bulk-action bar */}
-            {canDelete && selected.length > 0 && (
+            {!splitRow && canDelete && selected.length > 0 && (
                 <div className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 animate-in slide-in-from-bottom-4 duration-200">
-                    <div className="flex min-w-80 items-center gap-4 rounded-2xl border border-ob-line bg-ob-card px-4 py-3 shadow-xl shadow-black/20">
+                    <Card className="flex w-max max-w-[90vw] flex-wrap items-center justify-center gap-4 px-4 py-3">
                         <div className="flex items-center gap-2">
                             <Badge variant="default">{selected.length}</Badge>
                             <span className="text-sm font-medium text-ob-ink">{t('catatan dipilih', { count: selected.length })}</span>
@@ -454,7 +480,7 @@ export default function CashFlowIncome({ rows, pagination, stats, filters, clien
                                 {t('Hapus')}
                             </Button>
                         </div>
-                    </div>
+                    </Card>
                 </div>
             )}
 

@@ -273,3 +273,7 @@ Identitas kategori sistem hidup di kolom **`system_key`** (nullable unique, dita
 ## Asisten kategori
 
 Usulan AI di formulir transaksi mendahulukan kategori yang tersedia. **Buat & gunakan** menyimpan kategori utama bila perlu dan subkategorinya sekaligus. Periksa Grup Laba Rugi sebelum menyetujui. Lihat [mekanisme AI](ai.md#asisten-kategori).
+
+## Pemakaian pada rincian
+
+Jumlah penggunaan mencakup rincian yang dapat dilihat. Saat kategori dihapus, rincian ikut dipindahkan ke kategori pengganti sejenis. Jenis kategori dalam rincian tidak dapat diubah.

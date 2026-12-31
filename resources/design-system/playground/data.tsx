@@ -7,6 +7,7 @@ import { Pagination as CatalogPagination } from '@/components/shared/pagination'
 import { Badge } from '@/components/ui/badge';
 import { Button as CatalogButton, type ButtonProps } from '@/components/ui/button';
 import { Tabs as CatalogTabs, TabsPanel } from '@/components/ui/tabs';
+import StatsDemo from '../previews/StatsCard';
 import { t, tk } from '@/i18n';
 import { formatCurrency } from '@/lib/utils';
 
@@ -224,6 +225,35 @@ export function Button() {
                     <CatalogButton type="button" variant="outline" disabled icon={<Lock aria-hidden="true" className="size-4" />}>{t('Nonaktif')}</CatalogButton>
                 </div>
             </div>
+        </div>
+    );
+}
+
+export function StatsCard() {
+    const [mode, setMode] = useState('mixed');
+    const [inModal, setInModal] = useState(false);
+
+    return (
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('Keterangan kartu')}>
+                    {[
+                        ['mixed', t('Campuran')],
+                        ['all', t('Semua dengan keterangan')],
+                        ['none', t('Tanpa keterangan')],
+                    ].map(([key, label]) => (
+                        <CatalogButton key={key} type="button" size="sm" aria-pressed={mode === key}
+                            variant={mode === key ? 'primary' : 'outline'} onClick={() => setMode(key)}>
+                            {label}
+                        </CatalogButton>
+                    ))}
+                </div>
+                <CatalogButton type="button" size="sm" aria-pressed={inModal}
+                    variant={inModal ? 'primary' : 'outline'} onClick={() => setInModal(!inModal)}>
+                    {t('Dalam dialog')}
+                </CatalogButton>
+            </div>
+            <StatsDemo mode={mode} inModal={inModal} />
         </div>
     );
 }

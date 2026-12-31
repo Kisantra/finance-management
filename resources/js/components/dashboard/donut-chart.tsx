@@ -11,12 +11,14 @@ import { cn, formatCurrency } from '@/lib/utils';
 export interface DonutSlice {
     name: string;
     value: number;
+    color?: string;
 }
 
 interface DonutChartProps {
     slices: DonutSlice[];
     size?: number;
     thickness?: number;
+    ariaLabel?: string;
     centerLabel?: string;
     centerSub?: string;
     className?: string;
@@ -39,7 +41,7 @@ export function useDonutRamp(): string[] {
     return dark ? DONUT_RAMP_DARK : DONUT_RAMP_LIGHT;
 }
 
-export function DonutChart({ slices, size = 140, thickness = 16, centerLabel, centerSub, className }: DonutChartProps) {
+export function DonutChart({ slices, ariaLabel, size = 140, thickness = 16, centerLabel, centerSub, className }: DonutChartProps) {
     const ramp = useDonutRamp();
     const total = slices.reduce((s, x) => s + x.value, 0);
     const r = size / 2 - thickness / 2;
@@ -49,7 +51,7 @@ export function DonutChart({ slices, size = 140, thickness = 16, centerLabel, ce
     let offset = 0;
     const arcs = slices.map((s, i) => {
         const len = total > 0 ? (s.value / total) * c : 0;
-        const arc = { len: Math.max(0, len - gap), off: offset, color: ramp[Math.min(i, ramp.length - 1)] };
+        const arc = { len: Math.max(s.color ? len * 0.5 : 0, len - gap), off: offset, color: s.color ?? ramp[Math.min(i, ramp.length - 1)] };
         offset += len;
         return arc;
     });
@@ -61,7 +63,7 @@ export function DonutChart({ slices, size = 140, thickness = 16, centerLabel, ce
     return (
         <svg
             role="img"
-            aria-label={t('Pengeluaran per kategori: {{items}}. Total {{total}}.', { items: label, total: formatCurrency(total) })}
+            aria-label={ariaLabel ?? t('Pengeluaran per kategori: {{items}}. Total {{total}}.', { items: label, total: formatCurrency(total) })}
             width={size}
             height={size}
             viewBox={`0 0 ${size} ${size}`}

@@ -108,7 +108,7 @@ class CashFlowExportService
      */
     private function getTransactionsForDateRange(?array $bankAccountIds, Carbon $startDate, Carbon $endDate)
     {
-        $bankTransactionsQuery = BankTransaction::with(['category.parent', 'bankAccount'])
+        $bankTransactionsQuery = BankTransaction::with(['category.parent', 'bankAccount', 'splits.category'])
             ->whereBetween('transaction_date', [$startDate, $endDate])
             ->orderBy('transaction_date')
             ->orderBy('id');
@@ -119,6 +119,14 @@ class CashFlowExportService
 
         $bankTransactions = $bankTransactionsQuery->get()->map(function ($transaction) {
             $kategori = $transaction->category?->full_path ?? '-';
+            if ($transaction->splits->isNotEmpty()) {
+                $labels = $transaction->splits->map(fn ($part) => $part->description.' · '.$part->category->label.' Rp'.number_format($part->amount, 0, ',', '.'));
+                $rest = $transaction->amount - $transaction->splits->sum('amount');
+                if ($rest > 0) {
+                    $labels->push($kategori.' Rp'.number_format($rest, 0, ',', '.'));
+                }
+                $kategori = $labels->implode(' / ');
+            }
 
             return [
                 'date' => $transaction->transaction_date,

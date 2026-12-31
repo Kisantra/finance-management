@@ -35,7 +35,20 @@ export interface CashFlowStats {
 }
 
 /** Penanda jenis baris dari server: pendanaan & modul pengelola (pokok utang/piutang, hanya-lihat). */
+export type Split = {
+    id?: number;
+    category_id: number | null;
+    category_label?: string;
+    description: string;
+    amount: number;
+    note?: string | null;
+    attachment?: File | null;
+    attachment_name?: string | null;
+    remove_attachment?: boolean;
+};
+
 export interface RowKind {
+    splits?: Split[] | null;
     category_type: 'income' | 'expense' | 'financing' | string | null;
     is_financing: boolean;
     managed_by: ManagedBy | null;
@@ -78,6 +91,7 @@ export interface CombinedStats {
 }
 
 export interface CombinedFilters {
+    unfinished?: boolean;
     date_from: string | null;
     date_to: string | null;
     bank_accounts: number[];
@@ -112,6 +126,7 @@ export interface IncomeRow extends RowKind {
 }
 
 export interface IncomeFilters {
+    unfinished?: boolean;
     date_from: string | null;
     date_to: string | null;
     clients: number[];
@@ -143,6 +158,7 @@ export interface ExpenseRow extends RowKind {
 }
 
 export interface ExpenseFilters {
+    unfinished?: boolean;
     date_from: string | null;
     date_to: string | null;
     categories: number[];

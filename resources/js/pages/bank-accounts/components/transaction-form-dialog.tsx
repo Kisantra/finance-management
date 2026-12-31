@@ -1,3 +1,5 @@
+import { SplitManager } from '@/pages/cash-flow/components/transaction-splits';
+import type { Split } from '@/pages/cash-flow/types';
 import { KonfirmasiPenerimaan } from '@/components/shared/konfirmasi-penerimaan';
 import { useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
@@ -43,6 +45,7 @@ interface Props {
 }
 
 interface FormShape {
+    splits: Split[];
     bank_account_id: number;
     category_id: number | null;
     amount: number;
@@ -55,6 +58,7 @@ interface FormShape {
 
 function emptyForm(accountId: number, type: 'credit' | 'debit'): FormShape {
     return {
+        splits: [],
         bank_account_id: accountId,
         category_id: null,
         amount: 0,
@@ -134,11 +138,12 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
     // Pratinjau jurnal: rekening & akun lawan dari server (journal_name / journal_account), rumus di
     // @/lib/journal (cermin JournalService::cashLines). Tanpa kategori → placeholder; tanpa jumlah → "—".
     const counterAccount = categories.find((c) => c.value === data.category_id && !c.disabled)?.journal_account;
-    const journal = selectedAccount && counterAccount ? cashJournal(type, selectedAccount.journal_name, data.amount, counterAccount) : null;
+    const rest = data.amount - data.splits.reduce((n,p)=>n+p.amount,0);
+    const journal = selectedAccount && counterAccount ? cashJournal(type, selectedAccount.journal_name, data.amount, counterAccount, data.splits) : null;
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        simpan();
+        if(rest>=0 && !(isFinancing && data.splits.length)) simpan();
     };
 
     const simpan = (token?: string) => {
@@ -293,7 +298,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
 
                     <div>
                         <div className="mb-1.5 flex items-center justify-between">
-                            <Label>{t('Kategori *')}</Label>
+                            <Label>{data.splits.length?t('Kategori awal *'):t('Kategori *')}</Label>
                             <Button type="button" variant="link" size="sm" onClick={() => setQuickAddOpen(true)} className="h-auto gap-1 px-0 text-xs">
                                 <Plus className="h-3 w-3" aria-hidden="true" />
                                 {t('Tambah')}
@@ -311,6 +316,12 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                         )}
                     </div>
 
+                    {((data.amount>0 && data.category_id && !isFinancing) || data.splits.length>0) && (
+                        <SplitManager parts={data.splits} total={data.amount} title={data.description} category={counterAccount??''}
+                            type={type} options={categories} editable onOptions={setCategories} onDraft={items=>setData('splits',items)}/>
+                    )}
+                    {isFinancing && data.splits.length>0 && <p role="alert" className="text-sm text-ob-late">{t('Hapus rincian sebelum memilih Pendanaan.')}</p>}
+                    {Object.entries(errors).filter(([key])=>key.startsWith('splits')).map(([key,value])=><p key={key} role="alert" className="text-sm text-ob-late">{value}</p>)}
                     <JournalBox mode="preview" lines={journal} placeholder={t('Pilih kategori untuk melihat jurnalnya.')} />
 
                     <Input
@@ -345,6 +356,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                     <Button
                         type="submit"
                         form="transaction-form"
+                        disabled={rest<0 || (isFinancing && data.splits.length>0)}
                         loading={processing}
                         variant={isIncome ? 'green' : 'red'}
                         className="w-full sm:w-auto order-1 sm:order-2"
