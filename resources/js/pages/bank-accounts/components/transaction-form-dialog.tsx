@@ -71,8 +71,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
     const { aiAktif } = usePage<SharedProps>().props;
     const [categories, setCategories] = React.useState<CategoryOption[]>([]);
     const [quickAddOpen, setQuickAddOpen] = React.useState(false);
-    /** Bertambah tiap kolom Deskripsi ditinggalkan → SaranKategori meminta saran. */
-    const [pemicuSaran, setPemicuSaran] = React.useState(0);
+    const suggested = React.useRef<number | null>(null);
 
     const handleCategoryAdded = ({ id, label, formattedLabel, parentId, isGroup }: QuickAddCategoryResult) => {
         // Kategori cepat bertipe pemasukan/pengeluaran: akun lawan jurnalnya = labelnya sendiri
@@ -108,7 +107,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
         if (open) {
             setData(emptyForm(accountId, type));
             clearErrors();
-            setPemicuSaran(0);
+            suggested.current = null;
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open, accountId, type]);
@@ -143,7 +142,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
     };
 
     const simpan = (token?: string) => {
-        transform((nilai) => token ? { ...nilai, konfirmasi_penerimaan: token } : nilai);
+        transform((nilai) => ({ ...nilai, suggested_category_id: suggested.current, ...(token ? { konfirmasi_penerimaan: token } : {}) }));
         post(bankTransactionsRoutes.store.url(), {
             forceFormData: true,
             preserveScroll: true,
@@ -190,8 +189,8 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
             <KonfirmasiPenerimaan errors={errors} loading={processing} onCancel={() => clearErrors()} onConfirm={simpan} />
             <DialogContent size="lg">
                 <DialogHeader>
-                    <div className="flex items-center gap-4 py-2">
-                        <div className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${intentClasses.ring}`}>
+                    <div className="flex items-center gap-2 sm:gap-4 sm:py-2">
+                        <div className={`size-8 sm:size-12 rounded-xl flex items-center justify-center shrink-0 ${intentClasses.ring}`}>
                             {isIncome ? (
                                 <ArrowDownLeft className={`w-6 h-6 ${intentClasses.icon}`} />
                             ) : (
@@ -199,10 +198,10 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                             )}
                         </div>
                         <div>
-                            <DialogTitle className="text-xl font-bold text-ob-ink">
+                            <DialogTitle className="text-base sm:text-xl font-bold text-ob-ink">
                                 {isIncome ? t('Catat Pemasukan') : t('Catat Pengeluaran')}
                             </DialogTitle>
-                            <p className="text-sm text-ob-ink-2 mt-0.5">
+                            <p className="sr-only sm:not-sr-only sm:text-sm sm:text-ob-ink-2 sm:mt-0.5">
                                 {isIncome
                                     ? t('Tambahkan transaksi pemasukan ke rekening.')
                                     : t('Tambahkan transaksi pengeluaran dari rekening.')}
@@ -213,7 +212,7 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
 
                 {/* Satu kolom seperti dialog Catat pembayaran invoice: Jumlah dulu, pasangan pendek berdampingan,
                     Jurnal selebar dialog — tanpa ruang kosong di samping isian pendek. */}
-                <form id="transaction-form" onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+                <form id="transaction-form" onSubmit={handleSubmit} className="space-y-3 px-4 py-3 sm:space-y-4 sm:px-6 sm:py-5">
                     {/* AI aktif: bukti diunggah lebih dulu (paling atas) supaya struknya mengisi formulir di bawahnya. */}
                     {aiAktif && (
                         <div>
@@ -239,8 +238,6 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                                         description: h.keterangan ? h.keterangan.slice(0, 255) : lama.description,
                                         category_id: h.kategori !== null ? Number(h.kategori) : lama.category_id,
                                     }));
-                                    // Kategori belum terisi dari struk → saran kategori dari deskripsi baru.
-                                    if (h.keterangan && h.kategori === null) setPemicuSaran((n) => n + 1);
                                 }}
                             />
                         </div>
@@ -258,11 +255,20 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                         label={t('Deskripsi *')}
                         value={data.description}
                         onChange={(e) => setData('description', e.target.value)}
-                        onBlur={() => setPemicuSaran((n) => n + 1)}
                         placeholder={t('Deskripsi singkat transaksi')}
                         rows={2}
                         className="min-h-0" // dua baris persis (bawaan Textarea minimal 80 px)
                         error={errors.description}
+                    />
+                    <SaranKategori
+                        tipe={type}
+                        deskripsi={open ? data.description : ''}
+                        jumlah={data.amount}
+                        kategoriId={data.category_id}
+                        opsi={categories}
+                        onSaran={(id) => { suggested.current = id; }}
+                        onOpsi={setCategories}
+                        onPakai={(id) => setData('category_id', id)}
                     />
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -299,15 +305,6 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                             onChange={(v) => setData('category_id', v ? Number(v) : null)}
                             placeholder={t('Pilih kategori')}
                             error={errors.category_id}
-                        />
-                        <SaranKategori
-                            tipe={type}
-                            deskripsi={data.description}
-                            jumlah={data.amount}
-                            kategoriId={data.category_id}
-                            opsi={categories}
-                            pemicu={pemicuSaran}
-                            onPakai={(id) => setData('category_id', id)}
                         />
                         {isFinancing && (
                             <FinancingHint direction={type} accountName={selectedAccountName} amount={data.amount} />

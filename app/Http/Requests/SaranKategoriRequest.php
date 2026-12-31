@@ -29,6 +29,7 @@ class SaranKategoriRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'tahap' => ['sometimes', 'in:riwayat,profil,ai'],
             'transaction_type' => ['required', 'in:credit,debit'],
             'description' => ['required', 'string', 'min:3', 'max:255'],
             'amount' => ['nullable', 'integer', 'min:0'],

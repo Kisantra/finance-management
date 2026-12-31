@@ -123,6 +123,19 @@ class PengaturanAiTest extends TestCase
         $this->assertFalse(CompanyProfile::current()->ai_enabled);
     }
 
+    public function test_profil_manual_terenkripsi_dan_bisa_dikembalikan_ke_otomatis(): void
+    {
+        $data = [...$this->payload(), 'edit_business' => '1', 'business' => 'Penerbit buku'];
+        $this->actingAs($this->admin)->post('/settings/company', $data)->assertSessionHasNoErrors();
+        $company = CompanyProfile::current();
+        $this->assertTrue($company->ai_business['manual']);
+        $this->assertSame('Penerbit buku', $company->ai_business['text']);
+        $this->assertStringNotContainsString('Penerbit buku', $company->getRawOriginal('ai_business'));
+        $this->assertArrayNotHasKey('ai_business', $company->toArray());
+        $this->post('/settings/company', [...$data, 'business' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($company->fresh()->ai_business);
+    }
+
     public function test_izin_use_ai_terdaftar_untuk_admin_dan_finance_manager_saja(): void
     {
         $this->seed(MasterPermissionSeeder::class);

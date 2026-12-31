@@ -297,3 +297,7 @@ Identitas kategori sistem hidup di kolom **`system_key`** (nullable unique, dita
 | `app/Http/Controllers/LoanController.php`, `ReceivableController.php` | Konsumen kategori sistem (FIN-LOAN-*, EXP-INTEREST, FIN-RCV-*, REV-INTEREST) |
 | `tests/Feature/TransactionCategoryControllerTest.php` | Test CRUD, guard delete, reassign |
 | `tests/Feature/CategoryTemplateServiceTest.php`, `TransactionCategoryTemplateTest.php`, `TransactionCategorySeederTest.php` | Isi template, pencocokan, penjaga, idempoten, 403 & pratinjau, seeder perusahaan baru |
+
+## Asisten kategori
+
+Usulan AI di formulir transaksi mendahulukan kategori yang tersedia. **Buat & gunakan** menyimpan kategori utama bila perlu dan subkategorinya sekaligus. Periksa Grup Laba Rugi sebelum menyetujui. Lihat [mekanisme AI](ai.md#asisten-kategori).

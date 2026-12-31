@@ -332,3 +332,7 @@ if (str_starts_with((string) $template, 'builder:')) {
 - `resources/views/pdf/template-builder.blade.php`
 - `resources/js/pages/settings/index.tsx` (hub), `invoice-numbering.tsx`, `profile.tsx`, `password.tsx`, `claude.tsx`, `company.tsx`, `pdf-templates/`; `resources/js/layouts/settings-layout.tsx`
 - Tests: `tests/Feature/Settings/ProfileUpdateTest.php`, `PasswordUpdateTest.php`, `InvoiceNumberingSettingsTest.php`, `tests/Feature/InvoiceNumberServiceTest.php`, `tests/Feature/PdfTemplate*Test.php`, `TemplateBuilderControllerTest.php`, `tests/Feature/Mcp/PengaturanKoneksiClaudeTest.php` (Koneksi Claude: props, definisi sambungan aktif, cabut hanya token sendiri, 404, tanpa gate)
+
+## Asisten kategori
+
+Di **Profil Perusahaan → Fitur AI**, ringkasan bisnis otomatis diperbarui saat saran AI diperlukan setelah 1.000 transaksi baru. Edit untuk menetapkan profil manual bersama atau kosongkan untuk kembali ke mode otomatis. Lihat [mekanisme AI](ai.md#asisten-kategori).

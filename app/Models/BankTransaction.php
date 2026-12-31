@@ -29,6 +29,7 @@ class BankTransaction extends Model
         'attachment_path',
         'attachment_name',
         'category_id',
+        'category_corrected',
     ];
 
     protected $casts = [

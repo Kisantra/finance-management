@@ -239,4 +239,90 @@ class SaranKategoriTest extends TestCase
 
         $this->assertSame([], $this->klien->permintaan);
     }
+
+    private function izinTambahan(): void
+    {
+        foreach (['view categories', 'manage categories', 'view invoices', 'view services', 'view bank-accounts'] as $name) {
+            $this->pengguna->givePermissionTo(Permission::findOrCreate($name));
+        }
+    }
+
+    public function test_usulan_baru_memerlukan_persetujuan_dan_bisa_diterapkan_dua_kali_tanpa_duplikat(): void
+    {
+        $this->izinTambahan();
+        $this->klien->jawab(['kategori_id' => 0, 'utama' => 'Pengembangan SDM', 'subkategori' => 'Kursus', 'grup' => 'opex', 'alasan' => 'Pelatihan staf', 'keyakinan' => 'tinggi']);
+        $body = ['tahap' => 'ai', 'transaction_type' => 'debit', 'description' => 'Kursus staf'];
+        $url = '/bank-transactions/saran-kategori';
+        $token = $this->postJson($url, $body)->assertOk()->assertJsonPath('saran.usulan.utama', 'Pengembangan SDM')->json('saran.usulan.token');
+        $this->assertDatabaseMissing('transaction_categories', ['label' => 'Kursus']);
+        $id = $this->postJson($url.'/terapkan', compact('token'))->assertOk()->json('id');
+        $this->postJson($url.'/terapkan', compact('token'))->assertOk()->assertJsonPath('id', $id);
+        $this->assertSame('Pengembangan SDM', TransactionCategory::findOrFail($id)->parent->label);
+        $this->assertSame(1, TransactionCategory::whereLabel('Kursus')->count());
+        $this->postJson($url.'/terapkan', ['token' => 'rusak'])->assertUnprocessable();
+        $this->pengguna->revokePermissionTo('manage categories');
+        $this->postJson($url.'/terapkan', compact('token'))->assertForbidden();
+    }
+
+    public function test_subkategori_mengikuti_kategori_utama_dan_duplikat_dipakai_ulang(): void
+    {
+        $this->izinTambahan();
+        $url = '/bank-transactions/saran-kategori';
+        $body = ['tahap' => 'ai', 'transaction_type' => 'credit', 'description' => 'Hasil deposito'];
+        $jawaban = ['kategori_id' => 0, 'utama' => 'pendapatan lain lain', 'subkategori' => 'Deposito', 'grup' => 'revenue', 'alasan' => 'Bunga deposito', 'keyakinan' => 'tinggi'];
+        $this->klien->jawab($jawaban)->jawab($jawaban)->jawab(array_replace($jawaban, ['grup' => 'opex']));
+        $token = $this->postJson($url, $body)->assertOk()->assertJsonPath('saran.usulan.grup', 'other_income')->json('saran.usulan.token');
+        $id = $this->postJson($url.'/terapkan', compact('token'))->assertOk()->json('id');
+        $this->postJson($url, $body)->assertOk()->assertJsonPath('saran.kategori_id', $id);
+        $this->postJson($url, array_replace($body, ['description' => 'Pendapatan lain']))->assertOk()->assertJsonPath('saran', null);
+    }
+
+    public function test_profil_dipakai_ulang_sampai_seribu_transaksi_baru(): void
+    {
+        $this->izinTambahan();
+        $a = $this->transaksi('Pengeluaran lama', 'internet');
+        $url = '/bank-transactions/saran-kategori';
+        $body = ['transaction_type' => 'debit', 'description' => 'Belanja buku'];
+        $this->klien->jawab(['ringkasan' => 'Penerbit buku'])->jawab(['kategori_id' => $this->kategori['internet']->id, 'utama' => '', 'subkategori' => '', 'grup' => '', 'alasan' => 'Riset', 'keyakinan' => 'sedang'])->jawab(['ringkasan' => 'Penerbit media']);
+        $this->postJson($url, $body + ['tahap' => 'riwayat'])->assertJsonPath('lanjut', 'profil');
+        $this->postJson($url, $body + ['tahap' => 'profil'])->assertOk();
+        $this->postJson($url, $body + ['tahap' => 'profil'])->assertOk();
+        $this->assertCount(1, $this->klien->permintaan);
+        $this->postJson($url, $body + ['tahap' => 'ai'])->assertOk();
+        $this->assertStringContainsString('Penerbit buku', $this->klien->permintaan[1]['konteks']);
+        $row = $a->getAttributes();
+        unset($row['id']);
+        foreach (array_chunk(array_fill(0, 999, $row), 100) as $chunk) {
+            BankTransaction::insert($chunk);
+        }
+        $this->postJson($url, $body + ['tahap' => 'riwayat'])->assertJsonPath('lanjut', 'ai');
+        BankTransaction::insert($row);
+        $this->postJson($url, $body + ['tahap' => 'riwayat'])->assertJsonPath('lanjut', 'profil');
+        $this->postJson($url, $body + ['tahap' => 'profil'])->assertOk();
+        $this->assertSame('Penerbit media', CompanyProfile::current()->ai_business['text']);
+    }
+
+    public function test_koreksi_yang_disimpan_mengalahkan_kebiasaan_lama(): void
+    {
+        $this->transaksi('Langganan kantor', 'listrik');
+        $this->transaksi('Langganan kantor', 'listrik');
+        $this->transaksi('Langganan kantor', 'internet')->update(['category_corrected' => true]);
+        $this->assertSame($this->kategori['internet']->id, $this->sarankan('Langganan kantor')['saran']['kategori_id']);
+        $this->assertCount(0, $this->klien->permintaan);
+    }
+
+    public function test_saran_identik_dipakai_ulang_dan_profil_otomatis_dibatasi(): void
+    {
+        $company = CompanyProfile::current();
+        $company->ai_business = ['text' => 'Rahasia sampel', 'last' => 0];
+        $company->save();
+        $this->klien->jawab(['kategori_id' => $this->kategori['listrik']->id, 'alasan' => 'Tagihan', 'keyakinan' => 'tinggi']);
+        for ($i = 0; $i < 2; $i++) {
+            $this->postJson('/bank-transactions/saran-kategori', ['tahap' => 'ai', 'transaction_type' => 'debit', 'description' => 'Tagihan baru'])
+                ->assertOk()->assertJsonPath('saran.kategori_id', $this->kategori['listrik']->id);
+        }
+        $this->assertCount(1, $this->klien->permintaan);
+        $this->assertStringNotContainsString('Rahasia sampel', $this->klien->permintaan[0]['konteks']);
+        $this->assertArrayNotHasKey('utama', $this->klien->permintaan[0]['skema']['properties']);
+    }
 }

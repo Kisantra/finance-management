@@ -29,6 +29,7 @@ class StoreBankTransactionRequest extends FormRequest
     {
         return [
             'bank_account_id' => ['required', TransactionAccess::accountRule()],
+            'suggested_category_id' => ['nullable', 'integer'],
             'category_id' => ['required', 'exists:transaction_categories,id'],
             'amount' => ['required', 'integer', 'min:1'],
             'transaction_date' => ['required', 'date'],

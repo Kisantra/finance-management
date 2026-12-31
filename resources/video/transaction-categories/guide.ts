@@ -9,7 +9,7 @@ export const guide: ModuleGuide = {
     path: '/transaction-categories',
     permission: 'view categories',
     summary:
-        'Daftar kategori untuk mengelompokkan setiap uang masuk dan keluar: kategori induk sebagai kelompok, subkategori sebagai pilihan saat mencatat transaksi. Tipe kategori menentukan halaman Arus Kas tempat transaksi tampil, dan Grup Laba Rugi menentukan barisnya di laporan Laba Rugi. Perusahaan baru langsung berisi template kategori yang sudah bergrup Laba Rugi, termasuk bagian **Pendanaan** (setoran modal, prive, setor PPN, setor titipan pajak klien) yang tidak masuk Laba Rugi; perusahaan lama bisa melengkapinya lewat Pakai Template. Staff tidak punya akses ke modul ini.',
+        'Usulan AI di formulir transaksi mendahulukan kategori yang tersedia. **Buat & gunakan** menyimpan kategori utama bila perlu dan subkategorinya sekaligus. Periksa Grup Laba Rugi sebelum menyetujui. Daftar kategori untuk mengelompokkan setiap uang masuk dan keluar: kategori utama sebagai kelompok, subkategori sebagai pilihan saat mencatat transaksi. Tipe kategori menentukan halaman Arus Kas tempat transaksi tampil, dan Grup Laba Rugi menentukan barisnya di laporan Laba Rugi. Perusahaan baru langsung berisi template kategori yang sudah bergrup Laba Rugi, termasuk bagian **Pendanaan** (setoran modal, prive, setor PPN, setor titipan pajak klien) yang tidak masuk Laba Rugi; perusahaan lama bisa melengkapinya lewat Pakai Template. Staff tidak punya akses ke modul ini.',
     roles: [
         {
             role: ROLES.fm,

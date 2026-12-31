@@ -33,6 +33,8 @@ class UpdateCompanyRequest extends FormRequest
             'foreign_currency_enabled' => ['nullable', 'boolean'],
             // Editor invoice menawarkan Debit Note (hanya perusahaan bertemplate Debit Note).
             'debit_note_enabled' => ['nullable', 'boolean'],
+            'business' => ['nullable', 'string', 'max:500'],
+            'edit_business' => ['sometimes', 'boolean'],
             'ai_enabled' => ['nullable', 'boolean'],
             'finance_manager_name' => ['required', 'string', 'not_in:-'],
             'finance_manager_position' => ['required', 'string', 'not_in:-'],
