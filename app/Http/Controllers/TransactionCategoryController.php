@@ -31,66 +31,51 @@ class TransactionCategoryController extends Controller
 
     public function index(Request $request, CategoryTemplateService $template): Response
     {
-        $search = $request->input('search');
-        $type = $request->input('type');
-        $plStatus = $request->input('pl_status');
-        $perPage = (int) $request->input('per_page', 10);
-        $sort = in_array($request->input('sort'), self::KOLOM_URUT, true)
-            ? $request->input('sort')
-            : 'type';
-        $direction = $request->input('direction', 'asc');
+        $search = trim($request->string('search')->value());
+        $type = $request->string('type')->value();
+        $plStatus = $request->string('pl_status')->value();
+        $sort = in_array($request->input('sort'), self::KOLOM_URUT, true) ? $request->input('sort') : 'type';
+        $direction = $request->input('direction') === 'desc' ? 'desc' : 'asc';
 
-        $categories = TransactionCategory::with(['parent'])
+        // Satu daftar agar kategori utama dan subkategori tidak terpisah oleh batas halaman.
+        $all = TransactionCategory::query()
             ->withCount(['transactions', 'children', 'fundRequestItems', 'reimbursements'])
-            ->when($search, fn ($q) => $q->where('label', 'like', "%{$search}%"))
-            ->when($type, fn ($q) => $q->where('type', $type))
-            ->when($plStatus === 'unclassified', fn ($q) => $q->whereIn('type', ['income', 'expense'])->whereNull('pl_group'))
-            ->when($plStatus === 'classified', fn ($q) => $q->whereNotNull('pl_group'))
-            ->orderBy($sort, $direction)
-            ->paginate($perPage)
-            ->withQueryString()
-            ->through(fn (TransactionCategory $cat) => [
-                'id' => $cat->id,
-                'type' => $cat->type,
-                'pl_group' => $cat->pl_group,
-                'label' => $cat->label,
-                'parent_id' => $cat->parent_id,
-                'parent_label' => $cat->parent?->label,
-                'transactions_count' => $cat->transactions_count,
-                'children_count' => $cat->children_count,
-                'fund_request_items_count' => $cat->fund_request_items_count,
-                'reimbursements_count' => $cat->reimbursements_count,
-            ]);
-
-        $all = TransactionCategory::withCount('transactions')->get();
-
+            ->orderBy($sort, $direction)->orderBy('label')->orderBy('id')->get()->keyBy('id');
+        $rows = $all->map(fn (TransactionCategory $cat) => [
+            'id' => $cat->id,
+            'type' => $cat->type,
+            'pl_group' => $cat->pl_group,
+            'label' => $cat->label,
+            'parent_id' => $cat->parent_id,
+            'system' => $cat->isSystem(),
+            'transactions_count' => $cat->transactions_count,
+            'children_count' => $cat->children_count,
+            'fund_request_items_count' => $cat->fund_request_items_count,
+            'reimbursements_count' => $cat->reimbursements_count,
+        ]);
+        $parentOptions = $rows->whereNull('parent_id')->values();
+        $unclassified = $rows->whereIn('type', ['income', 'expense'])->whereNull('pl_group');
         $stats = [
-            'total' => $all->count(),
-            'parents' => $all->whereNull('parent_id')->count(),
-            'children' => $all->whereNotNull('parent_id')->count(),
-            'unclassified' => $all->whereIn('type', ['income', 'expense'])->whereNull('pl_group')->count(),
+            'total' => $rows->count(), 'parents' => $parentOptions->count(),
+            'children' => $rows->count() - $parentOptions->count(),
+            'unclassified' => $unclassified->count(),
+            'suggestible' => $unclassified->where('transactions_count', '>', 0)->count(),
         ];
+        $matches = $rows->filter(function ($row) use ($search, $type, $plStatus, $unclassified, $all) {
+            $parent = $all->get($row['parent_id']);
 
-        $parentOptions = TransactionCategory::whereNull('parent_id')
-            ->orderBy('type')
-            ->orderBy('label')
-            ->get()
-            ->map(fn ($cat) => [
-                'id' => $cat->id,
-                'label' => $cat->label,
-                'type' => $cat->type,
-                // Form mengisi Grup L/R dari induk yang dipilih (sama dengan aturan store()).
-                'pl_group' => $cat->pl_group,
-            ]);
+            return ($type === '' || $type === $row['type'])
+                && ($plStatus !== 'classified' || $row['pl_group'] !== null)
+                && ($plStatus !== 'unclassified' || $unclassified->has($row['id']))
+                && ($search === '' || str_contains(mb_strtolower($row['label']), mb_strtolower($search))
+                    || ($parent && str_contains(mb_strtolower($parent->label), mb_strtolower($search))));
+        })->values();
+        $categories = ['data' => $matches, 'total' => $matches->count()];
+        $reassignOptions = $rows->where('children_count', 0)->where('system', false)->map(function ($row) use ($all) {
+            $parent = $all->get($row['parent_id']);
 
-        $reassignOptions = TransactionCategory::with('parent')
-            ->orderBy('label')
-            ->get()
-            ->map(fn ($cat) => [
-                'id' => $cat->id,
-                'label' => $cat->full_path,
-                'type' => $cat->type,
-            ]);
+            return ['id' => $row['id'], 'type' => $row['type'], 'label' => $parent ? $parent->label.' › '.$row['label'] : $row['label']];
+        })->values();
 
         return Inertia::render('transaction-categories/index', [
             'categories' => $categories,
@@ -107,7 +92,9 @@ class TransactionCategoryController extends Controller
                 'search' => $search,
                 'type' => $type,
                 'pl_status' => $plStatus,
-                'per_page' => $perPage,
+                'per_page' => max(1, $request->integer('per_page', 10)),
+                'page' => max(1, $request->integer('page', 1)),
+                'category' => $request->integer('category'),
                 'sort' => $sort,
                 'direction' => $direction,
             ],

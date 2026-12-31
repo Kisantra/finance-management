@@ -16,9 +16,9 @@ export const guide: ModuleGuide = {
             who: 'Pengelola kategori',
             can: [
                 'Mengisi kategori dari template (Pakai Template)',
-                'Menambah kategori induk & subkategori',
+                'Menambah kategori utama & subkategori',
                 'Mengatur Grup Laba Rugi tiap kategori',
-                'Mengubah nama, tipe, dan induk kategori',
+                'Mengubah nama, tipe, dan kategori utama',
                 'Menghapus kategori, sambil memindahkan datanya ke kategori lain',
             ],
         },
@@ -35,7 +35,7 @@ export const guide: ModuleGuide = {
             steps: [
                 'Buka **Operasional › Kategori Transaksi**, lalu klik **Pakai Template**.',
                 'Baca pratinjaunya. Kategori disusun mengikuti urutan bagan akun: Pemasukan dulu, lalu Pengeluaran, terakhir **Pendanaan**. Tiap baris menunjukkan **Baris Laba Rugi** tujuannya (bagian Pendanaan: **Tidak masuk Laba Rugi**) dan statusnya: **Baru**, **Sudah ada**, atau **Dilewati** beserta alasannya.',
-                'Klik **Buat N kategori**. Hanya yang berstatus Baru yang dibuat; nama, tipe, grup Laba Rugi, dan induk kategori lama tidak diubah.',
+                'Klik **Buat N kategori**. Hanya yang berstatus Baru yang dibuat; nama, tipe, grup Laba Rugi, dan kategori utama lama tidak diubah.',
                 'Notifikasi menyebut jumlah yang dibuat dan yang dilewati. Bila tombolnya **Tidak ada kategori baru**, semua kategori template sudah ada (perusahaan baru sudah berisi template sejak dibuat).',
             ],
         },
@@ -43,10 +43,10 @@ export const guide: ModuleGuide = {
             title: 'Menerapkan template di perusahaan yang sudah berjalan',
             role: ROLES.admin,
             steps: [
-                'Di pratinjau **Pakai Template**, periksa grup berstatus **Dilewati**: induknya kategori sistem, atau sudah dipakai langsung oleh transaksi, item pengajuan dana, atau reimbursement. Seluruh grup itu tidak dibuat.',
+                'Di pratinjau **Pakai Template**, periksa grup berstatus **Dilewati**: kategori utamanya kategori sistem, atau sudah dipakai langsung oleh transaksi, item pengajuan dana, atau reimbursement. Seluruh grup itu tidak dibuat.',
                 'Periksa sub berstatus **Sudah ada** yang bercatatan **Sudah ada di grup …**: kategori lama itu tetap di grupnya dan Grup Laba Ruginya tidak diubah. Bila barisnya tertulis **Belum diklasifikasi**, atur grupnya lewat ikon pensil setelah template diterapkan.',
                 'Cari nama yang mirip tetapi tidak sama, mis. "Biaya Listrik" dan "Listrik": template tetap membuat kategori barunya. Setelah diterapkan, gabungkan kembaran lewat **Pindahkan & Hapus**.',
-                'Di bagian **Pendanaan**, induk lama **Setoran Modal** dan **Penarikan Modal** (dulu dibuat tanpa sub) berstatus **Sudah ada**; sub barunya (Setoran Modal Pemilik, Prive Pemilik) ditempel ke sana, bersama grup baru **Pajak Titipan & PPN** (Setor PPN, Setor Titipan Pajak Klien). Setelah diterapkan, sub itu bisa dipilih di Catat Pemasukan/Pengeluaran di grup **Pendanaan · tidak masuk Laba Rugi**.',
+                'Di bagian **Pendanaan**, kategori utama lama **Setoran Modal** dan **Penarikan Modal** (dulu dibuat tanpa sub) berstatus **Sudah ada**; sub barunya (Setoran Modal Pemilik, Prive Pemilik) ditempel ke sana, bersama grup baru **Pajak Titipan & PPN** (Setor PPN, Setor Titipan Pajak Klien). Setelah diterapkan, sub itu bisa dipilih di Catat Pemasukan/Pengeluaran di grup **Pendanaan · tidak masuk Laba Rugi**.',
                 'Klik **Buat N kategori**, lalu buka **Laporan › Laba Rugi**: transaksi baru yang memakai kategori template langsung masuk barisnya, tidak ke panel **Perlu Diklasifikasi**.',
             ],
         },
@@ -54,30 +54,37 @@ export const guide: ModuleGuide = {
             title: 'Menambah kategori',
             role: ROLES.fm,
             steps: [
-                'Buka **Operasional › Kategori Transaksi**, lalu klik **Tambah Kategori**.',
-                'Pilih **Tipe**: Pemasukan, Pengeluaran, Pendanaan, Transfer, atau Penyesuaian.',
-                'Isi **Nama Kategori**. Untuk Pemasukan/Pengeluaran, pilih **Grup Laba Rugi (opsional)**, mis. Beban Operasional.',
-                'Pilih **Kategori induk (opsional)** untuk membuat subkategori. Dikosongkan = kategori induk. Bila Grup Laba Rugi masih kosong, isinya mengikuti grup induk.',
-                'Klik **Simpan Kategori**.',
+                'Buka **Operasional › Kategori Transaksi**. Cari nama kategori atau subkategori terlebih dahulu.',
+                'Klik **Tambah kategori utama**, isi nama dan jenis transaksi, lalu pilih Grup Laba Rugi jika sesuai.',
+                'Untuk menambahkan rincian, pilih kategori utama di daftar sebelah kiri. Di ponsel, ketuk pemilih di sebelah nama kategori.',
+                'Klik **Tambah subkategori**, isi nama, lalu pilih **Simpan subkategori**. Grup Laba Rugi mengikuti kategori utama kecuali Anda memilih grup lain.',
+            ],
+        },
+        {
+            title: 'Mencari kategori dengan AI',
+            role: ROLES.fm,
+            steps: [
+                'Buka **Asisten AI**. Jika ada beberapa pilihan, pilih **Cari dari deskripsi**. Pilih jenis transaksi dan ketik deskripsinya.',
+                'Pilih **Lihat kategori** untuk membuka hasil yang sudah tersedia. Periksa nama dan Grup Laba Rugi sebelum memilih **Buat & buka** untuk menyimpan kategori baru. Tidak ada transaksi yang dicatat.',
+                'Untuk kategori yang punya transaksi tetapi belum dikelompokkan, pilih **Saran grup Laba Rugi**. Periksa usulan sebelum menerapkannya.',
             ],
         },
         {
             title: 'Mengklasifikasikan kategori untuk Laba Rugi',
             role: ROLES.fm,
             steps: [
-                'Klik tombol **Belum diklasifikasi** untuk menampilkan kategori Pemasukan/Pengeluaran yang belum punya grup. Kategori induk ikut tampil; yang terpenting adalah subkategori, karena itulah yang dipilih saat mencatat transaksi.',
-                'Klik ikon pensil di baris subkategori, pilih **Grup Laba Rugi (opsional)**, lalu klik **Perbarui Kategori**.',
-                'Cara lain: dari **Laporan › Laba Rugi**, lewat panel **Perlu Diklasifikasi**.',
+                'Klik jumlah kategori yang belum punya grup untuk menampilkan kategori pemasukan dan pengeluaran yang perlu ditinjau.',
+                'Klik **Pilih grup**, tentukan Grup Laba Rugi lalu klik **Simpan Perubahan**.',
+                'Batang pemakaian membandingkan jumlah transaksi yang terlihat, item pengajuan dana dan reimbursement dengan jumlah tertinggi dalam daftar.',
             ],
         },
         {
             title: 'Mengubah kategori',
             role: ROLES.fm,
             steps: [
-                'Klik ikon pensil di baris kategori untuk membuka **Ubah Kategori**.',
-                'Ubah **Tipe**, **Nama Kategori**, **Grup Laba Rugi**, atau **Kategori induk**, lalu klik **Perbarui Kategori**.',
-                'Mengklik **Tipe** mengosongkan **Grup Laba Rugi** dan **Kategori induk**. Pilih ulang keduanya; tanpa induk, subkategori berubah menjadi kategori induk dan tidak bisa dipilih lagi di form transaksi.',
-                'Perubahan langsung berlaku untuk semua transaksi lama yang memakai kategori ini.',
+                'Buka menu tiga titik di samping nama kategori dan pilih **Ubah**.',
+                'Sesuaikan nama dan grup. Untuk memindahkan subkategori, pilih kategori utama lain dengan jenis yang sama.',
+                'Klik **Simpan Perubahan**. Jenis kategori utama terkunci selama masih mempunyai subkategori.',
             ],
         },
         {
@@ -85,7 +92,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Anda tidak bisa menghapus kategori yang masih terkait dengan transaksi di luar akses Anda.',
-                'Klik ikon tempat sampah di baris kategori. Kategori yang masih punya subkategori tidak bisa dihapus (ikonnya nonaktif).',
+                'Buka menu tiga titik dan pilih **Hapus**. Pindahkan atau hapus subkategori terlebih dahulu.',
                 'Belum pernah dipakai: klik **Hapus** pada konfirmasi.',
                 'Sudah dipakai: pilih **Pindahkan ke Kategori** (tipenya harus sama), lalu klik **Pindahkan & Hapus**.',
             ],
@@ -95,8 +102,8 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Di dialog **Catat Pemasukan** / **Catat Pengeluaran** (dari Rekening Bank atau Arus Kas), klik **+ Tambah** di sebelah **Kategori**.',
-                'Pilih **Subkategori** (dengan **Kelompok Kategori**) atau **Kelompok**, isi namanya, lalu klik **Tambah**. Tipenya mengikuti form (Pemasukan/Pengeluaran) dan belum punya Grup Laba Rugi.',
-                'Daftar **Kelompok Kategori** bisa juga memuat kelompok Transfer atau Penyesuaian. Pilih kelompok yang memang untuk pemasukan/pengeluaran.',
+                'Pilih **Subkategori** dan kategori utamanya atau pilih **Kategori utama**. Isi nama lalu klik **Tambah**.',
+                'Bila saran muncul setelah mengetik deskripsi, klik **Pakai** atau tinjau usulan dan klik **Buat & gunakan**.',
             ],
         },
     ],
@@ -117,7 +124,7 @@ export const guide: ModuleGuide = {
             tone: 'act',
             items: [
                 'Belum ada uang yang bergerak: saldo dan laporan tidak berubah.',
-                'Subkategori langsung muncul di pilihan kategori form transaksi; kategori induk hanya sebagai judul kelompok.',
+                'Subkategori langsung muncul di pilihan kategori form transaksi; kategori utama hanya sebagai judul kelompok.',
                 'Kategori Pemasukan/Pengeluaran tanpa Grup Laba Rugi: transaksinya masuk panel **Perlu Diklasifikasi** dan tidak dihitung di Laba Rugi.',
             ],
         },
@@ -128,7 +135,7 @@ export const guide: ModuleGuide = {
                 '**Grup Laba Rugi**: Laba Rugi dihitung ulang, termasuk bulan-bulan yang sudah lewat.',
                 '**Nama**: semua transaksi lama ikut tampil dengan nama baru.',
                 '**Tipe**: Grup Laba Rugi dikosongkan; transaksi lama pindah halaman Arus Kas, atau tidak tampil lagi di Pemasukan/Pengeluaran bila tipenya Transfer atau Penyesuaian (saldo rekening tidak berubah). Tipe **Pendanaan** tetap tampil di Pemasukan/Pengeluaran, berbadge Pendanaan. Ketiga tipe itu keluar dari Laba Rugi.',
-                '**Induk**: subkategori pindah kelompok di pilihan kategori. Tanpa induk, ia menjadi kategori induk dan tidak bisa dipilih lagi di form transaksi.',
+                '**Kategori utama**: subkategori pindah kelompok di pilihan kategori. Tanpa kategori utama, ia menjadi kategori utama dan tidak bisa dipilih lagi di form transaksi.',
             ],
         },
         {
@@ -156,13 +163,13 @@ export const guide: ModuleGuide = {
         },
         {
             title: 'Yang dibuat saat Pakai Template',
-            subtitle: 'Template: 16 kategori induk dan 60 subkategori, urut bagan akun (pendapatan, lalu harga pokok dan beban, terakhir pendanaan).',
+            subtitle: 'Template: 16 kategori utama dan 60 subkategori, urut bagan akun (pendapatan, lalu harga pokok dan beban, terakhir pendanaan).',
             rows: [
-                { label: 'Kategori induk baru', value: 'Nama template + Grup Laba Rugi, mis. Beban Karyawan → Beban Operasional', source: 'Pakai Template', tone: 'pos' },
-                { label: 'Subkategori baru', value: 'Di bawah induknya, Grup Laba Rugi sama dengan induk', source: 'Pakai Template', tone: 'pos' },
+                { label: 'Kategori utama baru', value: 'Nama template + Grup Laba Rugi, mis. Beban Karyawan → Beban Operasional', source: 'Pakai Template', tone: 'pos' },
+                { label: 'Subkategori baru', value: 'Di bawah kategori utamanya, Grup Laba Rugi sama dengan induk', source: 'Pakai Template', tone: 'pos' },
                 { label: 'Induk lama bernama sama', value: 'Dipakai ulang tanpa diubah; sub baru ditempel ke sana', source: 'Otomatis', tone: 'act' },
                 { label: 'Sub yang sudah ada', value: 'Dilewati, di grup mana pun ia berada', source: 'Otomatis', tone: 'neutral' },
-                { label: 'Induk sistem / dipakai langsung', value: 'Seluruh grupnya dilewati, alasan tercantum', source: 'Otomatis', tone: 'wait' },
+                { label: 'Kategori utama sistem / dipakai langsung', value: 'Seluruh grupnya dilewati, alasan tercantum', source: 'Otomatis', tone: 'wait' },
                 { label: 'Bagian Pendanaan', value: 'Setoran Modal, Penarikan Modal, Pajak Titipan & PPN, Talangan Klien — tanpa Grup Laba Rugi', source: 'Pakai Template', tone: 'act' },
             ],
             note: 'Nama dibandingkan tanpa membedakan huruf besar/kecil dan spasi berlebih. Perusahaan baru sudah berisi template; menerapkan ulang tidak membuat apa pun.',
@@ -179,19 +186,19 @@ export const guide: ModuleGuide = {
         },
         {
             title: 'Grup Laba Rugi dibaca dari subkategori',
-            body: 'Laba Rugi membaca grup milik kategori yang dipakai transaksi, dan form transaksi hanya menawarkan subkategori. Grup pada kategori induk tidak diwariskan ke subkategorinya, jadi atur grup di tiap subkategori.',
+            body: 'Subkategori baru mengikuti grup kategori utama. Perubahan berikutnya pada grup kategori utama tidak mengubah grup subkategori yang sudah ada.',
         },
         {
             title: 'Perubahan berlaku mundur',
             body: 'Mengubah Grup Laba Rugi atau Tipe mengubah laporan bulan-bulan lalu yang sudah dilihat atau dicetak. Lakukan dengan sadar, sebaiknya di awal periode.',
         },
         {
-            title: 'Tipe kategori induk tidak menurun',
-            body: 'Mengubah Tipe kategori induk tidak mengubah Tipe subkategorinya, padahal pilihan kategori di form transaksi dikelompokkan menurut tipe kategori induk. Ubah tiap subkategori satu per satu agar transaksinya tampil di halaman Arus Kas yang benar.',
+            title: 'Jenis kategori utama terkunci bila ada subkategori',
+            body: 'Pindahkan subkategori sebelum mengubah jenis kategori utama. Kategori utama dan subkategori harus sejenis.',
         },
         {
             title: 'Pilih subkategori sebagai pengganti',
-            body: 'Daftar **Pindahkan ke Kategori** juga memuat kategori induk. Pilih yang berformat **Kategori induk → Subkategori**, karena kategori induk tidak bisa dipilih di form transaksi.',
+            body: 'Pilih kategori pengganti sejenis yang tidak memiliki subkategori. Semua data yang terhubung akan dipindahkan ke sana.',
         },
         {
             title: 'Pendanaan, Transfer & Penyesuaian di luar Laba Rugi',

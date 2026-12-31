@@ -1,8 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
-import { CircleCheck, CircleSlash, Plus, TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
-import { StatsCard } from '@/components/shared/stats-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -109,7 +108,7 @@ function GroupCard({ group }: { group: TemplateGroup }) {
                         group.reason ? (
                             <span className="text-ob-wait">{group.reason}</span>
                         ) : reused ? (
-                            t('Sub baru ditempel ke kategori induk lama “{{name}}”.', { name: group.existing_label })
+                            t('Subkategori baru akan ditambahkan ke kategori utama “{{name}}”.', { name: group.existing_label })
                         ) : null
                     }
                 />
@@ -257,7 +256,7 @@ export function TemplateDialog({ open, onOpenChange }: TemplateDialogProps) {
                     <div className="space-y-5 px-6 py-5">
                         <ul className="list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-ob-ink-2">
                             <li>{t('Kategori yang namanya sudah ada dilewati. Huruf besar/kecil dan spasi berlebih tidak dibedakan, tetapi nama yang hanya mirip dianggap berbeda.')}</li>
-                            <li>{t('Kategori lama tidak diubah: nama, tipe, grup Laba Rugi, dan induknya tetap.')}</li>
+                            <li>{t('Nama, jenis transaksi, Grup Laba Rugi, dan kategori utama yang ada tetap sama.')}</li>
                             <li>
                                 <Trans
                                     i18nKey="<b>(Tanpa Invoice)</b>: pendapatan dan HPP penjualan lewat invoice sudah dihitung otomatis di Laba Rugi. Kategori ini hanya untuk yang tidak memakai invoice, jangan catat ulang penjualan ber-invoice."
@@ -291,17 +290,14 @@ export function TemplateDialog({ open, onOpenChange }: TemplateDialogProps) {
 
                         {state === 'ready' && preview && (
                             <>
-                                <div className="grid gap-2 sm:grid-cols-3">
-                                    <StatsCard inModal label={t('Baru')} value={preview.summary.new} icon={<Plus />} color="blue" />
-                                    <StatsCard inModal label={t('Sudah ada')} value={preview.summary.existing} icon={<CircleCheck />} color="purple" />
-                                    <StatsCard
-                                        inModal
-                                        label={t('Dilewati')}
-                                        value={preview.summary.skipped}
-                                        icon={<CircleSlash />}
-                                        color={preview.summary.skipped > 0 ? 'yellow' : 'purple'}
-                                    />
-                                </div>
+                                <dl className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl bg-ob-inner px-4 py-3 text-sm">
+                                    {(['new', 'existing', 'skipped'] as const).map(key => preview.summary[key] > 0 && (
+                                        <div className="flex items-center gap-2" key={key}>
+                                            <dt className="text-ob-ink-2">{t(STATUS[key].label)}</dt>
+                                            <dd className="font-bold tabular-nums">{preview.summary[key]}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
 
                                 {toCreate === 0 && (
                                     <p className="rounded-2xl bg-ob-inner px-4 py-3 text-[13px] text-ob-ink-2">

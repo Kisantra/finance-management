@@ -199,7 +199,8 @@ class TransactionCategory extends Model
             ->get()
             ->flatMap(function (self $parent): array {
                 $items = [];
-                $items[] = ['label' => $parent->label, 'value' => $parent->id, 'disabled' => true];
+                $items[] = ['label' => $parent->label, 'value' => $parent->id, 'disabled' => true,
+                    'can_add_child' => ! $parent->isSystem() && in_array($parent->type, ['expense', 'income'], true)];
                 foreach ($parent->children as $child) {
                     // journal_account: akun lawan di pratinjau jurnal dialog Catat (JournalService).
                     $items[] = ['label' => '↳ '.$child->label, 'value' => $child->id, 'journal_account' => JournalService::counterAccountFor($child)];

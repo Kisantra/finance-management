@@ -22,6 +22,7 @@ export interface CategoryPickerOption {
     value: number;
     label: string;
     disabled?: boolean;
+    can_add_child?: boolean;
     /** Kategori bertipe `financing` (judul grup maupun sub). */
     financing?: boolean;
 }
@@ -57,7 +58,7 @@ export function isFinancingCategory(options: CategoryPickerOption[], value: numb
 
 /** Opsi induk untuk "+ Tambah" kategori cepat: tanpa grup Pendanaan (kategori cepat bertipe pemasukan/pengeluaran). */
 export function quickAddParents(options: CategoryPickerOption[]): Array<{ value: number; label: string }> {
-    return options.filter((option) => option.disabled && !option.financing && option.value > 0).map((option) => ({ value: option.value, label: option.label }));
+    return options.filter((option) => option.disabled && option.can_add_child !== false && !option.financing && option.value > 0).map((option) => ({ value: option.value, label: option.label }));
 }
 
 /** Penanda "Pendanaan" di baris daftar. */

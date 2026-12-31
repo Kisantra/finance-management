@@ -41,12 +41,12 @@ export function QuickAddCategoryDialog({ open, onOpenChange, type, parentOptions
 
     React.useEffect(() => {
         if (!open) {
-            setMode('child');
+            setMode(parentOptions.length ? 'child' : 'group');
             setLabel('');
             setParentId(null);
             setErrors({});
         }
-    }, [open]);
+    }, [open, parentOptions.length]);
 
     const switchMode = (next: Mode) => {
         setMode(next);
@@ -56,7 +56,7 @@ export function QuickAddCategoryDialog({ open, onOpenChange, type, parentOptions
     const handleSave = async () => {
         const newErrors: { label?: string; parent_id?: string } = {};
         if (!label.trim()) newErrors.label = t('Nama kategori wajib diisi');
-        if (mode === 'child' && !parentId) newErrors.parent_id = t('Pilih kelompok kategori');
+        if (mode === 'child' && !parentId) newErrors.parent_id = t('Pilih kategori utama');
         if (Object.keys(newErrors).length) { setErrors(newErrors); return; }
 
         setSaving(true);
@@ -119,30 +119,30 @@ export function QuickAddCategoryDialog({ open, onOpenChange, type, parentOptions
                         onChange={switchMode}
                         options={[
                             { value: 'child', label: t('Subkategori'), icon: <Tag className="w-3 h-3 shrink-0" /> },
-                            { value: 'group', label: t('Kelompok'), icon: <FolderOpen className="w-3 h-3 shrink-0" /> },
+                            { value: 'group', label: t('Kategori utama'), icon: <FolderOpen className="w-3 h-3 shrink-0" /> },
                         ]}
                     />
 
                     {mode === 'child' && (
                         <Combobox
-                            label={t('Kelompok Kategori *')}
+                            label={t('Kategori utama')}
                             options={parentOptions}
                             value={parentId ?? undefined}
                             onChange={(v) => setParentId(v ? Number(v) : null)}
-                            placeholder={t('Pilih kelompok')}
+                            placeholder={t('Pilih kategori utama')}
                             error={errors.parent_id}
-                            emptyText={t('Belum ada kelompok. Buat kelompok dulu.')}
+                            emptyText={t('Buat kategori utama terlebih dahulu.')}
                         />
                     )}
 
                     {mode === 'group' && (
                         <p className="text-xs text-ob-ink-3">
-                            {t('Kelompok digunakan untuk mengelompokkan subkategori — tidak bisa dipilih langsung saat mencatat transaksi.')}
+                            {t('Saat mencatat transaksi, pilih subkategori di dalam kategori utama ini.')}
                         </p>
                     )}
 
                     <Input
-                        label={mode === 'child' ? t('Nama Kategori *') : t('Nama Kelompok *')}
+                        label={mode === 'child' ? t('Nama subkategori') : t('Nama kategori utama')}
                         value={label}
                         onChange={(e) => setLabel(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleSave(); } }}
