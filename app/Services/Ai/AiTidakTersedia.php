@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use Illuminate\Http\Client\HttpClientException;
 use RuntimeException;
 
 /**
@@ -49,11 +50,35 @@ final class AiTidakTersedia extends RuntimeException
 
     public static function layanan(\Throwable $sebab): self
     {
-        return new self(self::LAYANAN_GAGAL, __('Layanan AI sedang tidak dapat dihubungi. Coba lagi beberapa saat lagi.'), $sebab);
+        $umum = __('Layanan AI sedang tidak dapat dihubungi. Coba lagi beberapa saat lagi.');
+        $pesan = $sebab instanceof HttpClientException ? match ($sebab->getMessage()) {
+            'Kunci OpenAI tidak dapat dibaca' => __('Kunci OpenAI tidak dapat dibaca. Minta admin menyimpan ulang kunci.'),
+            'OpenAI DNS' => __('Server tidak dapat menemukan alamat api.openai.com. Periksa DNS server.'),
+            'OpenAI connect' => __('Server tidak dapat membuka koneksi ke OpenAI. Periksa firewall dan akses HTTPS keluar.'),
+            'OpenAI timeout' => __('Waktu tunggu OpenAI habis. Coba lagi atau periksa batas waktu server.'),
+            'OpenAI TLS' => __('Koneksi TLS ke OpenAI bermasalah. Periksa sertifikat CA dan waktu server.'),
+            'Koneksi OpenAI gagal' => __('Server aplikasi gagal terhubung ke OpenAI. Periksa koneksi server dan batas waktu permintaan.'),
+            'OpenAI HTTP 401' => __('OpenAI menolak autentikasi (401). Periksa kunci API dan akses proyek.'),
+            'OpenAI HTTP 403' => __('OpenAI menolak akses (403). Periksa izin dan batasan akses proyek.'),
+            'OpenAI HTTP 429 insufficient_quota' => __('Kuota API OpenAI habis (429). Minta admin memeriksa saldo dan batas penggunaan API.'),
+            'OpenAI HTTP 429' => __('OpenAI mengembalikan HTTP 429 tanpa alasan spesifik. Periksa kuota API dan batas laju permintaan.'),
+            'OpenAI HTTP 429 rate_limit_exceeded' => __('OpenAI membatasi permintaan (429). Tunggu sebentar sebelum mencoba lagi.'),
+            'OpenAI HTTP 404 model_not_found' => __('Model OpenAI tidak tersedia untuk proyek ini. Periksa akses model.'),
+            'OpenAI HTTP 400' => __('OpenAI menolak format permintaan (400). Laporkan ke pengelola aplikasi.'),
+            'OpenAI HTTP 500', 'OpenAI HTTP 502', 'OpenAI HTTP 503', 'OpenAI HTTP 504' => __('OpenAI mengalami gangguan. Coba lagi beberapa saat lagi.').' (HTTP '.$sebab->getCode().')',
+            default => $sebab->getCode() > 0 ? __('OpenAI mengembalikan HTTP :status. Periksa status layanan dan konfigurasi API.', ['status' => $sebab->getCode()]) : $umum,
+        } : $umum;
+
+        return new self(self::LAYANAN_GAGAL, $pesan, $sebab);
     }
 
-    public static function jawaban(): self
+    public static function jawaban(?string $stop = null): self
     {
-        return new self(self::JAWABAN_TIDAK_VALID, __('Jawaban AI tidak dapat dipakai. Coba lagi.'));
+        return new self(self::JAWABAN_TIDAK_VALID, match ($stop) {
+            'refusal' => __('OpenAI menolak permintaan tes. Periksa kebijakan proyek OpenAI.'),
+            'incomplete' => __('OpenAI tidak memberikan jawaban tes yang lengkap. Coba lagi atau periksa batas token.'),
+            'end_turn' => __('OpenAI tidak memberikan jawaban sesuai format tes. Periksa dukungan model untuk keluaran terstruktur.'),
+            default => __('Jawaban AI tidak dapat dipakai. Coba lagi.'),
+        });
     }
 }

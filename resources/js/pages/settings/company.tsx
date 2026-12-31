@@ -171,10 +171,38 @@ const COLOR_MAP: Record<string, { bg: string; text: string }> = {
     orange: { bg: 'bg-ob-chip', text: 'text-ob-ink-2' },
 };
 
-function OpenAiKey({ ai, onDisableAi }: { ai: NonNullable<Props['ai']>; onDisableAi: () => void }) {
+function OpenAiKey({ ai, pending, onDisableAi }: { pending: boolean; ai: NonNullable<Props['ai']>; onDisableAi: () => void }) {
     const input = React.useRef<HTMLInputElement>(null);
     const [dialog, setDialog] = React.useState<'edit' | 'delete' | null>(null);
     const [busy, setBusy] = React.useState(false);
+    const [testing, setTesting] = React.useState(false);
+    const [result, setResult] = React.useState<{ ok: boolean; text: string; model?: string } | null>(null);
+
+    async function testConnection() {
+        if (testing || busy) return;
+        setTesting(true);
+        setResult(null);
+        try {
+            const response = await api('/settings/company/openai-key/test', { method: 'POST' });
+            if (!response.ok) {
+                const message = response.status === 403 ? t('Tes memerlukan izin mengelola profil perusahaan dan memakai fitur AI.')
+                    : [401, 419].includes(response.status) ? t('Sesi berakhir. Muat ulang halaman dan masuk kembali.')
+                    : response.status === 429 ? t('Terlalu banyak tes di aplikasi. Tunggu satu menit lalu coba lagi.')
+                    : t('Server aplikasi mengembalikan HTTP {{status}}. Periksa log aplikasi.', { status: response.status });
+                setResult({ ok: false, text: message });
+                return;
+            }
+            const data = await response.json().catch(() => null);
+            if (data?.ok === true) setResult({ ok: true, text: t('Koneksi berhasil. Model menjawab permintaan tes.'), model: data.model });
+            else setResult({ ok: false, text: data?.reason || t('Respons tes dari server aplikasi tidak valid. Muat ulang halaman.'), model: data?.model });
+            router.reload({ only: ['ai'] });
+        } catch {
+            setResult({ ok: false, text: t('Browser tidak menerima respons dari server aplikasi. Periksa jaringan lalu coba lagi.') });
+        } finally {
+            setTesting(false);
+        }
+    }
+
     const action = ai.company_key ? t('Ganti kunci') : t('Tambah kunci');
 
     async function save() {
@@ -193,6 +221,7 @@ function OpenAiKey({ ai, onDisableAi }: { ai: NonNullable<Props['ai']>; onDisabl
                 return;
             }
             if (!response.ok || (await response.json()).saved !== !remove) throw new Error();
+            setResult(null);
             if (remove || !ai.company_key) onDisableAi();
             setDialog(null);
             toast.success(remove ? t('Kunci dihapus dan fitur AI dimatikan.') : t('Kunci API OpenAI tersimpan.'));
@@ -213,12 +242,31 @@ function OpenAiKey({ ai, onDisableAi }: { ai: NonNullable<Props['ai']>; onDisabl
                     {ai.company_key ? t('Kunci perusahaan tersimpan') : ai.server_key ? t('Kunci server {{provider}} tersedia', { provider: ai.provider }) : t('Tambahkan kunci untuk mengaktifkan AI.')}
                 </p>
             </div>
-            <div className="flex gap-2">
-                <Button type="button" size="sm" variant={ai.company_key ? 'outline' : 'primary'} onClick={() => setDialog('edit')}>{action}</Button>
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+                {ai.provider === 'OpenAI' && (
+                    <Button type="button" size="sm" className="w-full sm:w-auto" loading={testing} disabled={pending || busy} onClick={testConnection}>
+                        {testing ? t('Menguji koneksi…') : t('Tes Koneksi OpenAI')}
+                    </Button>
+                )}
+                <Button type="button" disabled={testing} className="flex-1 sm:flex-none" size="sm" variant={ai.company_key ? 'outline' : 'primary'} onClick={() => setDialog('edit')}>{action}</Button>
                 {ai.company_key && (
-                    <Button type="button" size="sm" variant="red" onClick={() => setDialog('delete')}>{t('Hapus kunci')}</Button>
+                    <Button type="button" size="sm" variant="red" className="flex-1 sm:flex-none" disabled={testing} onClick={() => setDialog('delete')}>{t('Hapus kunci')}</Button>
                 )}
             </div>
+            {ai.provider === 'OpenAI' && (
+                <div className="w-full space-y-2 text-[13px] text-ob-ink-2" role="status" aria-live="polite">
+                    <p>{pending ? t('Simpan perubahan pengaturan AI sebelum menjalankan tes.') : t('Tes memakai sedikit token API tanpa mengirim data transaksi.')}</p>
+                    {!pending && result && (
+                        <div className="rounded-xl bg-ob-card px-3 py-2.5">
+                            <p className={result.ok ? 'font-semibold text-ob-pos' : 'font-semibold text-ob-late'}>
+                                {result.ok ? result.text : t('Tes belum berhasil')}
+                                {result.model && <span className="ml-2 text-xs text-ob-ink-2">{result.model}</span>}
+                            </p>
+                            {!result.ok && <p className="mt-1">{result.text}</p>}
+                        </div>
+                    )}
+                </div>
+            )}
             <Dialog open={dialog === 'edit'} onOpenChange={(open) => !open && !busy && setDialog(null)}>
                 <DialogContent size="sm">
                     <DialogHeader>
@@ -520,7 +568,7 @@ export default function CompanySettings() {
                                     </p>
                                 </div>
                             )}
-                            {company && <OpenAiKey ai={ai} onDisableAi={() => setData('ai_enabled', false)} />}
+                            {company && <OpenAiKey ai={ai} pending={data.ai_enabled !== company.ai_enabled} onDisableAi={() => setData('ai_enabled', false)} />}
                             <div className="flex flex-col gap-1.5">
                                 <Label className="flex items-center gap-3 cursor-pointer leading-normal">
                                     <Checkbox disabled={!ai.company_key && !ai.server_key} checked={data.ai_enabled} onCheckedChange={(c) => setData('ai_enabled', Boolean(c))} />

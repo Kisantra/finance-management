@@ -37,11 +37,16 @@ class SaranKategoriController extends Controller
             interaktif: $tahap === 'ai',
         );
 
-        if ($tahap === 'riwayat' && ! $hasil['saran'] && AiGateway::aktifUntuk($user)) {
+        if ($tahap === 'riwayat' && ! $hasil['saran']) {
             try {
+                if (! $user->can('use ai')) {
+                    throw AiTidakTersedia::izin();
+                }
                 $hasil['lanjut'] = ProfilBisnis::perlu($ai->periksa($user)->ai_business, $user) ? 'profil' : 'ai';
             } catch (AiTidakTersedia $e) {
-                $hasil['galat'] = $e->getMessage();
+                $hasil['galat'] = $e->alasan === AiTidakTersedia::NONAKTIF_INSTALASI
+                    ? __('Kunci API belum tersedia. Minta admin menambahkan kunci dan menyalakan AI di Profil perusahaan.')
+                    : $e->getMessage();
             }
         }
 

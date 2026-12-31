@@ -144,6 +144,26 @@ class SaranKategoriTest extends TestCase
         $this->assertNull($this->sarankan('Pembelian kertas')['saran']);
     }
 
+    public function test_riwayat_kosong_menjelaskan_mengapa_ai_tidak_bisa_melanjutkan(): void
+    {
+        $url = '/bank-transactions/saran-kategori';
+        $body = ['tahap' => 'riwayat', 'transaction_type' => 'debit', 'description' => 'Pembelian kertas'];
+        CompanyProfile::query()->update(['ai_enabled' => false]);
+
+        $this->postJson($url, $body)->assertOk()
+            ->assertJsonPath('galat', __('Fitur AI belum dinyalakan untuk perusahaan ini. Admin bisa menyalakannya di Profil perusahaan.'))
+            ->assertJsonMissingPath('lanjut');
+
+        config(['ai.enabled' => false]);
+        $this->postJson($url, $body)->assertOk()
+            ->assertJsonPath('galat', __('Kunci API belum tersedia. Minta admin menambahkan kunci dan menyalakan AI di Profil perusahaan.'));
+
+        $this->pengguna->revokePermissionTo('use ai');
+        $this->postJson($url, $body)->assertOk()
+            ->assertJsonPath('galat', __('Peran Anda tidak punya izin memakai fitur AI.'));
+        $this->assertSame([], $this->klien->permintaan);
+    }
+
     public function test_tanpa_ai_hanya_riwayat_dan_tidak_memanggil_api(): void
     {
         CompanyProfile::query()->update(['ai_enabled' => false]);
