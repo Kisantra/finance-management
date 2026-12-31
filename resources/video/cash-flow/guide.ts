@@ -70,7 +70,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Buka **Arus Kas › Pemasukan & Pengeluaran**, lalu klik **Catat Pengeluaran** (ada di tab **Semua** dan **Pengeluaran**).',
-                'Isi **Jumlah** dan **Deskripsi**, lalu **Tanggal** dan **Rekening** sumber, lalu pilih **Kategori** biaya, atau klik **Pakai** pada saran kategori di bawahnya.',
+                'Isi **Jumlah** dan **Deskripsi**, lalu **Tanggal** dan **Rekening** sumber, lalu pilih **Kategori** biaya, atau klik **Pakai** pada saran kategori di bawahnya. Jika saran tidak tersedia, baca alasannya dan pilih **Coba lagi** atau pilih kategori sendiri.',
                 'Periksa kotak **Jurnal** di bawah Kategori: kategori biaya didebit, rekening dikredit.',
                 'Tambahkan **Nomor Referensi** (mis. nomor tagihan) dan unggah bukti di **Lampiran Bukti**.',
                 'Bila fitur AI dinyalakan untuk perusahaan dan peran Anda, **Lampiran Bukti** ada di paling atas dialog dengan penanda **Isi otomatis dengan AI**. Unggah struk/nota lebih dulu: struknya langsung dibaca dan kartu **Terbaca dari struk** muncul (formulir sudah terisi? klik **Baca struk**). **Isi ke formulir** mengisi **Jumlah**, **Tanggal**, **Deskripsi**, dan **Kategori**. Periksa lagi sebelum menyimpan.',

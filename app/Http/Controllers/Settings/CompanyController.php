@@ -8,6 +8,7 @@ use App\Models\AiRequest;
 use App\Models\CompanyProfile;
 use App\Models\Invoice;
 use App\Services\Ai\AiGateway;
+use App\Services\Ai\AiTidakTersedia;
 use App\Services\Ai\ProfilBisnis;
 use App\Services\CompanyInvoiceTemplate;
 use Illuminate\Http\JsonResponse;
@@ -98,6 +99,23 @@ class CompanyController extends Controller
         $company->save();
 
         return response()->json(['saved' => true]);
+    }
+
+    public function testOpenAiKey(AiGateway $ai): JsonResponse
+    {
+        $profile = CompanyProfile::current();
+        if (! AiGateway::kunciPerusahaan($profile) && (! AiGateway::kunciServerAktif() || config('ai.provider') !== 'openai')) {
+            return response()->json(['ok' => false, 'reason' => __('Tambahkan kunci API OpenAI di Profil perusahaan sebelum menjalankan tes.')]);
+        }
+
+        $model = AiGateway::model('tes-openai', $profile);
+        try {
+            $ai->tesOpenAi();
+        } catch (AiTidakTersedia $e) {
+            return response()->json(['ok' => false, 'model' => $model, 'reason' => $e->getMessage()]);
+        }
+
+        return response()->json(['ok' => true, 'model' => $model]);
     }
 
     public function deleteOpenAiKey(): JsonResponse

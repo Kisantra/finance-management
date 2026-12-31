@@ -3,6 +3,7 @@
 namespace App\Services\Ai;
 
 use App\Models\CompanyProfile;
+use GuzzleHttp\Exception\TransferException;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\HttpClientException;
@@ -54,13 +55,32 @@ final class OpenAiKlienAi implements KlienAi
                 ->post('https://api.openai.com/v1/responses', $payload);
         } catch (DecryptException) {
             throw new HttpClientException('Kunci OpenAI tidak dapat dibaca');
-        } catch (ConnectionException) {
-            throw new HttpClientException('Koneksi OpenAI gagal');
+        } catch (ConnectionException $e) {
+            $cause = $e->getPrevious();
+            $errno = $cause instanceof TransferException && method_exists($cause, 'getHandlerContext')
+                ? ($cause->getHandlerContext()['errno'] ?? null) : null;
+
+            throw new HttpClientException(match ($errno) {
+                6 => 'OpenAI DNS',
+                7 => 'OpenAI connect',
+                28 => 'OpenAI timeout',
+                35, 51, 60, 77 => 'OpenAI TLS',
+                default => 'Koneksi OpenAI gagal',
+            });
         }
 
         // Jangan teruskan isi galat penyedia ke log atau database perusahaan.
         if (! $respons->successful()) {
-            throw new HttpClientException('OpenAI HTTP '.$respons->status());
+            $status = $respons->status();
+            $kode = $respons->json('error.code');
+            $detail = match (true) {
+                $status === 429 && ($kode === 'insufficient_quota' || $respons->json('error.type') === 'insufficient_quota') => ' insufficient_quota',
+                $status === 429 && $kode === 'rate_limit_exceeded' => ' rate_limit_exceeded',
+                $status === 404 && $kode === 'model_not_found' => ' model_not_found',
+                default => '',
+            };
+
+            throw new HttpClientException('OpenAI HTTP '.$status.$detail, $status);
         }
 
         $data = $respons->json();

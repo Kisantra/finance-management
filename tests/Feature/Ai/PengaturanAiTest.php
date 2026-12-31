@@ -7,6 +7,7 @@ use App\Models\CompanyProfile;
 use App\Models\User;
 use Database\Seeders\MasterPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -31,6 +32,54 @@ class PengaturanAiTest extends TestCase
 
         $this->admin = User::factory()->create();
         $this->admin->assignRole('admin');
+    }
+
+    public function test_tes_openai_memerlukan_kedua_izin_dan_kunci_aktif(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake();
+        config(['ai.enabled' => false]);
+        $url = '/settings/company/openai-key/test';
+        $izin = Permission::firstOrCreate(['name' => 'use ai']);
+        $staf = User::factory()->create();
+        $staf->givePermissionTo($izin);
+        $this->actingAs($staf)->postJson($url)->assertForbidden();
+        $this->actingAs($this->admin)->postJson($url)->assertForbidden();
+        $this->admin->givePermissionTo($izin);
+        $this->postJson($url)->assertOk()->assertJsonPath('ok', false)->assertSee('Tambahkan kunci');
+        $profil = CompanyProfile::factory()->create(['ai_enabled' => false]);
+        $profil->openai_api_key = 'sk-'.str_repeat('t', 30);
+        $profil->save();
+        $this->postJson($url)->assertOk()->assertJsonPath('ok', false)->assertSee('belum dinyalakan');
+        Http::assertNothingSent();
+    }
+
+    public function test_koneksi_openai_menguji_model_tanpa_data_perusahaan_dan_menyaring_galat(): void
+    {
+        $this->admin->givePermissionTo(Permission::firstOrCreate(['name' => 'use ai']));
+        $this->actingAs($this->admin);
+        config(['ai.enabled' => false, 'ai.batas_bulanan_usd' => 0]);
+        $profil = CompanyProfile::factory()->create(['ai_enabled' => true, 'name' => 'Contoh Privat']);
+        $profil->openai_api_key = $key = 'sk-'.str_repeat('x', 30);
+        $profil->save();
+        $url = '/settings/company/openai-key/test';
+        Http::preventStrayRequests();
+        Http::fakeSequence()
+            ->push(['error' => ['code' => 'insufficient_quota', 'message' => $key]], 429)
+            ->push(['status' => 'completed', 'output' => [
+                ['type' => 'message', 'content' => [['type' => 'output_text', 'text' => '{"ok":true}']]],
+            ]])
+            ->push(['status' => 'incomplete', 'output' => []]);
+
+        $this->postJson($url)->assertJsonPath('ok', false)->assertSee('Kuota API')->assertDontSee($key);
+        $this->postJson($url)->assertExactJson(['ok' => true, 'model' => config('ai.openai_model')]);
+        $this->postJson($url)->assertJsonPath('ok', false)->assertSee('tidak memberikan jawaban tes');
+        Http::assertSentCount(3);
+        Http::assertSent(fn ($r) => $r->url() === 'https://api.openai.com/v1/responses'
+            && $r->hasHeader('Authorization', 'Bearer '.$key) && $r['store'] === false
+            && $r['model'] === config('ai.openai_model') && $r['max_output_tokens'] === 512
+            && ! str_contains($r->body(), $profil->name));
+        $this->assertSame(3, AiRequest::where('fitur', 'tes-openai')->count());
     }
 
     public function test_pengaturan_openai_tersedia_tanpa_konfigurasi_server(): void

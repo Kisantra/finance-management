@@ -9,7 +9,9 @@ use App\Models\User;
 use App\Services\Ai\AiGateway;
 use App\Services\Ai\AiTidakTersedia;
 use App\Services\Ai\KlienAi;
+use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -137,6 +139,54 @@ class AiGatewayTest extends TestCase
         $this->assertDitolak(AiTidakTersedia::JAWABAN_TIDAK_VALID);
         $this->assertSame('stop: refusal', AiRequest::latest('id')->first()->galat);
         Http::assertSentCount(3);
+    }
+
+    public function test_galat_jaringan_openai_menjelaskan_penyebab_tanpa_pesan_mentah(): void
+    {
+        $this->gunakanOpenAi();
+        $kasus = [6 => 'DNS', 7 => 'firewall', 28 => 'Waktu tunggu', 60 => 'TLS'];
+        $nomor = array_keys($kasus);
+        Http::fake(function () use (&$nomor) {
+            $cause = new ConnectException('rahasia', new \GuzzleHttp\Psr7\Request('POST', 'https://api.openai.com'), null, ['errno' => array_shift($nomor)]);
+            throw new ConnectionException('rahasia', 0, $cause);
+        });
+        foreach ($kasus as $teks) {
+            try {
+                $this->tanya();
+                $this->fail('Seharusnya gagal');
+            } catch (AiTidakTersedia $e) {
+                $this->assertStringContainsString($teks, $e->getMessage());
+                $this->assertStringNotContainsString('rahasia', AiRequest::latest('id')->first()->galat);
+            }
+        }
+    }
+
+    public function test_galat_openai_dibedakan_tanpa_membocorkan_pesan_penyedia(): void
+    {
+        $this->gunakanOpenAi();
+        $urutan = Http::fakeSequence();
+        $kasus = [
+            [401, 'invalid_api_key', 'autentikasi'],
+            [403, null, 'menolak akses'],
+            [429, 'insufficient_quota', 'Kuota API'],
+            [429, 'rate_limit_exceeded', 'membatasi permintaan'],
+            [404, 'model_not_found', 'Model OpenAI'],
+            [400, 'rahasia', 'format permintaan'],
+            [503, null, 'HTTP 503'],
+        ];
+        foreach ($kasus as [$status, $kode, $teks]) {
+            $urutan->push(['error' => ['code' => $kode, 'message' => 'rahasia']], $status);
+        }
+        foreach ($kasus as [$status, $kode, $teks]) {
+            try {
+                $this->tanya();
+                $this->fail('Seharusnya gagal');
+            } catch (AiTidakTersedia $e) {
+                $this->assertStringContainsString($teks, $e->getMessage());
+                $this->assertStringNotContainsString('rahasia', $e->getMessage());
+                $this->assertStringNotContainsString('rahasia', AiRequest::latest('id')->first()->galat);
+            }
+        }
     }
 
     private function tanya(): array

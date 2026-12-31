@@ -55,6 +55,7 @@ export function jalurKategori(opsi: OpsiKategori[], id: number): string | null {
 }
 
 export function SaranKategori({ browse, tipe, deskripsi, jumlah, kategoriId, opsi, onOpsi, onSaran, onPakai }: Props) {
+    const [attempt, retry] = React.useReducer((n: number) => n + 1, 0);
     const [progress, setProgress] = React.useState(0);
     const [saran, setSaran] = React.useState<Saran | null>(null);
     const [galat, setGalat] = React.useState<string | null>(null);
@@ -100,7 +101,7 @@ export function SaranKategori({ browse, tipe, deskripsi, jumlah, kategoriId, ops
                 setProgress(100);
                 setSaran(hasil.saran ?? null);
                 current.current.onSaran(hasil.saran?.kategori_id ?? null);
-                setGalat(hasil.galat ?? (lewatAi && !hasil.saran ? t('Belum ada saran yang cocok. Perjelas deskripsi atau pilih kategori sendiri.') : null));
+                setGalat(hasil.galat ?? (!hasil.saran ? t('Belum ada saran yang cocok. Perjelas deskripsi atau pilih kategori sendiri.') : null));
             } catch {
                 if (!batal.signal.aborted) {
                     setProgress(0);
@@ -113,7 +114,7 @@ export function SaranKategori({ browse, tipe, deskripsi, jumlah, kategoriId, ops
             clearTimeout(timer);
             batal.abort();
         };
-    }, [teks, tipe, jumlah]);
+    }, [teks, tipe, jumlah, attempt]);
 
     const usulan = saran?.usulan;
     const apply = async () => {
@@ -179,5 +180,16 @@ export function SaranKategori({ browse, tipe, deskripsi, jumlah, kategoriId, ops
         );
     }
 
-    return galat && !ditutup ? <p className="text-xs text-ob-ink-2">{galat}</p> : null;
+    if (ditutup) return null;
+    if (saran && label && saran.kategori_id === kategoriId) {
+        return <p role="status" className="text-xs text-ob-pos">{t('Kategori yang disarankan sudah dipilih.')}</p>;
+    }
+
+    const pesan = galat || (saran && !label ? t('Kategori yang disarankan tidak tersedia dalam daftar. Muat ulang halaman.') : null);
+    return pesan ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-ob-inner px-3 py-2 text-xs text-ob-ink-2">
+            <span role="status" className="min-w-0 flex-1 basis-48">{pesan}</span>
+            <Button type="button" size="sm" variant="outline" onClick={retry}>{t('Coba lagi')}</Button>
+        </div>
+    ) : null;
 }

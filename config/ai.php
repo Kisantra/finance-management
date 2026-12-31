@@ -45,6 +45,10 @@ return [
     | diukur dengan `php artisan ai:uji-kategori` (mis. AI_SARAN_KATEGORI_MODEL=claude-haiku-5-5).
     */
     'fitur' => [
+        'tes-openai' => [
+            'effort' => 'low',
+            'max_tokens' => 512,
+        ],
         'saran-kategori' => [
             'model' => $provider === 'openai' ? $model : env('AI_SARAN_KATEGORI_MODEL', $model),
             'effort' => 'low',

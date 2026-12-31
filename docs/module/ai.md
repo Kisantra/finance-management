@@ -10,6 +10,10 @@ Berbeda dengan [Koneksi Claude](koneksi-claude.md): itu server MCP baca-saja yan
 aplikasi Claude miliknya sendiri; modul ini adalah AI yang dipanggil **aplikasi** dengan kunci API milik
 perusahaan atau penyedia aplikasi.
 
+## Tes koneksi OpenAI
+
+Di Profil Perusahaan, **Tes Koneksi OpenAI** menjalankan satu permintaan Responses API dengan data kosong dan batas 512 token keluaran. Kunci perusahaan diutamakan. Kunci server hanya digunakan jika OpenAI aktif di server dan tidak ada kunci perusahaan. Aplikasi memeriksa izin `manage company profile` dan `use ai`, sakelar AI serta batas biaya. Maksimal lima tes per menit melalui `POST /settings/company/openai-key/test`. Pemakaian tercatat sebagai `tes-openai`. Pesan membedakan autentikasi, kuota, pembatasan laju, DNS, TLS, waktu tunggu, dan jawaban tidak lengkap jika detailnya tersedia.
+
 ## Prinsip (berlaku untuk setiap fitur AI)
 
 1. **Angka dihitung server, AI hanya menafsirkan.** Fitur menghitung angka dengan service yang ada (Laba Rugi,
@@ -49,7 +53,7 @@ tanpa kuota (kuota diperiksa saat permintaan dikirim, agar prop tidak menjalanka
    - **skema** JSON (structured outputs, `additionalProperties: false` + `required`);
    - **model/effort/max_tokens** = `config('ai.fitur.<fitur>.*')` atau bawaan penyedia.
 3. Kirim lewat `KlienAi` yang dipilih di `AppServiceProvider`. OpenAI memakai Responses API melalui klien HTTP Laravel. Anthropic memakai SDK resmi dengan dua percobaan ulang untuk 429/5xx. Keduanya memakai `AI_TIMEOUT` dalam detik.
-4. Periksa hasil. Galat layanan dicatat sebagai `gagal` dan dilempar sebagai
+4. Periksa hasil. Untuk OpenAI, pengguna mendapat penjelasan sesuai status koneksi, autentikasi, izin, format, akses model, kuota atau gangguan layanan. Kode HTTP 429 dibedakan dengan penanda `insufficient_quota`. Isi galat mentah OpenAI tidak diteruskan ke pengguna atau log. Galat layanan dicatat sebagai `gagal` dan dilempar sebagai
    `layanan()`; `stop_reason` selain `end_turn` (terpotong `max_tokens`, `refusal`) atau JSON tanpa kunci
    `required` → dicatat `gagal` (token tetap dihitung biayanya), dilempar `jawaban()`.
 5. Catat ke `ai_requests` lalu kembalikan array hasil.

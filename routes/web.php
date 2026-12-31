@@ -737,6 +737,7 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
         Route::middleware('can:manage company profile')->group(function () {
             Route::get('/company', [CompanyController::class, 'edit'])->name('company');
             Route::post('/company', [CompanyController::class, 'update'])->name('company.update');
+            Route::post('/company/openai-key/test', [CompanyController::class, 'testOpenAiKey'])->middleware(['can:use ai', 'throttle:5,1'])->name('company.openai-key.test');
             Route::put('/company/openai-key', [CompanyController::class, 'saveOpenAiKey'])->name('company.openai-key.save');
             Route::delete('/company/openai-key', [CompanyController::class, 'deleteOpenAiKey'])->name('company.openai-key.delete');
             Route::delete('/company/assets/{asset}', [CompanyController::class, 'deleteAsset'])->name('company.delete-asset');
