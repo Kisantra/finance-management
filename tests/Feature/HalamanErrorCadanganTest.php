@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -27,9 +28,7 @@ class HalamanErrorCadanganTest extends TestCase
         return [['403'], ['404'], ['419'], ['429'], ['500'], ['503']];
     }
 
-    /**
-     * @dataProvider daftarHalaman
-     */
+    #[DataProvider('daftarHalaman')]
     public function test_halaman_dirender_tanpa_satu_pun_query_database(string $kode): void
     {
         $queries = [];
