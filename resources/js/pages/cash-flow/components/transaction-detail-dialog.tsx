@@ -12,12 +12,14 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
+import { TransferSummary } from '@/components/shared/transfer-summary';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -623,11 +625,9 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
                         <DialogTitle className="text-xl font-bold text-ob-ink">
                             {t('Detail Transfer')}
                         </DialogTitle>
-                        {data.reference_number && (
-                            <p className="text-xs font-mono text-ob-ink-3 mt-0.5">
-                                {data.reference_number}
-                            </p>
-                        )}
+                        <DialogDescription className="text-xs font-mono text-ob-ink-3 mt-0.5">
+                            {data.reference_number || t('Transfer Antar Rekening')}
+                        </DialogDescription>
                     </div>
                 </div>
             </DialogHeader>
@@ -647,11 +647,7 @@ function TransferEditContent({ data, form, setData, errors, processing, onSubmit
                 </div>
 
                 {/* Amount summary */}
-                <div className="grid grid-cols-3 gap-3 text-center">
-                    <SumStat label={t('Ditransfer')} value={data.amount} color="purple" />
-                    <SumStat label={t('Biaya Admin')} value={data.admin_fee} color="zinc" />
-                    <SumStat label={t('Total Keluar')} value={data.total_debit} color="red" />
-                </div>
+                <TransferSummary label={t('Ditransfer')} amount={data.amount} fee={data.admin_fee} total={data.total_debit} />
 
                 <JournalBox
                     mode={nominalChanged && paired ? 'preview' : 'saved'}
@@ -749,22 +745,6 @@ function DetailField({ label, children }: { label: string; children: React.React
         <div>
             <p className="text-xs text-ob-ink-3 mb-1">{label}</p>
             <div className="text-sm font-medium text-ob-ink">{children}</div>
-        </div>
-    );
-}
-
-function SumStat({ label, value, color }: { label: string; value: number; color: 'purple' | 'red' | 'zinc' }) {
-    const colorMap = {
-        purple: 'text-ob-ink-2',
-        red: 'text-ob-neg',
-        zinc: 'text-ob-ink-2',
-    };
-    return (
-        <div className="rounded-lg bg-ob-inner px-3 py-2.5">
-            <p className="text-xs text-ob-ink-3 mb-1">{label}</p>
-            <p className={cn('text-sm font-bold tabular-nums', colorMap[color])}>
-                {formatCurrency(value)}
-            </p>
         </div>
     );
 }

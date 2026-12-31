@@ -1,5 +1,6 @@
-import { Building2, ChevronRight, Plus, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Landmark, Building2, ChevronRight, Plus, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import * as React from 'react';
+import { StatsCard } from '@/components/shared/stats-card';
 import { BankLogo } from '@/components/shared/bank-logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -370,35 +371,15 @@ export function MobileAccountSwitcher({
                 </div>
             </div>
 
-            {/*
-              * Ubin ringkasan dua kolom (Total Saldo selebar baris), urutannya sama dengan Ringkasan
-              * Total di desktop. Tiga kolom hanya ±90 px per angka di ponsel 390 px sehingga
-              * "Rp 51.500.000" terpotong (QA UX-01).
-              */}
-            <div className="grid grid-cols-2 gap-2">
-                <CompactStat label={t('Total Saldo')} value={overall.total_balance} tone="primary" className="col-span-2" />
-                <CompactStat label={t('Total Bank')} value={overall.total_bank} tone="primary" />
-                <CompactStat label={t('Total Kas')} value={overall.total_cash} tone="primary" />
-                <CompactStat label={t('Pemasukan')} value={overall.income} tone="green" />
-                <CompactStat label={t('Pengeluaran')} value={overall.expense} tone="red" />
+            <div className="@container">
+                <div className="ob-stats-grid gap-2">
+                    <StatsCard inModal icon={<Landmark />} label={t('Total Saldo')} value={formatCurrency(overall.total_balance)} className="col-span-full" />
+                    <StatsCard inModal icon={<Building2 />} label={t('Total Bank')} value={formatCurrency(overall.total_bank)} />
+                    <StatsCard inModal icon={<Wallet />} label={t('Total Kas')} value={formatCurrency(overall.total_cash)} />
+                    <StatsCard inModal icon={<ArrowDownLeft />} color="green" label={t('Pemasukan')} value={formatCurrency(overall.income)} valueClassName="text-ob-pos" />
+                    <StatsCard inModal icon={<ArrowUpRight />} color="red" label={t('Pengeluaran')} value={formatCurrency(overall.expense)} valueClassName="text-ob-neg" />
+                </div>
             </div>
-        </div>
-    );
-}
-
-function CompactStat({ label, value, tone, className }: { label: string; value: number; tone: 'primary' | 'green' | 'red'; className?: string }) {
-    const valueColor = {
-        primary: 'text-ob-ink',
-        green: 'text-ob-pos',
-        red: 'text-ob-neg',
-    };
-    return (
-        <div className={cn('bg-ob-inner rounded-2xl p-3 text-center', className)}>
-            <p className="text-[11px] text-ob-ink-3 mb-0.5">{label}</p>
-            {/* Tanpa truncate: angka yang tidak muat turun baris di spasi setelah "Rp", tidak terpotong. */}
-            <p className={cn('text-sm font-bold tabular-nums leading-tight', valueColor[tone])}>
-                {formatCurrency(value)}
-            </p>
         </div>
     );
 }

@@ -97,7 +97,7 @@ export const guide: ModuleGuide = {
                 'Buka **Arus Kas › Transfer & Penyesuaian**, lalu klik **Catat Transfer** (tombol muncul bila ada minimal 2 rekening).',
                 'Pilih **Rekening Sumber** dan **Rekening Tujuan** (harus berbeda), **Kategori** bertipe transfer, dan **Tanggal**.',
                 '**Jumlah Transfer** = uang yang diterima rekening tujuan. **Biaya Admin** (awalnya Rp 2.500) ditambahkan ke potongan rekening sumber.',
-                'Periksa ringkasan **Total Keluar** dan kotak **Jurnal** di bawah form (rekening tujuan + **Biaya Admin Transfer** didebit, rekening sumber dikredit), isi **Deskripsi**, lalu klik **Lakukan Transfer**.',
+                'Cocokkan kartu **Jumlah** dan **Biaya Admin** dengan **Total Keluar**. Periksa kotak **Jurnal** di bawah form (rekening tujuan + **Biaya Admin Transfer** didebit, rekening sumber dikredit), isi **Deskripsi**, lalu klik **Lakukan Transfer**.',
             ],
         },
         {

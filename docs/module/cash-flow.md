@@ -381,6 +381,8 @@ Versi halaman cash-flow yang bisa mencampur payments dan transaksi.
 
 ### Transfer Antar Rekening — `POST /bank-transactions/transfer`
 
+Formulir dan detail transfer menampilkan jumlah, biaya admin, dan total keluar lewat `TransferSummary`. Ketiga kartu memakai `StatsCard` dan dapat turun baris pada layar sempit.
+
 **Alur step-by-step:**
 
 1. User buka dialog Transfer (`transfer-dialog.tsx`): pilih rekening asal & tujuan, kategori (tipe `transfer`), nominal, biaya admin, tanggal, deskripsi, bukti.

@@ -13,6 +13,7 @@ import { DatePicker } from '@/components/ui/date-picker';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -206,11 +207,11 @@ export function TransactionFormDialog({ open, onOpenChange, accountId, accounts,
                             <DialogTitle className="text-base sm:text-xl font-bold text-ob-ink">
                                 {isIncome ? t('Catat Pemasukan') : t('Catat Pengeluaran')}
                             </DialogTitle>
-                            <p className="sr-only sm:not-sr-only sm:text-sm sm:text-ob-ink-2 sm:mt-0.5">
+                            <DialogDescription className="sr-only sm:not-sr-only sm:text-sm sm:text-ob-ink-2 sm:mt-0.5">
                                 {isIncome
                                     ? t('Tambahkan transaksi pemasukan ke rekening.')
                                     : t('Tambahkan transaksi pengeluaran dari rekening.')}
-                            </p>
+                            </DialogDescription>
                         </div>
                     </div>
                 </DialogHeader>

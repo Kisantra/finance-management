@@ -3,12 +3,14 @@ import axios from 'axios';
 import { ArrowLeftRight } from 'lucide-react';
 import * as React from 'react';
 import { toast } from 'sonner';
+import { TransferSummary } from '@/components/shared/transfer-summary';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -148,9 +150,9 @@ export function TransferDialog({ open, onOpenChange, accounts, fromAccountId, pr
                             <DialogTitle className="text-xl font-bold text-ob-ink">
                                 {t('Transfer Antar Rekening')}
                             </DialogTitle>
-                            <p className="text-sm text-ob-ink-2 mt-0.5">
+                            <DialogDescription className="text-sm text-ob-ink-2 mt-0.5">
                                 {t('Pindahkan dana antar rekening Anda.')}
-                            </p>
+                            </DialogDescription>
                         </div>
                     </div>
                 </DialogHeader>
@@ -246,11 +248,7 @@ export function TransferDialog({ open, onOpenChange, accounts, fromAccountId, pr
 
                     {/* Summary */}
                     <div className="pt-4 border-t border-ob-line">
-                        <div className="grid grid-cols-3 gap-3 text-center text-xs">
-                            <SumStat label={t('Jumlah')} value={data.amount} />
-                            <SumStat label={t('Biaya Admin')} value={data.admin_fee} />
-                            <SumStat label={t('Total Keluar')} value={data.amount + data.admin_fee} bold />
-                        </div>
+                        <TransferSummary label={t('Jumlah')} amount={data.amount} fee={data.admin_fee} total={data.amount + data.admin_fee} />
                     </div>
 
                     <JournalBox
@@ -300,17 +298,6 @@ function FlowChip({ account, label, tone }: { account?: AccountPickerItem; label
             {account && (
                 <p className="text-xs text-ob-ink-3 truncate">{bankNameLabel(account.bank_name, account.type)}</p>
             )}
-        </div>
-    );
-}
-
-function SumStat({ label, value, bold }: { label: string; value: number; bold?: boolean }) {
-    return (
-        <div>
-            <p className="text-ob-ink-3">{label}</p>
-            <p className={`tabular-nums mt-1 ${bold ? 'text-sm font-bold text-ob-ink' : 'text-sm text-ob-ink-2'}`}>
-                Rp {value.toLocaleString('id-ID')}
-            </p>
         </div>
     );
 }

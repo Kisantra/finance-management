@@ -13,6 +13,7 @@ Uji pada perusahaan contoh dengan data aktif dan kosong. [Perbandingan tampilan]
 | N07 | Lintas perusahaan | Pilih Invoice belum dibayar di perusahaan dengan tagihan terlambat. | Pintasan membuka invoice lewat tempo pada perusahaan yang dipilih. | FE+BE |
 | N08 | Pakai template kategori | Buka Pakai Template dengan kategori yang telah diimpor. | Ringkasan membedakan kategori baru dan kategori yang telah tersedia. | FE |
 | N09 | Penyesuaian saldo | Pilih BCA lalu masukkan Rp 700.000.000 dan Rp 100 tanpa menyimpan. | Saldo BCA di data contoh Rp 99.537.000. Input yang lebih tinggi dan lebih rendah mengubah arah selisih. | FE+BE |
+| N10 | Transfer dan rekening | Buka Kas & Bank di ponsel, lalu periksa formulir dan rincian transfer. | Lima kartu total mengikuti lebar panel. Jumlah ditambah biaya admin sama dengan total keluar. | FE+BE |
 | A01 | Nominal panjang | Gunakan total tagihan dengan sedikitnya 14 digit pada layar 390 piksel. | Nominal panjang dapat dibaca di ponsel. | FE |
 | C01 | Administrasi perusahaan | Buka dialog hapus pada perusahaan nonaktif lalu batalkan. | Jumlah data yang terdampak tampil sebelum konfirmasi. Penghapusan tidak dijalankan. | FE |
 | C02 | Playground | Buka StatsCard pada playground. Tekan Enter pada Belum dibayar lalu Esc. | Kartu berketerangan dan tanpa keterangan dapat berdampingan. Kartu interaktif dapat dibuka dengan papan ketik. | FE |

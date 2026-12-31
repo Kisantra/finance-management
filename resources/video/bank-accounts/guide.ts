@@ -72,7 +72,7 @@ export const guide: ModuleGuide = {
             title: 'Membaca kondisi sebuah akun',
             role: ROLES.fm,
             steps: [
-                'Klik akun di panel **Akun**. Saldo di bawah namanya adalah saldo terkini; **Ringkasan Total** memisahkan **Total Bank** dan **Total Kas**.',
+                'Klik akun di panel **Akun**. Saldo di bawah namanya adalah saldo terkini; **Ringkasan Total** memisahkan **Total Bank** dan **Total Kas**. Di ponsel, bandingkan kedua kartu itu dengan **Total Saldo** di atasnya.',
                 'Tiga kartu di atas grafik menampilkan **Pemasukan**, **Pengeluaran**, dan **Arus Bersih** rekening pilihan, termasuk transfer. Pilih bulan di kolom **Semua bulan** untuk satu periode.',
                 '**Pemasukan** & **Pengeluaran** di **Ringkasan Total** (semua akun) tidak menghitung transfer antar akun sendiri, termasuk isi ulang kas; biaya admin transfer tetap pengeluaran.',
                 'Grafik **Pemasukan vs Pengeluaran** menampilkan 12 bulan terakhir; **Rincian per Kategori** menampilkan 6 kategori uang keluar terbesar (termasuk transfer).',
