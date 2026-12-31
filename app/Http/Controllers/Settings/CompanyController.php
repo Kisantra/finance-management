@@ -9,8 +9,10 @@ use App\Models\CompanyProfile;
 use App\Models\Invoice;
 use App\Services\Ai\AiGateway;
 use App\Services\Ai\AiTidakTersedia;
+use App\Services\Ai\OpenAiKlienAi;
 use App\Services\Ai\ProfilBisnis;
 use App\Services\CompanyInvoiceTemplate;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +26,7 @@ class CompanyController extends Controller
     {
         $company = CompanyProfile::first();
         $business = $company?->ai_business;
+        $model = AiGateway::model('tes-openai', $company);
         if ($business && ! ($business['manual'] ?? false) && ! ProfilBisnis::bolehOtomatis(request()->user())) {
             $business = null;
         }
@@ -41,6 +44,8 @@ class CompanyController extends Controller
                 'business' => $business['text'] ?? '',
                 'manual' => $business['manual'] ?? false,
                 'updated' => $business['date'] ?? null,
+                'model' => $model,
+                'effort' => AiGateway::effort($model, $company),
                 'company_key' => AiGateway::kunciPerusahaan($company),
                 'server_key' => AiGateway::kunciServerAktif(),
                 ...AiRequest::ringkasanBulanIni(),
@@ -101,7 +106,32 @@ class CompanyController extends Controller
         return response()->json(['saved' => true]);
     }
 
-    public function testOpenAiKey(AiGateway $ai): JsonResponse
+    private function availableModels(?CompanyProfile $profile): array
+    {
+        $companyKey = AiGateway::kunciPerusahaan($profile);
+        if (! $companyKey && (! AiGateway::kunciServerAktif() || config('ai.provider') !== 'openai')) {
+            throw AiTidakTersedia::instalasi();
+        }
+
+        try {
+            return (new OpenAiKlienAi($companyKey ? $profile : null))->models();
+        } catch (HttpClientException $e) {
+            throw AiTidakTersedia::layanan($e);
+        }
+    }
+
+    public function openAiModels(): JsonResponse
+    {
+        try {
+            $models = $this->availableModels(CompanyProfile::current());
+        } catch (AiTidakTersedia $e) {
+            return response()->json(['reason' => $e->getMessage()]);
+        }
+
+        return response()->json($models ? ['models' => $models] : ['reason' => __('Tidak ada model yang cocok untuk fitur AI aplikasi ini. Periksa akses model di proyek OpenAI.')]);
+    }
+
+    public function testOpenAiKey(Request $request, AiGateway $ai): JsonResponse
     {
         $profile = CompanyProfile::current();
         if (! AiGateway::kunciPerusahaan($profile) && (! AiGateway::kunciServerAktif() || config('ai.provider') !== 'openai')) {
@@ -109,8 +139,29 @@ class CompanyController extends Controller
         }
 
         $model = AiGateway::model('tes-openai', $profile);
+        $choice = null;
         try {
-            $ai->tesOpenAi();
+            if ($request->has('model')) {
+                $choice = $request->validate(['model' => 'required|string|max:60', 'effort' => 'present|nullable|string|max:16']);
+                $models = $this->availableModels($profile);
+                $model = $choice['model'];
+                if (! isset($models[$model])) {
+                    return response()->json(['ok' => false, 'reason' => __('Model tidak tersedia untuk kunci ini. Perbarui daftar model.')]);
+                }
+                if (! in_array($choice['effort'], $models[$model]['efforts'] ?: [null], true)) {
+                    return response()->json(['ok' => false, 'reason' => __('Tingkat penalaran tidak didukung oleh model ini.')]);
+                }
+            }
+            $ai->tesOpenAi($choice);
+            if ($choice !== null) {
+                $saved = CompanyProfile::whereKey($profile->id)
+                    ->where('openai_api_key', $profile->getRawOriginal('openai_api_key'))
+                    ->where('ai_enabled', true)
+                    ->update(['openai_model' => $model, 'openai_effort' => $choice['effort']]);
+                if (! $saved && ($profile->refresh()->openai_model !== $model || $profile->openai_effort !== $choice['effort'])) {
+                    return response()->json(['ok' => false, 'reason' => __('Kunci berubah saat pengujian. Muat ulang halaman dan ulangi tes.')]);
+                }
+            }
         } catch (AiTidakTersedia $e) {
             return response()->json(['ok' => false, 'model' => $model, 'reason' => $e->getMessage()]);
         }

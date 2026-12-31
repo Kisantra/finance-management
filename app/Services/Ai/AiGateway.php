@@ -29,14 +29,14 @@ class AiGateway
 
     public function __construct(private readonly KlienAi $klien) {}
 
-    public function tesOpenAi(): void
+    public function tesOpenAi(?array $pilihan = null): void
     {
         $this->json('tes-openai', 'Return ok as true.', [], [
             'type' => 'object',
             'properties' => ['ok' => ['type' => 'boolean']],
             'required' => ['ok'],
             'additionalProperties' => false,
-        ]);
+        ], tes: $pilihan);
     }
 
     /** AI bisa dipakai pengguna ini di perusahaan aktif sekarang (untuk menampilkan/menyembunyikan tombol). */
@@ -79,9 +79,18 @@ class AiGateway
 
     public static function model(string $fitur, ?CompanyProfile $profil): string
     {
-        return self::kunciPerusahaan($profil)
-            ? config('ai.openai_model')
-            : config("ai.fitur.{$fitur}.model", config('ai.model'));
+        if (self::kunciPerusahaan($profil) || config('ai.provider') === 'openai') {
+            return $profil?->openai_model ?? config('ai.openai_model');
+        }
+
+        return config("ai.fitur.{$fitur}.model", config('ai.model'));
+    }
+
+    public static function effort(string $model, ?CompanyProfile $profil): ?string
+    {
+        $options = config('openai')[$model]['efforts'] ?? [];
+
+        return $options ? ($profil?->openai_effort ?? 'low') : null;
     }
 
     public static function adaKunci(?CompanyProfile $profil): bool
@@ -132,13 +141,18 @@ class AiGateway
      *
      * @throws AiTidakTersedia
      */
-    public function json(string $fitur, string $instruksi, array $data, array $skema, ?string $bahasa = null, ?User $pengguna = null, ?array $konteksTetap = null, array $lampiran = []): array
+    public function json(string $fitur, string $instruksi, array $data, array $skema, ?string $bahasa = null, ?User $pengguna = null, ?array $konteksTetap = null, array $lampiran = [], ?array $tes = null): array
     {
         $pengguna ??= auth()->user();
         $profil = $this->periksa($pengguna);
         // Ikat profil pada permintaan ini saja, jangan simpan di singleton lintas perusahaan.
         $klien = self::kunciPerusahaan($profil) ? new OpenAiKlienAi($profil) : $this->klien;
         $model = self::model($fitur, $profil);
+        $effort = isset(config('openai')[$model]) ? self::effort($model, $profil) : config("ai.fitur.{$fitur}.effort");
+        if ($fitur === 'tes-openai' && $tes !== null) {
+            $model = $tes['model'];
+            $effort = $tes['effort'];
+        }
         $bahasa = self::BAHASA[$bahasa ?? app()->getLocale()] ?? self::BAHASA['id'];
 
         $permintaan = [
@@ -154,7 +168,7 @@ class AiGateway
                 ."\n<data>\n".json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT)."\n</data>",
             'lampiran' => $lampiran,
             'skema' => $skema,
-            'effort' => config("ai.fitur.{$fitur}.effort"),
+            'effort' => $effort,
         ];
 
         $mulai = hrtime(true);
@@ -196,7 +210,7 @@ class AiGateway
      */
     public static function biayaMikroUsd(string $model, array $pemakaian): int
     {
-        $harga = config("ai.harga.{$model}") ?? config('ai.harga.claude-opus-5-5');
+        $harga = config('openai')[$model] ?? config('ai.harga')[$model] ?? config('ai.harga.claude-opus-5-5');
 
         return (int) round(
             $pemakaian['input'] * $harga['input']

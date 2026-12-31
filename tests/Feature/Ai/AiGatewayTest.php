@@ -42,7 +42,7 @@ class AiGatewayTest extends TestCase
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
         Permission::firstOrCreate(['name' => 'use ai']);
 
-        config(['ai.enabled' => true, 'ai.api_key' => 'sk-tes', 'ai.batas_bulanan_usd' => 10, 'ai.model' => 'claude-opus-5-5']);
+        config(['ai.provider' => 'anthropic', 'ai.enabled' => true, 'ai.api_key' => 'sk-tes', 'ai.batas_bulanan_usd' => 10, 'ai.model' => 'claude-opus-5-5']);
         CompanyProfile::factory()->create(['ai_enabled' => true]);
 
         $this->klien = new KlienAiPalsu;
@@ -61,7 +61,7 @@ class AiGatewayTest extends TestCase
     private function gunakanOpenAi(): void
     {
         Http::preventStrayRequests();
-        config(['ai.provider' => 'openai', 'ai.model' => 'gpt-5-mini']);
+        config(['ai.provider' => 'openai']);
         $this->app->forgetInstance(KlienAi::class);
     }
 
@@ -79,7 +79,7 @@ class AiGatewayTest extends TestCase
             $company->openai_api_key = $key;
             $company->save();
             $this->tanya();
-            Http::assertSent(fn ($request) => $request['model'] === 'gpt-5-mini' && $request->hasHeader('Authorization', 'Bearer '.$key));
+            Http::assertSent(fn ($request) => $request['model'] === 'gpt-6.2-astra' && $request->hasHeader('Authorization', 'Bearer '.$key));
             config(['ai.api_key' => null]);
         }
     }
@@ -107,7 +107,7 @@ class AiGatewayTest extends TestCase
 
             return $request->hasHeader('Authorization', 'Bearer sk-tes')
                 && $request['store'] === false
-                && $request['model'] === 'gpt-5-mini'
+                && $request['model'] === 'gpt-6.2-astra'
                 && $request['instructions'] === AiGateway::pengetahuan()
                 && $request['text']['format']['strict'] === true
                 && $request['text']['format']['schema'] === self::SKEMA
@@ -119,7 +119,7 @@ class AiGatewayTest extends TestCase
         $log = AiRequest::sole();
         $this->assertSame(1000, $log->input_tokens);
         $this->assertSame(2000, $log->cache_baca_tokens);
-        $this->assertSame(500, $log->biaya_mikro_usd);
+        $this->assertSame(12800, $log->biaya_mikro_usd);
     }
 
     public function test_openai_menolak_jawaban_terpotong_dan_tidak_merekam_isi_galat(): void
@@ -135,7 +135,7 @@ class AiGatewayTest extends TestCase
         $this->assertDitolak(AiTidakTersedia::LAYANAN_GAGAL);
         $this->assertStringNotContainsString('rahasia', AiRequest::sole()->galat);
         $this->assertDitolak(AiTidakTersedia::JAWABAN_TIDAK_VALID);
-        $this->assertSame(40, AiRequest::latest('id')->first()->biaya_mikro_usd);
+        $this->assertSame(800, AiRequest::latest('id')->first()->biaya_mikro_usd);
         $this->assertDitolak(AiTidakTersedia::JAWABAN_TIDAK_VALID);
         $this->assertSame('stop: refusal', AiRequest::latest('id')->first()->galat);
         Http::assertSentCount(3);

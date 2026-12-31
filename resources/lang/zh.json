@@ -1,4 +1,9 @@
 {
+    "Model tidak tersedia untuk kunci ini. Perbarui daftar model.": "该密钥无法使用此模型，请刷新模型列表。",
+    "Tingkat penalaran tidak didukung oleh model ini.": "此模型不支持该推理强度。",
+    "Tidak ada model yang cocok untuk fitur AI aplikasi ini. Periksa akses model di proyek OpenAI.": "没有适用于本应用的模型，请检查 OpenAI 项目的模型权限。",
+    "Kunci berubah saat pengujian. Muat ulang halaman dan ulangi tes.": "测试期间密钥已更改。请刷新页面并重试。",
+    "OpenAI menolak akses daftar model (403). Izinkan pembacaan model pada kunci proyek.": "OpenAI 拒绝访问模型列表（403）。请为项目密钥授予读取模型权限。",
     "Tambahkan kunci API OpenAI di Profil perusahaan sebelum menjalankan tes.": "请先在公司资料中添加 OpenAI API 密钥。",
     "Server tidak dapat menemukan alamat api.openai.com. Periksa DNS server.": "服务器无法解析 api.openai.com。请检查 DNS 设置。",
     "Server tidak dapat membuka koneksi ke OpenAI. Periksa firewall dan akses HTTPS keluar.": "服务器无法连接 OpenAI。请检查防火墙和出站 HTTPS 权限。",
