@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
-import { TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Plus, SkipForward, TriangleAlert } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -290,14 +291,19 @@ export function TemplateDialog({ open, onOpenChange }: TemplateDialogProps) {
 
                         {state === 'ready' && preview && (
                             <>
-                                <dl className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl bg-ob-inner px-4 py-3 text-sm">
+                                <div className="flex flex-wrap gap-3">
                                     {(['new', 'existing', 'skipped'] as const).map(key => preview.summary[key] > 0 && (
-                                        <div className="flex items-center gap-2" key={key}>
-                                            <dt className="text-ob-ink-2">{t(STATUS[key].label)}</dt>
-                                            <dd className="font-bold tabular-nums">{preview.summary[key]}</dd>
-                                        </div>
+                                        <StatsCard
+                                            key={key}
+                                            inModal
+                                            className="flex-[1_1_10rem]"
+                                            label={t(STATUS[key].label)}
+                                            value={preview.summary[key]}
+                                            icon={key === 'new' ? <Plus /> : key === 'existing' ? <CheckCircle2 /> : <SkipForward />}
+                                            color={key === 'new' ? 'blue' : key === 'existing' ? 'indigo' : 'yellow'}
+                                        />
                                     ))}
-                                </dl>
+                                </div>
 
                                 {toCreate === 0 && (
                                     <p className="rounded-2xl bg-ob-inner px-4 py-3 text-[13px] text-ob-ink-2">

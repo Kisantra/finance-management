@@ -1,4 +1,5 @@
-import { Banknote, FileText, Pencil, Trash2, X } from 'lucide-react';
+import { Banknote, CalendarClock, FileText, Pencil, Percent, Trash2, X } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import { JadwalAngsuran } from '@/components/jadwal-angsuran';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -57,15 +58,13 @@ function Isi({ row, onClose, onEdit, onPay, onDelete }: { row: LoanRow; onClose:
                 </Button>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6">
-                {/* Tiga angka yang menjawab "berapa, berapa mahal, berapa per bulan".
-                    Menumpuk di bawah sm: sepertiga lebar 360 px memotong nominalnya jadi "Rp 120.0…". */}
-                <div className="grid grid-cols-1 gap-3 divide-y divide-ob-line rounded-2xl bg-ob-inner p-4 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-y-0">
-                    <Fakta label={t('Pokok')} value={rp(row.principal_amount)} />
+            <div className="@container flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6">
+                <div className="grid gap-3 @2xl:grid-cols-3">
+                    <StatsCard inModal icon={<Banknote />} color="blue" label={t('Pokok')} value={rp(row.principal_amount)} />
                     {/* Sub hanya untuk bunga persentase: pada bunga nominal, interestLabel() mengembalikan
                         nominal yang sama dan barisnya cuma mengulang angka di atasnya. */}
-                    <Fakta label={t('Bunga')} value={rp(bunga)} sub={row.interest_type === 'percentage' ? interestLabel(row) : undefined} />
-                    <Fakta label={t('Angsuran / bulan')} value={rp(angsuranPerBulan)} sub={t('{{count}} bulan', { count: row.term_months })} />
+                    <StatsCard inModal icon={<Percent />} color="orange" label={t('Bunga')} value={rp(bunga)} hint={row.interest_type === 'percentage' ? interestLabel(row) : undefined} />
+                    <StatsCard inModal icon={<CalendarClock />} color="indigo" label={t('Angsuran / bulan')} value={rp(angsuranPerBulan)} hint={t('{{count}} bulan', { count: row.term_months })} />
                 </div>
 
                 <section aria-label={t('Progres pelunasan pokok')} className="flex flex-col gap-2">
@@ -155,15 +154,5 @@ function Isi({ row, onClose, onEdit, onPay, onDelete }: { row: LoanRow; onClose:
                 )}
             </div>
         </>
-    );
-}
-
-function Fakta({ label, value, sub }: { label: string; value: string; sub?: string }) {
-    return (
-        <div className="flex min-w-0 flex-col gap-0.5 pt-3 first:pt-0 sm:px-3 sm:pt-0 sm:first:pl-0 sm:last:pr-0">
-            <span className="text-xs text-ob-ink-2">{label}</span>
-            <span className="truncate text-[15px] font-semibold tabular-nums text-ob-ink">{value}</span>
-            {sub && <span className="truncate text-xs text-ob-ink-3">{sub}</span>}
-        </div>
     );
 }

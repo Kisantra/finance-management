@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
-import { ChevronRight, Paperclip, Plus, Search } from 'lucide-react';
+import { ChevronRight, CircleCheck, Clock, Files, Paperclip, Plus, Search, Wallet } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
@@ -111,7 +112,7 @@ export default function ReimbursementsIndex({ rows, pagination, stats, statusCou
     return (
         <>
             <Head title={t('Reimbursement', { context: 'menu' })} />
-            <div className="flex flex-col gap-6 pt-1">
+            <div className="@container flex flex-col gap-6 pt-1">
                 {/* ── judul ── */}
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
@@ -152,23 +153,27 @@ export default function ReimbursementsIndex({ rows, pagination, stats, statusCou
                 </div>
 
                 {/* ── ringkasan per tahap ── */}
-                <section aria-label={t('Ringkasan reimbursement')} className={cn(CARD, 'grid grid-cols-2 gap-y-5 lg:grid-cols-4 lg:divide-x lg:divide-ob-line')}>
-                    <StatBlock
+                <section aria-label={t('Ringkasan reimbursement')} className="ob-stats-grid @5xl:grid-cols-4">
+                    <StatsCard
+                        icon={<Clock />}
+                        color="yellow"
                         label={t('Menunggu persetujuan')}
                         value={rp(stats.pending_amount)}
-                        valueClass={stats.pending_count > 0 ? 'text-ob-wait' : undefined}
-                        sub={t('{{count}} pengajuan', { count: stats.pending_count })}
+                        valueClassName={stats.pending_count > 0 ? 'text-ob-wait' : undefined}
+                        hint={t('{{count}} pengajuan', { count: stats.pending_count })}
                         onClick={stats.pending_count > 0 ? () => navigate({ status: 'pending' }) : undefined}
                     />
-                    <StatBlock
+                    <StatsCard
+                        icon={<Wallet />}
+                        color="blue"
                         label={t('Menunggu dibayar')}
                         value={rp(stats.approved_remaining)}
-                        valueClass={stats.approved_count > 0 ? 'text-ob-act' : undefined}
-                        sub={t('{{count}} pengajuan disetujui', { count: stats.approved_count })}
+                        valueClassName={stats.approved_count > 0 ? 'text-ob-act' : undefined}
+                        hint={t('{{count}} pengajuan disetujui', { count: stats.approved_count })}
                         onClick={stats.approved_count > 0 ? () => navigate({ status: 'approved' }) : undefined}
                     />
-                    <StatBlock label={t('Sudah dibayar')} value={rp(stats.total_paid)} valueClass="text-ob-pos" sub={t('termasuk cicilan')} />
-                    <StatBlock label={t('Total diajukan')} value={rp(stats.total_amount)} sub={t('{{count}} pengajuan · semua status', { count: stats.total })} />
+                    <StatsCard icon={<CircleCheck />} color="green" label={t('Sudah dibayar')} value={rp(stats.total_paid)} valueClassName="text-ob-pos" hint={t('termasuk cicilan')} />
+                    <StatsCard icon={<Files />} color="indigo" label={t('Total diajukan')} value={rp(stats.total_amount)} hint={t('{{count}} pengajuan · semua status', { count: stats.total })} />
                 </section>
 
                 {/* ── daftar ── */}
@@ -356,24 +361,6 @@ export default function ReimbursementsIndex({ rows, pagination, stats, statusCou
 }
 
 /* ─────────────────────────────────── bagian ─── */
-
-function StatBlock({ label, value, sub, valueClass, onClick }: { label: string; value: string; sub: string; valueClass?: string; onClick?: () => void }) {
-    const body = (
-        <>
-            <span className="text-[13px] text-ob-ink-2">{label}</span>
-            <span className={cn('text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ob-ink sm:text-[26px]', valueClass)}>{value}</span>
-            <span className="text-xs text-ob-ink-2">{sub}</span>
-        </>
-    );
-    const cls = 'flex min-w-0 flex-col gap-1 px-0 text-left lg:px-6 lg:first:pl-0';
-    return onClick ? (
-        <button /* desain-abaikan: kartu ringkasan klik dengan isi kolom; Button (pil) tidak cocok */ type="button" onClick={onClick} className={cn(cls, 'rounded-xl hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}>
-            {body}
-        </button>
-    ) : (
-        <div className={cls}>{body}</div>
-    );
-}
 
 function EmptyList({ filtered, statusLabel, onReset, onCreate }: { filtered: boolean; statusLabel: string | null; onReset: () => void; onCreate: () => void }) {
     return (

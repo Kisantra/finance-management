@@ -1,4 +1,5 @@
-import { Banknote, FileText, Pencil, Send, Trash2, X } from 'lucide-react';
+import { Banknote, CalendarClock, FileText, Pencil, Percent, Send, Trash2, X } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import { JadwalAngsuran } from '@/components/jadwal-angsuran';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -78,7 +79,7 @@ function Isi({
                 </Button>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6">
+            <div className="@container flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6">
                 {/* Yang ditolak: alasannya didahulukan, karena itulah yang harus diperbaiki. */}
                 {row.status === 'rejected' && row.rejection_reason && (
                     <div role="alert" className="flex flex-col gap-1 rounded-2xl border border-ob-late/35 bg-ob-late/8 p-4">
@@ -87,10 +88,10 @@ function Isi({
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 gap-3 divide-y divide-ob-line rounded-2xl bg-ob-inner p-4 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-y-0">
-                    <Fakta label={t('Pokok')} value={rp(row.principal_amount)} />
-                    <Fakta label={t('Bunga')} value={bunga > 0 ? rp(bunga) : t('tanpa bunga')} sub={bunga > 0 ? interestLabel(row) : undefined} />
-                    <Fakta label={t('Cicilan / bulan')} value={rp(row.installment_amount)} sub={t('{{count}} bulan', { count: row.installment_months })} />
+                <div className="grid gap-3 @2xl:grid-cols-3">
+                    <StatsCard inModal icon={<Banknote />} color="blue" label={t('Pokok')} value={rp(row.principal_amount)} />
+                    <StatsCard inModal icon={<Percent />} color="orange" label={t('Bunga')} value={bunga > 0 ? rp(bunga) : t('tanpa bunga')} hint={bunga > 0 ? interestLabel(row) : undefined} />
+                    <StatsCard inModal icon={<CalendarClock />} color="indigo" label={t('Cicilan / bulan')} value={rp(row.installment_amount)} hint={t('{{count}} bulan', { count: row.installment_months })} />
                 </div>
 
                 {sudahBerjalan && (
@@ -186,16 +187,6 @@ function Isi({
                 )}
             </div>
         </>
-    );
-}
-
-function Fakta({ label, value, sub }: { label: string; value: string; sub?: string }) {
-    return (
-        <div className="flex min-w-0 flex-col gap-0.5 pt-3 first:pt-0 sm:px-3 sm:pt-0 sm:first:pl-0 sm:last:pr-0">
-            <span className="text-xs text-ob-ink-2">{label}</span>
-            <span className="truncate text-[15px] font-semibold tabular-nums text-ob-ink">{value}</span>
-            {sub && <span className="truncate text-xs text-ob-ink-3">{sub}</span>}
-        </div>
     );
 }
 

@@ -452,7 +452,7 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
                 )}
             />
 
-            <Card className="min-w-0">
+            <Card className="@container min-w-0">
                 <div className="grid min-w-0 gap-x-5 gap-y-2.5 p-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-4">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-ob-ink-2">
                         <PeriodSelector report={report} busy={busy} onSelect={navigate} />
@@ -538,7 +538,7 @@ function MiningWorkspace({ report }: { report: ReportProps }) {
                         )}
                     </div>
                 </div>
-                <PeriodMetrics report={report} compact className="hidden grid-cols-3 divide-x divide-ob-line border-t border-ob-line md:grid" />
+                <PeriodMetrics report={report} className="hidden gap-3 px-4 pb-4 md:grid @2xl:grid-cols-3" />
             </Card>
 
             {errors.length > 0 && (

@@ -65,7 +65,7 @@ export { JournalBox, JOURNAL_CAPTION } from '@/components/shared/journal-box';
 export { PageHeader } from '@/components/shared/page-header';
 export { Pagination } from '@/components/shared/pagination';
 export { QuickAddCategoryDialog } from '@/components/shared/quick-add-category-dialog';
-export { StatsCard } from '@/components/shared/stats-card';
+export { StatsCard, type StatsCardProps } from '@/components/shared/stats-card';
 
 export { BANKS, findBank, bankLogoUrl } from '@/lib/banks';
 export { cashJournal, transferJournal, paymentJournal, splitCashJournal, JOURNAL_ACCOUNTS } from '@/lib/journal';

@@ -1,10 +1,11 @@
 import { ArrowDownLeft, ArrowUpRight, BarChart3, MinusCircle, PieChart, PlusCircle, X } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn, formatCurrency } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import type { AccountDetail } from '../types';
 import { t } from '@/i18n';
 import { compactRupiah } from '@/components/dashboard/cash-flow-chart';
@@ -138,7 +139,7 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
     );
 
     return (
-        <div className="space-y-4">
+        <div className="@container space-y-4">
             {/* Period header + filter */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs text-ob-ink-3">
@@ -177,26 +178,15 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
                 </div>
             </div>
 
-            {/* Stat cards (3) */}
-            <div className="grid grid-cols-3 gap-3">
-                <StatPill
-                    icon={<ArrowDownLeft className="w-4 h-4" />}
-                    label={t('Pemasukan')}
-                    value={stats.total_income}
-                    tone="green"
-                />
-                <StatPill
-                    icon={<ArrowUpRight className="w-4 h-4" />}
-                    label={t('Pengeluaran')}
-                    value={stats.total_expense}
-                    tone="red"
-                />
-                <StatPill
-                    icon={net >= 0 ? <PlusCircle className="w-4 h-4" /> : <MinusCircle className="w-4 h-4" />}
+            <div className="grid gap-3 @2xl:grid-cols-3">
+                <StatsCard label={t('Pemasukan')} icon={<ArrowDownLeft />} color="green" value={formatCurrency(stats.total_income)} valueClassName="text-ob-pos" />
+                <StatsCard label={t('Pengeluaran')} icon={<ArrowUpRight />} color="orange" value={formatCurrency(stats.total_expense)} valueClassName="text-ob-neg" />
+                <StatsCard
                     label={t('Arus Bersih')}
-                    value={net}
-                    tone={net >= 0 ? 'blue' : 'orange'}
-                    prefix={net >= 0 ? '+' : ''}
+                    icon={net >= 0 ? <PlusCircle /> : <MinusCircle />}
+                    color={net >= 0 ? 'blue' : 'orange'}
+                    value={(net >= 0 ? '+' : '') + formatCurrency(net)}
+                    valueClassName={net >= 0 ? 'text-ob-act' : 'text-ob-neg'}
                 />
             </div>
 
@@ -294,68 +284,6 @@ export function AccountCharts({ detail, selectedMonth, onMonthChange }: Props) {
                         </div>
                     )}
                 </div>
-            </div>
-        </div>
-    );
-}
-
-/* ─── Stat pill ───────────────────────────────────────────── */
-
-interface StatPillProps {
-    icon: React.ReactNode;
-    label: string;
-    value: number;
-    tone: 'green' | 'red' | 'blue' | 'orange';
-    prefix?: string;
-}
-
-function StatPill({ icon, label, value, tone, prefix }: StatPillProps) {
-    const toneMap = {
-        green: {
-            bg: 'bg-ob-pos/12',
-            border: 'border-ob-pos/30',
-            iconBg: 'bg-ob-pos/12',
-            iconText: 'text-ob-pos',
-            label: 'text-ob-pos',
-            value: 'text-ob-pos',
-        },
-        red: {
-            bg: 'bg-ob-neg/12',
-            border: 'border-ob-neg/30',
-            iconBg: 'bg-ob-neg/12',
-            iconText: 'text-ob-neg',
-            label: 'text-ob-neg',
-            value: 'text-ob-neg',
-        },
-        blue: {
-            bg: 'bg-ob-act/12',
-            border: 'border-ob-act/30',
-            iconBg: 'bg-ob-act/12',
-            iconText: 'text-ob-act',
-            label: 'text-ob-act',
-            value: 'text-ob-act',
-        },
-        orange: {
-            bg: 'bg-ob-neg/12',
-            border: 'border-ob-neg/30',
-            iconBg: 'bg-ob-neg/12',
-            iconText: 'text-ob-neg',
-            label: 'text-ob-neg',
-            value: 'text-ob-neg',
-        },
-    };
-    const tones = toneMap[tone];
-
-    return (
-        <div className={cn('flex items-center gap-3 p-3 rounded-2xl border', tones.bg, tones.border)}>
-            <div className={cn('h-8 w-8 rounded-lg flex items-center justify-center shrink-0', tones.iconBg, tones.iconText)}>
-                {icon}
-            </div>
-            <div className="min-w-0">
-                <p className={cn('text-xs font-medium truncate', tones.label)}>{label}</p>
-                <p className={cn('text-sm font-bold truncate tabular-nums', tones.value)}>
-                    {prefix}{formatCurrency(value)}
-                </p>
             </div>
         </div>
     );

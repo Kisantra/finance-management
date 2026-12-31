@@ -18,6 +18,7 @@ export const guide: ModuleGuide = {
             can: [
                 'Melihat ringkasan kas dan invoice **seluruh perusahaan**',
                 'Mengganti periode grafik, filter rekening, dan rentang tanggal',
+                'Di **Semua perusahaan**, pilih kartu invoice atau tindakan untuk membuka daftar pada perusahaan tersebut sesuai hak akses.',
                 'Membuka detail invoice yang belum dibayar, atau daftar lengkapnya lewat **Lihat semua**',
                 'Membuat invoice lewat **Buat Invoice**',
             ],

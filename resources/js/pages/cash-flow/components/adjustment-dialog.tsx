@@ -1,6 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
 import axios from 'axios';
-import { Paperclip, Scale, Trash2 } from 'lucide-react';
+import { Paperclip, Scale, Trash2, Wallet } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -16,7 +17,7 @@ import { JournalBox } from '@/components/shared/journal-box';
 import { useCan } from '@/hooks/use-can';
 import { t } from '@/i18n';
 import { cashJournal, JOURNAL_ACCOUNTS, splitCashJournal } from '@/lib/journal';
-import { cn, formatCurrency, formatDate, toastErrors, toLocalIso } from '@/lib/utils';
+import { formatCurrency, formatDate, toastErrors, toLocalIso } from '@/lib/utils';
 import * as bankTransactionsRoutes from '@/routes/bank-transactions';
 import * as cashFlowRoutes from '@/routes/cash-flow';
 import type { AccountPickerItem } from '../../bank-accounts/types';
@@ -346,25 +347,27 @@ interface BalanceSummaryProps {
 function BalanceSummary({ date, recorded, loading, difference, hasAccount }: BalanceSummaryProps) {
     const tone = difference === null || difference === 0 ? 'text-ob-ink' : difference > 0 ? 'text-ob-pos' : 'text-ob-late';
     return (
-        <div className="grid grid-cols-1 gap-3 rounded-2xl border border-ob-line bg-ob-inner p-4 sm:grid-cols-2" aria-live="polite">
-            <div>
-                <p className="text-xs text-ob-ink-3">{date ? t('Saldo tercatat per {{date}}', { date: formatDate(date) }) : t('Saldo tercatat')}</p>
-                <p className="mt-1 text-sm font-semibold tabular-nums text-ob-ink">
-                    {recorded !== null ? formatCurrency(recorded) : loading ? t('Menghitung…') : hasAccount ? '—' : t('Pilih rekening dulu')}
-                </p>
-            </div>
-            <div>
-                <p className="text-xs text-ob-ink-3">{t('Selisih', { context: 'penyesuaian' })}</p>
-                <p className={cn('mt-1 text-sm font-semibold tabular-nums', tone)}>
-                    {difference === null
+        <div className="@container" aria-live="polite">
+            <div className="grid gap-3 @md:grid-cols-2">
+                <StatsCard
+                    inModal
+                    icon={<Wallet />}
+                    label={date ? t('Saldo tercatat per {{date}}', { date: formatDate(date) }) : t('Saldo tercatat')}
+                    value={recorded !== null ? formatCurrency(recorded) : loading ? t('Menghitung…') : hasAccount ? '—' : t('Pilih rekening dulu')}
+                />
+                <StatsCard
+                    inModal
+                    icon={<Scale />}
+                    label={t('Selisih', { context: 'penyesuaian' })}
+                    color={!difference ? 'indigo' : difference > 0 ? 'green' : 'red'}
+                    valueClassName={tone}
+                    value={difference === null
                         ? '—'
                         : difference === 0
                           ? t('Tidak ada selisih')
                           : `${difference > 0 ? '+' : '−'} ${formatCurrency(Math.abs(difference))}`}
-                </p>
-                {difference !== null && difference !== 0 && (
-                    <p className="text-xs text-ob-ink-3">{difference > 0 ? t('Menambah saldo') : t('Mengurangi saldo')}</p>
-                )}
+                    hint={difference ? (difference > 0 ? t('Menambah saldo') : t('Mengurangi saldo')) : undefined}
+                />
             </div>
         </div>
     );

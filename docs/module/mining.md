@@ -51,7 +51,7 @@ Excel memakai warna tab hijau untuk lengkap, kuning tua untuk sebagian, dan abu-
 
 Tabel memuat rencana tahunan dan realisasi sampai triwulan pilihan. Pada Investasi, realisasi ditampilkan sampai bulan terakhir dalam triwulan. Di layar sempit, tabel langsung menampilkan realisasi triwulan aktif atau bulan terakhir untuk Investasi. Gunakan **Pilih kolom** untuk melihat kolom tertentu atau **Semua kolom** untuk menelusuri tabel secara mendatar. Judul kolom dan uraian tetap terlihat saat menggulir. Klik nama kelompok bertanda panah untuk melipat rincian sambil mempertahankan subtotal.
 
-Kartu laporan di layar lebar menampilkan kas akhir triwulan, pendapatan, dan laba bersih sejak Januari. Di HP, buka **Ringkasan** untuk melihat ketiga angka. Pada lembar yang mendukung perbandingan, **Ringkasan** menampilkan selisih terhadap triwulan sebelumnya dalam tahun yang sama jika kedua nilai tersedia. Angka mengikuti perhitungan terakhir sampai perubahan disimpan.
+Tiga `StatsCard` di layar lebar menampilkan kas akhir triwulan, pendapatan sejak Januari, dan laba bersih sejak Januari. Di HP, buka **Ringkasan** untuk melihat ketiga angka. Pada lembar yang mendukung perbandingan, **Ringkasan** menampilkan selisih terhadap triwulan sebelumnya dalam tahun yang sama jika kedua nilai tersedia. Angka mengikuti perhitungan terakhir sampai perubahan disimpan.
 
 Jika membuka tautan laporan ketika sesi sudah berakhir, masuk dengan akun yang memiliki akses ke perusahaan tersebut. Setelah kembali ke halaman laporan, unduhan langsung mengikuti perusahaan dan periode pada tautan.
 

@@ -1,4 +1,5 @@
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDownLeft, ArrowDownRight, ArrowUpRight, ChartLine, Wallet } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 
 import { t } from '@/i18n';
 import { cn, formatCurrency } from '@/lib/utils';
@@ -28,25 +29,17 @@ function money(value: string | number | undefined) {
     return typeof value === 'number' ? formatCurrency(value) : '—';
 }
 
-export function PeriodMetrics({ report, className, compact = false }: { report: ReportProps; className: string; compact?: boolean }) {
+export function PeriodMetrics({ report, className }: { report: ReportProps; className: string }) {
     const { matrix, quarter } = report;
     const cashColumn = matrix.sheets.find(({ id }) => id === 'a')?.columns.find(({ period }) => period === quarter);
     const cash = cashColumn && matrix.values[`a${cashColumn.id}8`];
-    const totals = [
-        [t('Kas akhir triwulan'), money(cash)],
-        [t('Pendapatan sejak Januari'), money(matrix.values.bJ10)],
-        [t('Laba bersih sejak Januari'), money(matrix.values.bJ31)],
-    ];
 
     return (
-        <dl className={className}>
-            {totals.map(([label, value]) => (
-                <div key={label} className={cn('flex min-w-0 flex-col gap-0.5', compact && 'px-4 py-2.5')}>
-                    <dt className="text-xs font-medium text-ob-ink-2">{label}</dt>
-                    <dd className="text-lg leading-6 font-semibold tracking-tight text-ob-ink tabular-nums wrap-anywhere">{value}</dd>
-                </div>
-            ))}
-        </dl>
+        <div className={className}>
+            <StatsCard inModal icon={<Wallet />} label={t('Kas akhir triwulan')} value={money(cash)} />
+            <StatsCard inModal icon={<ArrowDownLeft />} color="green" label={t('Pendapatan sejak Januari')} value={money(matrix.values.bJ10)} />
+            <StatsCard inModal icon={<ChartLine />} color="indigo" label={t('Laba bersih sejak Januari')} value={money(matrix.values.bJ31)} />
+        </div>
     );
 }
 

@@ -52,7 +52,7 @@ Model: `app/Models/Loan.php` (relasi `payments()` hasMany), `app/Models/LoanPaym
 4. Satu query tambahan menjumlahkan pembayaran yang **dicakup ke pinjaman aktif** (`LoanPayment::whereHas('loan', status=active)`) → `paid_principal`, `paid_interest`, dan `outstanding_principal = active_principal − paid_principal`.
    **Cakupan ini wajib.** Tanpanya, pembayaran pinjaman yang sudah lunas ikut terjumlah dan "sisa pokok" di layar menyusut oleh utang yang sudah selesai — makin melenceng pada pinjaman yang ditandai lunas manual (pembayarannya tidak genap). Dijaga `LoanControllerTest::test_ringkasan_sisa_pokok_hanya_mencakup_pinjaman_aktif`.
 5. Controller juga mengirim `bankAccountOptions` (semua rekening + saldo terformat) dan `nextLoanNumber` hasil `generateLoanNumber()`.
-6. Respons `Inertia::render('loans/index', ...)` → halaman React (gaya Obsidian) menampilkan ringkasan 4 angka (sisa pokok, pokok terbayar, bunga dibayar, jatuh tempo terdekat), pil status, dan tabel 6 kolom dengan sisa pokok (`remaining_principal = principal_amount − Σprincipal_paid`) + batang progres.
+6. Respons `Inertia::render('loans/index', ...)` → halaman React (gaya Obsidian) menampilkan empat `StatsCard` (sisa pokok, pokok terbayar, bunga dibayar, jatuh tempo terdekat), pil status, dan tabel 6 kolom dengan sisa pokok (`remaining_principal = principal_amount − Σprincipal_paid`) + batang progres. Saat ada utang aktif, pilih **Sisa pokok** untuk membuka daftar aktif. Panel rincian memakai kartu yang sama untuk pokok, bunga, dan angsuran per bulan.
    Aksi per baris **tidak ada lagi di tabel**; semuanya ada di panel rincian yang terbuka saat baris diklik (`components/loan-drawer.tsx`), berisi jadwal angsuran, Ubah, Catat pembayaran, dan Hapus.
 
 **Penjelasan kode:**

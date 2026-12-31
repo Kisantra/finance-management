@@ -106,7 +106,7 @@ export const guide: ModuleGuide = {
             steps: [
                 'Buka **Arus Kas › Transfer & Penyesuaian**, pilih tab **Penyesuaian**, lalu klik **Catat Penyesuaian**.',
                 'Pilih **Rekening** dan **Tanggal**, lalu isi **Saldo seharusnya** (saldo sesuai mutasi bank). Aplikasi menampilkan saldo tercatat pada tanggal itu dan **Selisih**-nya.',
-                'Isi **Keterangan** (wajib) dan **Lampiran** (opsional). Selisih positif dicatat sebagai uang masuk, selisih negatif sebagai uang keluar; selisih nol ditolak.',
+                'Periksa kartu **Saldo tercatat** dan **Selisih**. Isi **Keterangan** (wajib) dan **Lampiran** (opsional). Selisih positif dicatat sebagai uang masuk, selisih negatif sebagai uang keluar; selisih nol ditolak.',
                 'Penyesuaian bukan pemasukan atau pengeluaran: tidak masuk Laba Rugi. Klik barisnya untuk melihat rincian, mengubah, atau menghapus.',
             ],
         },

@@ -76,7 +76,7 @@ export const guide: ModuleGuide = {
             title: 'Menyetujui atau menolak',
             role: ROLES.fm,
             steps: [
-                'Klik pil **Menunggu persetujuan** di atas tabel (angkanya menunjukkan berapa yang perlu diputuskan), lalu klik piutangnya untuk membuka panel rincian.',
+                'Pilih kartu **Menunggu persetujuan** yang bertanda panah atau gunakan filter dengan nama yang sama. Kartu menampilkan nominal dan jumlah pengajuan. Klik piutangnya untuk membuka rincian.',
                 'Periksa jadwal angsuran yang diusulkan di panel, lalu klik **Proses pengajuan**.',
                 'Pilih **Setujui**, tentukan **Rekening pencairan** (sumber dana, wajib — saldonya langsung berkurang), isi catatan bila perlu, lalu klik **Setujui & cairkan**. Status menjadi **Aktif**.',
                 'Atau pilih **Tolak**, tulis **Alasan penolakan** (dibaca pemohon saat memperbaiki pengajuannya), lalu klik **Tolak pengajuan**.',

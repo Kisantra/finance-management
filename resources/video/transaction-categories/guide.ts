@@ -34,7 +34,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Buka **Operasional › Kategori Transaksi**, lalu klik **Pakai Template**.',
-                'Baca pratinjaunya. Kategori disusun mengikuti urutan bagan akun: Pemasukan dulu, lalu Pengeluaran, terakhir **Pendanaan**. Tiap baris menunjukkan **Baris Laba Rugi** tujuannya (bagian Pendanaan: **Tidak masuk Laba Rugi**) dan statusnya: **Baru**, **Sudah ada**, atau **Dilewati** beserta alasannya.',
+                'Baca kartu pratinjau. Hanya status yang memiliki kategori yang tampil. Kategori disusun mengikuti urutan bagan akun: Pemasukan dulu, lalu Pengeluaran, terakhir **Pendanaan**. Tiap baris menunjukkan **Baris Laba Rugi** tujuannya (bagian Pendanaan: **Tidak masuk Laba Rugi**) dan statusnya: **Baru**, **Sudah ada**, atau **Dilewati** beserta alasannya.',
                 'Klik **Buat N kategori**. Hanya yang berstatus Baru yang dibuat; nama, tipe, grup Laba Rugi, dan kategori utama lama tidak diubah.',
                 'Notifikasi menyebut jumlah yang dibuat dan yang dilewati. Bila tombolnya **Tidak ada kategori baru**, semua kategori template sudah ada (perusahaan baru sudah berisi template sejak dibuat).',
             ],

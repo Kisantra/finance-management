@@ -71,7 +71,7 @@ Playground memakai komponen React dan tema aplikasi dengan data fiktif. Navigasi
 | `Pagination` | `@/components/shared/pagination` | Navigasi halaman dengan ringkasan "Menampilkan X–Y dari Z data", tombol halaman pertama/sebelumnya/berikutnya/terakhir, dan nomor halaman beringkas. | tombol halaman manual. | [pagination.md](komponen/pagination.md) |
 | `QuickAddCategoryDialog` | `@/components/shared/quick-add-category-dialog` | Dialog kecil untuk menambah kategori transaksi (subkategori atau kategori utama) langsung dari formulir Catat Pemasukan/Pengeluaran tanpa meninggalkan halaman. | - | [quick-add-category-dialog.md](komponen/quick-add-category-dialog.md) |
 | `SaranKategori` | `@/components/shared/saran-kategori` | Kartu saran kategori di bawah Deskripsi dialog Catat Pemasukan/Pengeluaran, memakai riwayat transaksi lama lebih dulu dan AI bila riwayat tidak cukup. | - | [saran-kategori.md](komponen/saran-kategori.md) |
-| `StatsCard` | `@/components/shared/stats-card` | Kartu statistik dengan label berwarna dan nilai utama. Keterangan opsional tampil di kanan jika ruang cukup. | div kartu angka manual. | [stats-card.md](komponen/stats-card.md) |
+| `StatsCard` | `@/components/shared/stats-card` | Kartu statistik dengan label berwarna dan nilai utama. Keterangan tampil di kanan bila ruang cukup. Panah pada label menandai kartu yang bisa dibuka. | div kartu angka manual. | [stats-card.md](komponen/stats-card.md) |
 
 ## Domain (di luar `ui` dan `shared`) — 10 komponen
 

@@ -37,7 +37,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Buka **Laporan › Laporan Pertambangan**. Pilih periode pada kartu laporan. Pilih **Tahun** dan **Triwulan**, lalu klik **Terapkan**.',
-                'Tabel memuat realisasi sampai triwulan pilihan. Di layar sempit, pilih periode lain atau **Semua kolom** dari **Pilih kolom**. Klik panah di samping nama kelompok untuk melipat rinciannya sambil tetap melihat subtotal.',
+                'Periksa tiga kartu untuk kas akhir triwulan, pendapatan dan laba bersih sejak Januari. Di ponsel, buka **Ringkasan** untuk melihatnya. Tabel memuat realisasi sampai triwulan pilihan. Di layar sempit, pilih periode lain atau **Semua kolom** dari **Pilih kolom**. Klik panah di samping nama kelompok untuk melipat rinciannya sambil tetap melihat subtotal.',
                 'Lihat jumlah isian yang terisi pada tiap tab. Buka **Kelengkapan isian** untuk mengetahui kolom yang masih kosong per pos. Rencana, realisasi sampai triwulan pilihan, dan catatan ikut dihitung. Nol dihitung sebagai isian.',
                 'Buka **Sumber data** untuk melihat jumlah sel menurut sumber pada setiap kolom. Aktifkan **Hanya isian kosong** untuk memeriksa pos, periode, dan alamat sel Excel. Pilih alamat isian kosong untuk membuka selnya. Lengkapi **Isian manual** dari dokumen pendukung. Untuk **Belum dipetakan**, pilih kategori yang sesuai lalu simpan draf. Jika **Data FM belum tersedia**, periksa mutasi periode tersebut.',
                 'Lihat saldo kas, pendapatan, dan laba bersih sejak Januari pada kartu laporan. Di HP, buka **Ringkasan** untuk melihatnya. Periksa **Temuan validasi** dan **Kelengkapan isian** sebelum mengajukan peninjauan.',

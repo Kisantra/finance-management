@@ -73,7 +73,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Klik akun di panel **Akun**. Saldo di bawah namanya adalah saldo terkini; **Ringkasan Total** memisahkan **Total Bank** dan **Total Kas**.',
-                'Kartu **Pemasukan**, **Pengeluaran**, dan **Arus Bersih** akun terpilih menghitung semua uang masuk & keluar akun itu (termasuk transfer). Pilih bulan di kolom **Semua bulan** untuk satu periode.',
+                'Tiga kartu di atas grafik menampilkan **Pemasukan**, **Pengeluaran**, dan **Arus Bersih** rekening pilihan, termasuk transfer. Pilih bulan di kolom **Semua bulan** untuk satu periode.',
                 '**Pemasukan** & **Pengeluaran** di **Ringkasan Total** (semua akun) tidak menghitung transfer antar akun sendiri, termasuk isi ulang kas; biaya admin transfer tetap pengeluaran.',
                 'Grafik **Pemasukan vs Pengeluaran** menampilkan 12 bulan terakhir; **Rincian per Kategori** menampilkan 6 kategori uang keluar terbesar (termasuk transfer).',
                 'Tab **Transaksi** berisi semua transaksi akun ini; tab **Pembayaran** berisi pembayaran invoice yang masuk ke akun ini.',

@@ -1,11 +1,12 @@
 import type { SortingState } from '@tanstack/react-table';
 import { ArrowUpRight, Check, Download, Eye, FileText, Lock, Plus, Search, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { DataTable as CatalogDataTable, type ColumnDef } from '@/components/shared/data-table';
 import { Pagination as CatalogPagination } from '@/components/shared/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button as CatalogButton, type ButtonProps } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs as CatalogTabs, TabsPanel } from '@/components/ui/tabs';
 import StatsDemo from '../previews/StatsCard';
 import { t, tk } from '@/i18n';
@@ -232,6 +233,9 @@ export function Button() {
 export function StatsCard() {
     const [mode, setMode] = useState('mixed');
     const [inModal, setInModal] = useState(false);
+    const [open, setOpen] = useState(false);
+    const unpaid = invoices[1];
+    const trigger = useRef<HTMLButtonElement>(null);
 
     return (
         <div className="space-y-4">
@@ -253,7 +257,25 @@ export function StatsCard() {
                     {t('Dalam dialog')}
                 </CatalogButton>
             </div>
-            <StatsDemo mode={mode} inModal={inModal} />
+            <StatsDemo mode={mode} inModal={inModal} onUnpaid={(event) => {
+                trigger.current = event.currentTarget;
+                setOpen(true);
+            }} />
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent size="sm" onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    trigger.current?.focus();
+                }}>
+                    <DialogHeader>
+                        <DialogTitle>{t('Belum dibayar')}</DialogTitle>
+                        <DialogDescription>{unpaid.number}</DialogDescription>
+                    </DialogHeader>
+                    <div className="flex flex-wrap justify-between gap-2 p-6 text-sm">
+                        <span>{unpaid.client}</span>
+                        <strong>{formatCurrency(unpaid.total)}</strong>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

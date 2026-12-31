@@ -1,5 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import {
+    Banknote,
     CheckCircle,
     Clock,
     Edit,
@@ -10,6 +11,7 @@ import {
     Trash2,
     X,
 } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -322,7 +324,7 @@ export default function FundRequestsIndex({
         <AppLayout>
             <Head title={t('Pengajuan Dana', { context: 'menu' })} />
 
-            <div className="space-y-6">
+            <div className="@container space-y-6">
                 <PageHeader
                     title={t('Pengajuan Dana', { context: 'menu' })}
                     description={t('Kelola pengajuan pencairan dana operasional.')}
@@ -338,11 +340,11 @@ export default function FundRequestsIndex({
                 />
 
                 {/* Stats bar */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <StatCard label={t('Total')} value={stats.total} sub={t('pengajuan')} color="blue" />
-                    <StatCard label={t('Menunggu persetujuan')} value={stats.pending_count} sub={t('perlu ditinjau')} color="yellow" />
-                    <StatCard label={t('Disetujui')} value={stats.approved_count} sub={t('siap dicairkan')} color="green" />
-                    <StatCard label={t('Dicairkan')} value={stats.disbursed_count} sub={t('selesai')} color="purple" />
+                <div className="ob-stats-grid @5xl:grid-cols-4">
+                    <StatsCard icon={<FileText />} color="blue" label={t('Total')} value={stats.total} hint={t('pengajuan')} />
+                    <StatsCard icon={<Clock />} color="yellow" label={t('Menunggu persetujuan')} value={stats.pending_count} hint={t('perlu ditinjau')} />
+                    <StatsCard icon={<CheckCircle />} color="green" label={t('Disetujui')} value={stats.approved_count} hint={t('siap dicairkan')} />
+                    <StatsCard icon={<Banknote />} color="indigo" label={t('Dicairkan')} value={stats.disbursed_count} hint={t('selesai')} />
                 </div>
 
                 {/* Tabs */}
@@ -1185,25 +1187,6 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
         <div>
             <p className="text-xs text-ob-ink-3 mb-0.5">{label}</p>
             <p className="text-sm font-medium text-ob-ink">{value}</p>
-        </div>
-    );
-}
-
-function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color: string }) {
-    const accentMap: Record<string, string> = {
-        blue: 'bg-ob-act',
-        yellow: 'bg-ob-wait',
-        green: 'bg-ob-pos',
-        purple: 'bg-ob-act',
-    };
-    return (
-        <div className="rounded-2xl border border-ob-line overflow-hidden bg-ob-inner">
-            <div className={cn('h-1', accentMap[color] ?? 'bg-ob-act')} />
-            <div className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-ob-ink-3 leading-none mb-3">{label}</p>
-                <p className="text-2xl font-bold tabular-nums leading-none text-ob-ink">{value}</p>
-                {sub && <p className="text-xs text-ob-ink-3 mt-2">{sub}</p>}
-            </div>
         </div>
     );
 }

@@ -53,7 +53,7 @@ export const guide: ModuleGuide = {
             title: 'Membayar angsuran',
             role: ROLES.fm,
             steps: [
-                'Klik baris utangnya untuk membuka panel rincian di sisi kanan, lalu klik **Catat pembayaran**.',
+                'Pilih kartu **Sisa pokok** untuk melihat utang aktif. Klik baris utangnya, periksa pokok, bunga, dan angsuran per bulan, lalu klik **Catat pembayaran**.',
                 'Pilih **Rekening pembayaran** (saldonya ikut tampil) dan **Tanggal pembayaran** (tidak boleh setelah hari ini).',
                 'Isi **Pembayaran pokok** dan/atau **Pembayaran bunga**; minimal salah satu harus lebih dari nol. Kolom **Pembayaran bunga** hanya muncul selama masih ada sisa bunga.',
                 'Isi **Nomor referensi** transfer dan **Catatan** bila perlu, lalu klik **Simpan pembayaran**. Sisa pokok dan jadwal angsuran langsung menyesuaikan.',

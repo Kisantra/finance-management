@@ -1,10 +1,12 @@
 import { ArrowRight, Check, FileText, Inbox, Lock, ReceiptText, Settings2, Wallet } from 'lucide-react';
+import { StatsCard } from '@/components/shared/stats-card';
 import * as React from 'react';
 import { StatusPill, WidgetError } from '@/components/dashboard/widget';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { t, tk } from '@/i18n';
+import { companyUrl } from '@/lib/company';
 import { roleLabel } from '@/lib/roles';
 import { cn, formatCurrency } from '@/lib/utils';
 import type { CompanyFinance, GroupPeriod, Membership, MineSummary, Snapshot } from '../types';
@@ -22,7 +24,7 @@ export const rp = (n: number) => formatCurrency(n).replace(' ', ' ');
 const BULAN = tk('Bulan');
 
 function CompanyHead({ m }: { m: Membership }) {
-    const href = `/c/${m.slug}/dashboard`;
+    const href = companyUrl('/dashboard', m.slug);
 
     return (
         <div className="flex items-center gap-3">
@@ -138,40 +140,6 @@ export function FlowFigures({ income, expenses, net, month, className }: { incom
     );
 }
 
-/** Kartu-dalam yang menaut ke modul perusahaan itu; tanpa href (tanpa izin modul) tampil sebagai kotak biasa. */
-function Tile({ icon, label, href, children }: { icon: React.ReactNode; label: string; href?: string; children: React.ReactNode }) {
-    const body = (
-        <>
-            <span className="flex items-center gap-1.5 text-xs text-ob-ink-2">
-                {icon}
-                {label}
-                {href && <ArrowRight aria-hidden="true" className="ml-auto h-3.5 w-3.5 text-ob-ink-3" />}
-            </span>
-            {children}
-        </>
-    );
-    const box = 'flex min-w-0 flex-col gap-1.5 rounded-2xl border border-ob-line-soft bg-ob-inner px-3.5 py-3';
-
-    return href ? (
-        <a
-            href={href}
-            className={cn(box, 'transition-colors duration-150 ease-out hover:bg-ob-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill')}
-        >
-            {body}
-        </a>
-    ) : (
-        <div className={box}>{body}</div>
-    );
-}
-
-const TileValue = ({ children }: { children: React.ReactNode }) => (
-    <span className="truncate text-[15px] font-semibold text-ob-ink">{children}</span>
-);
-
-const TileMeta = ({ children }: { children: React.ReactNode }) => (
-    <span className="flex min-h-[22px] flex-wrap items-center gap-1.5 text-xs text-ob-ink-3">{children}</span>
-);
-
 const AllClear = ({ children }: { children: React.ReactNode }) => (
     <span className="inline-flex items-center gap-1.5">
         <Check aria-hidden="true" className="h-3.5 w-3.5 text-ob-pos" />
@@ -183,31 +151,34 @@ function Tiles({ children }: { children: React.ReactNode[] }) {
     const tiles = children.filter(Boolean);
     if (tiles.length === 0) return null;
 
-    return <div className={cn('mt-auto grid gap-2.5', tiles.length > 1 && 'sm:grid-cols-2')}>{tiles}</div>;
+    return <div className={cn('mt-auto grid gap-2.5', tiles.length > 1 && '@md:grid-cols-2')}>{tiles}</div>;
 }
 
 function MineTile({ kind, summary, slug }: { kind: 'reimbursements' | 'fund_requests'; summary: MineSummary; slug: string }) {
     const reimb = kind === 'reimbursements';
 
     return (
-        <Tile
+        <StatsCard
+            inModal
             icon={reimb ? <ReceiptText aria-hidden="true" className="h-3.5 w-3.5" /> : <Wallet aria-hidden="true" className="h-3.5 w-3.5" />}
             label={reimb ? t('Reimbursement saya') : t('Pengajuan dana saya')}
-            href={`/c/${slug}/${reimb ? 'reimbursements' : 'fund-requests'}?tab=my`}
-        >
-            <TileValue>{rp(summary.amount)}</TileValue>
-            <TileMeta>
-                {summary.pending > 0 && <StatusPill tone="wait">{t('{{count}} menunggu persetujuan', { count: summary.pending })}</StatusPill>}
-                {summary.approved > 0 && (
-                    <StatusPill tone="act">
-                        {reimb
-                            ? t('{{count}} menunggu pembayaran', { count: summary.approved })
-                            : t('{{count}} menunggu pencairan', { count: summary.approved })}
-                    </StatusPill>
-                )}
-                {summary.pending + summary.approved === 0 && <AllClear>{t('Tidak ada yang sedang berjalan')}</AllClear>}
-            </TileMeta>
-        </Tile>
+            href={companyUrl(reimb ? '/reimbursements?tab=my' : '/fund-requests?tab=my', slug)}
+            color={reimb ? 'blue' : 'indigo'}
+            value={rp(summary.amount)}
+            hint={
+                <span className="flex flex-wrap items-center gap-1.5 @[16rem]/stat:justify-end">
+                    {summary.pending > 0 && <StatusPill tone="wait">{t('{{count}} menunggu persetujuan', { count: summary.pending })}</StatusPill>}
+                    {summary.approved > 0 && (
+                        <StatusPill tone="act">
+                            {reimb
+                                ? t('{{count}} menunggu pembayaran', { count: summary.approved })
+                                : t('{{count}} menunggu pencairan', { count: summary.approved })}
+                        </StatusPill>
+                    )}
+                    {summary.pending + summary.approved === 0 && <AllClear>{t('Tidak ada yang sedang berjalan')}</AllClear>}
+                </span>
+            }
+        />
     );
 }
 
@@ -234,47 +205,53 @@ function FinanceBody({ m, snap, period }: { m: Membership; snap: Extract<Snapsho
             <Tiles>
                 {[
                     inv && (
-                        <Tile
+                        <StatsCard
+                            inModal
                             key="inv"
                             icon={<FileText aria-hidden="true" className="h-3.5 w-3.5" />}
                             label={t('Invoice belum dibayar')}
-                            href={m.can.invoices ? `/c/${m.slug}/invoices${inv.overdue > 0 ? '?status=overdue' : ''}` : undefined}
-                        >
-                            <TileValue>{rp(inv.amount)}</TileValue>
-                            <TileMeta>
-                                {t('{{count}} invoice', { count: inv.count })}
-                                {inv.overdue > 0 ? (
-                                    <StatusPill tone="late">{t('{{count}} lewat tempo', { count: inv.overdue })}</StatusPill>
-                                ) : (
-                                    <AllClear>{t('tidak ada yang lewat tempo')}</AllClear>
-                                )}
-                            </TileMeta>
-                        </Tile>
+                            href={m.can.invoices ? companyUrl(inv.overdue > 0 ? '/invoices?status=overdue' : '/invoices', m.slug) : undefined}
+                            color={inv.overdue > 0 ? 'red' : 'blue'}
+                            value={rp(inv.amount)}
+                            hint={
+                                <span className="flex flex-wrap items-center gap-1.5 @[16rem]/stat:justify-end">
+                                    {t('{{count}} invoice', { count: inv.count })}
+                                    {inv.overdue > 0 ? (
+                                        <StatusPill tone="late">{t('{{count}} lewat tempo', { count: inv.overdue })}</StatusPill>
+                                    ) : (
+                                        <AllClear>{t('tidak ada yang lewat tempo')}</AllClear>
+                                    )}
+                                </span>
+                            }
+                        />
                     ),
                     actions && (
-                        <Tile
+                        <StatsCard
+                            inModal
                             key="act"
                             icon={<Inbox aria-hidden="true" className="h-3.5 w-3.5" />}
                             label={t('Perlu tindakan Anda')}
                             href={
                                 actions.reimbursements === 0 && actions.fund_requests > 0
-                                    ? `/c/${m.slug}/fund-requests`
+                                    ? companyUrl('/fund-requests', m.slug)
                                     : m.can.reimbursements
-                                      ? `/c/${m.slug}/reimbursements`
+                                      ? companyUrl('/reimbursements', m.slug)
                                       : undefined
                             }
-                        >
-                            <TileValue>{pending}</TileValue>
-                            <TileMeta>
-                                {actions.reimbursements > 0 && (
-                                    <StatusPill tone="wait">{t('{{count}} reimbursement', { count: actions.reimbursements })}</StatusPill>
-                                )}
-                                {actions.fund_requests > 0 && (
-                                    <StatusPill tone="wait">{t('{{count}} pengajuan dana', { count: actions.fund_requests })}</StatusPill>
-                                )}
-                                {pending === 0 && <AllClear>{t('Semua sudah ditangani')}</AllClear>}
-                            </TileMeta>
-                        </Tile>
+                            color={pending > 0 ? 'yellow' : 'green'}
+                            value={pending}
+                            hint={
+                                <span className="flex flex-wrap items-center gap-1.5 @[16rem]/stat:justify-end">
+                                    {actions.reimbursements > 0 && (
+                                        <StatusPill tone="wait">{t('{{count}} reimbursement', { count: actions.reimbursements })}</StatusPill>
+                                    )}
+                                    {actions.fund_requests > 0 && (
+                                        <StatusPill tone="wait">{t('{{count}} pengajuan dana', { count: actions.fund_requests })}</StatusPill>
+                                    )}
+                                    {pending === 0 && <AllClear>{t('Semua sudah ditangani')}</AllClear>}
+                                </span>
+                            }
+                        />
                     ),
                 ]}
             </Tiles>
@@ -402,7 +379,7 @@ export function CompanyCard({
     return (
         <article
             aria-busy={loading || !snapshot}
-            className="flex min-w-0 flex-col gap-[18px] rounded-3xl border border-ob-line bg-ob-card p-[18px] sm:p-[22px]"
+            className="@container flex min-w-0 flex-col gap-[18px] rounded-3xl border border-ob-line bg-ob-card p-[18px] sm:p-[22px]"
         >
             <CompanyHead m={m} />
             {body}

@@ -62,7 +62,7 @@ Model: `app/Models/Receivable.php` — relasi `debtor(): MorphTo`, `payments(): 
 
    Dihitung di SQL, bukan dengan menarik baris ke PHP: jumlah piutang lewat jatuh tempo tidak punya batas atas.
 5. Props tambahan: `statusCounts` (hitungan per status untuk pil filter), `bankAccountOptions` (dengan saldo), `employeeOptions` (User `status=active`), `companyOptions` (Client `type=company`, `status=Active`), `nextReceivableNumber`, `canApprove`, `canPay`.
-6. Halaman React (gaya Obsidian) menampilkan ringkasan 4 angka — **belum kembali, lewat jatuh tempo, menunggu persetujuan, jatuh tempo terdekat** — lalu pil status berhitung dan tabel 6 kolom.
+6. Halaman React (gaya Obsidian) menampilkan empat `StatsCard` — **belum kembali, lewat jatuh tempo, menunggu persetujuan, jatuh tempo terdekat** — lalu pil status berhitung dan tabel 6 kolom. **Belum kembali** dan **Lewat jatuh tempo** membuka daftar aktif. **Menunggu persetujuan** menampilkan pengajuan yang perlu ditinjau. Panah muncul bila ada data terkait. Panel rincian memakai kartu yang sama untuk pokok, bunga, dan cicilan per bulan.
    Susunannya sengaja berbeda dari halaman Utang: di Utang kita yang menentukan kapan membayar, di sini kita tidak mengendalikan kapan uang kembali, jadi "lewat jatuh tempo" naik jadi angka utama dan antrean persetujuan ikut diringkas.
    Aksi per baris **tidak ada lagi di tabel**; semuanya ada di panel rincian (`components/receivable-drawer.tsx`) yang terbuka saat baris diklik: jadwal angsuran, Ajukan untuk persetujuan, Proses pengajuan, Catat pembayaran, Ubah, Hapus.
    Untuk piutang **ditolak**, alasan penolakan tampil paling atas di panel, karena itulah yang harus diperbaiki pemohonnya.
