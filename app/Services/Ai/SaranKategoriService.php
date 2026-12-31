@@ -3,22 +3,13 @@
 namespace App\Services\Ai;
 
 use App\Models\BankTransaction;
+use App\Models\CompanyProfile;
 use App\Models\TransactionCategory;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
-/**
- * Saran kategori untuk transaksi yang sedang dicatat (dialog Catat Pemasukan/Pengeluaran).
- *
- * 1. RIWAYAT dulu (gratis, tanpa AI): transaksi lama searah yang deskripsinya sama/mirip. Disarankan
- *    bila minimal 2 kecocokan dan ≥ 75% di antaranya berkategori sama.
- * 2. AI bila riwayat tidak cukup dan AI tersedia untuk pengguna ini: model memilih SATU kategori dari
- *    opsi pemilih yang sama dengan dialog (TransactionCategory::opsiPemilih) — dipatok lewat enum skema,
- *    jadi tidak bisa mengarang kategori — dengan contoh transaksi lama yang paling mirip.
- *
- * Hasilnya usulan; dialog menampilkannya dan pengguna menekan "Pakai".
- */
 class SaranKategoriService
 {
     public const FITUR = 'saran-kategori';
@@ -43,22 +34,28 @@ class SaranKategoriService
      * @param  bool  $pakaiAi  false = hanya riwayat, AI tidak pernah dipanggil (ai:uji-kategori --tanpa-ai)
      * @return array{saran: array{kategori_id: int, sumber: 'riwayat'|'ai', cocok: int, contoh: ?string, alasan: ?string, keyakinan: ?string}|null, galat: ?string}
      */
-    public function sarankan(string $deskripsi, string $tipe, int $jumlah = 0, ?User $pengguna = null, ?int $sebelumId = null, string $fitur = self::FITUR, bool $pakaiAi = true): array
+    public function sarankan(string $deskripsi, string $tipe, int $jumlah = 0, ?User $pengguna = null, ?int $sebelumId = null, string $fitur = self::FITUR, bool $pakaiAi = true, bool $interaktif = false): array
     {
         $opsi = $this->opsi($tipe);
         $riwayat = $this->riwayat($tipe, $opsi->keys()->all(), $sebelumId);
         $mirip = $this->urutkanMirip($deskripsi, $riwayat);
 
+        $koreksi = $riwayat->first(fn ($t) => Str::lower(Str::squish($t->description ?? '')) === Str::lower(Str::squish($deskripsi)));
+        if ($koreksi?->category_corrected) {
+            return ['saran' => ['kategori_id' => (int) $koreksi->category_id, 'sumber' => 'riwayat', 'cocok' => 1, 'contoh' => $koreksi->description, 'alasan' => null, 'keyakinan' => null], 'galat' => null];
+        }
+
         if ($dariRiwayat = $this->dariRiwayat($mirip)) {
             return ['saran' => $dariRiwayat, 'galat' => null];
         }
 
-        if (! $pakaiAi || $opsi->isEmpty() || ! $this->ai->tersedia($pengguna)) {
+        $baru = $interaktif && $pengguna && UsulanKategori::boleh($pengguna);
+        if (! $pakaiAi || (! $baru && $opsi->isEmpty()) || ! $this->ai->tersedia($pengguna)) {
             return ['saran' => null, 'galat' => null];
         }
 
         try {
-            return ['saran' => $this->dariAi($deskripsi, $tipe, $jumlah, $opsi, $mirip, $riwayat, $pengguna, $fitur), 'galat' => null];
+            return ['saran' => $this->dariAi($deskripsi, $tipe, $jumlah, $opsi, $mirip, $riwayat, $pengguna, $fitur, $baru, $interaktif), 'galat' => null];
         } catch (AiTidakTersedia $e) {
             return ['saran' => null, 'galat' => $e->getMessage()];
         }
@@ -117,7 +114,7 @@ class SaranKategoriService
             ->latest('transaction_date')
             ->latest('id')
             ->limit(self::BATAS_RIWAYAT)
-            ->get(['id', 'description', 'category_id', 'amount']);
+            ->get(['id', 'description', 'category_id', 'amount', 'category_corrected']);
     }
 
     /**
@@ -185,22 +182,43 @@ class SaranKategoriService
      *
      * @throws AiTidakTersedia
      */
-    private function dariAi(string $deskripsi, string $tipe, int $jumlah, Collection $opsi, Collection $mirip, Collection $riwayat, ?User $pengguna, string $fitur): ?array
+    private function dariAi(string $deskripsi, string $tipe, int $jumlah, Collection $opsi, Collection $mirip, Collection $riwayat, ?User $pengguna, string $fitur, bool $baru, bool $interaktif): ?array
     {
         $kategori = TransactionCategory::query()->whereIn('id', $opsi->keys())->get(['id', 'type', 'pl_group'])->keyBy('id');
 
-        // Contoh: yang paling mirip dulu, lalu yang terbaru, maksimal 12.
+        // Formulir hanya mengirim empat contoh yang relevan. Pengukuran historis tetap memakai sampel lama.
         $contoh = $mirip->pluck('transaksi')
-            ->concat($riwayat)
+            ->concat($interaktif ? [] : $riwayat)
             ->unique('id')
-            ->take(12)
-            ->map(fn (BankTransaction $t) => ['deskripsi' => $t->description, 'jumlah' => (int) $t->amount, 'kategori_id' => $t->category_id])
+            ->take($interaktif ? 4 : 12)
+            ->map(fn (BankTransaction $t) => ['deskripsi' => ProfilBisnis::bersihkan($t->description ?? ''), 'jumlah' => (int) $t->amount, 'kategori_id' => $t->category_id])
             ->values()
             ->all();
 
-        $hasil = $this->ai->json(
+        $jenis = $tipe === 'credit' ? 'income' : 'expense';
+        $profil = $interaktif ? CompanyProfile::current()?->ai_business : null;
+        $kode = $opsi->keys()->values()->all();
+        if ($interaktif) {
+            $kode[] = 0;
+        }
+        $tambahan = $baru ? UsulanKategori::skema($jenis) : [];
+        $instruksi = $interaktif ? 'Utamakan kategori yang sudah relevan meskipun namanya berbeda. Gunakan kategori_id 0 jika tidak ada yang sesuai atau transaksi ambigu. ' : '';
+        if ($baru) {
+            $instruksi .= 'Hanya jika belum ada yang cocok dan maksud jelas, gunakan 0 dan isi utama, subkategori, grup. Gunakan kembali nama kategori utama yang sesuai. Nama singkat dan generik, tanpa identitas. Jangan usulkan kategori baru untuk transfer atau pendanaan. Selain itu isi ketiganya dengan string kosong. ';
+        }
+        $konteks = [
+            'bidang_usaha' => ($profil['manual'] ?? false) || ($pengguna && ProfilBisnis::bolehOtomatis($pengguna)) ? ($profil['text'] ?? '') : '',
+            'utama_tersedia' => $baru ? TransactionCategory::whereType($jenis)->whereNull('parent_id')->pluck('label')->all() : [],
+            'arah' => $tipe === 'credit' ? 'pemasukan' : 'pengeluaran',
+            'kategori' => $opsi->map(fn (array $k) => [
+                ...$k,
+                'jenis' => $kategori[$k['id']]->type ?? null,
+                'grup_lr' => $kategori[$k['id']]->pl_group ?? null,
+            ])->values()->all(),
+        ];
+        $kirim = fn () => $this->ai->json(
             $fitur,
-            'Pilih SATU kategori dari daftar `kategori` (di konteks perusahaan) yang paling tepat untuk `transaksi` baru ini. '
+            $instruksi.'Pilih paling banyak satu kategori dari daftar `kategori` (di konteks perusahaan) yang paling tepat untuk `transaksi` baru ini. '
             .'Bila deskripsinya mirip `contoh` (transaksi lama perusahaan ini yang sudah berkategori), ikuti pola perusahaan itu. '
             .'Kategori berjenis financing (Pendanaan) hanya untuk setoran/penarikan modal pemilik, pokok pinjaman, setoran PPN atau titipan pajak klien, '
             .'dan biaya yang ditalangi untuk klien; bukan untuk biaya operasional. '
@@ -208,7 +226,7 @@ class SaranKategoriService
             .'Pilih keyakinan "rendah" bila deskripsinya terlalu umum untuk dipastikan.',
             [
                 'transaksi' => [
-                    'deskripsi' => $deskripsi,
+                    'deskripsi' => ProfilBisnis::bersihkan($deskripsi),
                     'jumlah' => $jumlah,
                     'arah' => $tipe === 'credit' ? 'pemasukan' : 'pengeluaran',
                 ],
@@ -217,27 +235,39 @@ class SaranKategoriService
             [
                 'type' => 'object',
                 'properties' => [
-                    'kategori_id' => ['type' => 'integer', 'enum' => $opsi->keys()->values()->all()],
+                    'kategori_id' => ['type' => 'integer', 'enum' => $kode],
+                    ...$tambahan,
                     'alasan' => ['type' => 'string'],
                     'keyakinan' => ['type' => 'string', 'enum' => ['tinggi', 'sedang', 'rendah']],
                 ],
-                'required' => ['kategori_id', 'alasan', 'keyakinan'],
+                'required' => ['kategori_id', 'alasan', 'keyakinan', ...array_keys($tambahan)],
                 'additionalProperties' => false,
             ],
             pengguna: $pengguna,
             // Daftar kategori jarang berubah: blok sistem ber-cache, sehingga saran berikutnya dalam
             // 5 menit hanya membayar contoh & transaksi barunya.
-            konteksTetap: [
-                'arah' => $tipe === 'credit' ? 'pemasukan' : 'pengeluaran',
-                'kategori' => $opsi->map(fn (array $k) => [
-                    ...$k,
-                    'jenis' => $kategori[$k['id']]->type ?? null,
-                    'grup_lr' => $kategori[$k['id']]->pl_group ?? null,
-                ])->values()->all(),
-            ],
+            konteksTetap: $konteks,
         );
 
-        $kategoriId = (int) $hasil['kategori_id'];
+        // Simpan jawaban model saja. Periksa ulang kategori dan terbitkan token baru setiap kali.
+        if ($interaktif) {
+            $key = hash('sha256', serialize([tenant('id'), $pengguna->id, app()->getLocale(), $tipe, $deskripsi, $jumlah, $konteks, $contoh, $baru]));
+            $hasil = Cache::remember('saran-kategori:'.$key, now()->addMinutes(10), $kirim);
+        } else {
+            $hasil = $kirim();
+        }
+
+        if (! is_int($hasil['kategori_id']) || ! is_string($hasil['alasan']) || ! in_array($hasil['keyakinan'], ['rendah', 'sedang', 'tinggi'], true)) {
+            return null;
+        }
+        $kategoriId = $hasil['kategori_id'];
+        if ($kategoriId === 0 && $baru && $hasil['keyakinan'] !== 'rendah') {
+            $usulan = UsulanKategori::usulkan($pengguna, $tipe, $hasil);
+            if ($usulan && ! $usulan['id']) {
+                return ['sumber' => 'ai', 'kategori_id' => 0, 'usulan' => $usulan, 'alasan' => Str::limit($hasil['alasan'], 200), 'keyakinan' => $hasil['keyakinan'], 'contoh' => null, 'cocok' => 0];
+            }
+            $kategoriId = $usulan['id'] ?? 0;
+        }
 
         if (! $opsi->has($kategoriId)) {
             return null;

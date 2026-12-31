@@ -337,3 +337,7 @@ Detail lengkap perilaku export (mode SEMUA WAKTU, chunking DomPDF, limit memori)
 | `resources/js/pages/bank-accounts/components/` | `account-sidebar` (+ `AccountTypeIcon`, `AccountAvatar`, `AccountSubtitle`), `account-charts` (ApexCharts), `transactions-tab`, `payments-tab`, `account-form-dialog`, `transaction-form-dialog`, `transfer-dialog` (prop `preset` untuk Isi ulang) |
 | `database/seeders/KasBankSeeder.php` (+ `tests/Feature/KasBankSeederTest.php`) | Data demo dev (dipanggil `DatabaseSeeder` setelah `BankAccountSeeder`): Kas Kecil Kantor (penanggung jawab staff, plafon Rp 5 jt, saldo akhir perlu isi ulang Rp 2.175.000) dan Kas Tunai Proyek (manager, tanpa plafon), 4 transfer antar akun berbiaya admin dengan `transfer_group_id` seperti dialog Transfer; tanggal relatif bulan lalu + bulan berjalan. Dilewati bila perusahaan sudah punya akun kas |
 | `tests/Feature/BankAccountControllerTest.php`, `tests/Feature/KasBankTest.php`, `tests/Feature/TransferAntarAkunTest.php` | Test feature modul ini (KasBankTest: jenis akun, nilai bawaan kas, validasi, total Kas/Bank, MCP; TransferAntarAkunTest: Ringkasan Total tanpa transfer antar akun, statistik per akun tetap dengan transfer) |
+
+## Asisten kategori
+
+Setelah berhenti mengetik **Deskripsi** selama satu detik, tinjau saran di bawahnya. **Pakai** memilih kategori yang ada. Pengelola kategori dapat memilih **Buat & gunakan** untuk langsung menyimpan kategori utama dan subkategori yang belum ada. Transaksi tetap harus disimpan terpisah. Lihat [mekanisme AI](ai.md#asisten-kategori).

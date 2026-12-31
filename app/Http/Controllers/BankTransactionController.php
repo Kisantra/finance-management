@@ -212,6 +212,7 @@ class BankTransactionController extends Controller
         $data = [
             'bank_account_id' => $validated['bank_account_id'],
             'category_id' => $validated['category_id'],
+            'category_corrected' => isset($validated['suggested_category_id']) && (int) $validated['suggested_category_id'] !== (int) $validated['category_id'],
             'amount' => $validated['amount'],
             'transaction_date' => $validated['transaction_date'],
             'transaction_type' => $validated['transaction_type'],
@@ -335,6 +336,9 @@ class BankTransactionController extends Controller
                 $data['attachment_name'] = $file->getClientOriginalName();
             }
 
+            if ((int) $data['category_id'] !== (int) $bankTransaction->category_id) {
+                $data['category_corrected'] = true;
+            }
             $bankTransaction->update($data);
         });
 

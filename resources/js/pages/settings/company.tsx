@@ -101,10 +101,12 @@ interface Props extends SharedProps {
     /** Perusahaan punya template Debit Note: sakelar Debit Note ditampilkan. */
     debitNoteTemplate: boolean;
     /** Penyedia, status kunci dan pemakaian bulan berjalan. */
-    ai: { provider: string; company_key: boolean; server_key: boolean; permintaan: number; biaya_usd: number; batas_usd: number } | null;
+    ai: { business: string; manual: boolean; updated: string | null; provider: string; company_key: boolean; server_key: boolean; permintaan: number; biaya_usd: number; batas_usd: number } | null;
 }
 
 interface CompanyFormData {
+    business: string;
+    edit_business: boolean;
     name: string;
     abbreviation: string;
     address: string;
@@ -265,6 +267,8 @@ export default function CompanySettings() {
         pph_rate: String(company?.pph_rate ?? 2),
         foreign_currency_enabled: company?.foreign_currency_enabled ?? false,
         debit_note_enabled: company?.debit_note_enabled ?? false,
+        business: ai?.business ?? '',
+        edit_business: false,
         ai_enabled: ai && !ai.company_key && !ai.server_key ? false : company?.ai_enabled ?? false,
         finance_manager_name: company?.finance_manager_name ?? '',
         finance_manager_position: company?.finance_manager_position ?? '',
@@ -305,6 +309,7 @@ export default function CompanySettings() {
                 toast.success(t('Profil perusahaan berhasil diperbarui.'));
                 setData({
                     ...data,
+                    edit_business: false,
                     logo: null,
                     letter_head: null,
                     signature: null,
@@ -496,6 +501,25 @@ export default function CompanySettings() {
                             title={t('Fitur AI')}
                             description={t('Saran dan analisis dari AI untuk perusahaan ini. AI hanya mengusulkan; semua perubahan data tetap disetujui pengguna.')}
                         >
+                            {company && data.ai_enabled && (
+                                <div className="space-y-1.5">
+                                    <Textarea
+                                        label={t('Profil bisnis untuk saran kategori')}
+                                        rows={3}
+                                        maxLength={500}
+                                        value={data.business}
+                                        placeholder={t('Contoh: Jasa akuntansi dan konsultasi perpajakan')}
+                                        onChange={(e) => setData({ ...data, business: e.target.value, edit_business: true })}
+                                        error={errors.business}
+                                    />
+                                    <p className="text-xs text-ob-ink-2">
+                                        {ai.updated && <span className="mr-1">{t('Diperbarui {{date}}.', { date: ai.updated })}</span>}
+                                        {(data.edit_business ? data.business.trim() : ai.manual)
+                                            ? t('Profil manual dipakai bersama oleh pengguna AI. Kosongkan untuk kembali ke mode otomatis.')
+                                            : t('Dibuat saat AI diperlukan dan diperbarui setelah 1.000 transaksi baru. Edit untuk memakai profil manual.')}
+                                    </p>
+                                </div>
+                            )}
                             {company && <OpenAiKey ai={ai} onDisableAi={() => setData('ai_enabled', false)} />}
                             <div className="flex flex-col gap-1.5">
                                 <Label className="flex items-center gap-3 cursor-pointer leading-normal">

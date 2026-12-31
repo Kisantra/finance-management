@@ -8,6 +8,7 @@ use App\Models\AiRequest;
 use App\Models\CompanyProfile;
 use App\Models\Invoice;
 use App\Services\Ai\AiGateway;
+use App\Services\Ai\ProfilBisnis;
 use App\Services\CompanyInvoiceTemplate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +22,10 @@ class CompanyController extends Controller
     public function edit(): Response
     {
         $company = CompanyProfile::first();
+        $business = $company?->ai_business;
+        if ($business && ! ($business['manual'] ?? false) && ! ProfilBisnis::bolehOtomatis(request()->user())) {
+            $business = null;
+        }
         // '-' adalah isian sementara provisioning: tampilkan kosong supaya terlihat wajib diisi.
         $isian = fn (?string $nilai): string => trim((string) $nilai) === '-' ? '' : (string) $nilai;
 
@@ -32,6 +37,9 @@ class CompanyController extends Controller
             'debitNoteTemplate' => CompanyInvoiceTemplate::supportsDebitNote(),
             'ai' => [
                 'provider' => ! AiGateway::kunciPerusahaan($company) && AiGateway::kunciServerAktif() && config('ai.provider') === 'anthropic' ? 'Anthropic' : 'OpenAI',
+                'business' => $business['text'] ?? '',
+                'manual' => $business['manual'] ?? false,
+                'updated' => $business['date'] ?? null,
                 'company_key' => AiGateway::kunciPerusahaan($company),
                 'server_key' => AiGateway::kunciServerAktif(),
                 ...AiRequest::ringkasanBulanIni(),
@@ -111,6 +119,10 @@ class CompanyController extends Controller
 
         $company = CompanyProfile::firstOrNew();
         $belumLengkap = ! $company->exists || $company->missingFields() !== [];
+        if ($request->boolean('edit_business')) {
+            $text = trim($validated['business'] ?? '');
+            $company->ai_business = $text === '' ? null : ['text' => $text, 'manual' => true, 'date' => now()->toDateString()];
+        }
         $company->fill([
             'name' => $validated['name'],
             'abbreviation' => $validated['abbreviation'],

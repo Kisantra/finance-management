@@ -419,6 +419,10 @@ Route::prefix('c/{company}')->middleware($companyMiddleware)->group(function () 
         ->middleware('throttle:20,1')
         ->name('ai.baca-struk');
 
+    Route::post('/bank-transactions/saran-kategori/terapkan', [SaranKategoriController::class, 'terapkan'])
+        ->middleware(['can:view categories', 'can:manage categories', 'throttle:30,1'])
+        ->name('bank-transactions.terapkan-kategori');
+
     Route::post('/bank-transactions/saran-kategori', SaranKategoriController::class)
         ->middleware('throttle:30,1')
         ->name('bank-transactions.saran-kategori');

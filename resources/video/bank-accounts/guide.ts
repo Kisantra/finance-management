@@ -86,7 +86,7 @@ export const guide: ModuleGuide = {
             role: ROLES.fm,
             steps: [
                 'Pilih rekening atau kas, lalu klik **Pengeluaran** atau **Pemasukan**.',
-                'Isi **Jumlah** (paling atas) dan **Deskripsi**, periksa **Tanggal** dan **Rekening** (terisi akun terpilih), lalu pilih **Kategori** (subkategori; kategori baru bisa dibuat lewat **+ Tambah**). Saran kategori di bawahnya (**Dari riwayat** atau **Saran AI**) bisa langsung dipakai dengan **Pakai**.',
+                'Isi **Jumlah** (paling atas) dan **Deskripsi**, periksa **Tanggal** dan **Rekening** (terisi akun terpilih), lalu pilih **Kategori** (subkategori; kategori baru bisa dibuat lewat **+ Tambah**). Setelah berhenti mengetik **Deskripsi** selama satu detik, tinjau saran di bawahnya. **Pakai** memilih kategori yang ada. Pengelola kategori dapat memilih **Buat & gunakan** untuk langsung menyimpan kategori utama dan subkategori yang belum ada. Transaksi tetap harus disimpan terpisah.',
                 'Kotak **Jurnal · Pratinjau** di bawah Kategori menunjukkan akun yang didebit & dikredit (pemasukan: akun ini didebit; pengeluaran: akun ini dikredit). Kas ditulis dengan namanya saja, rekening bank "nama — bank".',
                 'Isi **Nomor Referensi** (opsional) dan **Lampiran Bukti** (PDF, JPG, atau PNG, maksimal 5 MB).',
                 'Bila fitur AI dinyalakan untuk perusahaan dan peran Anda, **Lampiran Bukti** ada di paling atas dialog dengan penanda **Isi otomatis dengan AI**. Unggah struk lebih dulu: kartu **Terbaca dari struk** muncul, dan **Isi ke formulir** mengisi **Jumlah**, **Tanggal**, **Deskripsi**, dan **Kategori** (formulir sudah terisi? klik **Baca struk**). Periksa lagi sebelum menyimpan.',

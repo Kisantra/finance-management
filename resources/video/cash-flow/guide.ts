@@ -57,7 +57,7 @@ export const guide: ModuleGuide = {
                 'Buka **Arus Kas › Pemasukan & Pengeluaran**, lalu klik **Catat Pemasukan** (ada di tab **Semua** dan **Pemasukan**).',
                 'Isian berurutan dari atas: **Jumlah** yang diterima, **Deskripsi** (wajib), lalu **Tanggal** dan **Rekening** penerima (berdampingan; bertumpuk di ponsel).',
                 'Pilih **Kategori** (subkategori). Kategori belum ada? Klik **+ Tambah** di samping label Kategori.',
-                'Setelah **Deskripsi** ditinggalkan, **saran kategori** muncul di bawah Kategori: **Dari riwayat** bila deskripsinya sama dengan transaksi lama, atau **Saran AI** (bila AI dinyalakan untuk perusahaan dan peran Anda) beserta alasannya. Klik **Pakai** untuk memakainya, atau pilih kategori lain sendiri.',
+                'Setelah berhenti mengetik **Deskripsi** selama satu detik, tinjau saran di bawahnya. **Pakai** memilih kategori yang ada. Pengelola kategori dapat memilih **Buat & gunakan** untuk langsung menyimpan kategori utama dan subkategori yang belum ada. Transaksi tetap harus disimpan terpisah.',
                 'Di bawah Kategori, kotak **Jurnal · Pratinjau** menunjukkan akun yang didebit dan dikredit (lihat **Membaca kotak Jurnal**); isinya berubah mengikuti Jumlah, Rekening, dan Kategori.',
                 '**Nomor Referensi** dan **Lampiran Bukti** (PDF/JPG/PNG, maks 5 MB, bisa juga tempel gambar dengan Ctrl+V) opsional.',
                 'Klik **Simpan Pemasukan**.',
