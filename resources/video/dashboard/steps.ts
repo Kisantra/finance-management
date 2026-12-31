@@ -1,283 +1,175 @@
 import type { Step } from '../components/walkthrough';
-import { ROLES } from '../roles';
-import { around, SCREENS, SHOTS, type ShotName } from './shots';
+import { screen as s } from './shots';
 
-const img = (name: ShotName) => SCREENS[name];
-const S = SHOTS;
-const weeklyPill = { x: 430, y: 197, w: 74, h: 28 };
-
-/** Staff (berlaku untuk semua peran): membaca Ringkasan & mengatur grafik. */
 export const STAFF_STEPS: Step[] = [
     {
-        src: img('staff-top'),
-        caption: 'Ringkasan adalah halaman pertama setelah masuk. Semua angkanya dihitung otomatis dari modul lain; tidak ada yang perlu diisi.',
-        duration: 130,
+        src: s.staffTop.src,
+        caption: 'Pilih Ringkasan untuk membuka Beranda perusahaan. Angka dan tindakan yang tersedia mengikuti akses Anda.',
     },
     {
-        src: img('staff-top'),
-        focus: S['staff-top'].balanceBlock,
-        zoom: 1.7,
-        caption: 'Angka besar adalah total saldo seluruh rekening perusahaan saat ini.',
-        duration: 110,
+        src: s.staffTop.src,
+        focus: s.staffTop.balance,
+        zoom: 1.6,
+        caption: 'Saldo saat ini menjumlahkan saldo rekening bank dan kas yang boleh Anda lihat.',
     },
     {
-        src: img('staff-top'),
-        focus: S['staff-top'].month,
-        zoom: 1.7,
-        caption: 'Di bawahnya: pemasukan, pengeluaran, dan arus bersih bulan berjalan. Tanda minus oranye berarti uang keluar lebih banyak.',
-        duration: 130,
-    },
-    {
-        src: img('staff-top'),
-        focus: S['staff-top'].chart,
-        zoom: 1.25,
-        caption: 'Grafik membandingkan pemasukan (biru) dan pengeluaran (arsir) per bulan, 6 bulan terakhir.',
-    },
-    {
-        src: img('staff-weekly'),
-        focus: S['staff-weekly'].periods,
-        cursor: weeklyPill,
-        click: true,
-        zoom: 1.8,
-        caption: 'Klik Mingguan untuk 12 minggu terakhir, atau Tahunan untuk 5 tahun terakhir.',
-    },
-    {
-        src: img('staff-account-open'),
-        focus: around(S['staff-account-open'].account, S['staff-account-open'].list),
-        cursor: S['staff-account-open'].option,
-        click: true,
+        src: s.staffTop.src,
+        focus: s.staffTop.flow,
         zoom: 1.5,
-        caption: 'Pilih satu rekening di kotak Semua rekening untuk melihat grafik rekening itu saja.',
-    },
-    {
-        src: img('staff-account'),
-        focus: S['staff-account'].balanceBlock,
-        zoom: 1.6,
-        caption: 'Total saldo dan angka bulan ini tetap seluruh perusahaan. Hanya grafik yang mengikuti rekening pilihan.',
-        duration: 140,
-    },
-    {
-        src: img('staff-account'),
-        focus: S['staff-account'].chart,
-        zoom: 1.25,
-        caption: 'Untuk satu rekening, transfer ke/dari rekening itu ikut terhitung. Batang kas kecil ini berisi isi ulangnya.',
-        duration: 130,
-    },
-    {
-        src: img('staff-range-first'),
-        focus: S['staff-range-first'].calendarGrid,
-        cursor: S['staff-range-first'].last,
-        zoom: 1.6,
-        caption: 'Butuh rentang sendiri? Di Periode Arus Kas, klik tanggal awal lalu arahkan ke tanggal akhir.',
-        duration: 140,
-    },
-    {
-        src: img('staff-range'),
-        focus: around(S['staff-range'].badge, S['staff-range'].calendarGrid),
-        cursor: S['staff-range-first'].last,
-        click: true,
-        zoom: 1.45,
-        caption: 'Klik tanggal akhir: grafik langsung memakai rentang itu dan kartunya berlabel Dipakai grafik. Maksimal sekitar 2 tahun.',
-        chime: true,
-        duration: 150,
-    },
-    {
-        src: img('staff-range'),
-        focus: S['staff-range'].back,
-        cursor: S['staff-range'].back,
-        click: true,
-        zoom: 2,
-        caption: 'Klik Kembali ke Bulanan untuk kembali ke grafik 6 bulan. Pilihan terakhir Anda diingat di browser ini.',
-        duration: 130,
-    },
-    {
-        src: img('staff-mid'),
-        focus: S['staff-mid'].category,
-        zoom: 1.4,
-        caption: 'Donat memecah pengeluaran bulan ini per kategori. Transfer antar rekening sendiri tidak ikut; biaya admin-nya tampil sebagai Biaya admin transfer.',
-        duration: 140,
-    },
-    {
-        src: img('staff-mid-income'),
-        focus: S['staff-mid-income'].category,
-        cursor: S['staff-mid-income'].categoryTabs,
-        click: true,
-        zoom: 1.4,
-        caption: 'Klik Pemasukan untuk melihat dari mana uang masuk, termasuk pembayaran invoice. Transfer antar rekening tidak dihitung sebagai pemasukan.',
-    },
-    {
-        src: img('staff-mid'),
-        focus: S['staff-mid'].invoices,
-        zoom: 1.3,
-        caption: 'Invoice Belum Dibayar: invoice terbit yang belum lunas. Yang jatuh temponya paling awal ada di atas.',
-        duration: 130,
-    },
-    {
-        src: img('staff-mid'),
-        focus: S['staff-mid'].invoiceRow,
-        cursor: S['staff-mid'].invoiceRow,
-        click: true,
-        zoom: 1.6,
-        caption: 'Klik salah satu baris untuk membuka detail invoice-nya.',
-        duration: 100,
-    },
-    {
-        src: img('staff-invoice'),
-        focus: S['staff-invoice'].metrics,
-        zoom: 1.2,
-        caption: 'Detail terbuka di atas Ringkasan: total, yang sudah dibayar, dan sisa tagihan. Tutup untuk kembali.',
-        duration: 130,
-    },
-    {
-        src: img('staff-bottom'),
-        focus: S['staff-bottom'].accounts,
-        zoom: 1.4,
-        caption: 'Rekening: saldo tiap rekening, yang terbesar di atas. Gulir di dalam kartu untuk melihat sisanya.',
-    },
-    {
-        src: img('staff-bottom'),
-        focus: S['staff-bottom'].recent,
-        zoom: 1.3,
-        caption: 'Transaksi Terbaru: transaksi dan pembayaran invoice paling baru dari semua rekening, termasuk kedua sisi transfer antar rekening.',
-    },
-    {
-        src: img('staff-bottom'),
-        focus: S['staff-bottom'].allTime,
-        zoom: 1.3,
-        caption: 'Sepanjang waktu: pendapatan, HPP, laba kotor, dan perkiraan PPh final 0,5% sejak awal pencatatan.',
-        duration: 140,
-    },
-];
-
-/** Finance manager: tautan lanjut + cara membaca angka dengan benar. */
-export const FM_STEPS: Step[] = [
-    {
-        src: img('fm-top'),
-        focus: S['fm-top'].cashflow,
-        zoom: 1.1,
-        caption: 'Finance manager melihat angka yang sama dengan semua peran. Cara membaca tiap kartu ada di tab Staff.',
-        duration: 130,
-    },
-    {
-        src: img('fm-mid'),
-        focus: S['fm-mid'].expenseLink,
-        cursor: S['fm-mid'].expenseLinkText,
-        click: true,
-        zoom: 2.2,
-        caption: 'Bedanya, Anda bisa lanjut ke modul terkait. Lihat pengeluaran membuka rincian di Arus Kas.',
-        duration: 130,
-    },
-    {
-        src: img('fm-mid'),
-        focus: S['fm-mid'].invoiceMore,
-        cursor: S['fm-mid'].invoiceMore,
-        zoom: 2.2,
-        caption: 'Lihat semua membuka daftar invoice lengkap. Tautan ini juga tampil untuk Staff.',
-    },
-    {
-        src: img('fm-bottom'),
-        focus: S['fm-bottom'].accountsLink,
-        cursor: S['fm-bottom'].accountsLink,
-        zoom: 2.2,
-        caption: 'Semua rekening membuka Kas & Bank untuk mencocokkan saldo dengan mutasi bank.',
-    },
-    {
-        src: img('fm-bottom'),
-        focus: S['fm-bottom'].recentLink,
-        cursor: S['fm-bottom'].recentLink,
-        zoom: 2.2,
-        caption: 'Lihat arus kas membuka Arus Kas › Pemasukan: pembayaran invoice dan pemasukan lain.',
-        duration: 110,
-    },
-    {
-        src: img('fm-bottom'),
-        focus: S['fm-bottom'].profitLoss,
-        cursor: S['fm-bottom'].profitLoss,
-        zoom: 2.2,
-        caption: 'Laporan Laba Rugi menyusun laba rugi per periode dan mengelompokkan transaksi menurut kategorinya, jadi angkanya bisa beda dengan Ringkasan.',
-    },
-    {
-        src: img('fm-mid'),
-        focus: S['fm-mid'].donut,
-        zoom: 2,
-        caption: 'Transfer antar rekening sendiri, termasuk isi ulang kas, bukan pemasukan maupun pengeluaran. Hanya biaya admin-nya yang masuk Pengeluaran, sebagai irisan kecil Biaya admin transfer.',
-        duration: 170,
-    },
-];
-
-/** Admin: jejak angka Ringkasan di modul asalnya. */
-export const ADMIN_IMPACT_STEPS: Step[] = [
-    {
-        src: img('admin-top'),
-        focus: S['admin-top'].balanceBlock,
-        zoom: 1.7,
-        caption: 'Total saldo di Ringkasan bukan angka tersimpan. Ia dijumlahkan dari saldo setiap rekening saat halaman dibuka.',
-        duration: 150,
-    },
-    {
-        src: img('admin-bank'),
-        focus: S['admin-bank'].total,
-        zoom: 1.9,
-        caption: 'Di Keuangan › Kas & Bank, Ringkasan Total menunjukkan angka yang sama.',
-        duration: 130,
-    },
-    {
-        src: img('admin-bank'),
-        focus: S['admin-bank'].accounts,
-        zoom: 1.6,
-        caption: 'Saldo tiap rekening = saldo awal + pembayaran invoice + transaksi masuk − transaksi keluar. Hapus satu transaksi, saldonya ikut berubah.',
-        duration: 170,
-    },
-    {
-        src: img('admin-bank'),
-        focus: S['admin-bank'].totalFlow,
-        zoom: 1.9,
-        caption: 'Transfer antar rekening tercatat keluar di satu rekening dan masuk di rekening lain, tetapi Pemasukan & Pengeluaran semua akun tidak menghitungnya. Biaya admin-nya tetap pengeluaran.',
-        duration: 170,
-    },
-    {
-        src: img('admin-bottom'),
-        focus: S['admin-bottom'].allTime,
-        zoom: 1.3,
-        caption: 'Pendapatan sepanjang waktu hanya pembayaran invoice. HPP diambil dari item invoice yang sudah dibayar sebagian atau lunas; laba kotor = pendapatan − HPP.',
+        caption: 'Diagram membagi pemasukan menjadi pengeluaran dan sisa kas. Jika pengeluaran lebih besar, lihat nilai kekurangannya di Arus bersih.',
         duration: 160,
     },
+    {
+        src: s.staffTop.src,
+        cursor: s.staffTop.trend,
+        click: true,
+        caption: 'Pilih Tren untuk membandingkan pemasukan dan pengeluaran dari waktu ke waktu.',
+    },
+    {
+        src: s.staffTrend.src,
+        focus: s.staffTrend.chart,
+        cursor: s.staffTrend.week,
+        click: true,
+        zoom: 1.6,
+        caption: 'Bulanan menampilkan enam bulan terakhir. Arahkan kursor atau ketuk batang untuk melihat nominal.',
+    },
+    {
+        src: s.staffWeekly.src,
+        focus: s.staffWeekly.chart,
+        zoom: 1.6,
+        caption: 'Mingguan mencakup dua belas minggu terakhir. Gunakan Tahunan untuk melihat lima tahun.',
+    },
+    {
+        src: s.staffAccountOpen.src,
+        focus: s.staffAccountOpen.dialog,
+        cursor: s.staffAccountOpen.account,
+        click: true,
+        caption: 'Buka Semua rekening, lalu pilih satu rekening atau kas.',
+    },
+    {
+        src: s.staffAccount.src,
+        focus: s.staffAccount.balance,
+        cursor: s.staffAccount.filter,
+        zoom: 1.5,
+        caption: 'Saldo, arus kas, kategori dan transaksi terbaru mengikuti rekening terpilih. Transfer masuk atau keluar juga dihitung.',
+        duration: 150,
+    },
+    {
+        src: s.staffRangeFirst.src,
+        focus: s.staffRangeFirst.dialog,
+        cursor: s.staffRangeFirst.start,
+        click: true,
+        caption: 'Kembali ke Semua rekening. Buka tombol tanggal, lalu pilih tanggal awal.',
+    },
+    {
+        src: s.staffRange.src,
+        focus: s.staffRange.dialog,
+        cursor: s.staffRange.apply,
+        caption: 'Klik tanggal akhir lalu Terapkan periode. Untuk satu hari, pilih tanggal yang sama dua kali.',
+    },
+    {
+        src: s.staffMid.src,
+        focus: s.staffMid.category,
+        zoom: 1.6,
+        caption: 'Kategori menunjukkan bagian tiap pengeluaran dari totalnya. Buka baris untuk melihat hingga delapan rincian terbaru.',
+        duration: 150,
+    },
+    {
+        src: s.staffMidIncome.src,
+        focus: s.staffMidIncome.category,
+        zoom: 1.6,
+        caption: 'Pilih Pemasukan untuk melihat asal dana. Pembayaran invoice juga dihitung di sini.',
+    },
+    {
+        src: s.staffTop.src,
+        focus: s.staffTop.queue,
+        zoom: 1.35,
+        caption: 'Invoice belum dibayar diurutkan menurut jatuh tempo. Pilih satu baris untuk meninjau tagihan.',
+    },
+    {
+        src: s.staffInvoice.src,
+        focus: s.staffInvoice.dialog,
+        caption: 'Bandingkan tagihan, pembayaran yang sudah masuk dan sisanya. Tutup detail untuk kembali ke Beranda.',
+    },
+    {
+        src: s.staffBottom.src,
+        focus: s.staffBottom.recent,
+        zoom: 1.45,
+        caption: 'Transaksi terbaru memuat mutasi dan pembayaran invoice. Tekan satu baris untuk membaca rinciannya.',
+    },
+    {
+        src: s.staffBottom.src,
+        focus: s.staffBottom.performance,
+        zoom: 1.4,
+        caption: 'Kinerja berlaku sepanjang waktu. Di ponsel, buka Transaksi atau Kinerja dari tombol di bawah antrean.',
+    },
 ];
 
-/** Admin: mengatur izin Ringkasan. */
+export const FM_STEPS: Step[] = [
+    {
+        src: s.fmTop.src, focus: s.fmTop.create, cursor: s.fmTop.create, click: true, zoom: 1.6,
+        caption: 'Pilih Catat transaksi di Beranda. Di ponsel, tekan Catat.',
+    },
+    {
+        src: s.fmCreate.src, focus: s.fmCreate.dialog, zoom: 1.3,
+        caption: 'Pilih pemasukan, pengeluaran atau transfer. Periksa rekening dan nominal sebelum menyimpan. Buat invoice membuka formulir penagihan.',
+        duration: 175,
+    },
+    {
+        src: s.fmTop.src, focus: s.fmTop.formula, cursor: s.fmTop.formula, click: true,
+        caption: 'Pilih Cara hitung untuk memeriksa arus bersih periode aktif.',
+    },
+    {
+        src: s.fmMid.src, focus: s.fmMid.dialog, zoom: 1.35,
+        caption: 'Gabungan rekening mengabaikan perpindahan dana internal dan memasukkan biaya admin sebagai pengeluaran. Lihat transaksi membuka Arus Kas.',
+        duration: 175,
+    },
+    {
+        src: s.fmAccounts.src, focus: s.fmAccounts.dialog, cursor: s.fmAccounts.link,
+        caption: 'Dari daftar rekening, lanjutkan ke Kas & Bank untuk mencocokkan mutasi.',
+    },
+    {
+        src: s.fmTop.src, cursor: s.fmTop.queue,
+        caption: 'Panah di Invoice belum dibayar membuka semua tagihan yang belum lunas, termasuk dari bulan sebelumnya.',
+    },
+    {
+        src: s.fmBottom.src, cursor: s.fmBottom.recent,
+        caption: 'Lihat semua menampilkan delapan transaksi terbaru. Dari sana Anda juga bisa membuka Arus Kas.',
+    },
+    {
+        src: s.fmBottom.src, cursor: s.fmBottom.report,
+        caption: 'Buka Laporan laba rugi untuk memeriksa hasil per periode.',
+    },
+];
+
+export const ADMIN_IMPACT_STEPS: Step[] = [
+    {
+        src: s.adminTop.src, focus: s.adminTop.balance, zoom: 1.5,
+        caption: 'Saldo adalah saldo asli rekening yang diizinkan, termasuk bila pengguna hanya melihat transaksi sendiri.',
+    },
+    {
+        src: s.adminBank.src, focus: s.adminBank.total, zoom: 1.6,
+        caption: 'Bandingkan dengan Total Saldo di Kas & Bank untuk rekening yang sama.',
+    },
+    {
+        src: s.adminBottom.src, focus: s.adminBottom.performance, zoom: 1.4,
+        caption: 'Kinerja menghitung pembayaran invoice. Jika akses rekening atau pencatat dibatasi, Kinerja dan antrean tagihan perusahaan disembunyikan.',
+        duration: 175,
+    },
+];
+
 export const ADMIN_STEPS: Step[] = [
     {
-        src: img('admin-permissions'),
-        focus: S['admin-permissions'].role,
-        cursor: S['admin-permissions'].role,
-        click: true,
-        zoom: 1.6,
-        caption: 'Siapa yang boleh membuka Ringkasan diatur di Administrasi › Izin & Peran. Pilih perannya, mis. Staff.',
-        duration: 140,
+        src: s.adminPermissions.src, focus: s.adminPermissions.staff, cursor: s.adminPermissions.staff, zoom: 1.6,
+        caption: 'Buka Administrasi, pilih Izin & Peran lalu pilih peran yang ingin diperiksa.',
     },
     {
-        src: img('admin-permissions'),
-        focus: S['admin-permissions'].search,
-        cursor: S['admin-permissions'].search,
-        click: true,
-        zoom: 1.8,
-        caption: 'Ketik dashboard di kotak pencarian.',
-        duration: 100,
+        src: s.adminPermissions.src, focus: s.adminPermissions.search, cursor: s.adminPermissions.search, zoom: 1.5,
+        caption: 'Ketik dashboard di kolom Cari izin.',
     },
     {
-        src: img('admin-permissions'),
-        focus: S['admin-permissions'].permission,
-        cursor: S['admin-permissions'].permission,
-        zoom: 2,
-        caption: 'Izin view dashboard menentukan aksesnya. Bawaannya Staff juga punya, sehingga ikut melihat saldo dan laba perusahaan.',
+        src: s.adminPermissions.src, focus: s.adminPermissions.permission, cursor: s.adminPermissions.permission, zoom: 1.6,
+        caption: 'Jika Lihat ringkasan dicabut, pengguna masuk ke menu pertama yang diizinkan. Pastikan masih ada menu aktif yang bisa dibuka.',
         duration: 170,
-    },
-    {
-        src: img('staff-forbidden'),
-        focus: S['staff-forbidden'].message,
-        zoom: 1.6,
-        role: ROLES.staff,
-        caption: 'Bila dicabut, Staff dialihkan ke Arus Kas › Pengeluaran yang juga tidak boleh ia buka, lalu melihat Akses ditolak. Beri izin view expense juga.',
-        duration: 180,
     },
 ];

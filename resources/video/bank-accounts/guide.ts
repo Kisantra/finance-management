@@ -39,6 +39,7 @@ export const guide: ModuleGuide = {
             title: 'Menambah rekening bank',
             role: ROLES.fm,
             steps: [
+                'Jika belum ada rekening, Anda juga dapat membuka formulir lewat **Tambah rekening** di Beranda. Untuk memeriksa rekening yang sudah ada, pilih rekening di Beranda lalu tekan **Buka Kas & Bank**.',
                 'Jika pilihan rekening dibatasi, hanya rekening dan kas yang diizinkan yang tampil. Pada mode **Buatan sendiri**, saldo tetap utuh tetapi statistik dan riwayat hanya berisi transaksi Anda.',
                 'Buka **Keuangan › Kas & Bank**, lalu klik **Tambah Akun**.',
                 'Pada **Jenis**, pilih **Bank**.',
@@ -141,7 +142,7 @@ export const guide: ModuleGuide = {
                 '**2 transaksi bank** dengan nomor referensi TRF yang sama: keluar di sumber, masuk di tujuan.',
                 'Sumber berkurang jumlah + biaya admin; tujuan bertambah jumlah transfer. **Isi ulang** kas kecil adalah transfer yang sama.',
                 'Tampil di **Arus Kas › Transfer & Penyesuaian**.',
-                'Di **Ringkasan** dan **Ringkasan Total** (semua akun) **bukan** pemasukan maupun pengeluaran; hanya biaya adminnya yang dihitung sebagai pengeluaran (irisan **Biaya admin transfer** di donat Ringkasan).',
+                'Bila semua rekening digabungkan, hanya biaya admin transfer yang dihitung sebagai pengeluaran. Lihat **Kategori** di Beranda untuk menelusurinya.',
                 '**Tidak masuk Laba Rugi**, termasuk biaya adminnya.',
             ],
         },

@@ -168,6 +168,7 @@ export const guide: ModuleGuide = {
             title: 'Menagih invoice yang lewat jatuh tempo',
             role: ROLES.fm,
             steps: [
+                'Dari Beranda, pilih panah **Invoice belum dibayar** untuk membuka semua tagihan belum lunas lintas bulan. Klik tanda × di **Belum dibayar** untuk melepas filter.',
                 'Klik pil **Perlu ditagih** (atau kartu **Perlu ditagih** di ringkasan). Daftar ini mencakup semua bulan.',
                 'Buka invoice, klik **Cetak** (**Penuh**, atau **Pelunasan** bila sudah dibayar sebagian), kirim ke klien, lalu catat pembayarannya saat uang masuk.',
             ],

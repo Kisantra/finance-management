@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\DashboardChartRequest;
-use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\BankTransactionSplit;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Payment;
 use App\Services\DashboardStatsService;
+use App\Services\TransactionAccess;
 use App\Support\CompanyModuleCatalog;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -20,8 +20,6 @@ class DashboardController extends Controller
 {
     /** Angka Ringkasan perusahaan aktif; satu instance per request (memo saldo & transfer). */
     private DashboardStatsService $angka;
-
-    private const PENDING = DashboardStatsService::PENDING;
 
     public function __invoke(DashboardChartRequest $request): Response|RedirectResponse
     {
@@ -35,6 +33,11 @@ class DashboardController extends Controller
         $start = $today->copy()->startOfMonth();
         $end = $today->copy()->endOfMonth();
         $chart = $request->chart();
+        $from = $chart['from'] ?? $start;
+        $to = $chart['to']?->copy()->endOfDay() ?? $end;
+        $account = $chart['account'];
+        $limited = TransactionAccess::restricted();
+        $stats = fn () => once(fn () => $this->angka->stats($start, $end));
 
         return Inertia::render('dashboard', [
             'generatedAt' => Carbon::now()->format('H.i'),
@@ -43,19 +46,24 @@ class DashboardController extends Controller
                 'to' => $today->format('Y-m-d'),
                 'label' => $start->day.'–'.$today->translatedFormat('j M Y'),
             ],
-            'financialOverview' => $this->getFinancialOverview(),
-            'stats' => $this->angka->stats($start, $end),
-            // Lazy prop: partial reload dari pil periode / filter rekening hanya menghitung blok ini.
+            'ownTransactionsOnly' => TransactionAccess::ownOnly(),
+            'accountSelectionLimited' => TransactionAccess::accounts() !== null,
+            'financialOverview' => fn () => $limited ? null : $this->getFinancialOverview($stats()['pending_invoices_amount']),
+            'stats' => $stats,
             'cashFlowChart' => fn () => $this->angka->cashFlowChart($chart),
-            'accountOptions' => BankAccount::orderBy('account_name')->get(['id', 'account_name', 'bank_name'])
+            'accountOptions' => fn () => $this->angka->rekening()->sortBy('account_name')
                 ->map(fn ($a) => ['id' => $a->id, 'label' => $a->bank_name.' · '.$a->account_name])
                 ->values()
                 ->toArray(),
-            'expensesByCategory' => $this->getByCategory('debit', $start, $end),
-            'incomeByCategory' => $this->getByCategory('credit', $start, $end),
-            'bankAccounts' => $this->getBankAccounts(),
-            'pendingInvoices' => $this->getPendingInvoices(),
-            'recentTransactions' => $this->getRecentTransactions(),
+            'expensesByCategory' => fn () => $this->getByCategory('debit', $from, $to, $account),
+            'incomeByCategory' => fn () => $this->getByCategory('credit', $from, $to, $account),
+            'categoryRows' => Inertia::optional(fn () => $this->getByCategory(
+                $request->input('direction') === 'income' ? 'credit' : 'debit',
+                $from, $to, $account, $request->integer('category_index', -1)
+            )),
+            'bankAccounts' => fn () => $this->getBankAccounts(),
+            'pendingInvoices' => fn () => $limited ? [] : $this->getPendingInvoices(),
+            'recentTransactions' => fn () => $this->getRecentTransactions($account),
         ]);
     }
 
@@ -116,65 +124,83 @@ class DashboardController extends Controller
     }
 
     /**
-     * Rincian per kategori untuk tab Pengeluaran (debit) / Pemasukan (kredit): 4 terbesar + "Lainnya".
-     * Pemasukan menyertakan pembayaran invoice sebagai satu kategori, sama dengan rumus pemasukan
-     * di kartu Arus Kas (kredit bank + pembayaran invoice).
-     *
-     * Kaki transfer (kategori bertipe transfer) tidak dijumlah per baris: dari tiap kelompok
-     * transfer hanya sisanya setelah yang pindah antar akun dikurangkan — biaya admin pada transfer
-     * bertautan menjadi irisan "Biaya admin transfer", kaki tanpa lawan tetap di kategorinya. Jumlah
-     * irisan tetap sama dengan angka Pemasukan/Pengeluaran di kartu Arus Kas.
-     *
-     * @return list<array{name: string, value: int}>
+     * Rangkum alokasi, bukan nominal induk ditambah rincian. Detail dibaca hanya saat
+     * sebuah baris dibuka, dengan saringan yang sama dan tanpa menerima ID kategori dari klien.
      */
-    private function getByCategory(string $type, Carbon $start, Carbon $end): array
+    private function getByCategory(string $type, Carbon $start, Carbon $end, ?int $account, ?int $detail = null): array
     {
-        $grouped = BankTransactionSplit::allocations()
-            ->join('transaction_categories as c', 'c.id', '=', 'bank_transactions.category_id')
+        $allocations = BankTransactionSplit::allocations()
+            ->leftJoin('transaction_categories as c', 'c.id', '=', 'bank_transactions.category_id')
             ->where('transaction_type', $type)
             ->whereBetween('transaction_date', [$start, $end])
-            ->where('c.type', '!=', 'transfer')
-            ->groupBy('c.id', 'c.label')
-            ->selectRaw('c.label as name, SUM(bank_transactions.amount) as total')
-            ->get()->map(fn ($r) => ['name' => $r->name, 'value' => (int) $r->total]);
+            ->when($account, fn ($q) => $q->where('bank_account_id', $account),
+                fn ($q) => $q->where(fn ($q) => $q->where('c.type', '!=', 'transfer')->orWhereNull('c.type')));
 
-        $sisaTransfer = [];
-        foreach ($this->angka->transferAntarAkun($start, $end) as $group) {
-            $sisa = ($type === 'debit' ? $group->debit : $group->credit) - $group->internal;
-            if ($sisa <= 0) {
+        $grouped = (clone $allocations)->groupBy('c.id', 'c.label')
+            ->selectRaw('c.id, c.label as name, SUM(bank_transactions.amount) as total')
+            ->orderBy('c.id')
+            ->get()->keyBy('id');
+        $uncategorized = $grouped->pull('');
+        $grouped = $grouped->map(fn ($r) => ['name' => $r->name, 'value' => (int) $r->total, 'id' => $r->id])->values();
+
+        // Semua rekening menetralkan transfer internal. Pada satu rekening, tiap kaki tetap mutasi.
+        $transfers = [];
+        foreach ($account ? [] : $this->angka->transferAntarAkun($start, $end) as $group) {
+            $amount = ($type === 'debit' ? $group->debit : $group->credit) - $group->internal;
+            if ($amount <= 0) {
                 continue;
             }
 
-            $biayaAdmin = $type === 'debit' && $group->linked !== null && $group->credit > 0;
-            $nama = $biayaAdmin ? __('Biaya admin transfer') : ($group->category ?? __('Lainnya'));
-            $sisaTransfer[$nama] = ($sisaTransfer[$nama] ?? 0) + $sisa;
+            $fee = $type === 'debit' && $group->linked !== null && $group->credit > 0;
+            $name = $fee ? __('Biaya admin transfer') : ($group->category ?? __('Lainnya'));
+            $transfers[$name][] = ['date' => $group->date, 'description' => $name, 'amount' => $amount];
         }
-        foreach ($sisaTransfer as $nama => $nilai) {
-            $grouped->push(['name' => $nama, 'value' => $nilai]);
+        foreach ($transfers as $name => $rows) {
+            $grouped->push(['name' => $name, 'value' => array_sum(array_column($rows, 'amount')), 'transfer' => $name]);
         }
 
-        if ($type === 'credit') {
-            $payments = (int) Payment::whereBetween('payment_date', [$start, $end])->sum('amount');
-            if ($payments > 0) {
-                $grouped->push(['name' => __('Pembayaran invoice'), 'value' => $payments]);
-            }
+        $payments = Payment::whereBetween('payment_date', [$start, $end])->when($account, fn ($q) => $q->where('bank_account_id', $account));
+        if ($type === 'credit' && ($paid = (int) $payments->sum('amount')) > 0) {
+            $grouped->push(['name' => __('Pembayaran invoice'), 'value' => $paid, 'payments' => true]);
         }
 
         $grouped = $grouped->sortByDesc('value')->values();
         $top = $grouped->take(4);
         $rest = $grouped->slice(4)->sum('value');
-
-        $uncategorized = (int) BankTransaction::where('transaction_type', $type)
-            ->whereBetween('transaction_date', [$start, $end])
-            ->whereNull('category_id')
-            ->sum('amount');
-
-        $other = $rest + $uncategorized;
-        if ($other > 0) {
-            $top->push(['name' => $rest > 0 ? __('Lainnya') : __('Tanpa kategori'), 'value' => $other]);
+        if ($uncategorized) {
+            $grouped->push(['id' => null, 'value' => (int) $uncategorized->total]);
+        }
+        if ($grouped->count() > $top->count()) {
+            $top->push(['name' => $rest > 0 ? __('Lainnya') : __('Tanpa kategori'), 'value' => $rest + (int) $uncategorized?->total]);
         }
 
-        return $top->values()->toArray();
+        if ($detail === null) {
+            return $top->map(fn ($row) => ['name' => $row['name'], 'value' => $row['value']])->all();
+        }
+        if (! $top->has($detail)) {
+            return [];
+        }
+
+        $selected = $grouped->slice($detail, $detail === 4 ? null : 1);
+        $ids = $selected->filter(fn ($row) => array_key_exists('id', $row))->pluck('id');
+        $rows = collect();
+        if ($ids->isNotEmpty()) {
+            $rows = $allocations
+                ->where(fn ($q) => $q->whereIn('c.id', $ids)->when($ids->containsStrict(null), fn ($q) => $q->orWhereNull('c.id')))
+                ->orderByDesc('transaction_date')->orderByDesc('bank_transactions.id')->take(8)
+                ->get(['transaction_date as date', 'bank_transactions.description', 'c.label', 'bank_transactions.amount'])
+                ->map(fn ($r) => ['date' => $r->date, 'description' => $r->description ?: ($r->label ?? __('Transaksi bank')), 'amount' => (int) $r->amount]);
+        }
+        if ($selected->contains('payments', true)) {
+            foreach ($payments->with('invoice')->latest('payment_date')->latest('id')->take(8)->get() as $payment) {
+                $rows->push(['date' => $payment->payment_date->toDateString(), 'description' => $payment->invoice?->invoice_number ?? __('Pembayaran invoice'), 'amount' => (int) $payment->amount]);
+            }
+        }
+        foreach ($selected->pluck('transfer')->filter() as $name) {
+            $rows = $rows->concat($transfers[$name]);
+        }
+
+        return $rows->sortByDesc('date')->take(8)->values()->all();
     }
 
     private function getBankAccounts(): array
@@ -186,6 +212,7 @@ class DashboardController extends Controller
                 'name' => $a->account_name,
                 'bank' => $a->bank_name,
                 'account_number' => $a->account_number,
+                'journal_name' => $a->journalName(),
                 'balance' => (int) $a->balance,
             ])
             ->sortByDesc('balance')
@@ -197,13 +224,14 @@ class DashboardController extends Controller
     {
         $today = Carbon::today();
 
-        return Invoice::with('client')
-            ->whereIn('status', self::PENDING)
+        return Invoice::with(['client:id,name', 'payments:id,invoice_id,amount,foreign_amount'])
+            ->whereIn('status', Invoice::UNPAID_STATUSES)
+            ->orderByRaw('due_date IS NULL')
             ->orderBy('due_date')
+            ->orderBy('id')
             ->take(5)
             ->get()
             ->map(function ($invoice) use ($today) {
-                $paid = (int) Payment::where('invoice_id', $invoice->id)->sum('amount');
                 $days = $invoice->due_date ? (int) $today->diffInDays($invoice->due_date, false) : null;
 
                 return [
@@ -211,8 +239,8 @@ class DashboardController extends Controller
                     'invoice_number' => $invoice->invoice_number,
                     'client' => $invoice->client->name,
                     'total_amount' => (int) $invoice->total_amount,
-                    'paid' => $paid,
-                    'remaining' => (int) $invoice->total_amount - $paid,
+                    'paid' => (int) $invoice->amount_paid,
+                    'remaining' => max(0, (int) $invoice->amount_remaining),
                     'due_date' => $invoice->due_date?->format('Y-m-d'),
                     'status' => $days !== null && $days < 0 ? 'overdue' : $invoice->status,
                     'days_until_due' => $days,
@@ -221,16 +249,12 @@ class DashboardController extends Controller
             ->toArray();
     }
 
-    private function getFinancialOverview(): array
+    private function getFinancialOverview(int $outstanding): array
     {
         $totalIncome = Payment::sum('amount');
 
         $totalHpp = InvoiceItem::whereHas('invoice', fn ($q) => $q->whereIn('status', ['partially_paid', 'paid'])
         )->sum('cogs_amount');
-
-        $pendingTotal = Invoice::whereIn('status', self::PENDING)->sum('total_amount');
-        $pendingPaid = Payment::whereHas('invoice', fn ($q) => $q->whereIn('status', self::PENDING)
-        )->sum('amount');
 
         $ppBase = InvoiceItem::whereHas('invoice', fn ($q) => $q->whereIn('status', ['partially_paid', 'paid'])
         )->where('is_tax_deposit', false)->sum('amount');
@@ -252,21 +276,24 @@ class DashboardController extends Controller
         return [
             'total_income' => (int) $totalIncome,
             'total_profit' => (int) ($totalIncome - $koreksiLaba - $totalHpp),
-            'total_outstanding' => (int) max(0, $pendingTotal - $pendingPaid),
+            'total_outstanding' => $outstanding,
             'total_hpp' => (int) $totalHpp,
             'total_pp' => (int) round($ppBase * 0.005),
             'total_balance' => $this->angka->rekening()->sum(fn ($a) => $a->balance),
         ];
     }
 
-    private function getRecentTransactions(): array
+    private function getRecentTransactions(?int $account): array
     {
         $bankTx = BankTransaction::with(['category', 'bankAccount'])
+            ->when($account, fn ($q) => $q->where('bank_account_id', $account))
             ->orderByDesc('transaction_date')
             ->orderByDesc('id')
             ->take(8)
             ->get()
             ->map(fn ($tx) => [
+                'category' => $tx->category?->label,
+                'reference' => $tx->reference_number,
                 'date' => $tx->transaction_date?->format('Y-m-d'),
                 'description' => $tx->description ?: ($tx->category->label ?? __('Transaksi bank')),
                 'type' => $tx->transaction_type === 'credit' ? 'income' : 'expense',
@@ -275,11 +302,14 @@ class DashboardController extends Controller
             ]);
 
         $payments = Payment::with(['invoice.client', 'bankAccount'])
+            ->when($account, fn ($q) => $q->where('bank_account_id', $account))
             ->orderByDesc('payment_date')
             ->orderByDesc('id')
             ->take(8)
             ->get()
             ->map(fn ($p) => [
+                'reference' => $p->reference_number,
+                'invoice_id' => $p->invoice_id,
                 'date' => $p->payment_date?->format('Y-m-d'),
                 'description' => __('Pembayaran :nomor · :klien', ['nomor' => $p->invoice->invoice_number ?? __('tanpa nomor'), 'klien' => $p->invoice->client->name]),
                 'type' => 'income',

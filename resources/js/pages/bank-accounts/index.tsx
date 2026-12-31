@@ -67,7 +67,9 @@ export default function BankAccountsIndex({ accounts, accountSelectionLimited, o
     const selectedIsCash = selectedAccount?.type === 'cash';
 
     // Dialog state
-    const [createOpen, setCreateOpen] = React.useState(false);
+    const [createOpen, setCreateOpen] = React.useState(() =>
+        !accountSelectionLimited && can('create bank-accounts') && new URLSearchParams(window.location.search).get('create') === '1',
+    );
     const [editAccount, setEditAccount] = React.useState<AccountListItem | null>(null);
     const [deleteAccount, setDeleteAccount] = React.useState<AccountListItem | null>(null);
     const [deleteProcessing, setDeleteProcessing] = React.useState(false);

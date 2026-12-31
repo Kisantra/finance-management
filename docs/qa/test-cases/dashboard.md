@@ -3,6 +3,32 @@
 Sumber teknis: [`docs/module/dashboard.md`](../../module/dashboard.md).
 Cara baca tabel & kolom **Lapisan**: lihat [`README.md`](../README.md).
 
+## Beranda 31 Desember 2026
+
+Pengujian di Chrome lokal dan MariaDB terisolasi memakai perusahaan contoh. Angka dan pemeriksaan di bagian ini berlaku untuk desain Beranda saat ini.
+
+| ID | Skenario | Langkah | Hasil Diharapkan | Lapisan | Hasil Aktual | Status |
+|---|---|---|---|---|---|---|
+| N14 | Arus kas | Buka semua rekening bulan ini | Rp 16.500.000 − Rp 14.613.000 | FE+BE | Arus bersih +Rp 1.887.000, saldo Rp 213.353.000 | Pass |
+| N15 | Periode | Pilih tanggal 29 lalu 28 Desember dan terapkan | Rentang berurutan, hanya mutasi dua hari | FE+BE | 28–29 Desember, bersih +Rp 3.800.000. Saldo tidak berubah | Pass |
+| N16 | Kelompok transaksi | Buka Pengeluaran lalu rincian Transportasi Lokal | Rincian sesuai nilai kategori | FE+BE | Rp 1.150.000 di kategori dan rinciannya | Pass |
+| N17 | Tagihan | Buka panah daftar dan jumlah lewat jatuh tempo | Seluruh periode dan filter terpisah | FE+BE | 13 belum lunas, 6 lewat jatuh tempo. Panel detail bisa ditutup tanpa meninggalkan Beranda | Pass |
+| N18 | Satu tagihan | Sisakan satu invoice belum lunas dan buka rekening pertama dari pratinjau | Satu sisa tagihan dan tautan sesuai rekening | FE+BE | Tinjau invoice tampil. Kas & Bank membuka rekening yang dipilih | Pass |
+| N19 | Kinerja dan mutasi | Buka Sepanjang waktu lalu Lihat semua | Rumus, empat indikator serta delapan entri terbaru | FE | Detail kinerja dan daftar mutasi tersedia | Pass |
+| N20 | Arus kas responsif | Uji Aliran, Tren, Mingguan dan Kategori di delapan lebar layar, dua tema dan dua skala teks | Tanpa tumpang tindih atau luberan angka | FE | 128 kombinasi lulus. Label mingguan tidak bertumpuk. Sentuh dan fokus menampilkan nominal | Pass |
+| A09 | Akses terbatas | Hanya rekening pertama dan transaksi sendiri. Minta rekening lain melalui URL | Saldo asli, aktivitas terpilih, tanpa data global | FE+BE | Mutasi pengguna lain, akun lain, Kinerja dan antrean invoice tidak tampil | Pass |
+| A10 | Gangguan jaringan | Putuskan permintaan periode dan rincian lalu coba lagi | Layar tetap tersedia, permintaan semula diulang | FE | Bulan lalu dan rincian kategori pulih dari tombol Coba lagi | Pass |
+| A11 | Defisit dan seimbang | Ubah pengeluaran contoh menjadi Rp 28.313.000 lalu Rp 16.500.000 | Defisit Rp 11.813.000 lalu nol | FE+BE | Diagram berbalik arah saat defisit dan satu cabang saat seimbang | Pass |
+| A12 | Perusahaan kosong | Buka Beranda sebelum rekening pertama | Bisa membuka formulir dengan izin yang sesuai | FE | Tambah rekening membuka dialog Kas & Bank | Pass |
+| C03 | Pencatatan | Simpan pemasukan Rp 81.000, pengeluaran Rp 35.000, transfer Rp 41.000 dengan biaya Rp 2.500 | Kenaikan saldo gabungan Rp 43.500 | FE+BE | Empat mutasi tersimpan. Saldo akhir Rp 213.396.500. Data uji dikembalikan setelah pemeriksaan | Pass |
+| C04 | Tutorial | Buka Tutorial, pilih Admin dan bab Jejak di modul lain | Sorotan sesuai area saldo baru | FE | Gambar, teks dan fokus tampak di pemutar | Pass |
+
+**Uji tambahan di server** (`DashboardChartTest`). Pada pengeluaran Rp 5.000.000, rincian Rp 3.000.000 hanya menyisakan Rp 2.000.000 di kategori induk. Setelah seluruh nilai dialokasikan, pengeluaran pada grafik tetap Rp 5.000.000. Rentang 731 hari diterima. Rentang 732 hari dan tanggal 29 Februari 2025 kembali ke periode bulanan.
+
+## Arsip pengujian desain sebelumnya
+
+Catatan di bawah merekam perilaku pada saat uji terdahulu. Tampilan, koreksi laba, penerusan halaman awal dan pembatasan transaksi terbaru mengikuti [panduan modul](../../module/dashboard.md).
+
 **Lingkungan**: perusahaan `qa-lima` (DB `tenant_qa-lima`), eksekusi HTTP dengan
 cookie sesi asli + verifikasi database. Bukan production.
 

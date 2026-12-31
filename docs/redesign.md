@@ -8,6 +8,7 @@
 | Template dan editor Invoice Berulang | Nilai jasa kontrak dan jadwal tagih | Lembar kontrak bulanan, tren jadwal, item responsif dan rincian laba yang bisa dibuka |
 | Kategori Transaksi | Hubungan kategori utama dengan subkategori, pemakaian dan Grup Laba Rugi | Direktori dua panel dengan cabang dan batang pemakaian relatif. Pemilih kategori utama di ponsel. Asisten AI mencari kategori dari deskripsi atau mengusulkan kategori baru. |
 | Ringkasan angka lintas modul | Nilai utama, keterangan, dan pintasan filter | Label berikon di atas nominal. Keterangan berada di kanan bila cukup ruang. Garis lengkung mengisi sisi kanan tanpa keterangan. Panah menandai kartu yang bisa dibuka. |
+| Beranda (Ringkasan) | Saldo, pergerakan kas, tagihan dan tindakan harian | Dua kolom bertinggi mandiri. Diagram aliran proporsional, tren dan kategori di tempat yang sama. Antrean jatuh tempo memendek saat data sedikit. Kinerja memakai StatsCard. Di ponsel, transaksi dan kinerja dibuka sesuai kebutuhan. |
 
 ## Koreksi selera
 

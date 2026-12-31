@@ -127,6 +127,7 @@ const SORT_LABEL: Record<string, [string, string]> = {
 /** Kalimat daftar kosong per saringan status (kode dari server). */
 const KOSONG_STATUS: Record<string, string> = {
     overdue: tk('Tidak ada invoice yang perlu ditagih'),
+    unpaid: tk('Semua invoice sudah dibayar'),
     draft: tk('Tidak ada invoice draft'),
     sent: tk('Tidak ada invoice terbit'),
     partially_paid: tk('Tidak ada invoice sebagian'),
@@ -366,6 +367,11 @@ function InvoicesPage({ invoices, stats, clients, customTemplates, companyTempla
                                     );
                                 })}
                             </div>
+                            {f.status === 'unpaid' && (
+                                <Button variant="zinc" size="sm" aria-pressed onClick={() => navigate({ status: '' })}>
+                                    {t('Belum dibayar')} · {stats.outstanding_count} <span aria-hidden="true">×</span>
+                                </Button>
+                            )}
                             <Button variant="ghost" size={null}
                                 type="button"
                                 aria-pressed={overdueTab}

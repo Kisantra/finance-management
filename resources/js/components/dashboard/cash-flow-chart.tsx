@@ -1,11 +1,11 @@
 import * as React from 'react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { t } from '@/i18n';
 import { cn, formatCurrency } from '@/lib/utils';
 
 /*
- * Grafik batang arus kas Obsidian: pemasukan solid (bucket terakhir lebih terang),
- * pengeluaran bergaris. Lebar batang dan jarak label adaptif terhadap jumlah bucket
- * (6 bulanan → 31 harian). Tooltip terang saat hover/fokus; tabel sr-only untuk pembaca layar.
+ * Jarak label mengikuti lebar bidang grafik. Semua nilai tetap tersedia
+ * melalui fokus, sorotan dan tabel untuk pembaca layar.
  * Spesifikasi: artboard "Grafik arus kas" di kanvas desain.
  */
 
@@ -49,21 +49,38 @@ function niceMax(max: number): number {
 export function CashFlowChart({ labels, income, expenses, height = 200, className }: CashFlowChartProps) {
     const n = labels.length;
     const [active, setActive] = React.useState<number | null>(null);
+    const axis = React.useRef<HTMLDivElement>(null);
+    const [visible, setVisible] = React.useState<boolean[]>([]);
+
+    React.useLayoutEffect(() => {
+        // Tanggal lintas bulan lebih lebar. Sisakan ruang untuk label terakhir.
+        const ticks = Array.from(axis.current!.children);
+        const measure = () => {
+            const boxes = ticks.map(tick => tick.getBoundingClientRect());
+            let right = -Infinity;
+            setVisible(boxes.map((box, i) => {
+                if (i === boxes.length - 1) return true;
+                if (box.left < right + 12 || box.right + 12 > boxes[boxes.length - 1].left) return false;
+                right = box.right;
+                return true;
+            }));
+        };
+        const observer = new ResizeObserver(measure);
+        observer.observe(axis.current!);
+        ticks.forEach(tick => observer.observe(tick));
+        measure();
+        return () => observer.disconnect();
+    }, [labels]);
 
     const max = niceMax(Math.max(0, ...income, ...expenses));
     const ticks = Array.from({ length: Y_TICKS + 1 }, (_, i) => (max * (Y_TICKS - i)) / Y_TICKS);
 
-    /* Aturan adaptif: batang 26 → 6 px, gap pasangan 6 → 2 px, label setiap k-th ≥ 56 px. */
-    const barW = n <= 6 ? 26 : n <= 12 ? 14 : n <= 24 ? 8 : 6;
-    const pairGap = n <= 6 ? 6 : n <= 12 ? 3 : 2;
-    const bucketGap = n <= 6 ? 22 : n <= 12 ? 12 : 6;
-    const radius = n <= 6 ? 8 : n <= 12 ? 4 : 3;
-    const labelEvery = n <= 6 ? 1 : n <= 12 ? 2 : n <= 24 ? 3 : 5;
+    const columns = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` };
 
     const h = (v: number) => (max === 0 ? 0 : Math.max(v > 0 ? 2 : 0, Math.round((v / max) * height)));
 
     return (
-        <div className={cn('grid grid-cols-[48px_minmax(0,1fr)] gap-x-3', className)}>
+        <div className={cn('grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3', className)}>
             <div
                 aria-hidden="true"
                 className="flex flex-col justify-between text-right text-xs leading-none text-ob-ink-3"
@@ -74,7 +91,7 @@ export function CashFlowChart({ labels, income, expenses, height = 200, classNam
                 ))}
             </div>
 
-            <div aria-hidden="true" className="relative" style={{ height }}>
+            <div className="relative" style={{ height }}>
                 <div className="absolute inset-0 flex flex-col justify-between">
                     {ticks.map((_, i) => (
                         <span
@@ -86,77 +103,49 @@ export function CashFlowChart({ labels, income, expenses, height = 200, classNam
                         />
                     ))}
                 </div>
-                <div
-                    className="absolute inset-0 grid items-end px-1.5"
-                    style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, columnGap: bucketGap }}
-                    onMouseLeave={() => setActive(null)}
-                >
-                    {labels.map((label, i) => {
-                        const last = i === n - 1;
-                        const isActive = active === i;
-                        return (
-                            <div
-                                key={i}
-                                tabIndex={0}
-                                aria-label={t('{{period}}: pemasukan {{income}}, pengeluaran {{expense}}', {
-                                    period: label,
-                                    income: formatCurrency(income[i]),
-                                    expense: formatCurrency(expenses[i]),
-                                })}
-                                onMouseEnter={() => setActive(i)}
-                                onFocus={() => setActive(i)}
-                                onBlur={() => setActive(null)}
-                                className="relative flex items-end justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ob-act-fill"
-                                style={{ height, gap: pairGap }}
-                            >
-                                {isActive && (
+                <TooltipProvider delayDuration={150}>
+                    <div className="absolute inset-0 grid items-end" style={columns}>
+                        {labels.map((label, i) => (
+                            <Tooltip key={i} open={active === i} onOpenChange={open => setActive(current => open ? i : current === i ? null : current)}>
+                                <TooltipTrigger asChild onClick={event => {
+                                    // Tap pada layar sentuh tidak memicu hover Radix.
+                                    event.preventDefault();
+                                    setActive(i);
+                                }}>
                                     <span
-                                        role="tooltip"
-                                        className="pointer-events-none absolute top-0 left-1/2 z-10 flex -translate-x-1/2 -translate-y-1 items-center gap-2.5 whitespace-nowrap rounded-lg bg-ob-invert px-2.5 py-1.5 text-xs font-semibold text-ob-invert-ink shadow-lg shadow-black/20"
+                                        tabIndex={0} role="img"
+                                        aria-label={t('{{period}}: pemasukan {{income}}, pengeluaran {{expense}}', {
+                                            period: label, income: formatCurrency(income[i]), expense: formatCurrency(expenses[i]),
+                                        })}
+                                        className="flex h-full items-end justify-center gap-[6%] rounded-lg focus-visible:outline-2 focus-visible:outline-ob-act"
                                     >
-                                        <span className="font-medium opacity-60">{label}</span>
-                                        <span>+{formatCurrency(income[i])}</span>
-                                        <span className="text-ob-neg">−{formatCurrency(expenses[i])}</span>
+                                        <span className={cn('w-[34%] max-w-5 rounded-t-lg bg-ob-act', i !== n - 1 && 'opacity-60')} style={{ height: h(income[i]) }} />
+                                        <span className={cn('w-[34%] max-w-5 rounded-t-lg bg-ob-neg', i !== n - 1 && 'opacity-60')} style={{ height: h(expenses[i]) }} />
                                     </span>
-                                )}
-                                <span
-                                    className="block transition-[height] duration-300 ease-out"
-                                    style={{
-                                        width: barW,
-                                        height: h(income[i]),
-                                        borderRadius: `${radius}px ${radius}px 0 0`,
-                                        background: last ? 'var(--ob-bar-now)' : 'var(--ob-bar-past)',
-                                    }}
-                                />
-                                <span
-                                    className="ob-hatch block border-b-0 transition-[height] duration-300 ease-out"
-                                    style={{
-                                        width: barW,
-                                        height: h(expenses[i]),
-                                        borderRadius: `${radius}px ${radius}px 0 0`,
-                                    }}
-                                />
-                            </div>
-                        );
-                    })}
-                </div>
+                                </TooltipTrigger>
+                                <TooltipContent collisionPadding={8} className="grid gap-1 tabular-nums">
+                                    <strong>{label}</strong>
+                                    <span>{t('Pemasukan')} · {formatCurrency(income[i])}</span>
+                                    <span>{t('Pengeluaran')} · {formatCurrency(expenses[i])}</span>
+                                </TooltipContent>
+                            </Tooltip>
+                        ))}
+                    </div>
+                </TooltipProvider>
             </div>
 
             <span aria-hidden="true" />
-            <div
-                aria-hidden="true"
-                className="grid px-1.5 pt-2 text-center text-xs text-ob-ink-3"
-                style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, columnGap: bucketGap }}
-            >
-                {labels.map((label, i) => {
-                    const last = i === n - 1;
-                    const show = i % labelEvery === 0 || last;
-                    return (
-                        <span key={i} className={cn('truncate', last && 'font-semibold text-ob-ink', n > 12 && 'text-[11px]')}>
-                            {show ? label : ''}
-                        </span>
-                    );
-                })}
+            <div ref={axis} aria-hidden="true" className="grid overflow-hidden pt-2 text-xs text-ob-ink-3" style={columns}>
+                {labels.map((label, i) => (
+                    <span key={i} className={cn(
+                        'w-max justify-self-center whitespace-nowrap',
+                        n > 1 && i === 0 && 'justify-self-start',
+                        n > 1 && i === n - 1 && 'justify-self-end font-semibold text-ob-ink',
+                        !visible[i] && 'invisible',
+                    )}>
+                        {label}
+                    </span>
+                ))}
             </div>
 
             {/* Tabel tidak bisa dipaksa selebar 1 px oleh .sr-only (melebar sesuai isi dan menggeser
@@ -182,23 +171,6 @@ export function CashFlowChart({ labels, income, expenses, height = 200, classNam
                     ))}
                 </tbody>
             </table>
-            </div>
-        </div>
-    );
-}
-
-export function CashFlowChartSkeleton({ height = 200, className }: { height?: number; className?: string }) {
-    const bars = [0.35, 0.5, 0.3, 0.6, 0.4, 0.7];
-    return (
-        <div aria-busy="true" aria-label={t('Memuat grafik')} className={cn('grid grid-cols-[48px_minmax(0,1fr)] gap-x-3', className)}>
-            <div style={{ height }} />
-            <div className="grid items-end gap-x-[22px] px-1.5" style={{ height, gridTemplateColumns: 'repeat(6, minmax(0, 1fr))' }}>
-                {bars.map((b, i) => (
-                    <div key={i} className="flex items-end justify-center gap-1.5">
-                        <span className="w-[26px] animate-pulse rounded-t-lg bg-ob-chip" style={{ height: height * b }} />
-                        <span className="w-[26px] animate-pulse rounded-t-lg bg-ob-inner" style={{ height: height * b * 0.6 }} />
-                    </div>
-                ))}
             </div>
         </div>
     );

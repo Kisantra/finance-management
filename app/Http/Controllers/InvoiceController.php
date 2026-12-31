@@ -163,7 +163,7 @@ class InvoiceController extends Controller
         $totalCogs = (int) $itemStats->total_cogs;
 
         // Outstanding within the active filters: billed minus paid on unpaid invoices.
-        $outstandingIds = $filtered()->whereIn('invoices.status', ['sent', 'partially_paid'])->pluck('invoices.id');
+        $outstandingIds = $filtered()->whereIn('invoices.status', Invoice::UNPAID_STATUSES)->pluck('invoices.id');
         $totalOutstanding = Invoice::outstandingTotal($outstandingIds);
 
         // Per-status tab counts within the same filtered scope (minus status).
@@ -258,8 +258,10 @@ class InvoiceController extends Controller
     private function applyStatusFilter($query, ?string $status): void
     {
         if ($status === 'overdue') {
-            $query->whereIn('invoices.status', ['sent', 'partially_paid'])
+            $query->whereIn('invoices.status', Invoice::UNPAID_STATUSES)
                 ->whereDate('invoices.due_date', '<', today());
+        } elseif ($status === 'unpaid') {
+            $query->whereIn('invoices.status', Invoice::UNPAID_STATUSES);
         } elseif (filled($status)) {
             $query->where('invoices.status', $status);
         }

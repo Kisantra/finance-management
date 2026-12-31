@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Company;
 use App\Models\CompanyProfile;
 use App\Models\FundRequest;
-use App\Models\Invoice;
 use App\Models\Reimbursement;
 use App\Models\User;
 use Carbon\Carbon;
@@ -107,7 +106,7 @@ class GroupOverviewService
      * Rumus yang sama persis dengan halaman Ringkasan (DashboardStatsService): bulan berjalan,
      * transfer antar akun sendiri dinetralkan, grafik 6 bulan semua rekening.
      *
-     * @return array{finance: array<string, mixed>, invoices: array{count: int, amount: int, overdue: int}}
+     * @return array{finance: array<string, mixed>, invoices: array{count: int, amount: int, overdue: int}|null}
      */
     private function keuangan(): array
     {
@@ -115,11 +114,6 @@ class GroupOverviewService
         $angka = new DashboardStatsService;
         $stats = $angka->stats($today->copy()->startOfMonth(), $today->copy()->endOfMonth());
         $chart = $angka->cashFlowChart(['period' => 'monthly', 'from' => null, 'to' => null, 'account' => null]);
-
-        // Sama dengan baris "lewat tempo" kartu Invoice Belum Dibayar di Ringkasan: jatuh tempo < hari ini.
-        $overdue = Invoice::whereIn('status', DashboardStatsService::PENDING)
-            ->whereDate('due_date', '<', $today)
-            ->count();
 
         return [
             'finance' => [
@@ -135,10 +129,10 @@ class GroupOverviewService
                     'expenses' => $chart['expenses'],
                 ],
             ],
-            'invoices' => [
+            'invoices' => TransactionAccess::restricted() ? null : [
                 'count' => $stats['pending_invoices_count'],
                 'amount' => $stats['pending_invoices_amount'],
-                'overdue' => $overdue,
+                'overdue' => $stats['overdue_count'],
             ],
         ];
     }

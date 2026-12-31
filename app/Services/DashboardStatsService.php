@@ -22,9 +22,6 @@ use Illuminate\Support\Collection as SupportCollection;
  */
 class DashboardStatsService
 {
-    /** Status invoice yang masih menunggu pembayaran. */
-    public const PENDING = ['sent', 'partially_paid', 'overdue'];
-
     /**
      * Saldo seluruh rekening, dihitung sekali per instance. Dulu `BankAccount::all()`
      * dipanggil tiga kali dan accessor `balance` menjalankan tiga query agregat per
@@ -36,7 +33,7 @@ class DashboardStatsService
 
     /**
      * Kelompok transfer antar akun sendiri per rentang (BankTransaction::internalTransferGroups()),
-     * dipakai kartu Arus Kas dan kedua donat bulan berjalan: dihitung sekali per rentang.
+     * dipakai kartu Arus Kas dan rincian kategori: dihitung sekali per rentang.
      *
      * @var array<string, SupportCollection<int, object>>
      */
@@ -61,7 +58,7 @@ class DashboardStatsService
      * sendiri dikurangkan dari kedua sisi (biaya adminnya tetap pengeluaran), sehingga
      * Pemasukan − Pengeluaran tetap = perubahan total saldo.
      *
-     * @return array{total_balance: int, total_bank: int, total_cash: int, income_this_month: int, expenses_this_month: int, net_this_month: int, pending_invoices_count: int, pending_invoices_amount: int}
+     * @return array{total_balance: int, total_bank: int, total_cash: int, income_this_month: int, expenses_this_month: int, net_this_month: int, pending_invoices_count: int, pending_invoices_amount: int, overdue_count: int}
      */
     public function stats(Carbon $start, Carbon $end): array
     {
@@ -82,9 +79,11 @@ class DashboardStatsService
             ->sum('amount')
             - $pindahAntarAkun;
 
-        $pendingCount = Invoice::whereIn('status', self::PENDING)->count();
-        $pendingTotal = Invoice::whereIn('status', self::PENDING)->sum('total_amount');
-        $pendingPaid = Payment::whereHas('invoice', fn ($q) => $q->whereIn('status', self::PENDING))->sum('amount');
+        // Pemilik akses terbatas tidak boleh mendapat angka invoice dari subset pembayaran.
+        $pending = ! TransactionAccess::restricted()
+            ? Invoice::whereIn('status', Invoice::UNPAID_STATUSES)->toBase()->pluck('due_date', 'id')
+            : collect();
+        $today = Carbon::today()->toDateString();
 
         // Agregat SQL kembali sebagai string sedangkan hasil aritmetika PHP sebagai
         // integer; tanpa cast, satu objek yang sama mengirim dua tipe berbeda dan
@@ -96,8 +95,9 @@ class DashboardStatsService
             'income_this_month' => (int) $income,
             'expenses_this_month' => (int) $expenses,
             'net_this_month' => (int) ($income - $expenses),
-            'pending_invoices_count' => $pendingCount,
-            'pending_invoices_amount' => (int) max(0, $pendingTotal - $pendingPaid),
+            'pending_invoices_count' => $pending->count(),
+            'pending_invoices_amount' => Invoice::outstandingTotal($pending->keys()),
+            'overdue_count' => $pending->filter(fn ($date) => $date && $date < $today)->count(),
         ];
     }
 
@@ -113,8 +113,9 @@ class DashboardStatsService
         $today = Carbon::today();
         [$buckets, $granularity] = $this->chartBuckets($chart, $today);
 
-        $from = $buckets[0]['from'];
-        $to = end($buckets)['to'];
+        // Potong bucket tepi agar minggu atau bulan parsial tidak mengambil mutasi di luar pilihan.
+        $from = $chart['from'] ?? $buckets[0]['from'];
+        $to = $chart['to']?->copy()->endOfDay() ?? end($buckets)['to'];
         $account = $chart['account'];
 
         $credits = BankTransaction::query()
@@ -219,13 +220,13 @@ class DashboardStatsService
                     return [$buckets, 'daily'];
                 }
                 if ($days <= 26 * 7) {
-                    return [$this->weekBuckets($from->copy()->startOfWeek(Carbon::MONDAY), $to), 'weekly'];
+                    return [$this->weekBuckets($from, $to), 'weekly'];
                 }
 
                 return [$this->monthBuckets($from->copy()->startOfMonth(), $to, $year), 'monthly'];
 
             default:
-                return [$this->monthBuckets($today->copy()->subMonths(5)->startOfMonth(), $today->copy()->endOfMonth(), $year), 'monthly'];
+                return [$this->monthBuckets($today->copy()->startOfMonth()->subMonths(5), $today->copy()->endOfMonth(), $year), 'monthly'];
         }
     }
 
@@ -233,8 +234,8 @@ class DashboardStatsService
     private function weekBuckets(Carbon $start, Carbon $end): array
     {
         $buckets = [];
-        for ($cursor = $start->copy(); $cursor->lte($end); $cursor->addWeek()) {
-            $weekEnd = $cursor->copy()->endOfWeek(Carbon::SUNDAY);
+        for ($cursor = $start->copy(); $cursor->lte($end); $cursor = $weekEnd->copy()->addDay()->startOfDay()) {
+            $weekEnd = $cursor->copy()->endOfWeek(Carbon::SUNDAY)->min($end);
             $label = $cursor->month === $weekEnd->month
                 ? $cursor->day.'–'.$weekEnd->translatedFormat('j M')
                 : $cursor->translatedFormat('j M').'–'.$weekEnd->translatedFormat('j M');
